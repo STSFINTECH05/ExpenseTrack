@@ -16,8 +16,10 @@ import {
   CheckCircle2,
   AlertCircle
 } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 
 export default function OrganisationMaintainer() {
+  const { t } = useLanguage();
   const [members, setMembers] = useState(() => {
     try {
       const stored = localStorage.getItem('sts_org_members');
@@ -120,10 +122,10 @@ export default function OrganisationMaintainer() {
             </div>
             <div>
               <h1 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white">
-                Organisation Maintainer
+                {t('org_title', 'Organisation Maintainer')}
               </h1>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                Staff &amp; employee directory, payroll structures, allowances, and departmental expenses
+                {t('org_subtitle', 'Staff & employee directory, payroll structures, allowances, and departmental expenses')}
               </p>
             </div>
           </div>
@@ -134,7 +136,7 @@ export default function OrganisationMaintainer() {
           className="inline-flex items-center space-x-2 px-4 py-2.5 rounded-xl bg-[#0d5236] hover:bg-[#093d28] text-white text-xs sm:text-sm font-semibold shadow-sm transition active:scale-95 cursor-pointer self-start md:self-auto"
         >
           <Plus className="w-4 h-4 stroke-[2.5]" />
-          <span>Add Staff / Employee</span>
+          <span>{t('add_staff', 'Add Staff / Employee')}</span>
         </button>
       </div>
 
@@ -143,9 +145,9 @@ export default function OrganisationMaintainer() {
         {/* Total Headcount */}
         <div className="p-4 rounded-2xl bg-white dark:bg-[#0c1322] border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Headcount</p>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">{t('total_headcount', 'TOTAL HEADCOUNT')}</p>
             <h3 className="text-2xl font-black text-slate-900 dark:text-white mt-1">
-              {metrics.totalHeadcount} <span className="text-xs font-normal text-slate-400">Members</span>
+              {metrics.totalHeadcount} <span className="text-xs font-normal text-slate-400">{t('members_count', 'Members')}</span>
             </h3>
           </div>
           <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center">
@@ -156,7 +158,7 @@ export default function OrganisationMaintainer() {
         {/* Base Monthly Payroll */}
         <div className="p-4 rounded-2xl bg-white dark:bg-[#0c1322] border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Base Payroll</p>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">{t('base_payroll', 'BASE PAYROLL')}</p>
             <h3 className="text-xl font-black font-mono text-slate-900 dark:text-white mt-1">
               {formatINR(metrics.totalBase)}
             </h3>
@@ -169,7 +171,7 @@ export default function OrganisationMaintainer() {
         {/* Additional Salary / Grants */}
         <div className="p-4 rounded-2xl bg-white dark:bg-[#0c1322] border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Allowances &amp; Extra</p>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">{t('allowances_extra', 'ALLOWANCES & EXTRA')}</p>
             <h3 className="text-xl font-black font-mono text-emerald-600 dark:text-emerald-400 mt-1">
               +{formatINR(metrics.totalAdditional)}
             </h3>
@@ -182,7 +184,7 @@ export default function OrganisationMaintainer() {
         {/* Net Monthly Outflow */}
         <div className="p-4 rounded-2xl bg-[#0c1322] border border-slate-800 text-white shadow-md flex items-center justify-between">
           <div>
-            <p className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Total Net Outflow</p>
+            <p className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">{t('total_net_outflow', 'TOTAL NET OUTFLOW')}</p>
             <h3 className="text-xl font-black font-mono text-emerald-400 mt-1">
               {formatINR(metrics.netPayout)}
             </h3>
@@ -197,7 +199,13 @@ export default function OrganisationMaintainer() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         {/* Category Filter Pills */}
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 scrollbar-none">
-          {['All', 'Faculty', 'Administrative Staff', 'Technical Staff', 'Support Employee'].map((cat) => (
+          {[
+            { id: 'All', label: t('cat_all', 'All') },
+            { id: 'Faculty', label: t('cat_faculty', 'Faculty') },
+            { id: 'Administrative Staff', label: t('cat_admin', 'Administrative Staff') },
+            { id: 'Technical Staff', label: t('cat_tech', 'Technical Staff') },
+            { id: 'Support Employee', label: t('cat_support', 'Support Employee') },
+          ].map(({ id: cat, label }) => (
             <button
               key={cat}
               onClick={() => setCategoryFilter(cat)}
@@ -206,7 +214,7 @@ export default function OrganisationMaintainer() {
                 : 'bg-white dark:bg-[#0c1322] text-slate-600 dark:text-slate-400 hover:text-slate-900 border border-slate-200 dark:border-slate-800'
                 }`}
             >
-              {cat}
+              {label}
             </button>
           ))}
         </div>
@@ -230,20 +238,20 @@ export default function OrganisationMaintainer() {
           <table className="w-full text-left text-xs">
             <thead>
               <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-semibold bg-slate-50/50 dark:bg-[#080d19]/40">
-                <th className="py-3.5 pl-4">Staff / Employee</th>
-                <th className="py-3.5">Category &amp; Role</th>
-                <th className="py-3.5">Base Salary</th>
-                <th className="py-3.5">Additional Comp</th>
-                <th className="py-3.5">Expense / Claim</th>
-                <th className="py-3.5">Net Monthly Payout</th>
-                <th className="py-3.5 text-right pr-4">Actions</th>
+                <th className="py-3.5 pl-4">{t('th_staff', 'Staff / Employee')}</th>
+                <th className="py-3.5">{t('th_category_role', 'Category & Role')}</th>
+                <th className="py-3.5">{t('th_base_salary', 'Base Salary')}</th>
+                <th className="py-3.5">{t('th_additional_comp', 'Additional Comp')}</th>
+                <th className="py-3.5">{t('th_expense_claim', 'Expense / Claim')}</th>
+                <th className="py-3.5">{t('th_net_payout', 'Net Monthly Payout')}</th>
+                <th className="py-3.5 text-right pr-4">{t('th_actions', 'Actions')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800/70">
               {filteredMembers.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="py-12 text-center text-slate-400">
-                    No staff or employee records found matching your filters.
+                    {t('no_staff_found', 'No staff or employee records found matching your filters.')}
                   </td>
                 </tr>
               ) : (

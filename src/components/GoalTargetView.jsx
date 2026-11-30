@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 
 import apiClient, { API_BASE_URL } from '../apiClient';
+import { useLanguage } from '../context/LanguageContext';
 
 // Format INR currency
 const formatINR = (value) => {
@@ -32,6 +33,7 @@ const formatINR = (value) => {
 };
 
 export default function GoalTargetView() {
+  const { t } = useLanguage();
   const [wallets, setWallets] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);

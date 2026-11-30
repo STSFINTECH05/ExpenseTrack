@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import AddIncomeModal from './AddIncomeModal';
 import apiClient, { API_BASE_URL } from '../apiClient';
+import { useLanguage } from '../context/LanguageContext';
 
 // Currency Formatter for Indian Rupees (₹)
 const formatINR = (value) => {
@@ -41,6 +42,7 @@ const formatDate = (dateString) => {
 };
 
 export default function BillsAndRemindersView() {
+  const { t } = useLanguage();
   const [bills, setBills] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -197,7 +199,7 @@ export default function BillsAndRemindersView() {
             <div>
               <div className="flex items-center space-x-2 flex-wrap">
                 <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-slate-100 tracking-tight">
-                  Bills & Reminders
+                  {t('bills_reminders', 'Bills & Reminders')}
                 </h2>
                 {/* Badge: AUTOMATION ACTIVE in vibrant Emerald */}
                 <span className="text-[10px] uppercase font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 tracking-wider">

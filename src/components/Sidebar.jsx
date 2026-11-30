@@ -239,7 +239,7 @@ export default function Sidebar({ activeTab, setActiveTab, backendHealth, curren
             {planDisplayName}
           </span>
           <span className="text-[10px] font-bold tracking-wider text-amber-400 leading-tight mt-0.5">
-            PLAN
+            {t('plan', 'PLAN')}
           </span>
         </div>
 
@@ -249,7 +249,7 @@ export default function Sidebar({ activeTab, setActiveTab, backendHealth, curren
             {daysLeft}
           </span>
           <span className="text-[7px] font-bold text-slate-700 tracking-tight leading-none mt-0.5">
-            DAYS
+            {t('days', 'DAYS')}
           </span>
         </div>
       </div>

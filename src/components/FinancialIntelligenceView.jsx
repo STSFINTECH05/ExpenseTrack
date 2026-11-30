@@ -18,8 +18,10 @@ import SpendingCategoryBreakdown from './SpendingCategoryBreakdown';
 import FinancialTrendSection from './FinancialTrendSection';
 import FinancialComparison from './FinancialComparison';
 import FinancialInsights from './FinancialInsights';
+import { useLanguage } from '../context/LanguageContext';
 
 export default function FinancialIntelligenceView() {
+  const { t } = useLanguage();
   const [selectedPeriod, setSelectedPeriod] = useState('30d');
   const [customDates, setCustomDates] = useState(() => {
     const today = new Date();
@@ -130,7 +132,7 @@ export default function FinancialIntelligenceView() {
           </div>
           <div>
             <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-slate-100 tracking-tight">
-              Financial Intelligence
+              {t('financial_intelligence', 'Financial Intelligence')}
             </h1>
             <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
               Deterministic mathematical analytics, expenditure segregation, and cashflow intelligence

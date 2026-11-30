@@ -72,7 +72,7 @@ const SUGGESTED_QUESTIONS = [
 ];
 
 export default function AIFinancialChatbot() {
-  const { currentLanguage } = useLanguage() || { currentLanguage: 'en' };
+  const { currentLanguage, t } = useLanguage() || { currentLanguage: 'en', t: (k, f) => f || k };
 
   // Map application language to chatbot language code
   const getInitialLanguage = () => {
@@ -371,7 +371,7 @@ export default function AIFinancialChatbot() {
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white tracking-tight">
-                AI Financial Assistant
+                {t('ai_financial_assistant', 'AI Financial Assistant')}
               </h1>
               {backendStatus === null ? (
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">

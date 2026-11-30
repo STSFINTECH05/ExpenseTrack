@@ -470,7 +470,7 @@ export default function Header({
                   : 'text-slate-700 dark:text-zinc-300 hover:text-emerald-900 dark:hover:text-white hover:bg-emerald-200/60 dark:hover:bg-zinc-700/60'
               }`}
             >
-              Expense
+              {t('expense_tab', 'Expense')}
             </button>
 
             {/* Wallet Tab */}
@@ -483,7 +483,7 @@ export default function Header({
                   : 'text-slate-700 dark:text-zinc-300 hover:text-emerald-900 dark:hover:text-white hover:bg-emerald-200/60 dark:hover:bg-zinc-700/60'
               }`}
             >
-              Wallet
+              {t('wallet_tab', 'Wallet')}
             </button>
 
             {/* Social Tab */}
@@ -496,7 +496,7 @@ export default function Header({
                   : 'text-slate-700 dark:text-zinc-300 hover:text-emerald-900 dark:hover:text-white hover:bg-emerald-200/60 dark:hover:bg-zinc-700/60'
               }`}
             >
-              Social
+              {t('social_tab', 'Social')}
             </button>
           </nav>
         </div>
@@ -536,7 +536,7 @@ export default function Header({
                     setIsDropdownDismissed(false);
                   }}
                   onKeyDown={handleSearchKeyDown}
-                  placeholder="Search transactions..."
+                  placeholder={t('search_placeholder', 'Search transactions...')}
                   className="w-full md:w-44 md:sm:w-56 md:lg:w-64 bg-white dark:bg-zinc-800/95 border border-emerald-200 dark:border-zinc-700 rounded-xl pl-9 md:pl-8 pr-8 py-2 md:py-1.5 text-xs text-slate-800 dark:text-zinc-200 placeholder-slate-400 dark:placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition-all shadow-inner"
                 />
                 <button

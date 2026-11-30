@@ -227,7 +227,7 @@ export default function SubscriptionPlansView({ currentUser }) {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
-            Subscription plan
+            {t('subscription_plan', 'Subscription plan')}
           </h1>
         </div>
       </div>

@@ -31,6 +31,7 @@ import {
   Pencil,
 } from 'lucide-react';
 import apiClient from '../apiClient';
+import { useLanguage } from '../context/LanguageContext';
 import {
   VOICE_LANGUAGES,
   VoiceLanguageSelector,
@@ -263,6 +264,7 @@ const getSpeechRecognition = () => {
 };
 
 export default function SplitAndCollectPlaceholder() {
+  const { t } = useLanguage();
   // =========================================================================
   // Core Component State & Backend Integration
   // =========================================================================
@@ -1938,7 +1940,7 @@ export default function SplitAndCollectPlaceholder() {
               <Wallet className="w-5 h-5 stroke-[2.2]" />
             </div>
             <h2 className="text-2xl font-black text-slate-900 tracking-tight">
-              Splitwise &amp; Collect
+              {t('split_collect', 'Split & Collect')}
             </h2>
           </div>
           <p className="text-xs text-slate-500 mt-1">

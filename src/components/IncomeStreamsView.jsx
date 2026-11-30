@@ -27,6 +27,7 @@ import {
   RefreshCw,
   Gem,
 } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 
 const CATEGORIES = [
   { id: 'all', label: 'All Streams', icon: Layers },
@@ -1326,6 +1327,7 @@ const BENCHMARK_AVENUES = [
 ];
 
 export default function IncomeStreamsView() {
+  const { t } = useLanguage();
   const [activeCategory, setActiveCategory] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -1513,7 +1515,7 @@ export default function IncomeStreamsView() {
             </div>
             <div>
               <h1 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white">
-                Income Streams
+                {t('income_streams', 'Income Streams')}
               </h1>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 Curated wealth-building and passive income avenues to diversify beyond active salary

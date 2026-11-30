@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { Globe, ChevronDown, Check } from 'lucide-react';
+import { useLanguage, LANGUAGES } from '../context/LanguageContext';
 
 export const LANGUAGES_LIST = [
   // Indian regional tongues (6)
@@ -9,57 +10,12 @@ export const LANGUAGES_LIST = [
   { code: 'te', label: 'Telugu', display: 'తెలుగు (Telugu)', short: 'తెలుగు' },
   { code: 'kn', label: 'Kannada', display: 'ಕನ್ನಡ (Kannada)', short: 'ಕನ್ನಡ' },
   { code: 'ml', label: 'Malayalam', display: 'മലയാളം (Malayalam)', short: 'മലയാളം' },
-
-  // Global international languages (10)
-  { code: 'es', label: 'Spanish', display: 'Español', short: 'Español' },
-  { code: 'pt', label: 'Portuguese', display: 'Português', short: 'Português' },
-  { code: 'de', label: 'German', display: 'Deutsch', short: 'Deutsch' },
-  { code: 'fr', label: 'French', display: 'Français', short: 'Français' },
-  { code: 'ja', label: 'Japanese', display: '日本語', short: '日本語' },
-  { code: 'ar', label: 'Arabic', display: 'العربية', short: 'العربية' },
-  { code: 'id', label: 'Indonesian', display: 'Bahasa Indonesia', short: 'Bahasa Indonesia' },
-  { code: 'vi', label: 'Vietnamese', display: 'Tiếng Việt', short: 'Tiếng Việt' },
-  { code: 'zh', label: 'Chinese', display: '简体中文', short: '简体中文' },
-  { code: 'ko', label: 'Korean', display: '한국어', short: '한국어' },
 ];
 
 export default function LanguageDropdown({ variant = 'dark', className = '' }) {
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef(null);
-
-  // Read language safely from localStorage (defaults to 'en')
-  const [currentLangCode, setCurrentLangCode] = useState(() => {
-    try {
-      const stored = localStorage.getItem('sts_language');
-      if (stored && LANGUAGES_LIST.some((l) => l.code === stored)) {
-        return stored;
-      }
-    } catch (e) {
-      console.warn('LocalStorage error:', e);
-    }
-    return 'en';
-  });
-
-  // Sync state if language is updated elsewhere
-  useEffect(() => {
-    const handleSync = () => {
-      try {
-        const stored = localStorage.getItem('sts_language');
-        if (stored && LANGUAGES_LIST.some((l) => l.code === stored)) {
-          setCurrentLangCode(stored);
-        }
-      } catch (e) {
-        console.warn(e);
-      }
-    };
-
-    window.addEventListener('sts_language_changed', handleSync);
-    window.addEventListener('storage', handleSync);
-    return () => {
-      window.removeEventListener('sts_language_changed', handleSync);
-      window.removeEventListener('storage', handleSync);
-    };
-  }, []);
+  const { language, setLanguage } = useLanguage();
 
   // Close on outside click
   useEffect(() => {
@@ -84,20 +40,14 @@ export default function LanguageDropdown({ variant = 'dark', className = '' }) {
   // Current active language object
   const currentLangObj = useMemo(() => {
     return (
-      LANGUAGES_LIST.find((l) => l.code === currentLangCode) ||
+      LANGUAGES_LIST.find((l) => l.code === language) ||
       LANGUAGES_LIST[0]
     );
-  }, [currentLangCode]);
+  }, [language]);
 
   // Handle selecting a language
   const handleSelectLanguage = (code) => {
-    setCurrentLangCode(code);
-    try {
-      localStorage.setItem('sts_language', code);
-    } catch (e) {
-      console.warn('LocalStorage save error:', e);
-    }
-    window.dispatchEvent(new Event('sts_language_changed'));
+    setLanguage(code);
     setIsOpen(false);
   };
 
@@ -145,7 +95,7 @@ export default function LanguageDropdown({ variant = 'dark', className = '' }) {
 
       {/* Floating Dropdown Card with Upward Arrow */}
       {isOpen && (
-        <div className="absolute right-0 mt-2.5 w-80 sm:w-96 rounded-2xl bg-white dark:bg-[#0d1322] border border-emerald-200 dark:border-slate-700 shadow-2xl z-50 animate-fadeIn">
+        <div className="absolute right-0 mt-2.5 w-72 sm:w-80 rounded-2xl bg-white dark:bg-[#0d1322] border border-emerald-200 dark:border-slate-700 shadow-2xl z-50 animate-fadeIn">
           {/* Arrow pointing up */}
           <div className="absolute -top-1.5 right-6 w-3 h-3 bg-white dark:bg-[#0d1322] border-t border-l border-emerald-200 dark:border-slate-700 rotate-45" />
 
@@ -162,10 +112,10 @@ export default function LanguageDropdown({ variant = 'dark', className = '' }) {
             </span>
           </div>
 
-          {/* Structured Two-Column Grid (grid grid-cols-2 gap-x-6 gap-y-3 p-4) */}
-          <div className="relative z-10 grid grid-cols-2 gap-x-6 gap-y-2.5 p-4 max-h-[380px] overflow-y-auto">
+          {/* Structured Grid */}
+          <div className="relative z-10 grid grid-cols-2 gap-x-4 gap-y-2 p-3 max-h-[380px] overflow-y-auto">
             {LANGUAGES_LIST.map((lang) => {
-              const isSelected = currentLangCode === lang.code;
+              const isSelected = language === lang.code;
               return (
                 <button
                   key={lang.code}

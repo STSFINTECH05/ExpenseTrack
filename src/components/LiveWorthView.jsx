@@ -219,7 +219,7 @@ export default function LiveWorthView({ currentUser }) {
         <div>
           <div className="flex items-center space-x-2.5">
             <h2 className="text-xl sm:text-2xl font-black tracking-wider uppercase bg-gradient-to-r from-[#0d5236] via-emerald-700 to-red-600 bg-clip-text text-transparent">
-              LIVE WORTH
+              {t('live_worth', 'LIVE WORTH')}
             </h2>
             <span className="flex items-center space-x-1 px-2.5 py-0.5 rounded-full bg-emerald-100/90 dark:bg-emerald-950/70 border border-emerald-300 dark:border-emerald-800 text-[10px] font-bold text-emerald-800 dark:text-emerald-300">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping mr-0.5" />

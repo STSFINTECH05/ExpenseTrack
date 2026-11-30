@@ -18,6 +18,7 @@ import {
   Calendar,
   Check,
 } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 
 // Self-contained supported languages for mother tongue localization
 const LANGUAGES = [
@@ -191,59 +192,18 @@ const TRANSLATIONS = {
 
 export default function Settings({ currentUser, setCurrentUser }) {
   // ---------------------------------------------------------------------------
-  // 1. Language State: Clean LocalStorage Reader (Default 'en')
+  // 1. Language State: Connected to Unified Global LanguageContext
   // ---------------------------------------------------------------------------
-  const [currentLanguage, setCurrentLanguage] = useState(() => {
-    try {
-      const stored = localStorage.getItem('sts_language');
-      if (stored && LANGUAGES.some((l) => l.code === stored)) return stored;
-    } catch (err) {
-      console.warn('LocalStorage language read error:', err);
-    }
-    return 'en';
-  });
+  const { language: currentLanguage, setLanguage, t } = useLanguage();
   const [languageSuccessMsg, setLanguageSuccessMsg] = useState(null);
 
-  // Sync language with external events if changed outside this component
-  useEffect(() => {
-    const syncLanguage = () => {
-      try {
-        const stored = localStorage.getItem('sts_language');
-        if (stored && LANGUAGES.some((l) => l.code === stored)) {
-          setCurrentLanguage(stored);
-        }
-      } catch (err) {
-        console.warn(err);
-      }
-    };
-    window.addEventListener('sts_language_changed', syncLanguage);
-    window.addEventListener('storage', syncLanguage);
-    return () => {
-      window.removeEventListener('sts_language_changed', syncLanguage);
-      window.removeEventListener('storage', syncLanguage);
-    };
-  }, []);
-
   const handleLanguageChange = (langCode) => {
-    setCurrentLanguage(langCode);
-    try {
-      localStorage.setItem('sts_language', langCode);
-    } catch (err) {
-      console.warn('LocalStorage language save error:', err);
-    }
-    window.dispatchEvent(new Event('sts_language_changed'));
+    setLanguage(langCode);
 
     const selected = LANGUAGES.find((l) => l.code === langCode);
     const label = selected ? `${selected.native} (${selected.label})` : langCode;
     setLanguageSuccessMsg(`Language preference set to ${label}. Application localized.`);
     setTimeout(() => setLanguageSuccessMsg(null), 3500);
-  };
-
-  const t = (key, fallback = '') => {
-    const dict = TRANSLATIONS[currentLanguage] || TRANSLATIONS.en;
-    if (dict && dict[key]) return dict[key];
-    if (TRANSLATIONS.en && TRANSLATIONS.en[key]) return TRANSLATIONS.en[key];
-    return fallback || key;
   };
 
   const activeLangObj =
