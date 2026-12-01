@@ -2,11 +2,125 @@ import React, { createContext, useContext, useState, useEffect, useCallback, use
 import { Sparkles, CheckCircle2, X } from 'lucide-react';
 
 export const REWARDS_STORAGE_KEY = 'sts_rewards_v1';
+export const REWARDS_SESSION_KEY = 'sts_rewards_session_v1';
 export const ADMIN_GIFT_CARDS_STORAGE_KEY = 'sts_admin_gift_cards_v1';
 export const POINTS_PER_SEARCH = 3;
 export const MAX_SEARCHES_PER_DAY = 20;
 export const MAX_POINTS_PER_DAY = POINTS_PER_SEARCH * MAX_SEARCHES_PER_DAY; // 60
+export const POINTS_PER_MODULE_VISIT = 5;
 export const CLAIM_THRESHOLD_POINTS = 7000;
+
+export const DAILY_MODULE_QUESTS = [
+  {
+    id: 'dashboard',
+    aliases: ['dashboard'],
+    name: 'Dashboard',
+    nameKey: 'dashboard',
+    title: 'Go to Dashboard',
+    points: POINTS_PER_MODULE_VISIT,
+  },
+  {
+    id: 'financial_intelligence',
+    aliases: ['financial_intelligence', 'financial-intelligence'],
+    name: 'Financial Intelligence',
+    nameKey: 'financial_intelligence',
+    title: 'Go to Financial Intelligence',
+    points: POINTS_PER_MODULE_VISIT,
+  },
+  {
+    id: 'ai_financial_assistant',
+    aliases: ['ai_financial_assistant', 'ai-financial-assistant', 'ai_chatbot', 'ai-chatbot'],
+    name: 'AI Financial Assistant',
+    nameKey: 'ai_financial_assistant',
+    title: 'Go to AI Financial Assistant',
+    points: POINTS_PER_MODULE_VISIT,
+  },
+  {
+    id: 'segregation',
+    aliases: ['segregation', 'expenses'],
+    name: 'Expenses',
+    nameKey: 'expenses',
+    title: 'Go to Expenses',
+    points: POINTS_PER_MODULE_VISIT,
+  },
+  {
+    id: 'split_collect',
+    aliases: ['split_collect', 'split-collect'],
+    name: 'Split & Collect',
+    nameKey: 'split_collect',
+    title: 'Go to Split & Collect',
+    points: POINTS_PER_MODULE_VISIT,
+  },
+  {
+    id: 'goal_target',
+    aliases: ['goal_target', 'goal-target'],
+    name: 'Goal Target',
+    nameKey: 'goal_target',
+    title: 'Go to Goal Target',
+    points: POINTS_PER_MODULE_VISIT,
+  },
+  {
+    id: 'bills_reminders',
+    aliases: ['bills_reminders', 'bill-reminder', 'bills-reminders'],
+    name: 'Bill & Reminder',
+    nameKey: 'bills_reminders',
+    title: 'Go to Bill & Reminder',
+    points: POINTS_PER_MODULE_VISIT,
+  },
+  {
+    id: 'income-streams',
+    aliases: ['income-streams', 'income_streams'],
+    name: 'Income Streams',
+    nameKey: 'income_streams',
+    title: 'Go to Income Streams',
+    points: POINTS_PER_MODULE_VISIT,
+  },
+  {
+    id: 'live_worth',
+    aliases: ['live_worth', 'live-worth'],
+    name: 'Live Worth',
+    nameKey: 'live_worth',
+    title: 'Go to Live Worth',
+    points: POINTS_PER_MODULE_VISIT,
+  },
+  {
+    id: 'organisation_maintainer',
+    aliases: ['organisation_maintainer', 'organisation-maintainer'],
+    name: 'Organisation Maintainer',
+    nameKey: 'organisation_maintainer',
+    title: 'Go to Organisation Maintainer',
+    points: POINTS_PER_MODULE_VISIT,
+  },
+  {
+    id: 'contact_us',
+    aliases: ['contact_us', 'contact'],
+    name: 'Contact Us',
+    nameKey: 'contact_us',
+    title: 'Go to Contact Us',
+    points: POINTS_PER_MODULE_VISIT,
+  },
+  {
+    id: 'settings',
+    aliases: ['settings'],
+    name: 'Settings',
+    nameKey: 'settings',
+    title: 'Go to Settings',
+    points: POINTS_PER_MODULE_VISIT,
+  },
+];
+
+export const MAX_MODULE_POINTS_PER_DAY =
+  DAILY_MODULE_QUESTS.length * POINTS_PER_MODULE_VISIT; // 60
+
+export function resolveModuleQuest(tabId) {
+  if (!tabId || typeof tabId !== 'string') return null;
+  const normalized = tabId.trim().toLowerCase();
+  return (
+    DAILY_MODULE_QUESTS.find(
+      (q) => q.id.toLowerCase() === normalized || q.aliases.includes(normalized)
+    ) || null
+  );
+}
 
 export const DEFAULT_ADMIN_GIFT_CARDS = [
   {
@@ -85,6 +199,35 @@ export function getTodayDateKey() {
   return `${year}-${month}-${day}`;
 }
 
+function loadSessionClaimedModules(todayKey = getTodayDateKey()) {
+  try {
+    const raw = sessionStorage.getItem(REWARDS_SESSION_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (parsed && parsed.dateKey === todayKey && Array.isArray(parsed.claimedModules)) {
+      return parsed.claimedModules;
+    }
+    sessionStorage.setItem(
+      REWARDS_SESSION_KEY,
+      JSON.stringify({ dateKey: todayKey, claimedModules: [] })
+    );
+  } catch (err) {
+    console.warn('Unable to read sessionStorage reward guard:', err);
+  }
+  return [];
+}
+
+function saveSessionClaimedModules(dateKey, claimedModules) {
+  try {
+    sessionStorage.setItem(
+      REWARDS_SESSION_KEY,
+      JSON.stringify({ dateKey, claimedModules })
+    );
+  } catch (err) {
+    console.warn('Unable to write sessionStorage reward guard:', err);
+  }
+}
+
 function createInitialRewardState(dateKey = getTodayDateKey()) {
   return {
     totalPoints: 0,
@@ -93,6 +236,8 @@ function createInitialRewardState(dateKey = getTodayDateKey()) {
     pointsToday: 0,
     searchedQueriesToday: [],
     recentSearchesToday: [],
+    claimedModulesToday: [],
+    modulePointsToday: 0,
     claimHistory: [],
   };
 }
@@ -100,6 +245,7 @@ function createInitialRewardState(dateKey = getTodayDateKey()) {
 function normalizeRewardState(raw) {
   const todayKey = getTodayDateKey();
   if (!raw || typeof raw !== 'object') {
+    saveSessionClaimedModules(todayKey, []);
     return createInitialRewardState(todayKey);
   }
 
@@ -107,6 +253,7 @@ function normalizeRewardState(raw) {
   const claimHistory = Array.isArray(raw.claimHistory) ? raw.claimHistory : [];
 
   if (raw.dateKey !== todayKey) {
+    saveSessionClaimedModules(todayKey, []);
     return {
       totalPoints,
       dateKey: todayKey,
@@ -114,6 +261,8 @@ function normalizeRewardState(raw) {
       pointsToday: 0,
       searchedQueriesToday: [],
       recentSearchesToday: [],
+      claimedModulesToday: [],
+      modulePointsToday: 0,
       claimHistory,
     };
   }
@@ -133,6 +282,23 @@ function normalizeRewardState(raw) {
     Math.max(0, Number(raw.pointsToday) || searchesToday * POINTS_PER_SEARCH)
   );
 
+  const validQuestIds = new Set(DAILY_MODULE_QUESTS.map((q) => q.id));
+  const rawClaimedModules = Array.isArray(raw.claimedModulesToday)
+    ? raw.claimedModulesToday.filter((id) => validQuestIds.has(id))
+    : [];
+  const sessionClaimed = loadSessionClaimedModules(todayKey).filter((id) =>
+    validQuestIds.has(id)
+  );
+  const claimedModulesToday = Array.from(
+    new Set([...rawClaimedModules, ...sessionClaimed])
+  );
+  const modulePointsToday = Math.min(
+    MAX_MODULE_POINTS_PER_DAY,
+    claimedModulesToday.length * POINTS_PER_MODULE_VISIT
+  );
+
+  saveSessionClaimedModules(todayKey, claimedModulesToday);
+
   return {
     totalPoints,
     dateKey: todayKey,
@@ -140,6 +306,8 @@ function normalizeRewardState(raw) {
     pointsToday,
     searchedQueriesToday,
     recentSearchesToday,
+    claimedModulesToday,
+    modulePointsToday,
     claimHistory,
   };
 }
@@ -184,11 +352,15 @@ const RewardContext = createContext({
   totalPoints: 0,
   searchesToday: 0,
   pointsToday: 0,
+  searchPointsToday: 0,
   searchedQueriesToday: [],
   recentSearchesToday: [],
+  claimedModulesToday: [],
+  modulePointsToday: 0,
   claimHistory: [],
   giftCards: DEFAULT_ADMIN_GIFT_CARDS,
   recordSearch: () => ({ awarded: false }),
+  recordModuleVisit: () => ({ awarded: false }),
   claimGiftCard: () => ({ success: false }),
   refreshRewards: () => {},
 });
@@ -220,6 +392,10 @@ export function RewardProvider({ children }) {
   const persistState = useCallback((nextState) => {
     try {
       localStorage.setItem(REWARDS_STORAGE_KEY, JSON.stringify(nextState));
+      saveSessionClaimedModules(
+        nextState.dateKey || getTodayDateKey(),
+        nextState.claimedModulesToday || []
+      );
       window.dispatchEvent(new Event('sts_rewards_updated'));
     } catch (err) {
       console.warn('Unable to save sts_rewards_v1:', err);
@@ -330,6 +506,61 @@ export function RewardProvider({ children }) {
     [persistState, rewardState.dateKey, showToast]
   );
 
+  const recordModuleVisit = useCallback(
+    (tabId) => {
+      const quest = resolveModuleQuest(tabId);
+      if (!quest) {
+        return { awarded: false, reason: 'unknown_module' };
+      }
+
+      const todayKey = getTodayDateKey();
+      const current = loadRewardState();
+      const sessionClaimed = loadSessionClaimedModules(todayKey);
+
+      if (
+        current.claimedModulesToday.includes(quest.id) ||
+        sessionClaimed.includes(quest.id)
+      ) {
+        if (current.dateKey !== rewardState.dateKey) {
+          setRewardState(current);
+        }
+        return { awarded: false, reason: 'already_claimed_today', quest };
+      }
+
+      const nextClaimedModules = [...current.claimedModulesToday, quest.id];
+      const nextModulePoints = Math.min(
+        MAX_MODULE_POINTS_PER_DAY,
+        nextClaimedModules.length * POINTS_PER_MODULE_VISIT
+      );
+      const nextTotalPoints = current.totalPoints + POINTS_PER_MODULE_VISIT;
+
+      const nextState = {
+        ...current,
+        dateKey: todayKey,
+        totalPoints: nextTotalPoints,
+        claimedModulesToday: nextClaimedModules,
+        modulePointsToday: nextModulePoints,
+      };
+
+      setRewardState(nextState);
+      persistState(nextState);
+      showToast(
+        `+${POINTS_PER_MODULE_VISIT} Reward Points! ${quest.name} session bonus earned.`,
+        'module'
+      );
+
+      return {
+        awarded: true,
+        pointsAdded: POINTS_PER_MODULE_VISIT,
+        quest,
+        claimedModulesToday: nextClaimedModules,
+        modulePointsToday: nextModulePoints,
+        totalPoints: nextTotalPoints,
+      };
+    },
+    [persistState, rewardState.dateKey, showToast]
+  );
+
   // Allow any search submission handler across the app to dispatch 'sts_search_submitted'
   useEffect(() => {
     const handleSearchEvent = (e) => {
@@ -391,11 +622,15 @@ export function RewardProvider({ children }) {
         totalPoints: rewardState.totalPoints,
         searchesToday: rewardState.searchesToday,
         pointsToday: rewardState.pointsToday,
+        searchPointsToday: rewardState.pointsToday,
         searchedQueriesToday: rewardState.searchedQueriesToday,
         recentSearchesToday: rewardState.recentSearchesToday,
+        claimedModulesToday: rewardState.claimedModulesToday,
+        modulePointsToday: rewardState.modulePointsToday,
         claimHistory: rewardState.claimHistory,
         giftCards,
         recordSearch,
+        recordModuleVisit,
         claimGiftCard,
         refreshRewards,
       }}

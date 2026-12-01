@@ -38,6 +38,7 @@ import LiveWorthView from './components/LiveWorthView';
 import FinancialIntelligenceView from './components/FinancialIntelligenceView';
 import AIFinancialChatbot from './components/AIFinancialChatbot';
 import { useLanguage } from './context/LanguageContext';
+import { useRewards } from './context/RewardContext';
 import OrganisationMaintainer from './components/OrganisationMaintainer';
 import Rewards from './components/Rewards';
 import RightUtilityDock from './components/RightUtilityDock';
@@ -501,6 +502,37 @@ export default function App() {
     setIsMobileMenuOpen((prev) => !prev);
   };
 
+  const { recordModuleVisit } = useRewards();
+
+  // Award +5 daily session bonus when visiting any of the 12 core modules
+  useEffect(() => {
+    if (currentRoute !== 'dashboard' || !currentUser || mainNavTab !== 'Expense') return;
+    const currentPlan = getNormalizedPlan(currentUser);
+    if (isTabAllowedForPlan(activeTab, currentPlan)) {
+      recordModuleVisit(activeTab);
+    }
+  }, [currentRoute, currentUser, mainNavTab, activeTab, recordModuleVisit]);
+
+  const handleNavigateFromReward = useCallback(
+    (tabId) => {
+      setMainNavTab('Expense');
+      const currentPlan = getNormalizedPlan(currentUser);
+      if (isTabAllowedForPlan(tabId, currentPlan)) {
+        setActiveTab(tabId);
+        recordModuleVisit(tabId);
+      } else {
+        const fallbackTab =
+          tabId === 'financial_intelligence' ||
+          tabId === 'income-streams' ||
+          tabId === 'financial-intelligence'
+            ? 'subscription'
+            : 'dashboard';
+        setActiveTab(fallbackTab);
+      }
+    },
+    [currentUser, recordModuleVisit]
+  );
+
   // Payments State (for Direct Payments view)
   const [payments, setPayments] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -867,7 +899,7 @@ export default function App() {
 
               {/* TAB: REWARD */}
               {(activeTab === 'reward' || activeTab === 'rewards') && (
-                <Rewards />
+                <Rewards onNavigateModule={handleNavigateFromReward} />
               )}
 
               {/* TAB 5: WALLETS */}

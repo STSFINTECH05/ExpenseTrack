@@ -13,14 +13,44 @@ import {
   X,
   Ticket,
   ShieldCheck,
+  LayoutDashboard,
+  BarChart3,
+  Bot,
+  Receipt,
+  Users,
+  Target,
+  Bell,
+  TrendingUp,
+  LineChart,
+  Building2,
+  PhoneCall,
+  Settings as SettingsIcon,
+  Compass,
 } from 'lucide-react';
 import {
   useRewards,
   CLAIM_THRESHOLD_POINTS,
   MAX_POINTS_PER_DAY,
   MAX_SEARCHES_PER_DAY,
+  DAILY_MODULE_QUESTS,
+  MAX_MODULE_POINTS_PER_DAY,
 } from '../context/RewardContext';
 import { useLanguage } from '../context/LanguageContext';
+
+const MODULE_ICONS = {
+  dashboard: LayoutDashboard,
+  financial_intelligence: BarChart3,
+  ai_financial_assistant: Bot,
+  segregation: Receipt,
+  split_collect: Users,
+  goal_target: Target,
+  bills_reminders: Bell,
+  'income-streams': TrendingUp,
+  live_worth: LineChart,
+  organisation_maintainer: Building2,
+  contact_us: PhoneCall,
+  settings: SettingsIcon,
+};
 
 function getTimeUntilMidnight() {
   const now = new Date();
@@ -58,15 +88,18 @@ function formatTimeOnly(isoString) {
   }).format(date);
 }
 
-export default function Rewards() {
+export default function Rewards({ onNavigateModule }) {
   const { t } = useLanguage();
   const {
     totalPoints,
     searchesToday,
-    pointsToday,
+    searchPointsToday,
     recentSearchesToday,
+    claimedModulesToday,
+    modulePointsToday,
     claimHistory,
     giftCards,
+    recordModuleVisit,
     claimGiftCard,
   } = useRewards();
 
@@ -85,6 +118,8 @@ export default function Rewards() {
   const progressPct = Math.min(100, (totalPoints / CLAIM_THRESHOLD_POINTS) * 100).toFixed(1);
   const isUnlocked = totalPoints >= CLAIM_THRESHOLD_POINTS;
   const pointsRemaining = Math.max(0, CLAIM_THRESHOLD_POINTS - totalPoints);
+  const totalEarnedToday = (searchPointsToday || 0) + (modulePointsToday || 0);
+  const maxDailyTotal = MAX_POINTS_PER_DAY + MAX_MODULE_POINTS_PER_DAY;
 
   const handleConfirmClaim = () => {
     if (!selectedCard) return;
@@ -109,6 +144,14 @@ export default function Rewards() {
     navigator.clipboard?.writeText(code).catch(() => {});
     setCopiedClaimId(claimId);
     setTimeout(() => setCopiedClaimId(null), 2000);
+  };
+
+  const handleQuestAction = (quest) => {
+    if (typeof onNavigateModule === 'function') {
+      onNavigateModule(quest.id);
+    } else {
+      recordModuleVisit(quest.id);
+    }
   };
 
   return (
@@ -199,24 +242,42 @@ export default function Rewards() {
             </div>
           </div>
 
-          {/* KPI 2: Today's Search Points */}
+          {/* KPI 2: Today's Earned Points (Search + Module Visits) */}
           <div className="rounded-2xl bg-slate-50/70 dark:bg-zinc-950/60 border border-slate-200/80 dark:border-zinc-800 p-5 flex flex-col justify-between">
             <div className="flex items-center justify-between gap-2">
               <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                {t('todays_search_points', "Today's Search Points")}
+                {t('todays_earned_points', "Today's Earned Points")}
               </span>
-              <Search className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+              <span className="text-xs font-extrabold text-emerald-700 dark:text-emerald-400 tabular-nums">
+                {totalEarnedToday} / {maxDailyTotal} pts
+              </span>
             </div>
-            <div className="mt-2.5">
-              <div className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tabular-nums tracking-tight">
-                {pointsToday} <span className="text-base font-bold text-slate-400 dark:text-slate-500">/ {MAX_POINTS_PER_DAY} pts</span>
-              </div>
-              <div className="mt-3 pt-2.5 border-t border-slate-200/70 dark:border-zinc-800 flex items-center justify-between text-xs text-slate-600 dark:text-slate-400">
-                <span className="tabular-nums font-medium">
-                  {searchesToday} / {MAX_SEARCHES_PER_DAY} searches used today
+            <div className="mt-3 space-y-2 text-xs">
+              <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200/70 dark:border-zinc-800">
+                <div className="min-w-0">
+                  <p className="font-semibold text-slate-800 dark:text-slate-200 truncate">
+                    {t('search_points_label', 'Search points')}
+                  </p>
+                  <p className="text-[10px] text-slate-500 dark:text-slate-400 tabular-nums">
+                    3 pts × {MAX_SEARCHES_PER_DAY} searches ({searchesToday}/{MAX_SEARCHES_PER_DAY})
+                  </p>
+                </div>
+                <span className="font-bold text-slate-900 dark:text-white tabular-nums shrink-0">
+                  {searchPointsToday} / {MAX_POINTS_PER_DAY} pts
                 </span>
-                <span className="text-[11px] font-bold text-emerald-700 dark:text-emerald-400">
-                  +3 pts/search
+              </div>
+
+              <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200/70 dark:border-zinc-800">
+                <div className="min-w-0">
+                  <p className="font-semibold text-slate-800 dark:text-slate-200 truncate">
+                    {t('module_visit_points_label', 'Module Visit points')}
+                  </p>
+                  <p className="text-[10px] text-slate-500 dark:text-slate-400 tabular-nums">
+                    5 pts × {DAILY_MODULE_QUESTS.length} modules ({claimedModulesToday.length}/{DAILY_MODULE_QUESTS.length})
+                  </p>
+                </div>
+                <span className="font-bold text-emerald-700 dark:text-emerald-400 tabular-nums shrink-0">
+                  {modulePointsToday} / {MAX_MODULE_POINTS_PER_DAY} pts
                 </span>
               </div>
             </div>
@@ -250,7 +311,7 @@ export default function Rewards() {
                 <span className="text-slate-500 dark:text-slate-400">
                   {isUnlocked
                     ? 'Select any admin gift card below'
-                    : 'Keep searching daily to reach 7,000 pts'}
+                    : 'Keep searching & visiting modules daily'}
                 </span>
                 <span
                   className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
@@ -264,6 +325,104 @@ export default function Rewards() {
               </div>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* Daily Module Check-In Quests (+5 Points Each Per Session) - Vertical "Down by Down" Stack */}
+      <section className="bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 rounded-2xl p-6 shadow-sm">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-5 border-b border-slate-100 dark:border-zinc-800">
+          <div className="flex items-center gap-3">
+            <div className="p-2.5 rounded-xl bg-[#F2FBF7] dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/70 text-emerald-700 dark:text-emerald-400 shrink-0">
+              <Compass className="w-5 h-5" />
+            </div>
+            <div>
+              <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+                {t(
+                  'daily_module_quests_title',
+                  'Daily Module Check-In Quests (+5 Points Each Per Session)'
+                )}
+              </h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                {t(
+                  'daily_module_quests_subtitle',
+                  'Visit any of the 12 core modules once per session every day to earn +5 reward points'
+                )}
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 self-start sm:self-auto">
+            <span className="text-xs font-bold px-3 py-1.5 rounded-xl bg-[#F2FBF7] dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 tabular-nums">
+              {claimedModulesToday.length} / {DAILY_MODULE_QUESTS.length}{' '}
+              {t('modules_claimed_today', 'modules claimed today')}
+            </span>
+          </div>
+        </div>
+
+        {/* Vertical Down-by-Down List of All 12 Core Modules */}
+        <div className="flex flex-col space-y-2.5 pt-5">
+          {DAILY_MODULE_QUESTS.map((quest, index) => {
+            const IconComponent = MODULE_ICONS[quest.id] || Compass;
+            const isClaimed = claimedModulesToday.includes(quest.id);
+            const localizedName = t(quest.nameKey, quest.name);
+            const rowTitle = `${t('go_to_prefix', 'Go to')} ${localizedName}`;
+
+            return (
+              <div
+                key={quest.id}
+                className={`w-full rounded-xl border px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition ${
+                  isClaimed
+                    ? 'bg-[#F2FBF7]/60 dark:bg-emerald-950/20 border-emerald-200/70 dark:border-emerald-900/50'
+                    : 'bg-slate-50/70 dark:bg-zinc-950/60 border-slate-200/80 dark:border-zinc-800 hover:border-emerald-300 dark:hover:border-emerald-700/70'
+                }`}
+              >
+                <div className="flex items-center gap-3.5 min-w-0">
+                  <div
+                    className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 ${
+                      isClaimed
+                        ? 'bg-emerald-100 dark:bg-emerald-950/70 border-emerald-300 dark:border-emerald-700 text-emerald-700 dark:text-emerald-400'
+                        : 'bg-white dark:bg-zinc-900 border-slate-200 dark:border-zinc-800 text-emerald-700 dark:text-emerald-400'
+                    }`}
+                  >
+                    <IconComponent className="w-5 h-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-[11px] font-bold text-slate-400 dark:text-slate-500 tabular-nums">
+                        {String(index + 1).padStart(2, '0')}.
+                      </span>
+                      <h3 className="text-sm font-bold text-slate-900 dark:text-white truncate">
+                        {rowTitle}
+                      </h3>
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/70 tabular-nums">
+                        +5 pts
+                      </span>
+                    </div>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                      {t('earn_per_session_daily', 'Earn +5 points per session every day')}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-end shrink-0">
+                  {isClaimed ? (
+                    <span className="inline-flex items-center gap-1.5 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/70 text-xs font-semibold px-3.5 py-2 rounded-lg cursor-default select-none">
+                      {t('claimed_plus_5', '✓ Claimed (+5 pts)')}
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => handleQuestAction(quest)}
+                      className="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-2 rounded-lg shadow-xs transition cursor-pointer active:scale-[0.99]"
+                    >
+                      <span>
+                        {rowTitle} {t('earn_plus_5_suffix', '(Earn +5)')} →
+                      </span>
+                    </button>
+                  )}
+                </div>
+              </div>
+            );
+          })}
         </div>
       </section>
 
@@ -404,7 +563,7 @@ export default function Rewards() {
                 No gift card claims yet
               </p>
               <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-1">
-                Reach 7,000 points from daily searches to claim your first voucher.
+                Reach 7,000 points from daily searches & module check-ins to claim your first voucher.
               </p>
             </div>
           ) : (
