@@ -283,7 +283,8 @@ export default function SplitAndCollectPlaceholder() {
           const group = json.data;
           const enriched = {
             ...group,
-            participants: (group.participants || []).map((p) => ({
+            expenses: Array.isArray(group.expenses) ? group.expenses : [],
+            participants: (Array.isArray(group.participants) ? group.participants : []).map((p) => ({
               ...p,
               phone: p.phone || getMemberPhone(group.id, p) || '',
             })),
@@ -306,7 +307,8 @@ export default function SplitAndCollectPlaceholder() {
         if (json.success && Array.isArray(json.data)) {
           const enriched = json.data.map((t) => ({
             ...t,
-            participants: (t.participants || []).map((p) => ({
+            expenses: Array.isArray(t.expenses) ? t.expenses : [],
+            participants: (Array.isArray(t.participants) ? t.participants : []).map((p) => ({
               ...p,
               phone: p.phone || getMemberPhone(t.id, p) || '',
             })),
@@ -329,7 +331,11 @@ export default function SplitAndCollectPlaceholder() {
   }, [fetchTickets]);
 
   const handleOpenTicket = async (ticket) => {
-    setActiveTicket(ticket);
+    setActiveTicket({
+      ...ticket,
+      expenses: Array.isArray(ticket?.expenses) ? ticket.expenses : [],
+      participants: Array.isArray(ticket?.participants) ? ticket.participants : [],
+    });
     await fetchTicketDetails(ticket.id);
   };
 
@@ -935,15 +941,17 @@ export default function SplitAndCollectPlaceholder() {
         return;
       }
 
-      const created = json.data;
+      const created = {
+        ...json.data,
+        expenses: Array.isArray(json.data?.expenses) ? json.data.expenses : [],
+        participants: Array.isArray(json.data?.participants)
+          ? json.data.participants.map((p) => ({
+              ...p,
+              phone: getMemberPhone(json.data.id, p) || '',
+            }))
+          : [],
+      };
       saveTicketParticipantsPhones(created.id, participants);
-
-      if (created.participants && Array.isArray(created.participants)) {
-        created.participants = created.participants.map((p) => ({
-          ...p,
-          phone: getMemberPhone(created.id, p) || '',
-        }));
-      }
 
       setTicketsList((prev) => [created, ...prev]);
       setActiveTicket(created);
@@ -982,7 +990,7 @@ export default function SplitAndCollectPlaceholder() {
         title: expenseTitle.trim(),
         amount: amountNum,
         paid_by_name: expensePaidBy,
-        split_with: activeTicket.participants.map((p) => p.name),
+        split_with: (Array.isArray(activeTicket?.participants) ? activeTicket.participants : []).map((p) => p.name),
       };
 
       const res = await apiClient.post(`/api/splits/groups/${activeTicket.id}/expenses`, payload);
@@ -1135,18 +1143,20 @@ export default function SplitAndCollectPlaceholder() {
 
   // Compute simplified debt transactions minimizing payments
   const calculateSimplifiedDebts = (ticket) => {
-    if (!ticket || !ticket.participants || !ticket.expenses || ticket.expenses.length === 0) {
+    const ticketParticipants = Array.isArray(ticket?.participants) ? ticket.participants : [];
+    const ticketExpenses = Array.isArray(ticket?.expenses) ? ticket.expenses : [];
+    if (!ticket || ticketParticipants.length === 0 || ticketExpenses.length === 0) {
       return [];
     }
 
     const totalOutlay = calculateTotalOutlay(ticket);
-    const count = ticket.participants.length || 1;
+    const count = ticketParticipants.length || 1;
     const equalShare = totalOutlay / count;
 
-    const rawBalances = ticket.participants.map((p) => {
-      const totalPaid = (ticket.expenses || [])
+    const rawBalances = ticketParticipants.map((p) => {
+      const totalPaid = ticketExpenses
         .filter((exp) => exp.paidBy === p.name)
-        .reduce((sum, exp) => sum + exp.amount, 0);
+        .reduce((sum, exp) => sum + (Number(exp.amount) || 0), 0);
       const net = totalPaid - equalShare;
       return {
         name: p.name,
@@ -1202,17 +1212,19 @@ export default function SplitAndCollectPlaceholder() {
   };
 
   const computeParticipantBalances = (ticket, simplifiedDebts = []) => {
-    if (!ticket || !ticket.participants) return [];
+    const ticketParticipants = Array.isArray(ticket?.participants) ? ticket.participants : [];
+    const ticketExpenses = Array.isArray(ticket?.expenses) ? ticket.expenses : [];
+    if (!ticket || ticketParticipants.length === 0) return [];
     const totalOutlay = calculateTotalOutlay(ticket);
-    const count = ticket.participants.length || 1;
+    const count = ticketParticipants.length || 1;
     const equalShare = totalOutlay / count;
 
     const adjustments = {};
-    ticket.participants.forEach((p) => {
+    ticketParticipants.forEach((p) => {
       adjustments[p.name] = 0;
     });
 
-    simplifiedDebts.forEach((debt) => {
+    (Array.isArray(simplifiedDebts) ? simplifiedDebts : []).forEach((debt) => {
       if (debt.isSettled) {
         if (adjustments[debt.from] !== undefined) {
           adjustments[debt.from] += debt.amount;
@@ -1223,11 +1235,11 @@ export default function SplitAndCollectPlaceholder() {
       }
     });
 
-    return ticket.participants.map((participant) => {
+    return ticketParticipants.map((participant) => {
       const phone = participant.phone || getMemberPhone(ticket.id, participant) || '';
-      const totalPaidByPerson = (ticket.expenses || [])
+      const totalPaidByPerson = ticketExpenses
         .filter((exp) => exp.paidBy === participant.name)
-        .reduce((sum, exp) => sum + exp.amount, 0);
+        .reduce((sum, exp) => sum + (Number(exp.amount) || 0), 0);
 
       const rawBalance = totalPaidByPerson - equalShare;
       const netBalance = Math.round((rawBalance + (adjustments[participant.name] || 0)) * 100) / 100;
@@ -1241,15 +1253,18 @@ export default function SplitAndCollectPlaceholder() {
     });
   };
 
-  const filteredTickets = ticketsList.filter((ticket) =>
-    ticket.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    (ticket.location && ticket.location.toLowerCase().includes(searchQuery.toLowerCase())) ||
-    ticket.description.toLowerCase().includes(searchQuery.toLowerCase())
+  const filteredTickets = (Array.isArray(ticketsList) ? ticketsList : []).filter((ticket) =>
+    (ticket?.title || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+    (ticket?.location && ticket.location.toLowerCase().includes(searchQuery.toLowerCase())) ||
+    (ticket?.description || '').toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  const filteredExpenses = (activeTicket?.expenses || []).filter((exp) =>
-    exp.title.toLowerCase().includes(expenseSearchQuery.toLowerCase()) ||
-    exp.paidBy.toLowerCase().includes(expenseSearchQuery.toLowerCase())
+  const activeExpenses = Array.isArray(activeTicket?.expenses) ? activeTicket.expenses : [];
+  const activeParticipants = Array.isArray(activeTicket?.participants) ? activeTicket.participants : [];
+
+  const filteredExpenses = activeExpenses.filter((exp) =>
+    (exp?.title || '').toLowerCase().includes(expenseSearchQuery.toLowerCase()) ||
+    (exp?.paidBy || '').toLowerCase().includes(expenseSearchQuery.toLowerCase())
   );
 
   // =========================================================================
@@ -1331,8 +1346,8 @@ export default function SplitAndCollectPlaceholder() {
               {formatCurrency(totalOutlay, activeTicket.currency)}
             </p>
             <p className="text-[11px] text-slate-400 mt-1">
-              {activeTicket.participants.length} active participant
-              {activeTicket.participants.length > 1 ? 's' : ''}
+              {activeParticipants.length} active participant
+              {activeParticipants.length > 1 ? 's' : ''}
             </p>
           </div>
         </div>
@@ -1347,7 +1362,7 @@ export default function SplitAndCollectPlaceholder() {
                   LOGGED EXPENSES
                 </h3>
                 <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-                  {activeTicket.expenses.length} Sessions
+                  {activeExpenses.length} Sessions
                 </span>
               </div>
 
@@ -1425,7 +1440,7 @@ export default function SplitAndCollectPlaceholder() {
                         <p className="text-sm font-bold text-slate-900">{exp.title}</p>
                         <p className="text-[11px] text-slate-500">
                           Paid by <span className="font-semibold text-slate-700">{exp.paidBy}</span> •{' '}
-                          Split equally across {activeTicket.participants.length}
+                          Split equally across {activeParticipants.length}
                         </p>
                       </div>
                     </div>
@@ -1628,7 +1643,7 @@ export default function SplitAndCollectPlaceholder() {
                 <div className="p-3 rounded-xl bg-slate-900 border border-slate-800 text-[11px] text-slate-300 flex items-center space-x-2">
                   <Check className="w-3.5 h-3.5 text-emerald-400 flex-shrink-0" />
                   <span>
-                    {activeTicket.expenses.length === 0
+                    {activeExpenses.length === 0
                       ? 'No outstanding balances. All accounts are settled at ₹0.00.'
                       : 'All accounts are balanced.'}
                   </span>
@@ -1896,7 +1911,7 @@ export default function SplitAndCollectPlaceholder() {
                       onChange={(e) => setExpensePaidBy(e.target.value)}
                       className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0d5236]/40 focus:bg-white"
                     >
-                      {activeTicket.participants.map((p) => (
+                      {activeParticipants.map((p) => (
                         <option key={p.id} value={p.name}>
                           {p.name} {p.isSelf ? '(You)' : ''}
                         </option>
@@ -1908,7 +1923,7 @@ export default function SplitAndCollectPlaceholder() {
                 <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600">
                   <span className="font-bold text-slate-800">Split Method:</span> Split equally between all{' '}
                   <span className="font-semibold text-[#0d5236]">
-                    {activeTicket.participants.length} members
+                    {activeParticipants.length} members
                   </span>
                   .
                 </div>

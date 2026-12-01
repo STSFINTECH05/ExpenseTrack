@@ -102,10 +102,11 @@ export default function OrganisationMaintainer() {
 
   // Aggregate Metrics
   const metrics = useMemo(() => {
-    const totalHeadcount = members.length;
-    const totalBase = members.reduce((sum, m) => sum + m.baseSalary, 0);
-    const totalAdditional = members.reduce((sum, m) => sum + m.additionalSalary, 0);
-    const totalExpenses = members.reduce((sum, m) => sum + m.expenses, 0);
+    const safeMembers = Array.isArray(members) ? members : [];
+    const totalHeadcount = safeMembers.length;
+    const totalBase = safeMembers.reduce((sum, m) => sum + (Number(m?.baseSalary) || 0), 0);
+    const totalAdditional = safeMembers.reduce((sum, m) => sum + (Number(m?.additionalSalary) || 0), 0);
+    const totalExpenses = safeMembers.reduce((sum, m) => sum + (Number(m?.expenses) || 0), 0);
     const netPayout = totalBase + totalAdditional + totalExpenses;
 
     return { totalHeadcount, totalBase, totalAdditional, totalExpenses, netPayout };

@@ -41,6 +41,7 @@ import { useLanguage } from './context/LanguageContext';
 import OrganisationMaintainer from './components/OrganisationMaintainer';
 import RightUtilityDock from './components/RightUtilityDock';
 import SlideOverUtilityDrawer from './components/SlideOverUtilityDrawer';
+import ErrorBoundary from './components/ErrorBoundary';
 import apiClient, { API_BASE_URL } from './apiClient';
 
 // Currency Formatter for Indian Rupees (₹)
@@ -799,6 +800,7 @@ export default function App() {
             height: 'calc(100vh - 64px)',
           }}
         >
+          <ErrorBoundary resetKey={`${mainNavTab}-${activeTab}`}>
           {mainNavTab === 'Social' ? (
             <WealthAcademyView onReturnToExpense={() => setMainNavTab('Expense')} />
           ) : mainNavTab === 'Wallet' ? (
@@ -1068,6 +1070,7 @@ export default function App() {
               )}
             </>
           )}
+          </ErrorBoundary>
         </main>
 
         {/* Right-Edge Utility Dock (ONLY 3 Icons: Calendar, Calculator, Notes) */}
