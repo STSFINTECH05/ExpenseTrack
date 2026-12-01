@@ -39,6 +39,7 @@ import FinancialIntelligenceView from './components/FinancialIntelligenceView';
 import AIFinancialChatbot from './components/AIFinancialChatbot';
 import { useLanguage } from './context/LanguageContext';
 import OrganisationMaintainer from './components/OrganisationMaintainer';
+import Rewards from './components/Rewards';
 import RightUtilityDock from './components/RightUtilityDock';
 import SlideOverUtilityDrawer from './components/SlideOverUtilityDrawer';
 import ErrorBoundary from './components/ErrorBoundary';
@@ -107,7 +108,9 @@ const isTabAllowedForPlan = (tab, plan) => {
     t === 'settings' ||
     t === 'subscription' ||
     t === 'wallets' ||
-    t === 'payments'
+    t === 'payments' ||
+    t === 'reward' ||
+    t === 'rewards'
   ) {
     return true;
   }
@@ -155,7 +158,9 @@ export default function App() {
       path === '/financial_intelligence' ||
       path === '/ai-financial-assistant' ||
       path === '/ai_financial_assistant' ||
-      path === '/ai-chatbot'
+      path === '/ai-chatbot' ||
+      path === '/reward' ||
+      path === '/rewards'
     ) return 'dashboard';
     return 'landing';
   };
@@ -221,7 +226,7 @@ export default function App() {
       } else if (path === '/signup') {
         setCurrentRoute('auth');
         setAuthMode('signup');
-      } else if (path === '/dashboard' || path === '/settings' || path === '/income-streams' || path === '/live-worth' || path === '/organisation-maintainer' || path === '/organisation_maintainer' || path === '/financial-intelligence' || path === '/financial_intelligence') {
+      } else if (path === '/dashboard' || path === '/settings' || path === '/income-streams' || path === '/live-worth' || path === '/organisation-maintainer' || path === '/organisation_maintainer' || path === '/financial-intelligence' || path === '/financial_intelligence' || path === '/reward' || path === '/rewards') {
         setCurrentRoute('dashboard');
         const currentPlan = getNormalizedPlan(currentUser);
         if (path === '/settings') {
@@ -240,6 +245,9 @@ export default function App() {
           setMainNavTab('Expense');
         } else if (path === '/organisation-maintainer' || path === '/organisation_maintainer') {
           setActiveTab(isTabAllowedForPlan('organisation_maintainer', currentPlan) ? 'organisation_maintainer' : 'dashboard');
+          setMainNavTab('Expense');
+        } else if (path === '/reward' || path === '/rewards') {
+          setActiveTab('reward');
           setMainNavTab('Expense');
         }
       } else {
@@ -310,7 +318,9 @@ export default function App() {
           path === '/organisation-maintainer' ||
           path === '/organisation_maintainer' ||
           path === '/financial-intelligence' ||
-          path === '/financial_intelligence'
+          path === '/financial_intelligence' ||
+          path === '/reward' ||
+          path === '/rewards'
         ) {
           setCurrentRoute('auth');
           setAuthMode('signin');
@@ -419,6 +429,7 @@ export default function App() {
       else if (window.location.pathname === '/financial-intelligence' || window.location.pathname === '/financial_intelligence') initialTab = 'financial_intelligence';
       else if (window.location.pathname === '/ai-financial-assistant' || window.location.pathname === '/ai_financial_assistant' || window.location.pathname === '/ai-chatbot') initialTab = 'ai_financial_assistant';
       else if (window.location.pathname === '/organisation-maintainer' || window.location.pathname === '/organisation_maintainer') initialTab = 'organisation_maintainer';
+      else if (window.location.pathname === '/reward' || window.location.pathname === '/rewards') initialTab = 'reward';
     }
     const currentPlan = getNormalizedPlan();
     if (!isTabAllowedForPlan(initialTab, currentPlan)) {
@@ -852,6 +863,11 @@ export default function App() {
               {/* TAB: ORGANISATION MAINTAINER */}
               {(activeTab === 'organisation_maintainer' || activeTab === 'organisation-maintainer') && isTabAllowedForPlan('organisation_maintainer', getNormalizedPlan(currentUser)) && (
                 <OrganisationMaintainer currentUser={currentUser} />
+              )}
+
+              {/* TAB: REWARD */}
+              {(activeTab === 'reward' || activeTab === 'rewards') && (
+                <Rewards />
               )}
 
               {/* TAB 5: WALLETS */}

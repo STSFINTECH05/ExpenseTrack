@@ -31,6 +31,7 @@ import CalendarModal from './CalendarModal';
 import NotesModal from './NotesModal';
 import LanguageDropdown from './LanguageDropdown';
 import { useLanguage } from '../context/LanguageContext';
+import { useRewards } from '../context/RewardContext';
 
 export default function Header({
   isMobileMenuOpen,
@@ -74,6 +75,8 @@ export default function Header({
   const profileMenuRef = useRef(null);
   const searchContainerRef = useRef(null);
   const searchInputRef = useRef(null);
+  const searchDebounceRef = useRef(null);
+  const { recordSearch } = useRewards();
 
   // Auto-focus search input when expanded
   useEffect(() => {
@@ -244,6 +247,7 @@ export default function Header({
         { id: 'income-streams', label: 'Income Streams', keywords: ['income', 'streams', 'revenue', 'freelance', 'salary'] },
         { id: 'live_worth', label: 'Live Worth', keywords: ['live worth', 'net worth', 'assets', 'investments', 'stocks', 'gold'] },
         { id: 'organisation_maintainer', label: 'Organisation Maintainer', keywords: ['organisation', 'organization', 'staff', 'maintainer', 'payroll', 'employee'] },
+        { id: 'reward', label: t('reward', 'Reward'), keywords: ['reward', 'rewards', 'points', 'gift', 'gift card', 'voucher', 'redeem'] },
         { id: 'contact_us', label: 'Contact Us', keywords: ['contact', 'help', 'support', 'email', 'phone'] },
         { id: 'settings', label: 'Settings', keywords: ['settings', 'preferences', 'profile', 'security', 'account'] },
       ];
@@ -255,12 +259,12 @@ export default function Header({
           }
         }
         if (activePlan === 'silver') {
-          return ['dashboard', 'segregation', 'split_collect', 'goal_target', 'bills_reminders', 'contact_us', 'settings'].includes(m.id);
+          return ['dashboard', 'segregation', 'split_collect', 'goal_target', 'bills_reminders', 'reward', 'contact_us', 'settings'].includes(m.id);
         }
         return true;
       });
     },
-    [activePlan]
+    [activePlan, t]
   );
 
   // Filter matching navigation sections and transactions
@@ -370,7 +374,42 @@ export default function Header({
     };
   }, [searchQuery]);
 
+  // Debounced search-to-earn tracking for top header search input
+  useEffect(() => {
+    if (searchDebounceRef.current) {
+      clearTimeout(searchDebounceRef.current);
+      searchDebounceRef.current = null;
+    }
+
+    const trimmed = (searchQuery || '').trim();
+    if (!isSearchOpen || trimmed.length < 2) return;
+
+    searchDebounceRef.current = setTimeout(() => {
+      recordSearch(trimmed);
+      searchDebounceRef.current = null;
+    }, 900);
+
+    return () => {
+      if (searchDebounceRef.current) {
+        clearTimeout(searchDebounceRef.current);
+        searchDebounceRef.current = null;
+      }
+    };
+  }, [searchQuery, isSearchOpen, recordSearch]);
+
+  const flushSearchReward = () => {
+    if (searchDebounceRef.current) {
+      clearTimeout(searchDebounceRef.current);
+      searchDebounceRef.current = null;
+    }
+    const trimmed = (searchQuery || '').trim();
+    if (trimmed.length >= 2) {
+      recordSearch(trimmed);
+    }
+  };
+
   const handleNavigateToModule = (moduleId) => {
+    flushSearchReward();
     if (setActiveMainTab) setActiveMainTab('Expense');
     if (activePlan !== 'elite' && (moduleId === 'financial_intelligence' || moduleId === 'income-streams')) {
       if (setActiveTab) setActiveTab('subscription');
@@ -382,6 +421,7 @@ export default function Header({
   };
 
   const handleSelectTransaction = (item) => {
+    flushSearchReward();
     if (setActiveMainTab) setActiveMainTab('Expense');
     if (setActiveTab) setActiveTab(item.targetTab || 'segregation');
     setIsSearchOpen(false);
@@ -390,6 +430,7 @@ export default function Header({
 
   const handleSearchKeyDown = (e) => {
     if (e.key === 'Enter') {
+      flushSearchReward();
       if (searchResults.modules.length > 0) {
         handleNavigateToModule(searchResults.modules[0].id);
       } else if (searchResults.transactions.length > 0) {

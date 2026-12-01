@@ -147,6 +147,10 @@ export default function Sidebar({ activeTab, setActiveTab, backendHealth, curren
       id: 'organisation_maintainer',
       label: t('organisation_maintainer', 'Organisation Maintainer'),
     },
+    {
+      id: 'reward',
+      label: t('reward', 'Reward'),
+    },
   ];
 
   const visibleNavItems = primaryNavItems.filter((item) => {
@@ -164,6 +168,7 @@ export default function Sidebar({ activeTab, setActiveTab, backendHealth, curren
         'split_collect',
         'goal_target',
         'bills_reminders',
+        'reward',
       ].includes(item.id);
     }
     // Gold plan (and non-silver/non-elite)
@@ -191,7 +196,8 @@ export default function Sidebar({ activeTab, setActiveTab, backendHealth, curren
             (item.id === 'goal_target' && (activeTab === 'goal-target' || activeTab === 'goal_target')) ||
             (item.id === 'bills_reminders' && (activeTab === 'bill-reminder' || activeTab === 'bills-reminders')) ||
             (item.id === 'split_collect' && (activeTab === 'split-collect' || activeTab === 'split_collect')) ||
-            (item.id === 'organisation_maintainer' && (activeTab === 'organisation_maintainer' || activeTab === 'organisation-maintainer'));
+            (item.id === 'organisation_maintainer' && (activeTab === 'organisation_maintainer' || activeTab === 'organisation-maintainer')) ||
+            (item.id === 'reward' && (activeTab === 'reward' || activeTab === 'rewards'));
 
           return (
             <button

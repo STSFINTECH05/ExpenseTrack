@@ -1,0 +1,442 @@
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
+import { Sparkles, CheckCircle2, X } from 'lucide-react';
+
+export const REWARDS_STORAGE_KEY = 'sts_rewards_v1';
+export const ADMIN_GIFT_CARDS_STORAGE_KEY = 'sts_admin_gift_cards_v1';
+export const POINTS_PER_SEARCH = 3;
+export const MAX_SEARCHES_PER_DAY = 20;
+export const MAX_POINTS_PER_DAY = POINTS_PER_SEARCH * MAX_SEARCHES_PER_DAY; // 60
+export const CLAIM_THRESHOLD_POINTS = 7000;
+
+export const DEFAULT_ADMIN_GIFT_CARDS = [
+  {
+    id: 'gc-amazon-500',
+    name: 'Amazon Pay Gift Card',
+    brand: 'Amazon',
+    badgeText: 'AMZ',
+    category: 'Shopping & Pay',
+    valueLabel: '₹500 Voucher',
+    pointsRequired: 7000,
+    accentClass: 'bg-amber-100 text-amber-800 border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800/60',
+    description: 'Redeemable across Amazon.in purchases, utility bills, and Amazon Pay.',
+  },
+  {
+    id: 'gc-flipkart-500',
+    name: 'Flipkart Gift Card',
+    brand: 'Flipkart',
+    badgeText: 'FK',
+    category: 'E-Commerce',
+    valueLabel: '₹500 Voucher',
+    pointsRequired: 7000,
+    accentClass: 'bg-blue-100 text-blue-800 border-blue-200 dark:bg-blue-950/50 dark:text-blue-300 dark:border-blue-800/60',
+    description: 'Applicable on electronics, groceries, fashion, and lifestyle on Flipkart.',
+  },
+  {
+    id: 'gc-swiggy-500',
+    name: 'Swiggy Money Voucher',
+    brand: 'Swiggy',
+    badgeText: 'SWG',
+    category: 'Food & Dining',
+    valueLabel: '₹500 Voucher',
+    pointsRequired: 7000,
+    accentClass: 'bg-orange-100 text-orange-800 border-orange-200 dark:bg-orange-950/50 dark:text-orange-300 dark:border-orange-800/60',
+    description: 'Instant wallet credit for Swiggy food delivery and Instamart orders.',
+  },
+  {
+    id: 'gc-zomato-500',
+    name: 'Zomato Gift Voucher',
+    brand: 'Zomato',
+    badgeText: 'ZMT',
+    category: 'Food & Dining',
+    valueLabel: '₹500 Voucher',
+    pointsRequired: 7000,
+    accentClass: 'bg-rose-100 text-rose-800 border-rose-200 dark:bg-rose-950/50 dark:text-rose-300 dark:border-rose-800/60',
+    description: 'Valid for online ordering and dining out payments across Zomato.',
+  },
+  {
+    id: 'gc-bookmyshow-500',
+    name: 'BookMyShow Gift Card',
+    brand: 'BookMyShow',
+    badgeText: 'BMS',
+    category: 'Entertainment',
+    valueLabel: '₹500 Voucher',
+    pointsRequired: 7000,
+    accentClass: 'bg-purple-100 text-purple-800 border-purple-200 dark:bg-purple-950/50 dark:text-purple-300 dark:border-purple-800/60',
+    description: 'Book movie tickets, concerts, and live events nationwide.',
+  },
+  {
+    id: 'gc-myntra-500',
+    name: 'Myntra Fashion Voucher',
+    brand: 'Myntra',
+    badgeText: 'MYN',
+    category: 'Lifestyle',
+    valueLabel: '₹500 Voucher',
+    pointsRequired: 7000,
+    accentClass: 'bg-emerald-100 text-emerald-800 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800/60',
+    description: 'Shop apparel, footwear, and accessories with admin-issued voucher code.',
+  },
+];
+
+export function getTodayDateKey() {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+function createInitialRewardState(dateKey = getTodayDateKey()) {
+  return {
+    totalPoints: 0,
+    dateKey,
+    searchesToday: 0,
+    pointsToday: 0,
+    searchedQueriesToday: [],
+    recentSearchesToday: [],
+    claimHistory: [],
+  };
+}
+
+function normalizeRewardState(raw) {
+  const todayKey = getTodayDateKey();
+  if (!raw || typeof raw !== 'object') {
+    return createInitialRewardState(todayKey);
+  }
+
+  const totalPoints = Math.max(0, Number(raw.totalPoints) || 0);
+  const claimHistory = Array.isArray(raw.claimHistory) ? raw.claimHistory : [];
+
+  if (raw.dateKey !== todayKey) {
+    return {
+      totalPoints,
+      dateKey: todayKey,
+      searchesToday: 0,
+      pointsToday: 0,
+      searchedQueriesToday: [],
+      recentSearchesToday: [],
+      claimHistory,
+    };
+  }
+
+  const searchedQueriesToday = Array.isArray(raw.searchedQueriesToday)
+    ? raw.searchedQueriesToday
+    : [];
+  const recentSearchesToday = Array.isArray(raw.recentSearchesToday)
+    ? raw.recentSearchesToday
+    : [];
+  const searchesToday = Math.min(
+    MAX_SEARCHES_PER_DAY,
+    Math.max(0, Number(raw.searchesToday) || 0)
+  );
+  const pointsToday = Math.min(
+    MAX_POINTS_PER_DAY,
+    Math.max(0, Number(raw.pointsToday) || searchesToday * POINTS_PER_SEARCH)
+  );
+
+  return {
+    totalPoints,
+    dateKey: todayKey,
+    searchesToday,
+    pointsToday,
+    searchedQueriesToday,
+    recentSearchesToday,
+    claimHistory,
+  };
+}
+
+function loadRewardState() {
+  try {
+    const stored = localStorage.getItem(REWARDS_STORAGE_KEY);
+    if (stored) {
+      return normalizeRewardState(JSON.parse(stored));
+    }
+  } catch (err) {
+    console.warn('Unable to read sts_rewards_v1:', err);
+  }
+  return createInitialRewardState();
+}
+
+function loadAdminGiftCards() {
+  try {
+    const stored = localStorage.getItem(ADMIN_GIFT_CARDS_STORAGE_KEY);
+    if (stored) {
+      const parsed = JSON.parse(stored);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        return parsed.map((card, idx) => ({
+          ...card,
+          id: card.id || `gc-admin-${idx}`,
+          pointsRequired: Number(card.pointsRequired) || CLAIM_THRESHOLD_POINTS,
+        }));
+      }
+    } else {
+      localStorage.setItem(
+        ADMIN_GIFT_CARDS_STORAGE_KEY,
+        JSON.stringify(DEFAULT_ADMIN_GIFT_CARDS)
+      );
+    }
+  } catch (err) {
+    console.warn('Unable to read sts_admin_gift_cards_v1:', err);
+  }
+  return DEFAULT_ADMIN_GIFT_CARDS;
+}
+
+const RewardContext = createContext({
+  totalPoints: 0,
+  searchesToday: 0,
+  pointsToday: 0,
+  searchedQueriesToday: [],
+  recentSearchesToday: [],
+  claimHistory: [],
+  giftCards: DEFAULT_ADMIN_GIFT_CARDS,
+  recordSearch: () => ({ awarded: false }),
+  claimGiftCard: () => ({ success: false }),
+  refreshRewards: () => {},
+});
+
+export function RewardProvider({ children }) {
+  const [rewardState, setRewardState] = useState(loadRewardState);
+  const [giftCards, setGiftCards] = useState(loadAdminGiftCards);
+  const [toast, setToast] = useState(null);
+  const toastTimerRef = useRef(null);
+
+  const showToast = useCallback((message, type = 'points') => {
+    if (toastTimerRef.current) {
+      clearTimeout(toastTimerRef.current);
+    }
+    setToast({ id: Date.now(), message, type });
+    toastTimerRef.current = setTimeout(() => {
+      setToast(null);
+    }, 3200);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) {
+        clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
+
+  const persistState = useCallback((nextState) => {
+    try {
+      localStorage.setItem(REWARDS_STORAGE_KEY, JSON.stringify(nextState));
+      window.dispatchEvent(new Event('sts_rewards_updated'));
+    } catch (err) {
+      console.warn('Unable to save sts_rewards_v1:', err);
+    }
+  }, []);
+
+  const refreshRewards = useCallback(() => {
+    setRewardState(loadRewardState());
+    setGiftCards(loadAdminGiftCards());
+  }, []);
+
+  // Sync across tabs or external admin/storage updates
+  useEffect(() => {
+    const handleStorage = (e) => {
+      if (!e.key || e.key === REWARDS_STORAGE_KEY) {
+        setRewardState(loadRewardState());
+      }
+      if (!e.key || e.key === ADMIN_GIFT_CARDS_STORAGE_KEY) {
+        setGiftCards(loadAdminGiftCards());
+      }
+    };
+    const handleCustomSync = () => {
+      setRewardState(loadRewardState());
+      setGiftCards(loadAdminGiftCards());
+    };
+
+    window.addEventListener('storage', handleStorage);
+    window.addEventListener('sts_rewards_updated', handleCustomSync);
+    window.addEventListener('sts_admin_gift_cards_updated', handleCustomSync);
+    return () => {
+      window.removeEventListener('storage', handleStorage);
+      window.removeEventListener('sts_rewards_updated', handleCustomSync);
+      window.removeEventListener('sts_admin_gift_cards_updated', handleCustomSync);
+    };
+  }, []);
+
+  // Ensure daily rollover even if user keeps page open past midnight
+  useEffect(() => {
+    const interval = setInterval(() => {
+      const todayKey = getTodayDateKey();
+      setRewardState((prev) => {
+        if (prev.dateKey !== todayKey) {
+          const rolled = normalizeRewardState(prev);
+          persistState(rolled);
+          return rolled;
+        }
+        return prev;
+      });
+    }, 30000);
+    return () => clearInterval(interval);
+  }, [persistState]);
+
+  const recordSearch = useCallback(
+    (rawQuery) => {
+      const trimmed = typeof rawQuery === 'string' ? rawQuery.trim() : '';
+      if (trimmed.length < 2) {
+        return { awarded: false, reason: 'too_short' };
+      }
+
+      const normalizedQuery = trimmed.toLowerCase().replace(/\s+/g, ' ');
+      const current = loadRewardState();
+
+      if (current.searchesToday >= MAX_SEARCHES_PER_DAY) {
+        if (current.dateKey !== rewardState.dateKey) {
+          setRewardState(current);
+        }
+        return { awarded: false, reason: 'daily_cap' };
+      }
+
+      if (current.searchedQueriesToday.includes(normalizedQuery)) {
+        return { awarded: false, reason: 'duplicate' };
+      }
+
+      const nextSearchesToday = current.searchesToday + 1;
+      const nextPointsToday = current.pointsToday + POINTS_PER_SEARCH;
+      const nextTotalPoints = current.totalPoints + POINTS_PER_SEARCH;
+
+      const entry = {
+        id: `sr-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        query: trimmed,
+        points: POINTS_PER_SEARCH,
+        timestamp: new Date().toISOString(),
+      };
+
+      const nextState = {
+        ...current,
+        totalPoints: nextTotalPoints,
+        searchesToday: nextSearchesToday,
+        pointsToday: nextPointsToday,
+        searchedQueriesToday: [normalizedQuery, ...current.searchedQueriesToday],
+        recentSearchesToday: [entry, ...current.recentSearchesToday].slice(0, 30),
+      };
+
+      setRewardState(nextState);
+      persistState(nextState);
+      showToast(
+        `+${POINTS_PER_SEARCH} Reward Points! (${nextSearchesToday}/${MAX_SEARCHES_PER_DAY} searches today)`,
+        'points'
+      );
+
+      return {
+        awarded: true,
+        pointsAdded: POINTS_PER_SEARCH,
+        searchesToday: nextSearchesToday,
+        totalPoints: nextTotalPoints,
+      };
+    },
+    [persistState, rewardState.dateKey, showToast]
+  );
+
+  // Allow any search submission handler across the app to dispatch 'sts_search_submitted'
+  useEffect(() => {
+    const handleSearchEvent = (e) => {
+      const query = e?.detail?.query;
+      if (typeof query === 'string') {
+        recordSearch(query);
+      }
+    };
+    window.addEventListener('sts_search_submitted', handleSearchEvent);
+    return () => window.removeEventListener('sts_search_submitted', handleSearchEvent);
+  }, [recordSearch]);
+
+  const claimGiftCard = useCallback(
+    (card) => {
+      if (!card) return { success: false, message: 'Invalid gift card selected.' };
+      const requiredPoints = Number(card.pointsRequired) || CLAIM_THRESHOLD_POINTS;
+      const current = loadRewardState();
+
+      if (current.totalPoints < requiredPoints) {
+        return {
+          success: false,
+          message: `You need ${requiredPoints.toLocaleString()} points to claim this voucher.`,
+        };
+      }
+
+      const claimEntry = {
+        id: `claim-${Date.now()}`,
+        date: new Date().toISOString(),
+        cardId: card.id,
+        cardName: card.name,
+        brand: card.brand || card.name,
+        valueLabel: card.valueLabel || 'Gift Voucher',
+        pointsUsed: requiredPoints,
+        status: card.preIssuedCode ? 'Issued' : 'Pending Admin Approval',
+        voucherCode: card.preIssuedCode || null,
+      };
+
+      const nextState = {
+        ...current,
+        totalPoints: Math.max(0, current.totalPoints - requiredPoints),
+        claimHistory: [claimEntry, ...current.claimHistory],
+      };
+
+      setRewardState(nextState);
+      persistState(nextState);
+      showToast(
+        `Claim submitted for ${card.name} (${requiredPoints.toLocaleString()} pts deducted).`,
+        'claim'
+      );
+
+      return { success: true, claim: claimEntry };
+    },
+    [persistState, showToast]
+  );
+
+  return (
+    <RewardContext.Provider
+      value={{
+        totalPoints: rewardState.totalPoints,
+        searchesToday: rewardState.searchesToday,
+        pointsToday: rewardState.pointsToday,
+        searchedQueriesToday: rewardState.searchedQueriesToday,
+        recentSearchesToday: rewardState.recentSearchesToday,
+        claimHistory: rewardState.claimHistory,
+        giftCards,
+        recordSearch,
+        claimGiftCard,
+        refreshRewards,
+      }}
+    >
+      {children}
+
+      {/* Non-intrusive Reward Points Toast */}
+      {toast && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-5 right-5 z-[60] max-w-sm pointer-events-auto animate-fadeIn"
+        >
+          <div className="flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-white dark:bg-zinc-900 border border-emerald-300 dark:border-emerald-700/70 shadow-lg text-slate-900 dark:text-slate-100">
+            <div className="w-7 h-7 rounded-lg bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-400 flex items-center justify-center shrink-0">
+              {toast.type === 'claim' ? (
+                <CheckCircle2 className="w-4 h-4" />
+              ) : (
+                <Sparkles className="w-4 h-4" />
+              )}
+            </div>
+            <span className="text-xs font-semibold text-slate-800 dark:text-slate-100">
+              {toast.message}
+            </span>
+            <button
+              type="button"
+              onClick={() => setToast(null)}
+              className="ml-1 p-0.5 rounded-md text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition cursor-pointer"
+              aria-label="Dismiss notification"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+      )}
+    </RewardContext.Provider>
+  );
+}
+
+export function useRewards() {
+  return useContext(RewardContext);
+}
+
+export default RewardContext;
