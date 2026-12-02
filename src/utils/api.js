@@ -1,28 +1,22 @@
+import {
+  API_BASE_URL,
+  getAuthToken as getClientAuthToken,
+  apiFetch as clientApiFetch,
+} from '../apiClient';
+
 /**
  * Centralized API & Authentication Scoping Utility for STS FINTECH PRIVATE LIMITED
  * Ensures all API calls strictly inject the authenticated user's JWT token
  * in the 'Authorization: Bearer <token>' header along with user identification.
  */
 
-export const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+export { API_BASE_URL };
 
 /**
  * Retrieve the current authenticated user's JWT token from localStorage
  */
 export function getAuthToken() {
-  try {
-    const token = localStorage.getItem('sts_token');
-    if (token) return token;
-
-    const userStr = localStorage.getItem('sts_user');
-    if (userStr) {
-      const user = JSON.parse(userStr);
-      if (user?.token) return user.token;
-    }
-  } catch (e) {
-    console.warn('Error reading auth token:', e);
-  }
-  return null;
+  return getClientAuthToken();
 }
 
 /**
@@ -66,13 +60,8 @@ export function getAuthHeaders(extraHeaders = {}) {
  * Perform a fetch request pre-configured with user Authorization Bearer token headers
  */
 export async function apiFetch(endpoint, options = {}) {
-  const url = endpoint.startsWith('http')
-    ? endpoint
-    : `${API_BASE_URL}${endpoint.startsWith('/') ? '' : '/'}${endpoint}`;
-
   const headers = getAuthHeaders(options.headers || {});
-
-  return fetch(url, {
+  return clientApiFetch(endpoint, {
     ...options,
     headers,
   });

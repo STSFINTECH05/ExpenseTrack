@@ -1,10 +1,15 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { ArrowRight, Play, TrendingUp, ShieldCheck, PieChart, IndianRupee } from 'lucide-react';
 import stsLogo from '../assets/sts-fintech-logo.png';
 import LanguageDropdown from './LanguageDropdown';
+import apiClient from '../apiClient';
 
 export default function LandingPage({ onNavigateToAuth, onLaunchDashboard, onNavigateToAbout }) {
   const [isPlaying, setIsPlaying] = useState(false);
+
+  useEffect(() => {
+    apiClient.warmUpBackend();
+  }, []);
 
   // Curved Arch Calculations for "STS FINTECH" (10 letters)
   // Indices 0..2 ("STS"), Indices 3..9 ("FINTECH"), Midpoint = 4.5

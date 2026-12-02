@@ -10,6 +10,7 @@ import {
   CheckCircle2,
   Zap,
   AlertCircle,
+  Loader2,
 } from 'lucide-react';
 import stsLogo from '../assets/sts-fintech-logo.png';
 import apiClient from '../apiClient';
@@ -201,6 +202,7 @@ export default function Auth({ initialMode = 'signin', onAuthSuccess, onBackToLa
 
   // Status & Notifications
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isWakingServer, setIsWakingServer] = useState(false);
   const [errorMsg, setErrorMsg] = useState(null);
   const [successMsg, setSuccessMsg] = useState(null);
   const [showForgotModal, setShowForgotModal] = useState(false);
@@ -210,6 +212,24 @@ export default function Auth({ initialMode = 'signin', onAuthSuccess, onBackToLa
   // New User Welcome Splash Screen States (Apple-Style 10s Splash strictly on Sign-Up)
   const [showWelcomeSplash, setShowWelcomeSplash] = useState(false);
   const [signedUpUser, setSignedUpUser] = useState(null);
+  const [signedUpToken, setSignedUpToken] = useState(null);
+
+  // Silently wake up Render backend and Neon DB when visiting Auth screen
+  useEffect(() => {
+    apiClient.warmUpBackend();
+  }, []);
+
+  // Show cold-start wakeup indicator if auth takes more than 4 seconds
+  useEffect(() => {
+    if (!isSubmitting) {
+      setIsWakingServer(false);
+      return;
+    }
+    const timer = setTimeout(() => {
+      setIsWakingServer(true);
+    }, 4000);
+    return () => clearTimeout(timer);
+  }, [isSubmitting]);
 
   // Switch between tabs
   const handleTabChange = (newMode) => {
@@ -225,7 +245,7 @@ export default function Auth({ initialMode = 'signin', onAuthSuccess, onBackToLa
     setErrorMsg(null);
     setSuccessMsg(null);
 
-    const email = signInEmail.trim();
+    const email = signInEmail.trim().toLowerCase();
     if (!email) {
       setErrorMsg('Please enter your email address.');
       return;
@@ -239,10 +259,14 @@ export default function Auth({ initialMode = 'signin', onAuthSuccess, onBackToLa
     setSuccessMsg('Signing in to STS FINTECH Ledger...');
 
     try {
-      const res = await apiClient.post('/api/auth/login', {
-        email,
-        password: signInPassword,
-      });
+      const res = await apiClient.post(
+        '/api/auth/login',
+        {
+          email,
+          password: signInPassword,
+        },
+        { timeout: 120000 }
+      );
 
       const data = await res.json();
       if (!res.ok || !data.success) {
@@ -251,11 +275,14 @@ export default function Auth({ initialMode = 'signin', onAuthSuccess, onBackToLa
         return;
       }
 
+      if (data.token) {
+        apiClient.setAuthToken(data.token);
+      }
       if (data.csrfToken) {
         apiClient.setCsrfToken(data.csrfToken);
       }
 
-      onAuthSuccess(data.user);
+      onAuthSuccess(data.user, data.token);
     } catch (err) {
       setSuccessMsg(null);
       setErrorMsg(err.message || 'Unable to connect to authentication server.');
@@ -272,7 +299,7 @@ export default function Auth({ initialMode = 'signin', onAuthSuccess, onBackToLa
     setSuccessMsg(null);
 
     const name = signUpName.trim();
-    const email = signUpEmail.trim();
+    const email = signUpEmail.trim().toLowerCase();
 
     if (!name) {
       setErrorMsg('Please provide your full name.');
@@ -296,14 +323,18 @@ export default function Auth({ initialMode = 'signin', onAuthSuccess, onBackToLa
     }
 
     setIsSubmitting(true);
-    setSuccessMsg('Account created successfully! Launching your ledger...');
+    setSuccessMsg('Creating your secure STS FINTECH account...');
 
     try {
-      const res = await apiClient.post('/api/auth/register', {
-        name,
-        email,
-        password: signUpPassword,
-      });
+      const res = await apiClient.post(
+        '/api/auth/register',
+        {
+          name,
+          email,
+          password: signUpPassword,
+        },
+        { timeout: 120000 }
+      );
 
       const data = await res.json();
       if (!res.ok || !data.success) {
@@ -313,11 +344,15 @@ export default function Auth({ initialMode = 'signin', onAuthSuccess, onBackToLa
         return;
       }
 
+      if (data.token) {
+        apiClient.setAuthToken(data.token);
+      }
       if (data.csrfToken) {
         apiClient.setCsrfToken(data.csrfToken);
       }
 
       // Display 10-second Apple-style multilingual welcome screen strictly on new user sign-up
+      setSignedUpToken(data.token || null);
       setSignedUpUser(data.user);
       setShowWelcomeSplash(true);
     } catch (err) {
@@ -336,10 +371,14 @@ export default function Auth({ initialMode = 'signin', onAuthSuccess, onBackToLa
     setIsSubmitting(true);
 
     try {
-      const res = await apiClient.post('/api/auth/login', {
-        email: 'demo@stsfintech.com',
-        password: 'demo-password',
-      });
+      const res = await apiClient.post(
+        '/api/auth/login',
+        {
+          email: 'demo@stsfintech.com',
+          password: 'demo-password',
+        },
+        { timeout: 120000 }
+      );
 
       const data = await res.json();
       if (!res.ok || !data.success) {
@@ -348,11 +387,14 @@ export default function Auth({ initialMode = 'signin', onAuthSuccess, onBackToLa
         return;
       }
 
+      if (data.token) {
+        apiClient.setAuthToken(data.token);
+      }
       if (data.csrfToken) {
         apiClient.setCsrfToken(data.csrfToken);
       }
 
-      onAuthSuccess(data.user);
+      onAuthSuccess(data.user, data.token);
     } catch (err) {
       setSuccessMsg(null);
       setErrorMsg(err.message || 'Failed to connect to authentication server.');
@@ -369,7 +411,7 @@ export default function Auth({ initialMode = 'signin', onAuthSuccess, onBackToLa
           user={signedUpUser}
           fallbackName={signUpName}
           onComplete={() => {
-            onAuthSuccess(signedUpUser);
+            onAuthSuccess(signedUpUser, signedUpToken);
           }}
         />
       )}
@@ -402,7 +444,8 @@ export default function Auth({ initialMode = 'signin', onAuthSuccess, onBackToLa
 
         <button
           onClick={handleQuickDemo}
-          className="text-xs font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 px-3 py-1.5 rounded-lg transition flex items-center space-x-1 cursor-pointer shadow-xs"
+          disabled={isSubmitting}
+          className="text-xs font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 px-3 py-1.5 rounded-lg transition flex items-center space-x-1 cursor-pointer shadow-xs disabled:opacity-60 disabled:cursor-not-allowed"
         >
           <Zap className="w-3.5 h-3.5 text-emerald-600" />
           <span>Quick Demo</span>
@@ -544,11 +587,25 @@ export default function Auth({ initialMode = 'signin', onAuthSuccess, onBackToLa
                   {/* Submit Button: "Sign In to Ledger" (Dark Emerald Green Fill #0d5236) */}
                   <button
                     type="submit"
+                    disabled={isSubmitting}
                     style={{ backgroundColor: '#0d5236' }}
-                    className="w-full py-3 px-4 rounded-xl text-white font-bold text-xs sm:text-sm hover:brightness-110 shadow-md shadow-emerald-950/20 transition-all flex items-center justify-center space-x-2 mt-2 cursor-pointer"
+                    className="w-full py-3 px-4 rounded-xl text-white font-bold text-xs sm:text-sm hover:brightness-110 shadow-md shadow-emerald-950/20 transition-all flex items-center justify-center space-x-2 mt-2 cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed"
                   >
-                    <span>Sign In to Ledger</span>
-                    <ArrowRight className="w-4 h-4" />
+                    {isSubmitting ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <span>
+                          {isWakingServer
+                            ? 'Waking up secure server, please wait...'
+                            : 'Signing In...'}
+                        </span>
+                      </>
+                    ) : (
+                      <>
+                        <span>Sign In to Ledger</span>
+                        <ArrowRight className="w-4 h-4" />
+                      </>
+                    )}
                   </button>
 
                   {/* Quick Demo Access Button */}
@@ -556,7 +613,8 @@ export default function Auth({ initialMode = 'signin', onAuthSuccess, onBackToLa
                     <button
                       type="button"
                       onClick={handleQuickDemo}
-                      className="w-full py-2.5 px-4 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-300 text-emerald-800 font-bold text-xs transition flex items-center justify-center space-x-2 cursor-pointer shadow-xs"
+                      disabled={isSubmitting}
+                      className="w-full py-2.5 px-4 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-300 text-emerald-800 font-bold text-xs transition flex items-center justify-center space-x-2 cursor-pointer shadow-xs disabled:opacity-60 disabled:cursor-not-allowed"
                     >
                       <Zap className="w-3.5 h-3.5 text-emerald-600" />
                       <span>Quick Demo Access (Instant Preview)</span>
@@ -672,10 +730,24 @@ export default function Auth({ initialMode = 'signin', onAuthSuccess, onBackToLa
                   {/* Submit Button: "Create Free Account" (Dark Emerald Green Fill / Gradient) */}
                   <button
                     type="submit"
-                    className="w-full py-3 px-4 rounded-xl text-white font-bold text-xs sm:text-sm bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-500 hover:to-emerald-600 shadow-md shadow-emerald-600/20 transition-all flex items-center justify-center space-x-2 mt-2 cursor-pointer"
+                    disabled={isSubmitting}
+                    className="w-full py-3 px-4 rounded-xl text-white font-bold text-xs sm:text-sm bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-500 hover:to-emerald-600 shadow-md shadow-emerald-600/20 transition-all flex items-center justify-center space-x-2 mt-2 cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed"
                   >
-                    <span>Create Free Account</span>
-                    <ArrowRight className="w-4 h-4" />
+                    {isSubmitting ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <span>
+                          {isWakingServer
+                            ? 'Waking up secure server, please wait...'
+                            : 'Creating Account...'}
+                        </span>
+                      </>
+                    ) : (
+                      <>
+                        <span>Create Free Account</span>
+                        <ArrowRight className="w-4 h-4" />
+                      </>
+                    )}
                   </button>
 
                   {/* Quick Demo Access Button */}
@@ -683,7 +755,8 @@ export default function Auth({ initialMode = 'signin', onAuthSuccess, onBackToLa
                     <button
                       type="button"
                       onClick={handleQuickDemo}
-                      className="w-full py-2 px-4 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-300 text-emerald-800 font-bold text-xs transition flex items-center justify-center space-x-2 cursor-pointer shadow-xs"
+                      disabled={isSubmitting}
+                      className="w-full py-2 px-4 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-300 text-emerald-800 font-bold text-xs transition flex items-center justify-center space-x-2 cursor-pointer shadow-xs disabled:opacity-60 disabled:cursor-not-allowed"
                     >
                       <Zap className="w-3.5 h-3.5 text-emerald-600" />
                       <span>Quick Demo Access (Skip Registration)</span>

@@ -263,6 +263,7 @@ export default function App() {
 
   const clearUserStorage = () => {
     try {
+      apiClient.clearAuthToken();
       localStorage.removeItem('sts_user');
       localStorage.removeItem('sts_user_avatar');
       localStorage.removeItem('sts_bills');
@@ -283,10 +284,11 @@ export default function App() {
   // Verify backend session on startup
   useEffect(() => {
     let isMounted = true;
+    apiClient.warmUpBackend();
 
     const verifySession = async () => {
       try {
-        const res = await apiClient.get('/api/auth/me');
+        const res = await apiClient.get('/api/auth/me', { timeout: 120000 });
         if (res.ok) {
           const data = await res.json();
           if (data?.success && data?.user) {
@@ -352,8 +354,12 @@ export default function App() {
     };
   }, []);
 
-  const handleAuthSuccess = (userData) => {
+  const handleAuthSuccess = (userData, token = null) => {
     clearUserStorage();
+    const authToken = token || userData?.token || null;
+    if (authToken) {
+      apiClient.setAuthToken(authToken);
+    }
     setCurrentUser(userData);
     try {
       localStorage.setItem('sts_user', JSON.stringify(userData));
