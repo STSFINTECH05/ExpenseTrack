@@ -102,44 +102,616 @@ const saveTicketParticipantsPhones = (ticketId, participantsList) => {
   });
 };
 
-// Curated database of famous places for popular cities
+// Verified high-resolution destination & culinary photography URLs
+const PLACE_PHOTOS = {
+  goaBeach: 'https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?auto=format&fit=crop&w=800&q=80',
+  sunsetBeach: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80',
+  goodBeach: 'https://images.unsplash.com/photo-1519046904884-53103b34b206?auto=format&fit=crop&w=800&q=80',
+  palmBeach: 'https://images.unsplash.com/photo-1473116763249-2faaef81ccda?auto=format&fit=crop&w=800&q=80',
+  vegFood: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80',
+  southIndianFood: 'https://images.unsplash.com/photo-1630383249896-424e482df921?auto=format&fit=crop&w=800&q=80',
+  nonVegFood: 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=800&q=80',
+  biryaniFood: 'https://images.unsplash.com/photo-1589302168068-964664d93dc0?auto=format&fit=crop&w=800&q=80',
+  fineDining: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=800&q=80',
+  cafeDining: 'https://images.unsplash.com/photo-1552566626-52f8b828add9?auto=format&fit=crop&w=800&q=80',
+  nightShack: 'https://images.unsplash.com/photo-1559339352-11d035aa65de?auto=format&fit=crop&w=800&q=80',
+  coffeeSnacks: 'https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=800&q=80',
+  indianSnacks: 'https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=800&q=80',
+  bakerySnacks: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=800&q=80',
+  chennaiHeritage: 'https://images.unsplash.com/photo-1582510003544-4d00b7f74220?auto=format&fit=crop&w=800&q=80',
+  bengaluruHeritage: 'https://images.unsplash.com/photo-1596176530529-78163a4f7af2?auto=format&fit=crop&w=800&q=80',
+  mumbaiHeritage: 'https://images.unsplash.com/photo-1567157577867-05ccb1388e66?auto=format&fit=crop&w=800&q=80',
+  delhiHeritage: 'https://images.unsplash.com/photo-1587474260584-136574528ed5?auto=format&fit=crop&w=800&q=80',
+  keralaBackwaters: 'https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?auto=format&fit=crop&w=800&q=80',
+  hillsLandscape: 'https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=800&q=80',
+  valleyView: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=800&q=80',
+  teaHills: 'https://images.unsplash.com/photo-1593693397690-362cb9666fc2?auto=format&fit=crop&w=800&q=80',
+  resortBeach: 'https://images.unsplash.com/photo-1590523741831-ab7e8b8f9c7f?auto=format&fit=crop&w=800&q=80',
+};
+
+const buildPlaceFallbackImage = (placeName = 'Destination', city = '', category = 'Sightseeing') => {
+  const safeName = String(placeName).replace(/[<>&"']/g, '');
+  const safeCity = String(city).replace(/[<>&"']/g, '');
+  const safeCategory = String(category).replace(/[<>&"']/g, '').toUpperCase();
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 320" width="800" height="320">
+    <defs>
+      <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#064e3b"/>
+        <stop offset="55%" stop-color="#0d5236"/>
+        <stop offset="100%" stop-color="#0f172a"/>
+      </linearGradient>
+    </defs>
+    <rect width="800" height="320" fill="url(#g)"/>
+    <circle cx="700" cy="60" r="110" fill="#10b981" fill-opacity="0.14"/>
+    <circle cx="110" cy="280" r="95" fill="#34d399" fill-opacity="0.1"/>
+    <text x="40" y="110" fill="#6ee7b7" font-family="Inter, sans-serif" font-size="18" font-weight="700" letter-spacing="2">${safeCategory}</text>
+    <text x="40" y="165" fill="#ffffff" font-family="Inter, sans-serif" font-size="34" font-weight="800">${safeName.slice(0, 34)}</text>
+    <text x="40" y="210" fill="#cbd5e1" font-family="Inter, sans-serif" font-size="20" font-weight="500">${safeCity}</text>
+  </svg>`;
+  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+};
+
+const DESTINATION_CATEGORIES = [
+  { id: 'All', label: 'All', emoji: '' },
+  { id: 'Food', label: 'Food', emoji: '🍽️' },
+  { id: 'Beach', label: 'Beach', emoji: '🏖️' },
+  { id: 'Snacks', label: 'Snacks', emoji: '🥨' },
+  { id: 'Sightseeing', label: 'Sightseeing', emoji: '🏛️' },
+];
+
+const DESTINATION_SUBTAGS = {
+  Food: [
+    'All Food',
+    'Veg Good Hotel',
+    'Non-Veg Good Hotel',
+    'Morning',
+    'Afternoon',
+    'Evening',
+    '12 Hours',
+    '24 Hours',
+  ],
+  Beach: ['All Beaches', 'Good Beach', 'Sunset Beach'],
+  Snacks: [
+    'All Snacks',
+    'Morning',
+    'Afternoon',
+    'Evening',
+    '12 Hours',
+    '24 Hours',
+  ],
+};
+
+// Curated database of famous places for popular destinations with category & timing tags
 const FAMOUS_DESTINATIONS = {
   goa: [
-    { name: 'Baga Beach', type: 'Beach & Watersports', desc: 'Vibrant nightlife, shacks, and watersport excursions.' },
-    { name: 'Basilica of Bom Jesus', type: 'UNESCO Heritage', desc: 'Historic 16th-century baroque architecture in Old Goa.' },
-    { name: 'Dudhsagar Falls', type: 'Nature & Trek', desc: 'Four-tiered scenic waterfall in the Western Ghats.' },
-    { name: 'Aguada Fort', type: 'Historic Lighthouse', desc: '17th-century Portuguese fort overlooking Sinquerim Beach.' },
-  ],
-  chennai: [
-    { name: 'Marina Beach', type: 'Coastal Promenade', desc: 'One of the longest natural urban beaches in the world.' },
-    { name: 'Kapaleeshwarar Temple', type: 'Dravidian Architecture', desc: 'Historic 7th-century temple in Mylapore.' },
-    { name: 'San Thome Basilica', type: 'Historic Cathedral', desc: 'Neo-Gothic cathedral built over the tomb of St. Thomas.' },
-    { name: 'Fort St. George', type: 'Colonial Heritage', desc: 'First English fortress in India, built in 1644.' },
-  ],
-  bengaluru: [
-    { name: 'Cubbon Park', type: 'Botanical Garden', desc: '300-acre lush green corridor in the heart of the city.' },
-    { name: 'Bangalore Palace', type: 'Heritage Palace', desc: 'Tudor-style royal estate inspired by Windsor Castle.' },
-    { name: 'Bannerghatta National Park', type: 'Wildlife Safari', desc: 'Biological reserve featuring a zoo and safari excursions.' },
-    { name: 'Nandi Hills', type: 'Scenic Sunrise Trek', desc: 'Historic hill fortress offering panoramic valley views.' },
-  ],
-  mumbai: [
-    { name: 'Gateway of India', type: 'Historic Arch', desc: 'Iconic 20th-century monument overlooking the Arabian Sea.' },
-    { name: 'Marine Drive', type: 'Queens Necklace', desc: '3.6 km arc-shaped coastal boulevard.' },
-    { name: 'Elephanta Caves', type: 'UNESCO Heritage', desc: 'Rock-cut cave temples dedicated to Lord Shiva on Elephanta Island.' },
-    { name: 'Chhatrapati Shivaji Terminus', type: 'Victorian Gothic', desc: 'Historic rail terminal and UNESCO world heritage site.' },
+    {
+      name: 'Baga Beach',
+      categories: ['Beach'],
+      subTags: ['Good Beach', 'Sunset Beach'],
+      badge: 'GOOD BEACH • SUNSET BEACH',
+      desc: 'Lively North Goa coastline known for watersports, golden sunsets, and beach shacks.',
+      image: PLACE_PHOTOS.goaBeach,
+    },
+    {
+      name: 'Anjuna Beach',
+      categories: ['Beach'],
+      subTags: ['Sunset Beach'],
+      badge: 'SUNSET BEACH',
+      desc: 'Scenic rocky shoreline famous for dramatic Arabian Sea sunsets and cliffside views.',
+      image: PLACE_PHOTOS.sunsetBeach,
+    },
+    {
+      name: 'Navtara Veg Restaurant',
+      categories: ['Food'],
+      subTags: ['Veg Good Hotel', 'Morning', 'Afternoon', 'Evening', '12 Hours'],
+      badge: 'VEG GOOD HOTEL • MORNING / AFTERNOON • 12 HOURS',
+      desc: 'Trusted pure-veg family kitchen serving South & North Indian thalis, dosas, and breakfast.',
+      image: PLACE_PHOTOS.vegFood,
+    },
+    {
+      name: 'Ritz Classic',
+      categories: ['Food'],
+      subTags: ['Non-Veg Good Hotel', 'Afternoon', 'Evening', '12 Hours'],
+      badge: 'NON-VEG GOOD HOTEL • AFTERNOON / EVENING • 12 HOURS',
+      desc: 'Iconic Panjim seafood dining spot famed for Goan fish thali and coastal curries.',
+      image: PLACE_PHOTOS.nonVegFood,
+    },
+    {
+      name: 'Infantaria Cafe & Bakery',
+      categories: ['Snacks', 'Food'],
+      subTags: ['Veg Good Hotel', 'Non-Veg Good Hotel', 'Morning', 'Evening', '12 Hours'],
+      badge: 'SNACKS • MORNING / EVENING • 12 HOURS',
+      desc: 'Classic Calangute bakery and cafe serving bebinca, patties, coffee, and all-day bites.',
+      image: PLACE_PHOTOS.bakerySnacks,
+    },
+    {
+      name: '24x7 Midnight Shack / Cafe',
+      categories: ['Food', 'Snacks'],
+      subTags: ['Non-Veg Good Hotel', 'Veg Good Hotel', 'Evening', '24 Hours'],
+      badge: 'FOOD & SNACKS • EVENING • 24 HOURS',
+      desc: 'Round-the-clock coastal cafe offering late-night grills, rolls, chai, and quick snacks.',
+      image: PLACE_PHOTOS.nightShack,
+    },
+    {
+      name: 'Basilica of Bom Jesus',
+      categories: ['Sightseeing'],
+      subTags: [],
+      badge: 'UNESCO HERITAGE • SIGHTSEEING',
+      desc: 'Historic 16th-century baroque church architecture in Old Goa.',
+      image: PLACE_PHOTOS.resortBeach,
+    },
+    {
+      name: 'Aguada Fort',
+      categories: ['Sightseeing'],
+      subTags: [],
+      badge: 'HISTORIC LIGHTHOUSE • SIGHTSEEING',
+      desc: '17th-century Portuguese sea fort and lighthouse overlooking Sinquerim Beach.',
+      image: PLACE_PHOTOS.goodBeach,
+    },
   ],
   puducherry: [
-    { name: 'White Town / French Quarter', type: 'Heritage Streets', desc: 'Pastel colonial villas, boutique cafes, and bougainvillea streets.' },
-    { name: 'Promenade Beach', type: 'Scenic Boardwalk', desc: 'Peaceful traffic-free seafront promenade along Goubert Avenue.' },
-    { name: 'Sri Aurobindo Ashram', type: 'Spiritual Center', desc: 'Serene community center founded by Sri Aurobindo and The Mother.' },
-    { name: 'Chunnambar Boat House & Paradise Beach', type: 'Ferry Excursion', desc: 'Scenic backwater boat cruise leading to secluded white sands.' },
+    {
+      name: 'Promenade Beach',
+      categories: ['Beach'],
+      subTags: ['Good Beach', 'Sunset Beach'],
+      badge: 'GOOD BEACH • SUNSET BEACH',
+      desc: 'Peaceful traffic-free seafront boardwalk along Goubert Avenue ideal for evening walks.',
+      image: PLACE_PHOTOS.palmBeach,
+    },
+    {
+      name: 'Paradise Beach',
+      categories: ['Beach'],
+      subTags: ['Good Beach'],
+      badge: 'GOOD BEACH',
+      desc: 'Clean golden-sand island shoreline accessible via scenic Chunnambar backwater ferry.',
+      image: PLACE_PHOTOS.goodBeach,
+    },
+    {
+      name: 'Serenity Beach',
+      categories: ['Beach'],
+      subTags: ['Sunset Beach', 'Good Beach'],
+      badge: 'SUNSET BEACH • GOOD BEACH',
+      desc: 'Quiet surf-friendly cove framed by palms and rocky piers for twilight views.',
+      image: PLACE_PHOTOS.sunsetBeach,
+    },
+    {
+      name: 'Surguru Veg Restaurant',
+      categories: ['Food'],
+      subTags: ['Veg Good Hotel', 'Morning', 'Afternoon', 'Evening', '12 Hours'],
+      badge: 'VEG GOOD HOTEL • MORNING / AFTERNOON • 12 HOURS',
+      desc: 'Popular Heritage Town vegetarian restaurant famous for tiffin, filter coffee, and meals.',
+      image: PLACE_PHOTOS.southIndianFood,
+    },
+    {
+      name: 'Villa Shanti',
+      categories: ['Food'],
+      subTags: ['Non-Veg Good Hotel', 'Afternoon', 'Evening', '12 Hours'],
+      badge: 'NON-VEG GOOD HOTEL • AFTERNOON / EVENING • 12 HOURS',
+      desc: 'Acclaimed White Town courtyard restaurant blending Franco-Tamil seafood and grills.',
+      image: PLACE_PHOTOS.fineDining,
+    },
+    {
+      name: 'Baker Street French Bakery',
+      categories: ['Snacks', 'Food'],
+      subTags: ['Veg Good Hotel', 'Morning', 'Afternoon', 'Evening', '12 Hours'],
+      badge: 'SNACKS • MORNING / EVENING • 12 HOURS',
+      desc: 'Artisanal French boulangerie serving fresh croissants, quiches, tarts, and espresso.',
+      image: PLACE_PHOTOS.coffeeSnacks,
+    },
+    {
+      name: 'Le Cafe (Seafront 24x7)',
+      categories: ['Food', 'Snacks'],
+      subTags: ['Veg Good Hotel', 'Non-Veg Good Hotel', 'Morning', 'Evening', '24 Hours'],
+      badge: 'FOOD & SNACKS • 24 HOURS',
+      desc: '24-hour sea-facing cafe right on Promenade Beach for coffee, sandwiches, and midnight snacks.',
+      image: PLACE_PHOTOS.nightShack,
+    },
+    {
+      name: 'White Town / French Quarter',
+      categories: ['Sightseeing'],
+      subTags: [],
+      badge: 'HERITAGE STREETS • SIGHTSEEING',
+      desc: 'Pastel colonial villas, boutique galleries, and bougainvillea-lined avenues.',
+      image: PLACE_PHOTOS.keralaBackwaters,
+    },
+  ],
+  chennai: [
+    {
+      name: 'Marina Beach',
+      categories: ['Beach'],
+      subTags: ['Good Beach', 'Sunset Beach'],
+      badge: 'GOOD BEACH • SUNSET BEACH',
+      desc: 'Iconic expansive urban coastline with lighthouse views and breezy evening promenade.',
+      image: PLACE_PHOTOS.goodBeach,
+    },
+    {
+      name: "Elliot's Beach (Besant Nagar)",
+      categories: ['Beach'],
+      subTags: ['Sunset Beach', 'Good Beach'],
+      badge: 'SUNSET BEACH • GOOD BEACH',
+      desc: 'Relaxed South Chennai beach dotted with seafront cafes and Karl Schmidt Memorial.',
+      image: PLACE_PHOTOS.sunsetBeach,
+    },
+    {
+      name: 'Sangeetha Veg Restaurant',
+      categories: ['Food'],
+      subTags: ['Veg Good Hotel', 'Morning', 'Afternoon', 'Evening', '12 Hours'],
+      badge: 'VEG GOOD HOTEL • MORNING / AFTERNOON • 12 HOURS',
+      desc: 'Renowned pure-veg dining chain known for ghee roast dosa, mini tiffin, and South Indian meals.',
+      image: PLACE_PHOTOS.southIndianFood,
+    },
+    {
+      name: 'Buhari Hotel (Mount Road)',
+      categories: ['Food'],
+      subTags: ['Non-Veg Good Hotel', 'Afternoon', 'Evening', '24 Hours'],
+      badge: 'NON-VEG GOOD HOTEL • EVENING • 24 HOURS',
+      desc: 'Legendary Chennai culinary landmark famous for Chicken 65, biryani, and late-night dining.',
+      image: PLACE_PHOTOS.biryaniFood,
+    },
+    {
+      name: 'Murugan Idli Shop',
+      categories: ['Snacks', 'Food'],
+      subTags: ['Veg Good Hotel', 'Morning', 'Afternoon', 'Evening', '12 Hours'],
+      badge: 'SNACKS • MORNING / EVENING • 12 HOURS',
+      desc: 'Beloved tiffin & snack spot celebrated for fluffy idlis, jigarthanda, and four signature chutneys.',
+      image: PLACE_PHOTOS.indianSnacks,
+    },
+    {
+      name: 'Besant Nagar Beach Sundal & Bajji Hub',
+      categories: ['Snacks'],
+      subTags: ['Afternoon', 'Evening', '12 Hours'],
+      badge: 'SNACKS • EVENING • 12 HOURS',
+      desc: 'Vibrant coastal street snack stalls serving crispy chilli bajji, beach sundal, and masala corn.',
+      image: PLACE_PHOTOS.bakerySnacks,
+    },
+    {
+      name: 'Kapaleeshwarar Temple',
+      categories: ['Sightseeing'],
+      subTags: [],
+      badge: 'DRAVIDIAN ARCHITECTURE • SIGHTSEEING',
+      desc: 'Historic 7th-century Mylapore temple featuring a towering colorful gopuram.',
+      image: PLACE_PHOTOS.chennaiHeritage,
+    },
+    {
+      name: 'Fort St. George',
+      categories: ['Sightseeing'],
+      subTags: [],
+      badge: 'COLONIAL HERITAGE • SIGHTSEEING',
+      desc: 'Historic 1644 coastal fortress housing museum archives and heritage galleries.',
+      image: PLACE_PHOTOS.delhiHeritage,
+    },
+  ],
+  ooty: [
+    {
+      name: 'Adyar Ananda Bhavan (Ooty)',
+      categories: ['Food', 'Snacks'],
+      subTags: ['Veg Good Hotel', 'Morning', 'Afternoon', 'Evening', '12 Hours'],
+      badge: 'VEG GOOD HOTEL • MORNING / AFTERNOON • 12 HOURS',
+      desc: 'Reliable hill-station pure-veg restaurant serving hot South Indian breakfast, sweets, and thalis.',
+      image: PLACE_PHOTOS.southIndianFood,
+    },
+    {
+      name: "Earl's Secret",
+      categories: ['Food'],
+      subTags: ['Non-Veg Good Hotel', 'Afternoon', 'Evening', '12 Hours'],
+      badge: 'NON-VEG GOOD HOTEL • AFTERNOON / EVENING • 12 HOURS',
+      desc: 'Heritage glasshouse dining room serving wood-fired Nilgiri specialties and continental grills.',
+      image: PLACE_PHOTOS.fineDining,
+    },
+    {
+      name: 'Nahar Sidewalk Cafe',
+      categories: ['Snacks', 'Food'],
+      subTags: ['Veg Good Hotel', 'Morning', 'Afternoon', 'Evening', '12 Hours'],
+      badge: 'SNACKS • MORNING / EVENING • 12 HOURS',
+      desc: 'Cozy Charring Cross cafe known for wood-fired pizzas, hot Nilgiri tea, and warm pastries.',
+      image: PLACE_PHOTOS.coffeeSnacks,
+    },
+    {
+      name: "Moddy's Chocolates & Tea Point",
+      categories: ['Snacks'],
+      subTags: ['Morning', 'Afternoon', 'Evening', '12 Hours'],
+      badge: 'SNACKS • AFTERNOON / EVENING • 12 HOURS',
+      desc: 'Signature Ooty artisanal fudge, handmade chocolates, and spiced mountain tea.',
+      image: PLACE_PHOTOS.bakerySnacks,
+    },
+    {
+      name: '24x7 Nilgiri Night Tea & Snack Stall',
+      categories: ['Snacks', 'Food'],
+      subTags: ['Veg Good Hotel', 'Evening', '24 Hours'],
+      badge: 'FOOD & SNACKS • 24 HOURS',
+      desc: 'All-night hill-station stop for steaming ginger chai, bun butter jam, and hot snacks.',
+      image: PLACE_PHOTOS.nightShack,
+    },
+    {
+      name: 'Ooty Botanical Gardens',
+      categories: ['Sightseeing'],
+      subTags: [],
+      badge: 'BOTANICAL HERITAGE • SIGHTSEEING',
+      desc: '55-acre terraced garden showcasing exotic flora, fern houses, and ancient fossilized trees.',
+      image: PLACE_PHOTOS.teaHills,
+    },
+    {
+      name: 'Doddabetta Peak',
+      categories: ['Sightseeing'],
+      subTags: [],
+      badge: 'MOUNTAIN VIEWPOINT • SIGHTSEEING',
+      desc: 'Highest peak in the Nilgiris offering sweeping misty valley panoramas.',
+      image: PLACE_PHOTOS.hillsLandscape,
+    },
+  ],
+  munnar: [
+    {
+      name: 'Saravana Bhavan (Munnar)',
+      categories: ['Food'],
+      subTags: ['Veg Good Hotel', 'Morning', 'Afternoon', 'Evening', '12 Hours'],
+      badge: 'VEG GOOD HOTEL • MORNING / AFTERNOON • 12 HOURS',
+      desc: 'Clean vegetarian dining favorite for crisp dosas, appam, and hot South Indian meals.',
+      image: PLACE_PHOTOS.southIndianFood,
+    },
+    {
+      name: 'Rapsy Restaurant',
+      categories: ['Food'],
+      subTags: ['Non-Veg Good Hotel', 'Morning', 'Afternoon', 'Evening', '12 Hours'],
+      badge: 'NON-VEG GOOD HOTEL • AFTERNOON / EVENING • 12 HOURS',
+      desc: 'Beloved Munnar kitchen serving Kerala parotta, pepper chicken, and freshly grilled specials.',
+      image: PLACE_PHOTOS.nonVegFood,
+    },
+    {
+      name: 'Tea Tales Cafe & Bakery',
+      categories: ['Snacks', 'Food'],
+      subTags: ['Morning', 'Afternoon', 'Evening', '12 Hours'],
+      badge: 'SNACKS • MORNING / EVENING • 12 HOURS',
+      desc: 'Hilltop cafe offering single-estate Munnar tea, banana fritters, and baked snacks.',
+      image: PLACE_PHOTOS.coffeeSnacks,
+    },
+    {
+      name: '24x7 High Range Tea & Night Cafe',
+      categories: ['Snacks', 'Food'],
+      subTags: ['Evening', '24 Hours'],
+      badge: 'FOOD & SNACKS • 24 HOURS',
+      desc: 'Round-the-clock stop for hot cardamom tea, pazham pori, and late-night snacks.',
+      image: PLACE_PHOTOS.nightShack,
+    },
+    {
+      name: 'Eravikulam National Park',
+      categories: ['Sightseeing'],
+      subTags: [],
+      badge: 'WILDLIFE & HILLS • SIGHTSEEING',
+      desc: 'Lush shola grasslands home to the Nilgiri Tahr and misty Western Ghats ridges.',
+      image: PLACE_PHOTOS.teaHills,
+    },
+    {
+      name: 'Top Station Viewpoint',
+      categories: ['Sightseeing'],
+      subTags: [],
+      badge: 'CLOUD-LINE LOOKOUT • SIGHTSEEING',
+      desc: 'Scenic high-altitude ridge overlooking emerald tea plantations and Tamil Nadu valleys.',
+      image: PLACE_PHOTOS.valleyView,
+    },
+  ],
+  bengaluru: [
+    {
+      name: 'MTR (Mavalli Tiffin Rooms)',
+      categories: ['Food', 'Snacks'],
+      subTags: ['Veg Good Hotel', 'Morning', 'Afternoon', '12 Hours'],
+      badge: 'VEG GOOD HOTEL • MORNING / AFTERNOON • 12 HOURS',
+      desc: 'Iconic 1924 heritage restaurant famed for rava idli, masala dosa, and filter coffee.',
+      image: PLACE_PHOTOS.southIndianFood,
+    },
+    {
+      name: 'Empire Restaurant (Church Street)',
+      categories: ['Food'],
+      subTags: ['Non-Veg Good Hotel', 'Afternoon', 'Evening', '24 Hours'],
+      badge: 'NON-VEG GOOD HOTEL • EVENING • 24 HOURS',
+      desc: 'Famous late-night Bengaluru dining spot serving ghee rice, kebabs, and coin parotta.',
+      image: PLACE_PHOTOS.biryaniFood,
+    },
+    {
+      name: 'VV Puram Food Street (Thindi Beedi)',
+      categories: ['Snacks', 'Food'],
+      subTags: ['Veg Good Hotel', 'Evening', '12 Hours'],
+      badge: 'SNACKS • EVENING • 12 HOURS',
+      desc: 'Bustling evening food lane featuring holige, paddu, bath masala dosa, and local chaats.',
+      image: PLACE_PHOTOS.indianSnacks,
+    },
+    {
+      name: 'Third Wave Coffee (Indiranagar)',
+      categories: ['Snacks'],
+      subTags: ['Morning', 'Afternoon', 'Evening', '12 Hours'],
+      badge: 'SNACKS • MORNING / EVENING • 12 HOURS',
+      desc: 'Specialty roastery cafe ideal for team catch-ups, cold brews, and artisanal sandwiches.',
+      image: PLACE_PHOTOS.coffeeSnacks,
+    },
+    {
+      name: 'Cubbon Park',
+      categories: ['Sightseeing'],
+      subTags: [],
+      badge: 'BOTANICAL GARDEN • SIGHTSEEING',
+      desc: '300-acre lush green lung in the heart of Bengaluru with heritage avenues.',
+      image: PLACE_PHOTOS.bengaluruHeritage,
+    },
+    {
+      name: 'Bangalore Palace',
+      categories: ['Sightseeing'],
+      subTags: [],
+      badge: 'HERITAGE PALACE • SIGHTSEEING',
+      desc: 'Tudor-style royal estate inspired by Windsor Castle with landscaped grounds.',
+      image: PLACE_PHOTOS.valleyView,
+    },
+  ],
+  kodaikanal: [
+    {
+      name: 'Astoria Veg Restaurant',
+      categories: ['Food'],
+      subTags: ['Veg Good Hotel', 'Morning', 'Afternoon', 'Evening', '12 Hours'],
+      badge: 'VEG GOOD HOTEL • MORNING / AFTERNOON • 12 HOURS',
+      desc: 'Popular town-center pure-veg hotel serving piping hot dosas, meals, and mountain coffee.',
+      image: PLACE_PHOTOS.southIndianFood,
+    },
+    {
+      name: 'Cloud Street',
+      categories: ['Food', 'Snacks'],
+      subTags: ['Non-Veg Good Hotel', 'Afternoon', 'Evening', '12 Hours'],
+      badge: 'NON-VEG GOOD HOTEL • AFTERNOON / EVENING • 12 HOURS',
+      desc: 'Warm hill-town bistro famous for wood-fired pizzas, steaks, and cozy valley views.',
+      image: PLACE_PHOTOS.cafeDining,
+    },
+    {
+      name: 'Pastry Corner & Chocolate Shop',
+      categories: ['Snacks'],
+      subTags: ['Morning', 'Afternoon', 'Evening', '12 Hours'],
+      badge: 'SNACKS • MORNING / EVENING • 12 HOURS',
+      desc: 'Classic Kodai bakery offering homemade chocolates, plum cakes, and hot cocoa.',
+      image: PLACE_PHOTOS.bakerySnacks,
+    },
+    {
+      name: 'Kodai 24x7 Night Chai & Snack Point',
+      categories: ['Snacks', 'Food'],
+      subTags: ['Evening', '24 Hours'],
+      badge: 'FOOD & SNACKS • 24 HOURS',
+      desc: 'Late-night hill stop for hot masala chai, momos, and warm quick bites.',
+      image: PLACE_PHOTOS.nightShack,
+    },
+    {
+      name: "Coaker's Walk",
+      categories: ['Sightseeing'],
+      subTags: [],
+      badge: 'CLIFFSIDE PROMENADE • SIGHTSEEING',
+      desc: '1 km paved hillside footpath offering sweeping misty views over the Palani valleys.',
+      image: PLACE_PHOTOS.hillsLandscape,
+    },
+    {
+      name: 'Pillar Rocks & Pine Forest',
+      categories: ['Sightseeing'],
+      subTags: [],
+      badge: 'SCENIC LANDMARK • SIGHTSEEING',
+      desc: 'Towering vertical granite cliffs surrounded by fragrant pine woods and gardens.',
+      image: PLACE_PHOTOS.valleyView,
+    },
+  ],
+  mumbai: [
+    {
+      name: 'Shree Thaker Bhojanalay',
+      categories: ['Food'],
+      subTags: ['Veg Good Hotel', 'Afternoon', 'Evening', '12 Hours'],
+      badge: 'VEG GOOD HOTEL • AFTERNOON / EVENING • 12 HOURS',
+      desc: 'Iconic South Mumbai pure-veg thali dining institution with authentic regional delicacies.',
+      image: PLACE_PHOTOS.vegFood,
+    },
+    {
+      name: 'Bademiya (Colaba)',
+      categories: ['Food', 'Snacks'],
+      subTags: ['Non-Veg Good Hotel', 'Evening', '24 Hours'],
+      badge: 'NON-VEG GOOD HOTEL • EVENING • 24 HOURS',
+      desc: 'Famous late-night Colaba kebab and roll counter open until the early hours.',
+      image: PLACE_PHOTOS.nonVegFood,
+    },
+    {
+      name: 'Juhu Beach',
+      categories: ['Beach'],
+      subTags: ['Good Beach', 'Sunset Beach'],
+      badge: 'GOOD BEACH • SUNSET BEACH',
+      desc: 'Bustling Mumbai shoreline celebrated for golden sunsets and famous pav bhaji stalls.',
+      image: PLACE_PHOTOS.sunsetBeach,
+    },
+    {
+      name: 'Kyani & Co. Irani Bakery',
+      categories: ['Snacks'],
+      subTags: ['Morning', 'Afternoon', 'Evening', '12 Hours'],
+      badge: 'SNACKS • MORNING / EVENING • 12 HOURS',
+      desc: 'Century-old heritage Irani cafe serving bun maska, Irani chai, and mawa cake.',
+      image: PLACE_PHOTOS.coffeeSnacks,
+    },
+    {
+      name: 'Gateway of India',
+      categories: ['Sightseeing'],
+      subTags: [],
+      badge: 'HISTORIC ARCH • SIGHTSEEING',
+      desc: 'Iconic 20th-century basalt monument overlooking the Arabian Sea harbour.',
+      image: PLACE_PHOTOS.mumbaiHeritage,
+    },
   ],
   delhi: [
-    { name: 'Qutub Minar', type: 'UNESCO Monument', desc: '73-meter tall red sandstone victory tower built in 1192.' },
-    { name: 'India Gate', type: 'War Memorial', desc: 'Iconic monumental triumphal arch dedicated to soldiers.' },
-    { name: 'Red Fort (Lal Qila)', type: 'Mughal Architecture', desc: 'Historic fortress that served as the main residence of Mughal emperors.' },
-    { name: 'Humayun Tomb', type: 'UNESCO Heritage', desc: 'Grand 16th-century garden tomb prototype of the Taj Mahal.' },
+    {
+      name: 'Saravana Bhavan (Connaught Place)',
+      categories: ['Food'],
+      subTags: ['Veg Good Hotel', 'Morning', 'Afternoon', 'Evening', '12 Hours'],
+      badge: 'VEG GOOD HOTEL • MORNING / AFTERNOON • 12 HOURS',
+      desc: 'Popular CP vegetarian restaurant serving dosas, idlis, and classic Indian meals.',
+      image: PLACE_PHOTOS.southIndianFood,
+    },
+    {
+      name: "Karim's (Jama Masjid)",
+      categories: ['Food'],
+      subTags: ['Non-Veg Good Hotel', 'Afternoon', 'Evening', '12 Hours'],
+      badge: 'NON-VEG GOOD HOTEL • AFTERNOON / EVENING • 12 HOURS',
+      desc: 'Historic Old Delhi culinary institution famous for Mughlai kebabs and nihari.',
+      image: PLACE_PHOTOS.biryaniFood,
+    },
+    {
+      name: 'Chandni Chowk Street Snacks',
+      categories: ['Snacks'],
+      subTags: ['Morning', 'Afternoon', 'Evening', '12 Hours'],
+      badge: 'SNACKS • MORNING / EVENING • 12 HOURS',
+      desc: 'Iconic Old Delhi snack trails for hot jalebis, parathas, and chaat.',
+      image: PLACE_PHOTOS.indianSnacks,
+    },
+    {
+      name: '24x7 Comesum / Aerocity Diner',
+      categories: ['Food', 'Snacks'],
+      subTags: ['Veg Good Hotel', 'Non-Veg Good Hotel', 'Evening', '24 Hours'],
+      badge: 'FOOD & SNACKS • 24 HOURS',
+      desc: 'Round-the-clock dining hub ideal for late-night arrivals and team meals.',
+      image: PLACE_PHOTOS.nightShack,
+    },
+    {
+      name: 'India Gate',
+      categories: ['Sightseeing'],
+      subTags: [],
+      badge: 'WAR MEMORIAL • SIGHTSEEING',
+      desc: 'Monumental sandstone triumphal arch along Kartavya Path.',
+      image: PLACE_PHOTOS.delhiHeritage,
+    },
   ],
+};
+
+const DESTINATION_ALIASES = {
+  pondicherry: 'puducherry',
+  pondy: 'puducherry',
+  bangalore: 'bengaluru',
+  blr: 'bengaluru',
+  udhagamandalam: 'ooty',
+  kodai: 'kodaikanal',
+  bombay: 'mumbai',
+  newdelhi: 'delhi',
+};
+
+const KNOWN_DESTINATION_NAMES = {
+  goa: 'Goa',
+  puducherry: 'Puducherry',
+  pondicherry: 'Puducherry',
+  chennai: 'Chennai',
+  ooty: 'Ooty',
+  munnar: 'Munnar',
+  bengaluru: 'Bengaluru',
+  bangalore: 'Bengaluru',
+  kodaikanal: 'Kodaikanal',
+  mumbai: 'Mumbai',
+  delhi: 'Delhi',
+};
+
+const resolveActiveDestination = (ticket) => {
+  if (!ticket) return '';
+  if (ticket.location && String(ticket.location).trim()) {
+    return String(ticket.location).trim();
+  }
+  const titleLower = String(ticket.title || '').toLowerCase();
+  for (const [key, canonical] of Object.entries(KNOWN_DESTINATION_NAMES)) {
+    if (new RegExp(`\\b${key}\\b`, 'i').test(titleLower)) {
+      return canonical;
+    }
+  }
+  return '';
 };
 
 // =========================================================================
@@ -272,6 +844,17 @@ export default function SplitAndCollectPlaceholder() {
   const [activeTicket, setActiveTicket] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [loading, setLoading] = useState(true);
+
+  // Destination Guide interactive filter states
+  const [guideCategory, setGuideCategory] = useState('All');
+  const [guideSubTag, setGuideSubTag] = useState('All');
+  const [selectedGuidePlace, setSelectedGuidePlace] = useState(null);
+
+  useEffect(() => {
+    setGuideCategory('All');
+    setGuideSubTag('All');
+    setSelectedGuidePlace(null);
+  }, [activeTicket?.id, activeTicket?.location]);
 
   // Fetch detailed group data (members, expenses, settlements)
   const fetchTicketDetails = useCallback(async (ticketId) => {
@@ -1124,20 +1707,69 @@ export default function SplitAndCollectPlaceholder() {
     })}`;
   };
 
-  // Resolve attractions based on ticket location
+  // Resolve attractions based on ticket destination
   const getPlacesForLocation = (loc) => {
     if (!loc) return [];
     const normalized = loc.toLowerCase().replace(/[^a-z]/g, '');
+    const aliasKey = DESTINATION_ALIASES[normalized];
+    if (aliasKey && FAMOUS_DESTINATIONS[aliasKey]) {
+      return FAMOUS_DESTINATIONS[aliasKey];
+    }
     for (const key in FAMOUS_DESTINATIONS) {
       if (normalized.includes(key) || key.includes(normalized)) {
         return FAMOUS_DESTINATIONS[key];
       }
     }
-    // Generic fallback for any other custom destination entered
+    // Rich dynamic fallback for any custom destination entered
     return [
-      { name: `${loc} City Center & Promenade`, type: 'Local Landmark', desc: `Central exploration and cultural hub in ${loc}.` },
-      { name: `${loc} Heritage Market`, type: 'Shopping & Dining', desc: `Popular local eateries and artisan shopping district.` },
-      { name: `${loc} Scenic Viewpoint`, type: 'Sightseeing', desc: `Panoramic lookout point and photo destination in ${loc}.` },
+      {
+        name: `${loc} Heritage Veg Bhavan`,
+        categories: ['Food'],
+        subTags: ['Veg Good Hotel', 'Morning', 'Afternoon', 'Evening', '12 Hours'],
+        badge: 'VEG GOOD HOTEL • MORNING / AFTERNOON • 12 HOURS',
+        desc: `Popular local vegetarian restaurant in ${loc} known for fresh meals and breakfast.`,
+        image: PLACE_PHOTOS.vegFood,
+      },
+      {
+        name: `${loc} Spice & Grill Kitchen`,
+        categories: ['Food'],
+        subTags: ['Non-Veg Good Hotel', 'Afternoon', 'Evening', '12 Hours'],
+        badge: 'NON-VEG GOOD HOTEL • AFTERNOON / EVENING • 12 HOURS',
+        desc: `Top-rated regional dining hub in ${loc} serving authentic curries and grills.`,
+        image: PLACE_PHOTOS.nonVegFood,
+      },
+      {
+        name: `${loc} Bakery & Chai Lounge`,
+        categories: ['Snacks', 'Food'],
+        subTags: ['Morning', 'Afternoon', 'Evening', '12 Hours'],
+        badge: 'SNACKS • MORNING / EVENING • 12 HOURS',
+        desc: `Cozy local bakery and tea lounge in ${loc} ideal for evening snacks and coffee.`,
+        image: PLACE_PHOTOS.coffeeSnacks,
+      },
+      {
+        name: `${loc} 24x7 Night Cafe & Bites`,
+        categories: ['Food', 'Snacks'],
+        subTags: ['Evening', '24 Hours'],
+        badge: 'FOOD & SNACKS • 24 HOURS',
+        desc: `Round-the-clock eatery in ${loc} for late-night meals, tea, and quick snacks.`,
+        image: PLACE_PHOTOS.nightShack,
+      },
+      {
+        name: `${loc} Waterfront / Promenade`,
+        categories: ['Beach', 'Sightseeing'],
+        subTags: ['Good Beach', 'Sunset Beach'],
+        badge: 'GOOD BEACH • SUNSET SPOT',
+        desc: `Scenic coastal or waterfront promenade in ${loc} ideal for sunset team walks.`,
+        image: PLACE_PHOTOS.sunsetBeach,
+      },
+      {
+        name: `${loc} City Center & Viewpoint`,
+        categories: ['Sightseeing'],
+        subTags: [],
+        badge: 'LOCAL LANDMARK • SIGHTSEEING',
+        desc: `Central exploration hub, heritage streets, and panoramic viewpoint in ${loc}.`,
+        image: PLACE_PHOTOS.valleyView,
+      },
     ];
   };
 
@@ -1276,7 +1908,59 @@ export default function SplitAndCollectPlaceholder() {
     const participantBalances = computeParticipantBalances(activeTicket, simplifiedDebts);
     const currencyTag = activeTicket.currency?.split(' ')[0] || 'INR';
     const allDebtsSettled = simplifiedDebts.length > 0 && simplifiedDebts.every((d) => d.isSettled);
-    const famousPlaces = activeTicket.location ? getPlacesForLocation(activeTicket.location) : [];
+    const activeDestination = resolveActiveDestination(activeTicket);
+    const allDestinationPlaces = activeDestination ? getPlacesForLocation(activeDestination) : [];
+    const availableSubTags = DESTINATION_SUBTAGS[guideCategory] || [];
+
+    const filteredPlaces = allDestinationPlaces.filter((place) => {
+      const placeCats = Array.isArray(place.categories) ? place.categories : [place.type || 'Sightseeing'];
+      const placeSubTags = Array.isArray(place.subTags) ? place.subTags : [];
+      if (guideCategory !== 'All' && !placeCats.includes(guideCategory)) {
+        return false;
+      }
+      if (
+        guideCategory !== 'All' &&
+        guideSubTag &&
+        !guideSubTag.startsWith('All') &&
+        !placeSubTags.includes(guideSubTag)
+      ) {
+        return false;
+      }
+      return true;
+    });
+
+    const handleSelectGuideCategory = (categoryId) => {
+      setGuideCategory(categoryId);
+      setSelectedGuidePlace(null);
+      if (categoryId === 'Food') setGuideSubTag('All Food');
+      else if (categoryId === 'Beach') setGuideSubTag('All Beaches');
+      else if (categoryId === 'Snacks') setGuideSubTag('All Snacks');
+      else setGuideSubTag('All');
+    };
+
+    const handleSelectGuideSubTag = (subTag) => {
+      setGuideSubTag(subTag);
+      setSelectedGuidePlace(null);
+    };
+
+    const computeGuideMapQuery = () => {
+      if (!activeDestination) return '';
+      if (selectedGuidePlace) {
+        return `${selectedGuidePlace.name}, ${activeDestination}`;
+      }
+      if (guideCategory === 'All') {
+        return activeDestination;
+      }
+      if (guideSubTag && !guideSubTag.startsWith('All')) {
+        return `${guideSubTag} ${guideCategory.toLowerCase()} in ${activeDestination}`;
+      }
+      if (guideCategory === 'Food') return `best restaurants in ${activeDestination}`;
+      if (guideCategory === 'Beach') return `beaches in ${activeDestination}`;
+      if (guideCategory === 'Snacks') return `cafes bakery snacks in ${activeDestination}`;
+      return `famous tourist places in ${activeDestination}`;
+    };
+
+    const guideMapQuery = computeGuideMapQuery();
 
     return (
       <div className="space-y-6 animate-fadeIn pb-12">
@@ -1728,33 +2412,33 @@ export default function SplitAndCollectPlaceholder() {
         </div>
 
         {/* =============================================================== */}
-        {/* NEW SECTION: FAMOUS PLACES & MAP ACCORDING TO LOCATION           */}
+        {/* FAMOUS PLACES & MAP ACCORDING TO DESTINATION                    */}
         {/* =============================================================== */}
-        {activeTicket.location && (
-          <div className="rounded-3xl bg-white dark:bg-[#0c1322] border border-slate-200 dark:border-slate-800 p-6 sm:p-7 shadow-sm space-y-6">
+        {activeDestination && (
+          <div className="rounded-3xl bg-white dark:bg-[#0c1322] border border-slate-200 dark:border-slate-800 p-6 sm:p-7 shadow-sm space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
               <div className="flex items-center space-x-2.5">
-                <div className="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-[#0d5236] dark:text-emerald-400 flex items-center justify-center">
+                <div className="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-[#0d5236] dark:text-emerald-400 flex items-center justify-center shrink-0">
                   <Compass className="w-5 h-5 stroke-[2.2]" />
                 </div>
                 <div>
-                  <h3 className="text-base font-extrabold text-slate-900 dark:text-white capitalize flex items-center gap-2">
-                    <span>Famous Places in {activeTicket.location}</span>
+                  <h3 className="text-base font-extrabold text-slate-900 dark:text-white capitalize flex flex-wrap items-center gap-2">
+                    <span>Famous Places In {activeDestination}</span>
                     <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/80 px-2 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800">
                       Destination Guide
                     </span>
                   </h3>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
-                    Recommended spots and places to explore for your team while in {activeTicket.location}.
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                    Recommended spots and places to explore for your team while in {activeDestination}.
                   </p>
                 </div>
               </div>
 
               <a
-                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(activeTicket.location)}`}
+                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(guideMapQuery || activeDestination)}`}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition self-start sm:self-auto cursor-pointer"
+                className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition self-start sm:self-auto cursor-pointer shrink-0"
               >
                 <Navigation className="w-3.5 h-3.5 text-emerald-600" />
                 <span>Open in Google Maps</span>
@@ -1762,60 +2446,163 @@ export default function SplitAndCollectPlaceholder() {
               </a>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-              {/* Left Column: Famous Places Cards */}
-              <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                {famousPlaces.map((place, idx) => (
-                  <div
-                    key={idx}
-                    className="p-4 rounded-2xl bg-slate-50 dark:bg-[#080d19] border border-slate-200 dark:border-slate-800/80 hover:border-emerald-500/40 transition flex flex-col justify-between space-y-2 group"
-                  >
-                    <div>
-                      <div className="flex items-center justify-between gap-1 mb-1.5">
-                        <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950 text-[#0d5236] dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/70">
-                          {place.type}
-                        </span>
-                        <a
-                          href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${place.name} ${activeTicket.location}`)}`}
-                          target="_blank"
-                          rel="noreferrer"
-                          title="View on Google Maps"
-                          className="opacity-0 group-hover:opacity-100 transition text-slate-400 hover:text-emerald-600"
-                        >
-                          <ExternalLink className="w-3.5 h-3.5" />
-                        </a>
-                      </div>
-                      <h4 className="text-sm font-bold text-slate-900 dark:text-slate-100 tracking-tight">
-                        {place.name}
-                      </h4>
-                      <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mt-1">
-                        {place.desc}
-                      </p>
-                    </div>
-
-                    <a
-                      href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${place.name} ${activeTicket.location}`)}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-[11px] font-bold text-[#0d5236] dark:text-emerald-400 hover:underline flex items-center gap-1 pt-1 self-start"
+            {/* Two-Tier Interactive Filter Tag Bar */}
+            <div className="space-y-2.5">
+              {/* Primary Category Pills */}
+              <div className="flex flex-wrap items-center gap-2">
+                {DESTINATION_CATEGORIES.map((cat) => {
+                  const isActive = guideCategory === cat.id;
+                  return (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      onClick={() => handleSelectGuideCategory(cat.id)}
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer ${
+                        isActive
+                          ? 'bg-[#0d5236] dark:bg-emerald-600 text-white border-[#0d5236] dark:border-emerald-500 shadow-sm'
+                          : 'bg-[#F2FBF7] dark:bg-slate-800/80 hover:bg-emerald-100/70 dark:hover:bg-slate-800 text-emerald-900 dark:text-slate-200 border-emerald-200 dark:border-slate-700'
+                      }`}
                     >
-                      <MapPin className="w-3 h-3 text-red-500" />
-                      <span>Directions</span>
-                    </a>
+                      {cat.emoji && <span>{cat.emoji}</span>}
+                      <span>{cat.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Contextual Sub-Tag Pills (shown dynamically when Food, Beach, or Snacks is selected) */}
+              {availableSubTags.length > 0 && (
+                <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                  {availableSubTags.map((subTag) => {
+                    const isSubActive = guideSubTag === subTag;
+                    return (
+                      <button
+                        key={subTag}
+                        type="button"
+                        onClick={() => handleSelectGuideSubTag(subTag)}
+                        className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border transition cursor-pointer ${
+                          isSubActive
+                            ? 'bg-emerald-600 dark:bg-emerald-500 text-white border-emerald-600 dark:border-emerald-400 shadow-xs'
+                            : 'bg-white dark:bg-[#080d19] hover:bg-emerald-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700/80'
+                        }`}
+                      >
+                        {subTag}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+              {/* Left Column: Destination Place Cards with Real Photos */}
+              <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3.5 content-start">
+                {filteredPlaces.length === 0 ? (
+                  <div className="sm:col-span-2 p-6 rounded-2xl bg-[#F2FBF7] dark:bg-[#080d19] border border-emerald-200/80 dark:border-slate-800 text-center space-y-2.5">
+                    <p className="text-sm font-bold text-slate-800 dark:text-slate-200">
+                      No curated {guideSubTag && !guideSubTag.startsWith('All') ? guideSubTag : guideCategory} spots listed for {activeDestination}
+                    </p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                      You can still explore live results on the Google Map or view all spots in {activeDestination}.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => handleSelectGuideCategory('All')}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#0d5236] hover:bg-[#093d28] text-white transition cursor-pointer"
+                    >
+                      Show All Places
+                    </button>
                   </div>
-                ))}
+                ) : (
+                  filteredPlaces.map((place, idx) => {
+                    const isFocusedOnMap = selectedGuidePlace?.name === place.name;
+                    const primaryCategory = Array.isArray(place.categories) ? place.categories[0] : 'Sightseeing';
+                    const fallbackSrc = buildPlaceFallbackImage(place.name, activeDestination, primaryCategory);
+                    const mapsDirectionsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${place.name} ${activeDestination}`)}`;
+
+                    return (
+                      <div
+                        key={`${place.name}-${idx}`}
+                        onClick={() => setSelectedGuidePlace(place)}
+                        className={`rounded-2xl bg-slate-50 dark:bg-[#080d19] border transition flex flex-col justify-between overflow-hidden group cursor-pointer ${
+                          isFocusedOnMap
+                            ? 'border-emerald-500 ring-1 ring-emerald-500/30 dark:border-emerald-500'
+                            : 'border-slate-200 dark:border-slate-800/80 hover:border-emerald-500/40'
+                        }`}
+                      >
+                        <div>
+                          {/* Top Place Photo Banner */}
+                          <div className="relative h-32 w-full overflow-hidden rounded-t-xl bg-emerald-950/10 dark:bg-slate-900">
+                            <img
+                              src={place.image || fallbackSrc}
+                              alt={`${place.name} in ${activeDestination}`}
+                              loading="lazy"
+                              onError={(e) => {
+                                if (e.currentTarget.dataset.fallbackApplied) return;
+                                e.currentTarget.dataset.fallbackApplied = 'true';
+                                e.currentTarget.src = fallbackSrc;
+                              }}
+                              className="h-32 w-full object-cover rounded-t-xl group-hover:scale-105 transition-transform duration-300"
+                            />
+                            <a
+                              href={mapsDirectionsUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              onClick={(e) => e.stopPropagation()}
+                              title="View on Google Maps"
+                              className="absolute top-2.5 right-2.5 p-1.5 rounded-lg bg-white/90 dark:bg-slate-900/90 text-slate-700 dark:text-slate-200 opacity-0 group-hover:opacity-100 transition shadow-sm hover:text-emerald-600"
+                            >
+                              <ExternalLink className="w-3.5 h-3.5" />
+                            </a>
+                          </div>
+
+                          {/* Card Content */}
+                          <div className="p-4 pb-2 space-y-2">
+                            <div className="flex flex-wrap items-center gap-1">
+                              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950 text-[#0d5236] dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/70 leading-snug">
+                                {place.badge || place.type}
+                              </span>
+                            </div>
+                            <h4 className="text-sm font-bold text-slate-900 dark:text-slate-100 tracking-tight">
+                              {place.name}
+                            </h4>
+                            <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                              {place.desc}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="px-4 pb-4 pt-2 flex items-center justify-between">
+                          <a
+                            href={mapsDirectionsUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            onClick={(e) => e.stopPropagation()}
+                            className="text-[11px] font-bold text-[#0d5236] dark:text-emerald-400 hover:underline flex items-center gap-1"
+                          >
+                            <MapPin className="w-3 h-3 text-red-500" />
+                            <span>Directions</span>
+                          </a>
+                          <span className="text-[10px] font-medium text-slate-400 dark:text-slate-500">
+                            {isFocusedOnMap ? 'Pinned on map' : 'Tap to preview'}
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
               </div>
 
               {/* Right Column: Embedded Interactive Google Map */}
-              <div className="lg:col-span-5 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 min-h-[260px] relative shadow-inner flex flex-col">
+              <div className="lg:col-span-5 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 min-h-[280px] relative shadow-inner flex flex-col">
                 <iframe
-                  title={`Map of ${activeTicket.location}`}
+                  title={`Map of ${guideMapQuery || activeDestination}`}
                   width="100%"
                   height="100%"
-                  className="w-full h-full min-h-[260px] border-0"
+                  className="w-full h-full min-h-[280px] border-0 flex-1"
                   loading="lazy"
                   allowFullScreen
-                  src={`https://maps.google.com/maps?q=${encodeURIComponent(activeTicket.location)}&t=&z=13&ie=UTF8&iwloc=&output=embed`}
+                  src={`https://maps.google.com/maps?q=${encodeURIComponent(guideMapQuery || activeDestination)}&t=&z=13&ie=UTF8&iwloc=&output=embed`}
                 />
               </div>
             </div>
