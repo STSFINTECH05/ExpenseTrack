@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import QRCode from 'qrcode';
+import apiClient from '../apiClient';
 import {
   X,
   Download,
@@ -69,6 +70,7 @@ export default function WhatsAppReminderModal({
   reminderTarget,
 }) {
   const canvasRef = useRef(null);
+  const closeTimerRef = useRef(null);
 
   const memberName = reminderTarget?.memberName || 'Member';
   const numericAmount = Math.max(0, Number(reminderTarget?.amount) || 0);
@@ -85,9 +87,23 @@ export default function WhatsAppReminderModal({
   const [isSharing, setIsSharing] = useState(false);
   const [copiedUri, setCopiedUri] = useState(false);
 
+  // Clear pending auto-close timer when modal closes or unmounts
+  useEffect(() => {
+    return () => {
+      if (closeTimerRef.current) {
+        clearTimeout(closeTimerRef.current);
+        closeTimerRef.current = null;
+      }
+    };
+  }, []);
+
   // Sync state whenever modal opens with a new target
   useEffect(() => {
     if (!isOpen || !reminderTarget) return;
+    if (closeTimerRef.current) {
+      clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
     const storedUpi = readSavedUpiId(initialUpiId);
     setUpiId(storedUpi);
     setCustomMessage(buildDefaultMessage(memberName, numericAmount, groupName, storedUpi));
@@ -270,6 +286,9 @@ export default function WhatsAppReminderModal({
     });
 
   const cleanPhone = cleanPhoneForWa(phone);
+  const upiUri = `upi://pay?pa=${encodeURIComponent(activeUpi)}&pn=${encodeURIComponent(
+    payeeName
+  )}&am=${Number(numericAmount).toFixed(2)}&cu=INR&tn=${encodeURIComponent(groupName)}`;
   const waUrl = cleanPhone
     ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(customMessage)}`
     : `https://wa.me/?text=${encodeURIComponent(customMessage)}`;
@@ -280,43 +299,49 @@ export default function WhatsAppReminderModal({
     setToastMessage('');
 
     try {
-      const isMobile =
-        typeof navigator !== 'undefined' &&
-        /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+      let qrDataUrl = qrPreviewUrl;
+      if (canvasRef.current) {
+        try {
+          qrDataUrl = canvasRef.current.toDataURL('image/png') || qrPreviewUrl;
+        } catch {}
+      }
 
-      const pngBlob = await getCanvasPngBlob();
-
-      if (isMobile) {
-        if (
-          pngBlob &&
-          typeof navigator !== 'undefined' &&
-          typeof navigator.canShare === 'function' &&
-          typeof navigator.share === 'function'
-        ) {
-          const qrFile = new File([pngBlob], 'sts-upi-qr.png', { type: 'image/png' });
-          if (navigator.canShare({ files: [qrFile] })) {
-            try {
-              await navigator.share({
-                files: [qrFile],
-                text: customMessage,
-                title: `STS FINTECH • Pay ₹${numericAmount.toFixed(2)}`,
-              });
-              setToastMessage('QR photo & message shared successfully!');
-              return;
-            } catch (shareErr) {
-              if (shareErr?.name === 'AbortError') {
-                return;
-              }
-              // Fall back immediately to wa.me on share error
-            }
+      // 1. Try direct WhatsApp Cloud API delivery via backend
+      let sentViaCloudApi = false;
+      try {
+        const response = await apiClient.post('/api/whatsapp/send-qr', {
+          phone: cleanPhone || phone || '',
+          message: customMessage,
+          qrImageBase64: qrDataUrl,
+        });
+        if (response.ok) {
+          const data = await response.json();
+          if (data?.sent === true) {
+            sentViaCloudApi = true;
+            setToastMessage('QR photo & reminder message sent directly to WhatsApp!');
+            closeTimerRef.current = setTimeout(() => {
+              onClose?.();
+            }, 1500);
           }
         }
+      } catch (apiErr) {
+        console.warn('WhatsApp Cloud API request fell back to web share:', apiErr);
+      }
 
-        window.open(waUrl, '_blank', 'noopener,noreferrer');
+      if (sentViaCloudApi) {
         return;
       }
 
-      // Desktop (macOS/Windows): copy QR PNG to clipboard, then open WhatsApp Web directly
+      // 2. Web fallback: copy QR PNG to clipboard, include scannable QR link, and open WhatsApp
+      const pngBlob = await getCanvasPngBlob();
+      const qrImageLink = `https://quickchart.io/qr?size=300&text=${encodeURIComponent(upiUri)}`;
+      const messageWithQrLink = customMessage.includes('quickchart.io/qr')
+        ? customMessage
+        : `${customMessage}\n\nScan UPI QR Code: ${qrImageLink}`;
+      const fallbackWaUrl = cleanPhone
+        ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(messageWithQrLink)}`
+        : `https://wa.me/?text=${encodeURIComponent(messageWithQrLink)}`;
+
       let copiedImage = false;
       if (
         pngBlob &&
@@ -335,15 +360,44 @@ export default function WhatsAppReminderModal({
         }
       }
 
-      window.open(waUrl, '_blank', 'noopener,noreferrer');
+      const isMobile =
+        typeof navigator !== 'undefined' &&
+        /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+
+      if (
+        isMobile &&
+        pngBlob &&
+        typeof navigator !== 'undefined' &&
+        typeof navigator.canShare === 'function' &&
+        typeof navigator.share === 'function'
+      ) {
+        const qrFile = new File([pngBlob], 'sts-upi-qr.png', { type: 'image/png' });
+        if (navigator.canShare({ files: [qrFile] })) {
+          try {
+            await navigator.share({
+              files: [qrFile],
+              text: messageWithQrLink,
+              title: `STS FINTECH • Pay ₹${numericAmount.toFixed(2)}`,
+            });
+            setToastMessage('QR photo & message shared successfully!');
+            return;
+          } catch (shareErr) {
+            if (shareErr?.name === 'AbortError') {
+              return;
+            }
+          }
+        }
+      }
+
+      window.open(fallbackWaUrl, '_blank', 'noopener,noreferrer');
 
       if (copiedImage) {
         setToastMessage(
-          'WhatsApp opened with your message! Press Cmd+V (or Ctrl+V) in the chat to paste the QR photo.'
+          'WhatsApp opened with your message & QR link! Press Cmd+V (or Ctrl+V) in the chat to paste the QR photo.'
         );
       } else {
         setToastMessage(
-          'WhatsApp opened with your message! Use "Download QR PNG" above to attach the QR image in chat.'
+          'WhatsApp opened with your message & scannable QR link!'
         );
       }
     } finally {
