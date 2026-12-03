@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import QRCode from 'qrcode';
 import {
   X,
@@ -51,6 +51,18 @@ const cleanPhoneForWa = (phone) => {
   return clean.length >= 10 ? clean : '';
 };
 
+const readSavedUpiId = (fallbackUpi) => {
+  try {
+    const saved =
+      localStorage.getItem('sts_saved_upi_id') ||
+      localStorage.getItem('sts_user_upi_id');
+    if (saved && saved.trim()) {
+      return saved.trim();
+    }
+  } catch {}
+  return fallbackUpi || 'gokul@upi';
+};
+
 export default function WhatsAppReminderModal({
   isOpen,
   onClose,
@@ -65,9 +77,9 @@ export default function WhatsAppReminderModal({
   const groupName = reminderTarget?.groupName || 'Group Split';
   const initialUpiId = reminderTarget?.initialUpiId || 'gokul@upi';
 
-  const [upiId, setUpiId] = useState(initialUpiId);
+  const [upiId, setUpiId] = useState(() => readSavedUpiId(initialUpiId));
   const [customMessage, setCustomMessage] = useState('');
-  const [hasEditedMessage, setHasEditedMessage] = useState(false);
+  const [isMessageManuallyEdited, setIsMessageManuallyEdited] = useState(false);
   const [qrPreviewUrl, setQrPreviewUrl] = useState('');
   const [toastMessage, setToastMessage] = useState('');
   const [isSharing, setIsSharing] = useState(false);
@@ -76,157 +88,159 @@ export default function WhatsAppReminderModal({
   // Sync state whenever modal opens with a new target
   useEffect(() => {
     if (!isOpen || !reminderTarget) return;
-    let storedUpi = initialUpiId;
-    try {
-      const saved = localStorage.getItem('sts_user_upi_id');
-      if (saved && saved.trim()) storedUpi = saved.trim();
-    } catch {}
-
+    const storedUpi = readSavedUpiId(initialUpiId);
     setUpiId(storedUpi);
     setCustomMessage(buildDefaultMessage(memberName, numericAmount, groupName, storedUpi));
-    setHasEditedMessage(false);
+    setIsMessageManuallyEdited(false);
     setToastMessage('');
     setCopiedUri(false);
   }, [isOpen, reminderTarget, memberName, numericAmount, groupName, initialUpiId]);
 
-  // Keep default message synced with UPI ID changes unless user manually edited textarea
-  const handleUpiChange = (nextUpi) => {
-    setUpiId(nextUpi);
-    try {
-      if (nextUpi.trim()) {
-        localStorage.setItem('sts_user_upi_id', nextUpi.trim());
-      }
-    } catch {}
-    if (!hasEditedMessage) {
-      setCustomMessage(
-        buildDefaultMessage(memberName, numericAmount, groupName, nextUpi.trim() || 'gokul@upi')
-      );
-    }
-  };
+  const activeUpi = upiId.trim() || 'gokul@upi';
 
-  const activeUpiId = upiId.trim() || 'gokul@upi';
-  const upiUri = `upi://pay?pa=${encodeURIComponent(activeUpiId)}&pn=${encodeURIComponent(
-    payeeName
-  )}&am=${numericAmount.toFixed(2)}&cu=INR&tn=${encodeURIComponent(groupName)}`;
-
-  // Render branded Payment QR Card onto HTML5 <canvas> and update PNG preview
-  const renderPaymentQrCard = useCallback(async () => {
-    if (!isOpen || !canvasRef.current) return;
-    const canvas = canvasRef.current;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    const width = 540;
-    const height = 680;
-    canvas.width = width;
-    canvas.height = height;
-
-    // White outer card background
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, width, height);
-
-    // Subtle rounded card frame
-    drawRoundedRect(ctx, 12, 12, width - 24, height - 24, 28);
-    ctx.fillStyle = '#ffffff';
-    ctx.fill();
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = '#a7f3d0';
-    ctx.stroke();
-
-    // Top branded STS FINTECH header band
-    ctx.save();
-    drawRoundedRect(ctx, 12, 12, width - 24, 98, 28);
-    ctx.clip();
-    ctx.fillStyle = '#0d5236';
-    ctx.fillRect(12, 12, width - 24, 98);
-    ctx.restore();
-
-    // Square bottom edge of header band for clean seam
-    ctx.fillStyle = '#0d5236';
-    ctx.fillRect(12, 74, width - 24, 36);
-
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#ffffff';
-    ctx.font = '800 24px Inter, system-ui, -apple-system, sans-serif';
-    ctx.fillText('STS FINTECH', width / 2, 54);
-
-    ctx.fillStyle = '#a7f3d0';
-    ctx.font = '700 12px Inter, system-ui, -apple-system, sans-serif';
-    ctx.fillText('INSTANT UPI SCAN & PAY', width / 2, 82);
-
-    // Amount & Payee line
-    const formattedAmt = numericAmount.toLocaleString('en-IN', {
-      minimumFractionDigits: numericAmount % 1 === 0 ? 0 : 2,
-      maximumFractionDigits: 2,
-    });
-    ctx.fillStyle = '#0f172a';
-    ctx.font = '800 23px Inter, system-ui, -apple-system, sans-serif';
-    const payLine = `Pay ₹${formattedAmt} to ${payeeName}`.slice(0, 34);
-    ctx.fillText(payLine, width / 2, 152);
-
-    ctx.fillStyle = '#475569';
-    ctx.font = '600 14px Inter, system-ui, -apple-system, sans-serif';
-    ctx.fillText(`Split: ${groupName}`.slice(0, 44), width / 2, 180);
-
-    // QR inner frame
-    const qrFrameSize = 336;
-    const qrFrameX = (width - qrFrameSize) / 2;
-    const qrFrameY = 204;
-    drawRoundedRect(ctx, qrFrameX, qrFrameY, qrFrameSize, qrFrameSize, 22);
-    ctx.fillStyle = '#f2fbf7';
-    ctx.fill();
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = '#10b981';
-    ctx.stroke();
-
-    // Generate scannable QR onto offscreen canvas
-    const offscreen = document.createElement('canvas');
-    try {
-      await QRCode.toCanvas(offscreen, upiUri, {
-        width: 300,
-        margin: 2,
-        errorCorrectionLevel: 'M',
-        color: {
-          dark: '#0f172a',
-          light: '#ffffff',
-        },
-      });
-      ctx.drawImage(offscreen, qrFrameX + 18, qrFrameY + 18, 300, 300);
-    } catch (err) {
-      console.warn('QR generation error:', err);
-    }
-
-    // UPI ID pill below QR
-    drawRoundedRect(ctx, 56, 562, width - 112, 46, 14);
-    ctx.fillStyle = '#f2fbf7';
-    ctx.fill();
-    ctx.lineWidth = 1.5;
-    ctx.strokeStyle = '#a7f3d0';
-    ctx.stroke();
-
-    ctx.fillStyle = '#065f46';
-    ctx.font = '700 16px ui-monospace, SFMono-Regular, Menlo, monospace';
-    ctx.fillText(`UPI ID: ${activeUpiId}`.slice(0, 38), width / 2, 591);
-
-    // Footer instruction
-    ctx.fillStyle = '#64748b';
-    ctx.font = '600 12px Inter, system-ui, -apple-system, sans-serif';
-    ctx.fillText(
-      `Reminder for ${memberName} • GPay / PhonePe / Paytm / BHIM`.slice(0, 56),
-      width / 2,
-      638
-    );
-
-    try {
-      setQrPreviewUrl(canvas.toDataURL('image/png'));
-    } catch (err) {
-      console.warn('Failed to export QR preview URL:', err);
-    }
-  }, [isOpen, upiUri, numericAmount, payeeName, groupName, activeUpiId, memberName]);
-
+  // Auto-sync UPI ID inside Custom WhatsApp Message unless manually overridden
   useEffect(() => {
-    renderPaymentQrCard();
-  }, [renderPaymentQrCard]);
+    if (!isOpen || !reminderTarget || isMessageManuallyEdited) return;
+    setCustomMessage(buildDefaultMessage(memberName, numericAmount, groupName, activeUpi));
+  }, [isOpen, reminderTarget, activeUpi, memberName, numericAmount, groupName, isMessageManuallyEdited]);
+
+  // Real-time QR Canvas & URI regeneration whenever upiId, amount, payeeName, or groupName changes
+  useEffect(() => {
+    if (!isOpen || !reminderTarget || !canvasRef.current) return;
+
+    let cancelled = false;
+    const nextActiveUpi = upiId.trim() || 'gokul@upi';
+    const upiUri = `upi://pay?pa=${encodeURIComponent(nextActiveUpi)}&pn=${encodeURIComponent(
+      payeeName
+    )}&am=${Number(numericAmount).toFixed(2)}&cu=INR&tn=${encodeURIComponent(groupName)}`;
+
+    const regenerateQrCard = async () => {
+      // Generate scannable QR onto an offscreen canvas first so stale async calls never overwrite newer canvas state
+      const offscreen = document.createElement('canvas');
+      try {
+        await QRCode.toCanvas(offscreen, upiUri, {
+          width: 300,
+          margin: 2,
+          errorCorrectionLevel: 'M',
+          color: {
+            dark: '#0f172a',
+            light: '#ffffff',
+          },
+        });
+      } catch (err) {
+        console.warn('QR generation error:', err);
+        return;
+      }
+
+      if (cancelled || !canvasRef.current) return;
+
+      const canvas = canvasRef.current;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      const width = 540;
+      const height = 680;
+      canvas.width = width;
+      canvas.height = height;
+
+      // White outer card background
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, width, height);
+
+      // Subtle rounded card frame
+      drawRoundedRect(ctx, 12, 12, width - 24, height - 24, 28);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#a7f3d0';
+      ctx.stroke();
+
+      // Top branded STS FINTECH header band
+      ctx.save();
+      drawRoundedRect(ctx, 12, 12, width - 24, 98, 28);
+      ctx.clip();
+      ctx.fillStyle = '#0d5236';
+      ctx.fillRect(12, 12, width - 24, 98);
+      ctx.restore();
+
+      // Square bottom edge of header band for clean seam
+      ctx.fillStyle = '#0d5236';
+      ctx.fillRect(12, 74, width - 24, 36);
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 24px Inter, system-ui, -apple-system, sans-serif';
+      ctx.fillText('STS FINTECH', width / 2, 54);
+
+      ctx.fillStyle = '#a7f3d0';
+      ctx.font = '700 12px Inter, system-ui, -apple-system, sans-serif';
+      ctx.fillText('INSTANT UPI SCAN & PAY', width / 2, 82);
+
+      // Amount & Payee line
+      const formattedAmt = numericAmount.toLocaleString('en-IN', {
+        minimumFractionDigits: numericAmount % 1 === 0 ? 0 : 2,
+        maximumFractionDigits: 2,
+      });
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '800 23px Inter, system-ui, -apple-system, sans-serif';
+      const payLine = `Pay ₹${formattedAmt} to ${payeeName}`.slice(0, 34);
+      ctx.fillText(payLine, width / 2, 152);
+
+      ctx.fillStyle = '#475569';
+      ctx.font = '600 14px Inter, system-ui, -apple-system, sans-serif';
+      ctx.fillText(`Split: ${groupName}`.slice(0, 44), width / 2, 180);
+
+      // QR inner frame
+      const qrFrameSize = 336;
+      const qrFrameX = (width - qrFrameSize) / 2;
+      const qrFrameY = 204;
+      drawRoundedRect(ctx, qrFrameX, qrFrameY, qrFrameSize, qrFrameSize, 22);
+      ctx.fillStyle = '#f2fbf7';
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#10b981';
+      ctx.stroke();
+
+      // Draw fresh scannable QR matrix
+      ctx.drawImage(offscreen, qrFrameX + 18, qrFrameY + 18, 300, 300);
+
+      // UPI ID pill below QR
+      drawRoundedRect(ctx, 56, 562, width - 112, 46, 14);
+      ctx.fillStyle = '#f2fbf7';
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = '#a7f3d0';
+      ctx.stroke();
+
+      ctx.fillStyle = '#065f46';
+      ctx.font = '700 16px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.fillText(`UPI ID: ${nextActiveUpi}`.slice(0, 38), width / 2, 591);
+
+      // Footer instruction
+      ctx.fillStyle = '#64748b';
+      ctx.font = '600 12px Inter, system-ui, -apple-system, sans-serif';
+      ctx.fillText(
+        `Reminder for ${memberName} • GPay / PhonePe / Paytm / BHIM`.slice(0, 56),
+        width / 2,
+        638
+      );
+
+      try {
+        const qrDataUrl = canvas.toDataURL('image/png');
+        if (!cancelled) {
+          setQrPreviewUrl(qrDataUrl);
+        }
+      } catch (err) {
+        console.warn('Failed to export QR preview URL:', err);
+      }
+    };
+
+    regenerateQrCard();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, reminderTarget, upiId, numericAmount, payeeName, groupName, memberName]);
 
   if (!isOpen || !reminderTarget) return null;
 
@@ -331,7 +345,7 @@ export default function WhatsAppReminderModal({
 
   const handleCopyUpiId = async () => {
     try {
-      await navigator.clipboard.writeText(activeUpiId);
+      await navigator.clipboard.writeText(activeUpi);
       setCopiedUri(true);
       setTimeout(() => setCopiedUri(false), 2000);
     } catch {}
@@ -426,7 +440,15 @@ export default function WhatsAppReminderModal({
               <input
                 type="text"
                 value={upiId}
-                onChange={(e) => handleUpiChange(e.target.value)}
+                onChange={(e) => {
+                  const nextVal = e.target.value;
+                  setUpiId(nextVal);
+                  try {
+                    const nextActiveUpi = nextVal.trim() || 'gokul@upi';
+                    localStorage.setItem('sts_saved_upi_id', nextActiveUpi);
+                    localStorage.setItem('sts_user_upi_id', nextActiveUpi);
+                  } catch {}
+                }}
                 placeholder="gokul@upi"
                 className="w-full bg-[#F2FBF7] dark:bg-[#080d19] border border-emerald-200/80 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs font-mono font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
               />
@@ -439,13 +461,13 @@ export default function WhatsAppReminderModal({
                   <MessageSquare className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                   <span>Custom WhatsApp Message</span>
                 </label>
-                {hasEditedMessage && (
+                {isMessageManuallyEdited && (
                   <button
                     type="button"
                     onClick={() => {
-                      setHasEditedMessage(false);
+                      setIsMessageManuallyEdited(false);
                       setCustomMessage(
-                        buildDefaultMessage(memberName, numericAmount, groupName, activeUpiId)
+                        buildDefaultMessage(memberName, numericAmount, groupName, activeUpi)
                       );
                     }}
                     className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 hover:text-emerald-600 flex items-center gap-1 cursor-pointer"
@@ -459,7 +481,7 @@ export default function WhatsAppReminderModal({
                 rows={5}
                 value={customMessage}
                 onChange={(e) => {
-                  setHasEditedMessage(true);
+                  setIsMessageManuallyEdited(true);
                   setCustomMessage(e.target.value);
                 }}
                 className="w-full bg-slate-50 dark:bg-[#080d19] border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-2.5 text-xs text-slate-900 dark:text-slate-100 leading-relaxed focus:outline-none focus:ring-2 focus:ring-emerald-500/40 resize-none"
