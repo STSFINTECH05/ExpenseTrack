@@ -38,6 +38,7 @@ import {
   VoiceMicButton,
   VoiceStatusBanner,
 } from './VoiceMicControls';
+import WhatsAppReminderModal from './WhatsAppReminderModal';
 
 const WhatsAppIcon = ({ className = 'w-3.5 h-3.5' }) => (
   <svg
@@ -849,11 +850,13 @@ export default function SplitAndCollectPlaceholder() {
   const [guideCategory, setGuideCategory] = useState('All');
   const [guideSubTag, setGuideSubTag] = useState('All');
   const [selectedGuidePlace, setSelectedGuidePlace] = useState(null);
+  const [whatsAppReminderTarget, setWhatsAppReminderTarget] = useState(null);
 
   useEffect(() => {
     setGuideCategory('All');
     setGuideSubTag('All');
     setSelectedGuidePlace(null);
+    setWhatsAppReminderTarget(null);
   }, [activeTicket?.id, activeTicket?.location]);
 
   // Fetch detailed group data (members, expenses, settlements)
@@ -1646,6 +1649,10 @@ export default function SplitAndCollectPlaceholder() {
   // =========================================================================
   const getUserUpiId = () => {
     try {
+      const savedUpi = localStorage.getItem('sts_user_upi_id');
+      if (savedUpi && savedUpi.trim()) {
+        return savedUpi.trim();
+      }
       const stored = localStorage.getItem('sts_user');
       if (stored) {
         const u = JSON.parse(stored);
@@ -1659,6 +1666,21 @@ export default function SplitAndCollectPlaceholder() {
     return 'gokul@upi';
   };
 
+  const getUserPayeeName = () => {
+    try {
+      const stored = localStorage.getItem('sts_user');
+      if (stored) {
+        const u = JSON.parse(stored);
+        if (u?.name || u?.full_name || u?.username) {
+          return u.name || u.full_name || u.username;
+        }
+      }
+    } catch {
+      // fallback
+    }
+    return 'STS FINTECH User';
+  };
+
   const getWhatsAppReminderMessage = (memberName, amount) => {
     const userUpi = getUserUpiId();
     const splitTitle = activeTicket?.title || 'Group';
@@ -1666,19 +1688,18 @@ export default function SplitAndCollectPlaceholder() {
       maximumFractionDigits: 2,
       minimumFractionDigits: 0,
     });
-    return `Hey ${memberName}, a gentle reminder to settle ₹${formattedAmount} for the '${splitTitle}' split on STS FINTECH. My UPI ID: ${userUpi}. Thanks!`;
+    return `Hey ${memberName}, a gentle reminder to settle ₹${formattedAmount} for the '${splitTitle}' split on STS FINTECH. Scan the attached UPI QR code or pay via UPI ID: ${userUpi}. Thanks!`;
   };
 
-  const handleSendWhatsAppReminder = (memberName, amount, phone) => {
-    const msg = getWhatsAppReminderMessage(memberName, amount);
-    let cleanPhone = phone ? String(phone).replace(/[^0-9]/g, '') : '';
-    if (cleanPhone.length === 10) {
-      cleanPhone = `91${cleanPhone}`;
-    }
-    const url = cleanPhone && cleanPhone.length >= 10
-      ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`
-      : `https://wa.me/?text=${encodeURIComponent(msg)}`;
-    window.open(url, '_blank');
+  const handleSendWhatsAppReminder = (memberName, amount, phone, payeeName) => {
+    setWhatsAppReminderTarget({
+      memberName,
+      amount: Number(amount) || 0,
+      phone: phone || '',
+      payeeName: payeeName || getUserPayeeName(),
+      groupName: activeTicket?.title || 'Group Split',
+      initialUpiId: getUserUpiId(),
+    });
   };
 
   // =========================================================================
@@ -2271,7 +2292,17 @@ export default function SplitAndCollectPlaceholder() {
                           <div className="relative group/wa inline-block">
                             <button
                               type="button"
-                              onClick={() => handleSendWhatsAppReminder(member.name, unpaidAmount, member.phone)}
+                              onClick={() => {
+                                const topCreditor = [...participantBalances]
+                                  .sort((a, b) => b.netBalance - a.netBalance)
+                                  .find((p) => p.netBalance > 0.01);
+                                handleSendWhatsAppReminder(
+                                  member.name,
+                                  unpaidAmount,
+                                  member.phone,
+                                  topCreditor?.name || getUserPayeeName()
+                                );
+                              }}
                               className="bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-semibold px-3 py-1.5 rounded-lg flex items-center gap-1.5 shadow-sm transition-all cursor-pointer active:scale-95"
                               title={`Ready to Send: "${reminderMsg}"`}
                             >
@@ -2288,8 +2319,8 @@ export default function SplitAndCollectPlaceholder() {
                                 &ldquo;{reminderMsg}&rdquo;
                               </p>
                               <div className="mt-1.5 flex items-center justify-between text-[9px] text-slate-400">
-                                <span>Click to open WhatsApp</span>
-                                <span className="text-emerald-400 font-mono">wa.me</span>
+                                <span>Click for QR &amp; WhatsApp</span>
+                                <span className="text-emerald-400 font-mono">UPI QR + wa.me</span>
                               </div>
                             </div>
                           </div>
@@ -2374,7 +2405,7 @@ export default function SplitAndCollectPlaceholder() {
                                 onClick={() => {
                                   const memberObj = activeTicket?.participants?.find((p) => p.name === debt.from);
                                   const phone = memberObj?.phone || getMemberPhone(activeTicket?.id, memberObj || { name: debt.from });
-                                  handleSendWhatsAppReminder(debt.from, debt.amount, phone);
+                                  handleSendWhatsAppReminder(debt.from, debt.amount, phone, debt.to);
                                 }}
                                 className="bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-semibold px-2.5 py-1 rounded-lg flex items-center gap-1 shadow-sm transition-all cursor-pointer active:scale-95"
                                 title={`Ready to Send: "${getWhatsAppReminderMessage(debt.from, debt.amount)}"`}
@@ -2725,6 +2756,12 @@ export default function SplitAndCollectPlaceholder() {
             </div>
           </div>
         )}
+
+        <WhatsAppReminderModal
+          isOpen={Boolean(whatsAppReminderTarget)}
+          onClose={() => setWhatsAppReminderTarget(null)}
+          reminderTarget={whatsAppReminderTarget}
+        />
       </div>
     );
   }
