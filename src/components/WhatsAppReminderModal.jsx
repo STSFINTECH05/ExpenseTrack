@@ -93,6 +93,7 @@ export default function WhatsAppReminderModal({
     setCustomMessage(buildDefaultMessage(memberName, numericAmount, groupName, storedUpi));
     setIsMessageManuallyEdited(false);
     setToastMessage('');
+    setIsSharing(false);
     setCopiedUri(false);
   }, [isOpen, reminderTarget, memberName, numericAmount, groupName, initialUpiId]);
 
@@ -250,54 +251,75 @@ export default function WhatsAppReminderModal({
         resolve(null);
         return;
       }
-      canvasRef.current.toBlob((blob) => resolve(blob), 'image/png');
+      if (typeof canvasRef.current.toBlob === 'function') {
+        canvasRef.current.toBlob((blob) => resolve(blob), 'image/png');
+      } else {
+        try {
+          const dataUrl = canvasRef.current.toDataURL('image/png');
+          const byteString = atob(dataUrl.split(',')[1]);
+          const ab = new ArrayBuffer(byteString.length);
+          const ia = new Uint8Array(ab);
+          for (let i = 0; i < byteString.length; i += 1) {
+            ia[i] = byteString.charCodeAt(i);
+          }
+          resolve(new Blob([ab], { type: 'image/png' }));
+        } catch {
+          resolve(null);
+        }
+      }
     });
 
   const cleanPhone = cleanPhoneForWa(phone);
-  const waTextUrl = cleanPhone
+  const waUrl = cleanPhone
     ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(customMessage)}`
     : `https://wa.me/?text=${encodeURIComponent(customMessage)}`;
 
-  const handleShareQrAndMessage = async () => {
+  const handleShareToWhatsApp = async () => {
     if (isSharing) return;
     setIsSharing(true);
     setToastMessage('');
 
     try {
-      const blob = await getCanvasPngBlob();
-      if (!blob) {
-        window.open(waTextUrl, '_blank');
+      const isMobile =
+        typeof navigator !== 'undefined' &&
+        /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+
+      const pngBlob = await getCanvasPngBlob();
+
+      if (isMobile) {
+        if (
+          pngBlob &&
+          typeof navigator !== 'undefined' &&
+          typeof navigator.canShare === 'function' &&
+          typeof navigator.share === 'function'
+        ) {
+          const qrFile = new File([pngBlob], 'sts-upi-qr.png', { type: 'image/png' });
+          if (navigator.canShare({ files: [qrFile] })) {
+            try {
+              await navigator.share({
+                files: [qrFile],
+                text: customMessage,
+                title: `STS FINTECH • Pay ₹${numericAmount.toFixed(2)}`,
+              });
+              setToastMessage('QR photo & message shared successfully!');
+              return;
+            } catch (shareErr) {
+              if (shareErr?.name === 'AbortError') {
+                return;
+              }
+              // Fall back immediately to wa.me on share error
+            }
+          }
+        }
+
+        window.open(waUrl, '_blank', 'noopener,noreferrer');
         return;
       }
 
-      const qrFile = new File([blob], 'sts-upi-qr.png', { type: 'image/png' });
-
-      // Native Web Share API with file support (Mobile / Safari / supported browsers)
-      if (
-        typeof navigator !== 'undefined' &&
-        typeof navigator.canShare === 'function' &&
-        typeof navigator.share === 'function' &&
-        navigator.canShare({ files: [qrFile] })
-      ) {
-        try {
-          await navigator.share({
-            files: [qrFile],
-            text: customMessage,
-            title: `STS FINTECH • Pay ₹${numericAmount.toFixed(2)}`,
-          });
-          setToastMessage('QR photo & message shared successfully!');
-          return;
-        } catch (shareErr) {
-          if (shareErr?.name === 'AbortError') {
-            return;
-          }
-          // Fall through to desktop clipboard + wa.me flow if share failed
-        }
-      }
-
-      // Desktop fallback: copy QR PNG to clipboard + open wa.me with pre-filled text
+      // Desktop (macOS/Windows): copy QR PNG to clipboard, then open WhatsApp Web directly
       let copiedImage = false;
       if (
+        pngBlob &&
         typeof navigator !== 'undefined' &&
         navigator.clipboard &&
         typeof navigator.clipboard.write === 'function' &&
@@ -305,7 +327,7 @@ export default function WhatsAppReminderModal({
       ) {
         try {
           await navigator.clipboard.write([
-            new window.ClipboardItem({ 'image/png': blob }),
+            new window.ClipboardItem({ 'image/png': pngBlob }),
           ]);
           copiedImage = true;
         } catch (clipErr) {
@@ -313,17 +335,17 @@ export default function WhatsAppReminderModal({
         }
       }
 
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+
       if (copiedImage) {
         setToastMessage(
-          'QR photo copied! Press Cmd+V / Ctrl+V inside WhatsApp chat to attach'
+          'WhatsApp opened with your message! Press Cmd+V (or Ctrl+V) in the chat to paste the QR photo.'
         );
       } else {
         setToastMessage(
-          'WhatsApp opened! Use "Download QR PNG" below to attach the QR image in chat.'
+          'WhatsApp opened with your message! Use "Download QR PNG" above to attach the QR image in chat.'
         );
       }
-
-      window.open(waTextUrl, '_blank');
     } finally {
       setIsSharing(false);
     }
@@ -506,9 +528,9 @@ export default function WhatsAppReminderModal({
         {/* Primary & Secondary Actions */}
         <div className="pt-2 border-t border-slate-100 dark:border-zinc-800 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
           <a
-            href={waTextUrl}
+            href={waUrl}
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
             className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition cursor-pointer"
           >
             <ExternalLink className="w-3.5 h-3.5" />
@@ -518,7 +540,7 @@ export default function WhatsAppReminderModal({
           <button
             type="button"
             disabled={isSharing}
-            onClick={handleShareQrAndMessage}
+            onClick={handleShareToWhatsApp}
             className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold shadow-sm transition active:scale-98 cursor-pointer disabled:opacity-60"
           >
             <Share2 className="w-4 h-4" />
