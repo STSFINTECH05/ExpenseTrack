@@ -41,6 +41,7 @@ import { useLanguage } from './context/LanguageContext';
 import { useRewards } from './context/RewardContext';
 import OrganisationMaintainer from './components/OrganisationMaintainer';
 import Rewards from './components/Rewards';
+import BusinessPlan from './components/BusinessPlan';
 import RightUtilityDock from './components/RightUtilityDock';
 import SlideOverUtilityDrawer from './components/SlideOverUtilityDrawer';
 import ErrorBoundary from './components/ErrorBoundary';
@@ -111,7 +112,8 @@ const isTabAllowedForPlan = (tab, plan) => {
     t === 'wallets' ||
     t === 'payments' ||
     t === 'reward' ||
-    t === 'rewards'
+    t === 'rewards' ||
+    t === 'business-plan'
   ) {
     return true;
   }
@@ -161,7 +163,9 @@ export default function App() {
       path === '/ai_financial_assistant' ||
       path === '/ai-chatbot' ||
       path === '/reward' ||
-      path === '/rewards'
+      path === '/rewards' ||
+      path === '/business-plan' ||
+      path === '/business_plan'
     ) return 'dashboard';
     return 'landing';
   };
@@ -227,7 +231,7 @@ export default function App() {
       } else if (path === '/signup') {
         setCurrentRoute('auth');
         setAuthMode('signup');
-      } else if (path === '/dashboard' || path === '/settings' || path === '/income-streams' || path === '/live-worth' || path === '/organisation-maintainer' || path === '/organisation_maintainer' || path === '/financial-intelligence' || path === '/financial_intelligence' || path === '/reward' || path === '/rewards') {
+      } else if (path === '/dashboard' || path === '/settings' || path === '/income-streams' || path === '/live-worth' || path === '/organisation-maintainer' || path === '/organisation_maintainer' || path === '/financial-intelligence' || path === '/financial_intelligence' || path === '/reward' || path === '/rewards' || path === '/business-plan' || path === '/business_plan') {
         setCurrentRoute('dashboard');
         const currentPlan = getNormalizedPlan(currentUser);
         if (path === '/settings') {
@@ -249,6 +253,9 @@ export default function App() {
           setMainNavTab('Expense');
         } else if (path === '/reward' || path === '/rewards') {
           setActiveTab('reward');
+          setMainNavTab('Expense');
+        } else if (path === '/business-plan' || path === '/business_plan') {
+          setActiveTab('business_plan');
           setMainNavTab('Expense');
         }
       } else {
@@ -323,7 +330,9 @@ export default function App() {
           path === '/financial-intelligence' ||
           path === '/financial_intelligence' ||
           path === '/reward' ||
-          path === '/rewards'
+          path === '/rewards' ||
+          path === '/business-plan' ||
+          path === '/business_plan'
         ) {
           setCurrentRoute('auth');
           setAuthMode('signin');
@@ -437,6 +446,7 @@ export default function App() {
       else if (window.location.pathname === '/ai-financial-assistant' || window.location.pathname === '/ai_financial_assistant' || window.location.pathname === '/ai-chatbot') initialTab = 'ai_financial_assistant';
       else if (window.location.pathname === '/organisation-maintainer' || window.location.pathname === '/organisation_maintainer') initialTab = 'organisation_maintainer';
       else if (window.location.pathname === '/reward' || window.location.pathname === '/rewards') initialTab = 'reward';
+      else if (window.location.pathname === '/business-plan' || window.location.pathname === '/business_plan') initialTab = 'business_plan';
     }
     const currentPlan = getNormalizedPlan();
     if (!isTabAllowedForPlan(initialTab, currentPlan)) {
@@ -906,6 +916,11 @@ export default function App() {
               {/* TAB: REWARD */}
               {(activeTab === 'reward' || activeTab === 'rewards') && (
                 <Rewards onNavigateModule={handleNavigateFromReward} />
+              )}
+
+              {/* TAB: BUSINESS PLAN */}
+              {(activeTab === 'business_plan' || activeTab === 'business-plan') && (
+                <BusinessPlan />
               )}
 
               {/* TAB 5: WALLETS */}

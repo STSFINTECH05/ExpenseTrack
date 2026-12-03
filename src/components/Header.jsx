@@ -248,6 +248,7 @@ export default function Header({
         { id: 'live_worth', label: 'Live Worth', keywords: ['live worth', 'net worth', 'assets', 'investments', 'stocks', 'gold'] },
         { id: 'organisation_maintainer', label: 'Organisation Maintainer', keywords: ['organisation', 'organization', 'staff', 'maintainer', 'payroll', 'employee'] },
         { id: 'reward', label: t('reward', 'Reward'), keywords: ['reward', 'rewards', 'points', 'gift', 'gift card', 'voucher', 'redeem'] },
+        { id: 'business_plan', label: t('business_plan', 'Business Plan'), keywords: ['business', 'business plan', 'inventory', 'pos', 'billing', 'products', 'stock', 'invoice'] },
         { id: 'contact_us', label: 'Contact Us', keywords: ['contact', 'help', 'support', 'email', 'phone'] },
         { id: 'settings', label: 'Settings', keywords: ['settings', 'preferences', 'profile', 'security', 'account'] },
       ];
@@ -259,7 +260,7 @@ export default function Header({
           }
         }
         if (activePlan === 'silver') {
-          return ['dashboard', 'segregation', 'split_collect', 'goal_target', 'bills_reminders', 'reward', 'contact_us', 'settings'].includes(m.id);
+          return ['dashboard', 'segregation', 'split_collect', 'goal_target', 'bills_reminders', 'reward', 'business_plan', 'contact_us', 'settings'].includes(m.id);
         }
         return true;
       });
