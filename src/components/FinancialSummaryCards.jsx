@@ -16,6 +16,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import apiClient from '../apiClient';
+import { isBillRecord, isFixedIncomeRecord } from '../utils/flowTotals';
 
 export const formatINR = (value) => {
   const num = Number(value) || 0;
@@ -39,7 +40,7 @@ export default function FinancialSummaryCards({ summary, dateRange, comparisons,
         const parsed = JSON.parse(cached);
         if (Array.isArray(parsed)) {
           return parsed
-            .filter((r) => r.type === 'fixed_income')
+            .filter((r) => isFixedIncomeRecord(r))
             .reduce((sum, r) => sum + (Number(r.amount) || 0), 0);
         }
       }
@@ -53,7 +54,7 @@ export default function FinancialSummaryCards({ summary, dateRange, comparisons,
       if (cachedBills) {
         const parsed = JSON.parse(cachedBills);
         if (Array.isArray(parsed)) {
-          const billItems = parsed.filter((r) => r.type === 'bill');
+          const billItems = parsed.filter((r) => isBillRecord(r));
           const totalDue = billItems.reduce((sum, r) => sum + (Number(r.amount) || 0), 0);
           return { totalDue, count: billItems.length };
         }
@@ -76,11 +77,11 @@ export default function FinancialSummaryCards({ summary, dateRange, comparisons,
           const json = await res.json();
           if (json.success && Array.isArray(json.data) && isMounted) {
             const fixedTotal = json.data
-              .filter((r) => r.type === 'fixed_income')
+              .filter((r) => isFixedIncomeRecord(r))
               .reduce((sum, r) => sum + (Number(r.amount) || 0), 0);
             setFixedIncomeTotal(fixedTotal);
 
-            const billItems = json.data.filter((r) => r.type === 'bill');
+            const billItems = json.data.filter((r) => isBillRecord(r));
             const totalDue = billItems.reduce((sum, r) => sum + (Number(r.amount) || 0), 0);
             setReminderData({ totalDue, count: billItems.length });
 

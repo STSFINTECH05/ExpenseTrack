@@ -29,6 +29,11 @@ import AddIncomeModal from './AddIncomeModal';
 import EditIncomeModal from './EditIncomeModal';
 import { useLanguage } from '../context/LanguageContext';
 import apiClient, { API_BASE_URL } from '../apiClient';
+import {
+  computeSegregationTotals,
+  getFlowDisplayLabel,
+  groupSegregationRecords,
+} from '../utils/flowTotals';
 
 const formatINR = (value) => {
   const num = Number(value) || 0;
@@ -223,6 +228,14 @@ export default function SegregationView() {
       lowerMerchant.includes('flipkart')
     ) {
       detectedCategory = '🛍️ Shopping';
+    } else if (
+      lowerText.includes('atm') ||
+      lowerText.includes('cash withdrawal') ||
+      lowerText.includes('cash wdl') ||
+      lowerText.includes('cash dispense') ||
+      (lowerText.includes('withdrawn') && !lowerText.includes('refund'))
+    ) {
+      detectedCategory = '💵 Cash Withdrawal';
     } else {
       detectedCategory = 'Miscellaneous';
     }
@@ -231,7 +244,7 @@ export default function SegregationView() {
     let detectedEntryType = 'Expense';
     if (/(credit(?:ed)?|received|deposit(?:ed)?|refund(?:ed)?|cashback)\b/i.test(text)) {
       detectedEntryType = 'Income';
-    } else if (/(debit(?:ed)?|spent|paid|withdrawal)\b/i.test(text)) {
+    } else if (/(debit(?:ed)?|spent|paid|withdrawal|withdrawn|atm)\b/i.test(text)) {
       detectedEntryType = 'Expense';
     }
 
@@ -319,7 +332,15 @@ export default function SegregationView() {
 
     // Map source and entry type directly to the matching ledger section type
     let targetType = 'additional_expense';
-    if (sourceType === 'Fixed Source') {
+    if (entryType === 'Self Transfer') {
+      targetType = 'self_transfer';
+    } else if (entryType === 'Refund') {
+      targetType = 'refund';
+    } else if (entryType === 'Investment') {
+      targetType = 'investment';
+    } else if (entryType === 'CC Bill Payment') {
+      targetType = 'cc_bill_payment';
+    } else if (sourceType === 'Fixed Source') {
       targetType = entryType === 'Income' ? 'fixed_income' : 'fixed_expense';
     } else {
       targetType = entryType === 'Income' ? 'additional_income' : 'additional_expense';
@@ -446,53 +467,19 @@ export default function SegregationView() {
     }
   };
 
-  // Segregated categories
-  const additionalIncome = useMemo(() => {
-    const items = records.filter((r) => r.type === 'additional_income');
-    return Array.from(new Map(items.map((item) => [item.id || item.name, item])).values());
-  }, [records]);
+  // Segregated categories (strictly excluding neutral flows from income & expense totals)
+  const groupedRecords = useMemo(() => groupSegregationRecords(records), [records]);
+  const {
+    additionalIncome,
+    additionalExpense,
+    fixedIncome,
+    fixedExpense,
+    bills,
+    neutralFlows,
+  } = groupedRecords;
 
-  const additionalExpense = useMemo(() => {
-    const items = records.filter((r) => r.type === 'additional_expense');
-    return Array.from(new Map(items.map((item) => [item.id || item.name, item])).values());
-  }, [records]);
-
-  const fixedIncome = useMemo(() => {
-    const items = records.filter((r) => r.type === 'fixed_income');
-    return Array.from(new Map(items.map((item) => [item.id || item.name, item])).values());
-  }, [records]);
-
-  const fixedExpense = useMemo(() => {
-    const items = records.filter((r) => r.type === 'fixed_expense');
-    return Array.from(new Map(items.map((item) => [item.id || item.name, item])).values());
-  }, [records]);
-
-  const bills = useMemo(() => {
-    const items = records.filter((r) => r.type === 'bill');
-    return Array.from(new Map(items.map((item) => [item.id || item.name, item])).values());
-  }, [records]);
-
-  // Financial aggregates
-  const totals = useMemo(() => {
-    const totalAdditionalIncome = additionalIncome.reduce((s, r) => s + (Number(r.amount) || 0), 0);
-    const totalFixedIncome = fixedIncome.reduce((s, r) => s + (Number(r.amount) || 0), 0);
-    const totalIncome = totalAdditionalIncome + totalFixedIncome;
-
-    const totalAdditionalExpense = additionalExpense.reduce((s, r) => s + (Number(r.amount) || 0), 0);
-    const totalFixedExpense = fixedExpense.reduce((s, r) => s + (Number(r.amount) || 0), 0);
-    const totalBills = bills.reduce((s, r) => s + (Number(r.amount) || 0), 0);
-    const totalExpenses = totalAdditionalExpense + totalFixedExpense + totalBills;
-
-    const monthlySavings = totalIncome - totalExpenses;
-    const netWorth = 0;
-
-    return {
-      totalIncome,
-      totalExpenses,
-      monthlySavings,
-      netWorth,
-    };
-  }, [additionalIncome, fixedIncome, additionalExpense, fixedExpense, bills]);
+  // Financial aggregates (excludes self_transfer, refund, investment, cc_bill_payment)
+  const totals = useMemo(() => computeSegregationTotals(records), [records]);
 
   // Monthly Spend Patterns & Calendar Heatmap data
   const calendarSpendData = useMemo(() => {
@@ -688,6 +675,7 @@ export default function SegregationView() {
               <option value="🍔 Food & Dining">🍔 Food & Dining</option>
               <option value="🚗 Travel">🚗 Travel</option>
               <option value="🛍️ Shopping">🛍️ Shopping</option>
+              <option value="💵 Cash Withdrawal">💵 Cash Withdrawal</option>
               <option value="Miscellaneous">Miscellaneous</option>
             </select>
           </div>
@@ -730,6 +718,10 @@ export default function SegregationView() {
             >
               <option value="Expense">Expense</option>
               <option value="Income">Income</option>
+              <option value="Self Transfer">Self Transfer</option>
+              <option value="Refund">Refund</option>
+              <option value="Investment">Investment</option>
+              <option value="CC Bill Payment">CC Bill Payment</option>
             </select>
           </div>
 
@@ -790,7 +782,15 @@ export default function SegregationView() {
             <button
               type="button"
               onClick={() => {
-                const targetType = sourceType === 'Fixed Source'
+                const neutralMap = {
+                  'Self Transfer': 'self_transfer',
+                  Refund: 'refund',
+                  Investment: 'investment',
+                  'CC Bill Payment': 'cc_bill_payment',
+                };
+                const targetType = neutralMap[entryType]
+                  ? neutralMap[entryType]
+                  : sourceType === 'Fixed Source'
                   ? (entryType === 'Income' ? 'fixed_income' : 'fixed_expense')
                   : (entryType === 'Income' ? 'additional_income' : 'additional_expense');
                 openAddModal(targetType);
@@ -1258,6 +1258,114 @@ export default function SegregationView() {
                 </tbody>
               </table>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ========================================================================= */}
+      {/* 3.5 NON-TOTALED FLOWS SECTION (Excluded from Income & Expense Totals)      */}
+      {/* ========================================================================= */}
+      <section className="space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100 flex items-center space-x-2">
+              <Layers className="w-5 h-5 text-slate-500 dark:text-slate-400" />
+              <span>Non-Totaled Flows</span>
+            </h3>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Self transfers, refunds, investments, and credit card bill payments (excluded from income &amp; expense totals)
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => openAddModal('self_transfer')}
+              className="flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-white font-bold text-xs transition shadow-sm active:scale-95 cursor-pointer"
+            >
+              <Plus className="w-3.5 h-3.5 stroke-[3]" />
+              <span>Add Non-Totaled Flow</span>
+            </button>
+          </div>
+        </div>
+
+        <div className="rounded-2xl bg-slate-50/90 dark:bg-[#0c1322] border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+          <div className="flex items-center justify-between pb-3.5 border-b border-slate-200 dark:border-slate-800 mb-3">
+            <div className="flex items-center space-x-2">
+              <span className="w-2.5 h-2.5 rounded-full bg-slate-500" />
+              <h4 className="text-sm font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wide">
+                Self Transfers, Refunds, Investments &amp; CC Payments
+              </h4>
+              <span className="text-[11px] font-mono text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded border border-slate-200 dark:border-slate-700 font-semibold">
+                {neutralFlows.length} entries
+              </span>
+            </div>
+            <span className="text-xs font-mono font-semibold text-slate-600 dark:text-slate-300">
+              Total Excluded: {formatINR(totals.totalNeutralFlows)}
+            </span>
+          </div>
+
+          <div className="overflow-x-auto w-full">
+            <table className="w-full text-left text-xs min-w-[560px]">
+              <thead>
+                <tr className="text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
+                  <th className="py-2.5 px-2 font-semibold">{t('name', 'Name')}</th>
+                  <th className="py-2.5 px-2 font-semibold">Flow Type</th>
+                  <th className="py-2.5 px-2 font-semibold">{t('description', 'Description')}</th>
+                  <th className="py-2.5 px-2 font-semibold">{t('date', 'Date')}</th>
+                  <th className="py-2.5 px-2 font-semibold text-right">{t('amount', 'Amount')}</th>
+                  <th className="py-2.5 px-2 font-semibold text-right">{t('actions', 'Actions')}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 font-medium">
+                {neutralFlows.length === 0 ? (
+                  <tr>
+                    <td colSpan={6} className="py-6 text-center text-slate-400 dark:text-slate-500 text-xs">
+                      No non-totaled flows recorded. Transfers, refunds, investments, and CC bill payments appear here without inflating totals.
+                    </td>
+                  </tr>
+                ) : (
+                  neutralFlows.map((item) => (
+                    <tr key={item.id} className="hover:bg-slate-100/70 dark:hover:bg-slate-800/40 transition">
+                      <td className="py-3 px-2 font-semibold text-slate-900 dark:text-slate-100 whitespace-nowrap">
+                        {item.name}
+                      </td>
+                      <td className="py-3 px-2 whitespace-nowrap">
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700">
+                          {getFlowDisplayLabel(item)}
+                        </span>
+                      </td>
+                      <td className="py-3 px-2 text-slate-500 dark:text-slate-400 max-w-[180px] truncate" title={item.description}>
+                        {item.description || '-'}
+                      </td>
+                      <td className="py-3 px-2 text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                        {formatDate(item.date)}
+                      </td>
+                      <td className="py-3 px-2 text-right font-mono font-bold text-slate-700 dark:text-slate-300 whitespace-nowrap">
+                        {formatINR(item.amount)}
+                      </td>
+                      <td className="py-3 px-2 text-right whitespace-nowrap">
+                        <div className="flex items-center justify-end space-x-1">
+                          <button
+                            onClick={() => openEditModal(item)}
+                            className="p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 transition cursor-pointer"
+                            title={t('edit', 'Edit')}
+                          >
+                            <Pencil className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            onClick={() => handleDelete(item)}
+                            className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition cursor-pointer"
+                            title={t('delete', 'Delete')}
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
           </div>
         </div>
       </section>

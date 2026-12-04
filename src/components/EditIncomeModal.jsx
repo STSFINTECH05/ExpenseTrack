@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { X, IndianRupee, Calendar, Clock, Tag, Wallet, FileText, CheckCircle2, AlertCircle, Sparkles, Repeat } from 'lucide-react';
 import apiClient, { API_BASE_URL } from '../apiClient';
+import { getFlowDisplayLabel, isNeutralFlowRecord } from '../utils/flowTotals';
 
 const SCHEDULE_OPTIONS = [
   'One-time',
@@ -40,10 +41,13 @@ export default function EditIncomeModal({ isOpen, onClose, entry, onSuccess }) {
 
   if (!isOpen || !entry) return null;
 
-  const isIncome = entry.type?.includes('income');
-  const isFixed = entry.type?.startsWith('fixed_');
+  const isNeutral = isNeutralFlowRecord(entry);
+  const isIncome = !isNeutral && entry.type?.includes('income');
+  const isFixed = !isNeutral && entry.type?.startsWith('fixed_');
 
-  const modalTitle = isIncome
+  const modalTitle = isNeutral
+    ? `Edit ${getFlowDisplayLabel(entry)}`
+    : isIncome
     ? isFixed
       ? 'Edit Fixed Income'
       : 'Edit Additional Income'

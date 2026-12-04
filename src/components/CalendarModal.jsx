@@ -7,6 +7,7 @@ import {
   Receipt,
 } from 'lucide-react';
 import apiClient, { API_BASE_URL } from '../apiClient';
+import { isBillRecord } from '../utils/flowTotals';
 
 // Currency Formatter for Indian Rupees (₹)
 const formatINR = (value) => {
@@ -136,9 +137,9 @@ export default function CalendarModal({ isOpen, onClose }) {
           const json = await res.json();
           let apiList = [];
           if (json.success && Array.isArray(json.data)) {
-            apiList = json.data;
+            apiList = json.data.filter(isBillRecord);
           } else if (Array.isArray(json)) {
-            apiList = json.filter((r) => r.type === 'bill');
+            apiList = json.filter(isBillRecord);
           }
           if (apiList.length > 0) {
             const combined = [...apiList, ...DEFAULT_BILLS];

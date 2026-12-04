@@ -17,6 +17,7 @@ import {
 import AddIncomeModal from './AddIncomeModal';
 import apiClient, { API_BASE_URL } from '../apiClient';
 import { useLanguage } from '../context/LanguageContext';
+import { isBillRecord } from '../utils/flowTotals';
 
 // Currency Formatter for Indian Rupees (₹)
 const formatINR = (value) => {
@@ -73,13 +74,14 @@ export default function BillsAndRemindersView() {
       if (!res.ok) throw new Error(`HTTP ${res.status}: ${res.statusText}`);
       const json = await res.json();
       if (json.success && Array.isArray(json.data)) {
-        const uniqueEntries = Array.from(new Map(json.data.map((item) => [item.id || item.name, item])).values());
+        const billItems = json.data.filter(isBillRecord);
+        const uniqueEntries = Array.from(new Map(billItems.map((item) => [item.id || item.name, item])).values());
         setBills(uniqueEntries);
         try {
           localStorage.setItem('sts_bills', JSON.stringify(uniqueEntries));
         } catch (e) {}
       } else if (Array.isArray(json)) {
-        const billItems = json.filter((r) => r.type === 'bill');
+        const billItems = json.filter(isBillRecord);
         const uniqueEntries = Array.from(new Map(billItems.map((item) => [item.id || item.name, item])).values());
         setBills(uniqueEntries);
         try {

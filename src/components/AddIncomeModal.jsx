@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { X, IndianRupee, Calendar, Clock, Tag, Wallet, FileText, CheckCircle2, AlertCircle, Sparkles } from 'lucide-react';
 import apiClient, { API_BASE_URL } from '../apiClient';
+import { getFlowDisplayLabel, NEUTRAL_FLOW_TYPES } from '../utils/flowTotals';
 
 const CATEGORY_OPTIONS = [
   'Consulting',
@@ -13,6 +14,7 @@ const CATEGORY_OPTIONS = [
   'Utilities & Bills',
   'Operations & Travel',
   'Legal & Compliance',
+  'Cash Withdrawal',
   'General',
 ];
 
@@ -66,11 +68,14 @@ export default function AddIncomeModal({ isOpen, onClose, defaultType, onSuccess
 
   if (!isOpen) return null;
 
-  const isIncome = type.includes('income');
+  const isNeutral = NEUTRAL_FLOW_TYPES.includes(type);
+  const isIncome = !isNeutral && type.includes('income');
   const isBill = type === 'bill';
   const isFixed = type.startsWith('fixed_') || isBill;
 
-  const modalTitle = isIncome
+  const modalTitle = isNeutral
+    ? `Add ${getFlowDisplayLabel({ type })}`
+    : isIncome
     ? type === 'fixed_income'
       ? 'Add Fixed Income'
       : 'Add Additional Income'
@@ -80,7 +85,13 @@ export default function AddIncomeModal({ isOpen, onClose, defaultType, onSuccess
     ? 'Add Fixed Expense'
     : 'Add Additional Expense';
 
-  const buttonText = isIncome ? 'Save Income' : isBill ? 'Save Bill Reminder' : 'Save Expense';
+  const buttonText = isNeutral
+    ? `Save ${getFlowDisplayLabel({ type })}`
+    : isIncome
+    ? 'Save Income'
+    : isBill
+    ? 'Save Bill Reminder'
+    : 'Save Expense';
 
   const handleSubmit = async (e) => {
     e.preventDefault();

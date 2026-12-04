@@ -32,6 +32,7 @@ import NotesModal from './NotesModal';
 import LanguageDropdown from './LanguageDropdown';
 import { useLanguage } from '../context/LanguageContext';
 import { useRewards } from '../context/RewardContext';
+import { getFlowDisplayLabel, isExcludedFromTotals, isIncomeRecord } from '../utils/flowTotals';
 
 export default function Header({
   isMobileMenuOpen,
@@ -141,13 +142,14 @@ export default function Header({
           const segJson = await segRes.json().catch(() => null);
           if (segJson && segJson.success && Array.isArray(segJson.data)) {
             segJson.data.forEach((r) => {
+              const isNeutral = isExcludedFromTotals(r);
               items.push({
                 id: `seg-${r.id || r.name}`,
                 title: r.name || 'Untitled Entry',
                 amount: Number(r.amount) || 0,
-                category: (r.type || 'entry').replace('_', ' '),
+                category: getFlowDisplayLabel(r),
                 date: r.date || '',
-                type: r.type?.includes('income') ? 'income' : 'expense',
+                type: isNeutral ? 'neutral' : isIncomeRecord(r) ? 'income' : 'expense',
                 targetTab: 'segregation',
               });
             });
