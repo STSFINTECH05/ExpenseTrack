@@ -42,6 +42,7 @@ import { useRewards } from './context/RewardContext';
 import OrganisationMaintainer from './components/OrganisationMaintainer';
 import Rewards from './components/Rewards';
 import BusinessPlan from './components/BusinessPlan';
+import TouristTravelBudget from './components/TouristTravelBudget';
 import RightUtilityDock from './components/RightUtilityDock';
 import SlideOverUtilityDrawer from './components/SlideOverUtilityDrawer';
 import ErrorBoundary from './components/ErrorBoundary';
@@ -113,7 +114,8 @@ const isTabAllowedForPlan = (tab, plan) => {
     t === 'payments' ||
     t === 'reward' ||
     t === 'rewards' ||
-    t === 'business-plan'
+    t === 'business-plan' ||
+    t === 'tourist-travel-budget'
   ) {
     return true;
   }
@@ -165,7 +167,9 @@ export default function App() {
       path === '/reward' ||
       path === '/rewards' ||
       path === '/business-plan' ||
-      path === '/business_plan'
+      path === '/business_plan' ||
+      path === '/tourist-travel-budget' ||
+      path === '/tourist_travel_budget'
     ) return 'dashboard';
     return 'landing';
   };
@@ -257,6 +261,9 @@ export default function App() {
         } else if (path === '/business-plan' || path === '/business_plan') {
           setActiveTab('business_plan');
           setMainNavTab('Expense');
+        } else if (path === '/tourist-travel-budget' || path === '/tourist_travel_budget') {
+          setActiveTab('tourist_travel_budget');
+          setMainNavTab('Expense');
         }
       } else {
         setCurrentRoute('landing');
@@ -332,7 +339,9 @@ export default function App() {
           path === '/reward' ||
           path === '/rewards' ||
           path === '/business-plan' ||
-          path === '/business_plan'
+          path === '/business_plan' ||
+          path === '/tourist-travel-budget' ||
+          path === '/tourist_travel_budget'
         ) {
           setCurrentRoute('auth');
           setAuthMode('signin');
@@ -447,6 +456,7 @@ export default function App() {
       else if (window.location.pathname === '/organisation-maintainer' || window.location.pathname === '/organisation_maintainer') initialTab = 'organisation_maintainer';
       else if (window.location.pathname === '/reward' || window.location.pathname === '/rewards') initialTab = 'reward';
       else if (window.location.pathname === '/business-plan' || window.location.pathname === '/business_plan') initialTab = 'business_plan';
+      else if (window.location.pathname === '/tourist-travel-budget' || window.location.pathname === '/tourist_travel_budget') initialTab = 'tourist_travel_budget';
     }
     const currentPlan = getNormalizedPlan();
     if (!isTabAllowedForPlan(initialTab, currentPlan)) {
@@ -921,6 +931,11 @@ export default function App() {
               {/* TAB: BUSINESS PLAN */}
               {(activeTab === 'business_plan' || activeTab === 'business-plan') && (
                 <BusinessPlan />
+              )}
+
+              {/* TAB: TOURIST & TRAVEL BUDGET */}
+              {(activeTab === 'tourist_travel_budget' || activeTab === 'tourist-travel-budget') && (
+                <TouristTravelBudget />
               )}
 
               {/* TAB 5: WALLETS */}

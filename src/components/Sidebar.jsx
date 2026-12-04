@@ -155,6 +155,10 @@ export default function Sidebar({ activeTab, setActiveTab, backendHealth, curren
       id: 'business_plan',
       label: t('business_plan', 'Business Plan'),
     },
+    {
+      id: 'tourist_travel_budget',
+      label: t('tourist_travel_budget', 'Tourist & Travel Budget'),
+    },
   ];
 
   const visibleNavItems = primaryNavItems.filter((item) => {
@@ -174,6 +178,7 @@ export default function Sidebar({ activeTab, setActiveTab, backendHealth, curren
         'bills_reminders',
         'reward',
         'business_plan',
+        'tourist_travel_budget',
       ].includes(item.id);
     }
     // Gold plan (and non-silver/non-elite)
@@ -203,7 +208,8 @@ export default function Sidebar({ activeTab, setActiveTab, backendHealth, curren
             (item.id === 'split_collect' && (activeTab === 'split-collect' || activeTab === 'split_collect')) ||
             (item.id === 'organisation_maintainer' && (activeTab === 'organisation_maintainer' || activeTab === 'organisation-maintainer')) ||
             (item.id === 'reward' && (activeTab === 'reward' || activeTab === 'rewards')) ||
-            (item.id === 'business_plan' && (activeTab === 'business_plan' || activeTab === 'business-plan'));
+            (item.id === 'business_plan' && (activeTab === 'business_plan' || activeTab === 'business-plan')) ||
+            (item.id === 'tourist_travel_budget' && (activeTab === 'tourist_travel_budget' || activeTab === 'tourist-travel-budget'));
 
           return (
             <button
