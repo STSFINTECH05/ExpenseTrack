@@ -539,6 +539,16 @@ export default function App() {
     }
   }, [currentRoute, currentUser, mainNavTab, activeTab, recordModuleVisit]);
 
+  // Allow Split & Collect Destination Guide to switch seamlessly to Tourist & Travel Budget
+  useEffect(() => {
+    const handleNavigateTouristBudget = () => {
+      setMainNavTab('Expense');
+      setActiveTab('tourist_travel_budget');
+    };
+    window.addEventListener('sts_navigate_to_tourist_budget', handleNavigateTouristBudget);
+    return () => window.removeEventListener('sts_navigate_to_tourist_budget', handleNavigateTouristBudget);
+  }, []);
+
   const handleNavigateFromReward = useCallback(
     (tabId) => {
       setMainNavTab('Expense');
@@ -900,7 +910,14 @@ export default function App() {
               {activeTab === 'segregation' && <SegregationView />}
 
               {/* TAB 2: SPLIT & COLLECT */}
-              {(activeTab === 'split_collect' || activeTab === 'split-collect') && <SplitAndCollectPlaceholder />}
+              {(activeTab === 'split_collect' || activeTab === 'split-collect') && (
+                <SplitAndCollectPlaceholder
+                  onOpenTouristBudget={() => {
+                    setMainNavTab('Expense');
+                    setActiveTab('tourist_travel_budget');
+                  }}
+                />
+              )}
 
               {/* TAB 3: GOAL TARGET */}
               {(activeTab === 'goal_target' || activeTab === 'goal-target') && <GoalTargetView />}
@@ -935,7 +952,12 @@ export default function App() {
 
               {/* TAB: TOURIST & TRAVEL BUDGET */}
               {(activeTab === 'tourist_travel_budget' || activeTab === 'tourist-travel-budget') && (
-                <TouristTravelBudget />
+                <TouristTravelBudget
+                  onBackToSplitCollect={() => {
+                    setMainNavTab('Expense');
+                    setActiveTab('split_collect');
+                  }}
+                />
               )}
 
               {/* TAB 5: WALLETS */}

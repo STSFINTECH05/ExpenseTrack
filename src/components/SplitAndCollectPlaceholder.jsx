@@ -29,6 +29,8 @@ import {
   Radio,
   Loader2,
   Pencil,
+  Plane,
+  Users as UsersIcon,
 } from 'lucide-react';
 import apiClient from '../apiClient';
 import { useLanguage } from '../context/LanguageContext';
@@ -38,6 +40,12 @@ import {
   VoiceMicButton,
   VoiceStatusBanner,
 } from './VoiceMicControls';
+import {
+  buildSplitSessionSummary,
+  syncSplitGroupsToTravelSessions,
+  setActiveTravelSessionTarget,
+  REOPEN_SPLIT_GROUP_KEY,
+} from '../utils/travelBudgetSessions';
 import WhatsAppReminderModal from './WhatsAppReminderModal';
 
 const WhatsAppIcon = ({ className = 'w-3.5 h-3.5' }) => (
@@ -158,6 +166,7 @@ const DESTINATION_CATEGORIES = [
   { id: 'Beach', label: 'Beach', emoji: '🏖️' },
   { id: 'Snacks', label: 'Snacks', emoji: '🥨' },
   { id: 'Sightseeing', label: 'Sightseeing', emoji: '🏛️' },
+  { id: 'TouristBudget', label: 'Tourist & Travel Budget', emoji: '🧳' },
 ];
 
 const DESTINATION_SUBTAGS = {
@@ -836,7 +845,7 @@ const getSpeechRecognition = () => {
   return window.SpeechRecognition || window.webkitSpeechRecognition || null;
 };
 
-export default function SplitAndCollectPlaceholder() {
+export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
   const { t } = useLanguage();
   // =========================================================================
   // Core Component State & Backend Integration
@@ -924,6 +933,35 @@ export default function SplitAndCollectPlaceholder() {
     });
     await fetchTicketDetails(ticket.id);
   };
+
+  // Auto-sync Split & Collect groups into Tourist & Travel Budget sessions
+  useEffect(() => {
+    const mergedList = activeTicket
+      ? ticketsList.map((item) => (item.id === activeTicket.id ? activeTicket : item))
+      : ticketsList;
+    if (activeTicket && !mergedList.some((item) => item.id === activeTicket.id)) {
+      mergedList.unshift(activeTicket);
+    }
+    if (mergedList.length > 0) {
+      syncSplitGroupsToTravelSessions(mergedList);
+    }
+  }, [ticketsList, activeTicket]);
+
+  // Reopen the previous split group if navigating back from Tourist & Travel Budget
+  useEffect(() => {
+    if (!Array.isArray(ticketsList) || ticketsList.length === 0) return;
+    try {
+      const reopenId = localStorage.getItem(REOPEN_SPLIT_GROUP_KEY);
+      if (!reopenId) return;
+      localStorage.removeItem(REOPEN_SPLIT_GROUP_KEY);
+      const match = ticketsList.find((item) => String(item.id) === String(reopenId));
+      if (match) {
+        handleOpenTicket(match);
+      }
+    } catch (e) {
+      console.warn('Unable to restore split group selection:', e);
+    }
+  }, [ticketsList]);
 
   // Modal State: Create / Edit Ticket
   const [showCreateModal, setShowCreateModal] = useState(false);
@@ -1950,7 +1988,42 @@ export default function SplitAndCollectPlaceholder() {
       return true;
     });
 
+    const handleLaunchTouristBudget = () => {
+      const mergedList = ticketsList.map((item) =>
+        item.id === activeTicket.id ? activeTicket : item
+      );
+      if (!mergedList.some((item) => item.id === activeTicket.id)) {
+        mergedList.unshift(activeTicket);
+      }
+      syncSplitGroupsToTravelSessions(mergedList);
+
+      const summary = buildSplitSessionSummary({
+        ...activeTicket,
+        location: activeDestination || activeTicket.location,
+        participants: activeParticipants,
+      });
+
+      if (summary) {
+        try {
+          localStorage.setItem(REOPEN_SPLIT_GROUP_KEY, String(activeTicket.id));
+        } catch (e) {
+          console.warn('Unable to store reopen group id:', e);
+        }
+        setActiveTravelSessionTarget(summary.id, summary);
+      }
+
+      if (typeof onOpenTouristBudget === 'function') {
+        onOpenTouristBudget(summary);
+      } else if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('sts_navigate_to_tourist_budget'));
+      }
+    };
+
     const handleSelectGuideCategory = (categoryId) => {
+      if (categoryId === 'TouristBudget') {
+        handleLaunchTouristBudget();
+        return;
+      }
       setGuideCategory(categoryId);
       setSelectedGuidePlace(null);
       if (categoryId === 'Food') setGuideSubTag('All Food');
@@ -2621,6 +2694,49 @@ export default function SplitAndCollectPlaceholder() {
                       </div>
                     );
                   })
+                )}
+
+                {/* Tourist & Travel Budget Summary Preview Card (shown in All tab) */}
+                {guideCategory === 'All' && (
+                  <div
+                    onClick={handleLaunchTouristBudget}
+                    className="sm:col-span-2 rounded-2xl bg-[#F2FBF7] dark:bg-emerald-950/30 border border-emerald-200/90 dark:border-emerald-800/70 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition hover:border-emerald-400 dark:hover:border-emerald-600 shadow-xs cursor-pointer group"
+                  >
+                    <div className="flex items-start sm:items-center gap-3.5 min-w-0">
+                      <div className="w-11 h-11 rounded-xl bg-white dark:bg-emerald-950 border border-emerald-200 dark:border-emerald-800 text-[#0d5236] dark:text-emerald-400 flex items-center justify-center shrink-0 shadow-xs">
+                        <Plane className="w-5 h-5" />
+                      </div>
+                      <div className="min-w-0 space-y-1">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/70 text-[#0d5236] dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                            🧳 Synced Trip Session
+                          </span>
+                          <span className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
+                            {activeTicket.title}
+                          </span>
+                        </div>
+                        <h4 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white tracking-tight">
+                          Tourist &amp; Travel Budget Plan for {activeDestination} • {Math.max(1, activeParticipants.length)}{' '}
+                          {Math.max(1, activeParticipants.length) === 1 ? 'Member' : 'Members'}
+                        </h4>
+                        <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                          Auto-scaled Day 1–N area spots, famous local food, custom notes editor, live A4 preview &amp; downloadable PDF.
+                        </p>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleLaunchTouristBudget();
+                      }}
+                      className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#0d5236] hover:bg-[#093d28] dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white text-xs font-bold shadow-sm transition active:scale-[0.98] shrink-0 cursor-pointer"
+                    >
+                      <span>Open Trip Budget &amp; Day Plan</span>
+                      <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                    </button>
+                  </div>
                 )}
               </div>
 

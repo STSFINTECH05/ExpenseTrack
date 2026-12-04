@@ -25,8 +25,20 @@ import {
   Wallet,
   Compass,
   Pencil,
+  ArrowLeft,
+  X,
+  Layers,
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import apiClient from '../apiClient';
+import {
+  TRAVEL_SESSIONS_STORAGE_KEY,
+  LEGACY_TRAVEL_STORAGE_KEY,
+  REOPEN_SPLIT_GROUP_KEY,
+  readSplitSessionSummaries,
+  syncSplitGroupsToTravelSessions,
+  consumeActiveTravelSessionTarget,
+} from '../utils/travelBudgetSessions';
 
 const STORAGE_KEY = 'sts_tourist_travel_budget_v1';
 
@@ -577,79 +589,463 @@ function renderFormattedLine(line, idx) {
   );
 }
 
-function loadSavedState() {
+function createSessionRecord({
+  id,
+  source = 'custom',
+  splitGroupId = null,
+  groupTitle = 'Custom Trip',
+  destination = 'Puducherry',
+  memberCount = 2,
+  daysCount = 2,
+  budgetTier = 'standard',
+  participants = [],
+}) {
+  const safeMembers = Math.max(1, Number(memberCount) || 1);
+  const safeDays = Math.min(14, Math.max(1, Number(daysCount) || 2));
+  const { displayDestination, days } = generateItineraryDays(destination, safeDays);
+  const tierMult =
+    (BUDGET_TIERS.find((t) => t.id === budgetTier) || BUDGET_TIERS[1]).multiplier;
+
+  const previewDays = days.map((d) => {
+    const stay = Math.round(d.baseCostsPerPerson.stay * tierMult);
+    const food = Math.round(d.baseCostsPerPerson.food * tierMult);
+    const travel = Math.round(d.baseCostsPerPerson.travel * tierMult);
+    const sightseeing = Math.round(d.baseCostsPerPerson.sightseeing * tierMult);
+    return {
+      ...d,
+      scaledPerPerson: {
+        stay,
+        food,
+        travel,
+        sightseeing,
+        total: stay + food + travel + sightseeing,
+      },
+    };
+  });
+  const perPersonBudget = previewDays.reduce((s, d) => s + d.scaledPerPerson.total, 0);
+
+  return {
+    id,
+    source,
+    splitGroupId,
+    groupTitle: groupTitle || (source === 'split' ? 'Group Trip' : 'Custom Trip'),
+    destinationInput: displayDestination,
+    activeDestination: displayDestination,
+    syncedDestination: displayDestination,
+    memberCount: safeMembers,
+    syncedMemberCount: safeMembers,
+    daysCount: safeDays,
+    budgetTier,
+    participants: Array.isArray(participants) ? participants : [],
+    itineraryDays: days,
+    customEditorText: buildInitialCustomEditorText(
+      displayDestination,
+      safeMembers,
+      previewDays,
+      {
+        perPersonBudget,
+        totalBudget: perPersonBudget * safeMembers,
+      }
+    ),
+    updatedAt: Date.now(),
+  };
+}
+
+function mergeSplitSummariesIntoStore(prevStore, splitSummaries = [], requestedTarget = null) {
+  const sessions = { ...(prevStore?.sessions || {}) };
+  const validSplitIds = new Set();
+
+  (Array.isArray(splitSummaries) ? splitSummaries : []).forEach((summary) => {
+    if (!summary || !summary.id) return;
+    validSplitIds.add(summary.id);
+    const existing = sessions[summary.id];
+    if (!existing) {
+      sessions[summary.id] = createSessionRecord({
+        id: summary.id,
+        source: 'split',
+        splitGroupId: summary.splitGroupId,
+        groupTitle: summary.groupTitle,
+        destination: summary.destination,
+        memberCount: summary.memberCount,
+        participants: summary.participants,
+      });
+    } else {
+      const nextGroupTitle = summary.groupTitle || existing.groupTitle;
+      const nextParticipants = Array.isArray(summary.participants)
+        ? summary.participants
+        : existing.participants;
+      const destChanged =
+        summary.destination &&
+        existing.syncedDestination &&
+        summary.destination.toLowerCase() !== existing.syncedDestination.toLowerCase();
+      const memberCountChanged =
+        typeof summary.memberCount === 'number' &&
+        summary.memberCount !== existing.syncedMemberCount;
+
+      if (destChanged) {
+        const regenerated = createSessionRecord({
+          id: summary.id,
+          source: 'split',
+          splitGroupId: summary.splitGroupId,
+          groupTitle: nextGroupTitle,
+          destination: summary.destination,
+          memberCount: summary.memberCount || existing.memberCount,
+          daysCount: existing.daysCount || 2,
+          budgetTier: existing.budgetTier || 'standard',
+          participants: nextParticipants,
+        });
+        sessions[summary.id] = regenerated;
+      } else {
+        sessions[summary.id] = {
+          ...existing,
+          source: 'split',
+          splitGroupId: summary.splitGroupId,
+          groupTitle: nextGroupTitle,
+          participants: nextParticipants,
+          memberCount: memberCountChanged ? summary.memberCount : existing.memberCount,
+          syncedMemberCount: summary.memberCount ?? existing.syncedMemberCount,
+          syncedDestination: summary.destination || existing.syncedDestination,
+        };
+      }
+    }
+  });
+
+  // Remove stale split-* sessions that no longer exist in Split & Collect (unless currently requested)
+  Object.keys(sessions).forEach((key) => {
+    if (
+      key.startsWith('split-') &&
+      validSplitIds.size > 0 &&
+      !validSplitIds.has(key) &&
+      requestedTarget?.sessionId !== key
+    ) {
+      delete sessions[key];
+    }
+  });
+
+  // If a specific session was requested (e.g., launched from Split & Collect), ensure it exists & focus it
+  if (requestedTarget?.sessionId) {
+    if (!sessions[requestedTarget.sessionId] && requestedTarget.summary) {
+      const s = requestedTarget.summary;
+      sessions[requestedTarget.sessionId] = createSessionRecord({
+        id: requestedTarget.sessionId,
+        source: s.source || 'split',
+        splitGroupId: s.splitGroupId,
+        groupTitle: s.groupTitle,
+        destination: s.destination,
+        memberCount: s.memberCount,
+        participants: s.participants,
+      });
+    }
+  }
+
+  // Guarantee at least one custom session if no sessions exist
+  if (Object.keys(sessions).length === 0) {
+    sessions['custom-default'] = createSessionRecord({
+      id: 'custom-default',
+      source: 'custom',
+      groupTitle: 'Custom Trip',
+      destination: 'Puducherry',
+      memberCount: 2,
+      daysCount: 2,
+      budgetTier: 'standard',
+    });
+  }
+
+  let nextActiveId = prevStore?.activeSessionId;
+  if (requestedTarget?.sessionId && sessions[requestedTarget.sessionId]) {
+    nextActiveId = requestedTarget.sessionId;
+  } else if (!nextActiveId || !sessions[nextActiveId]) {
+    const firstSplit = Object.keys(sessions).find((id) => id.startsWith('split-'));
+    nextActiveId = firstSplit || Object.keys(sessions)[0];
+  }
+
+  return {
+    activeSessionId: nextActiveId,
+    sessions,
+  };
+}
+
+function loadInitialSessionStore() {
+  let baseStore = { activeSessionId: null, sessions: {} };
+
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (parsed && typeof parsed === 'object') {
-        return parsed;
+    const rawMulti = localStorage.getItem(TRAVEL_SESSIONS_STORAGE_KEY);
+    if (rawMulti) {
+      const parsed = JSON.parse(rawMulti);
+      if (parsed && typeof parsed === 'object' && parsed.sessions && typeof parsed.sessions === 'object') {
+        baseStore = parsed;
+      }
+    } else {
+      // Migrate legacy single-session draft if present
+      const rawLegacy =
+        localStorage.getItem(LEGACY_TRAVEL_STORAGE_KEY) || localStorage.getItem(STORAGE_KEY);
+      if (rawLegacy) {
+        const legacy = JSON.parse(rawLegacy);
+        if (legacy && typeof legacy === 'object') {
+          const fallbackDays = generateItineraryDays(
+            legacy.activeDestination || legacy.destinationInput || 'Puducherry',
+            Math.min(14, Math.max(1, Number(legacy.daysCount) || 2))
+          ).days;
+          baseStore = {
+            activeSessionId: 'custom-default',
+            sessions: {
+              'custom-default': {
+                id: 'custom-default',
+                source: 'custom',
+                splitGroupId: null,
+                groupTitle: 'Custom Trip',
+                destinationInput: legacy.destinationInput || 'Puducherry',
+                activeDestination: legacy.activeDestination || 'Puducherry',
+                syncedDestination: legacy.activeDestination || 'Puducherry',
+                memberCount: Math.max(1, Number(legacy.memberCount) || 2),
+                syncedMemberCount: Math.max(1, Number(legacy.memberCount) || 2),
+                daysCount: Math.min(14, Math.max(1, Number(legacy.daysCount) || 2)),
+                budgetTier: legacy.budgetTier || 'standard',
+                participants: [],
+                itineraryDays:
+                  Array.isArray(legacy.itineraryDays) && legacy.itineraryDays.length > 0
+                    ? legacy.itineraryDays
+                    : fallbackDays,
+                customEditorText:
+                  typeof legacy.customEditorText === 'string' ? legacy.customEditorText : '',
+                updatedAt: Date.now(),
+              },
+            },
+          };
+        }
       }
     }
   } catch (err) {
-    console.warn('Unable to read saved Tourist & Travel Budget draft:', err);
+    console.warn('Unable to read saved Tourist & Travel Budget sessions:', err);
   }
-  return null;
+
+  const splitSummaries = readSplitSessionSummaries();
+  const requestedTarget = consumeActiveTravelSessionTarget();
+  return mergeSplitSummariesIntoStore(baseStore, splitSummaries, requestedTarget);
 }
 
-export default function TouristTravelBudget() {
+export default function TouristTravelBudget({ onBackToSplitCollect }) {
   const { t } = useLanguage();
-  const saved = useMemo(loadSavedState, []);
   const editorRef = useRef(null);
 
-  const [destinationInput, setDestinationInput] = useState(
-    saved?.destinationInput || 'Puducherry'
-  );
-  const [activeDestination, setActiveDestination] = useState(
-    saved?.activeDestination || 'Puducherry'
-  );
-  const [memberCount, setMemberCount] = useState(
-    Math.max(1, Number(saved?.memberCount) || 2)
-  );
-  const [daysCount, setDaysCount] = useState(
-    Math.min(14, Math.max(1, Number(saved?.daysCount) || 2))
-  );
-  const [budgetTier, setBudgetTier] = useState(saved?.budgetTier || 'standard');
-
-  const [itineraryDays, setItineraryDays] = useState(() => {
-    if (Array.isArray(saved?.itineraryDays) && saved.itineraryDays.length > 0) {
-      return saved.itineraryDays;
-    }
-    return generateItineraryDays('Puducherry', 2).days;
-  });
-
-  const [customEditorText, setCustomEditorText] = useState(() => {
-    if (typeof saved?.customEditorText === 'string' && saved.customEditorText.trim()) {
-      return saved.customEditorText;
-    }
-    const initial = generateItineraryDays('Puducherry', 2);
-    const tierMult = 1.0;
-    const perDay = initial.days.map((d) => {
-      const stay = Math.round(d.baseCostsPerPerson.stay * tierMult);
-      const food = Math.round(d.baseCostsPerPerson.food * tierMult);
-      const travel = Math.round(d.baseCostsPerPerson.travel * tierMult);
-      const sightseeing = Math.round(d.baseCostsPerPerson.sightseeing * tierMult);
-      return {
-        ...d,
-        scaledPerPerson: {
-          stay,
-          food,
-          travel,
-          sightseeing,
-          total: stay + food + travel + sightseeing,
-        },
-      };
-    });
-    const perPersonBudget = perDay.reduce((s, d) => s + d.scaledPerPerson.total, 0);
-    return buildInitialCustomEditorText(initial.displayDestination, 2, perDay, {
-      perPersonBudget,
-      totalBudget: perPersonBudget * 2,
-    });
-  });
-
+  const [sessionStore, setSessionStore] = useState(loadInitialSessionStore);
   const [editingDayNumber, setEditingDayNumber] = useState(null);
   const [pdfFeedback, setPdfFeedback] = useState('');
   const [isExportingPdf, setIsExportingPdf] = useState(false);
+
+  const activeSession = useMemo(() => {
+    const map = sessionStore?.sessions || {};
+    const current = map[sessionStore?.activeSessionId];
+    if (current) return current;
+    const firstKey = Object.keys(map)[0];
+    if (firstKey) return map[firstKey];
+    return createSessionRecord({
+      id: 'custom-default',
+      source: 'custom',
+      groupTitle: 'Custom Trip',
+      destination: 'Puducherry',
+      memberCount: 2,
+    });
+  }, [sessionStore]);
+
+  const allSessionsList = useMemo(() => {
+    const all = Object.values(sessionStore?.sessions || {});
+    return all.sort((a, b) => {
+      if (a.source === 'split' && b.source !== 'split') return -1;
+      if (a.source !== 'split' && b.source === 'split') return 1;
+      return (b.updatedAt || 0) - (a.updatedAt || 0);
+    });
+  }, [sessionStore]);
+
+  const destinationInput = activeSession.destinationInput || 'Puducherry';
+  const activeDestination = activeSession.activeDestination || 'Puducherry';
+  const memberCount = Math.max(1, Number(activeSession.memberCount) || 1);
+  const daysCount = Math.min(14, Math.max(1, Number(activeSession.daysCount) || 2));
+  const budgetTier = activeSession.budgetTier || 'standard';
+  const itineraryDays = useMemo(() => {
+    if (Array.isArray(activeSession.itineraryDays) && activeSession.itineraryDays.length > 0) {
+      return activeSession.itineraryDays;
+    }
+    return generateItineraryDays(activeDestination, daysCount).days;
+  }, [activeSession.itineraryDays, activeDestination, daysCount]);
+  const customEditorText = activeSession.customEditorText || '';
+
+  const updateActiveSession = (updater) => {
+    setSessionStore((prev) => {
+      const targetId = prev.activeSessionId || activeSession.id;
+      const current = prev.sessions?.[targetId] || activeSession;
+      const patch = typeof updater === 'function' ? updater(current) : updater;
+      return {
+        ...prev,
+        activeSessionId: targetId,
+        sessions: {
+          ...(prev.sessions || {}),
+          [targetId]: {
+            ...current,
+            ...patch,
+            updatedAt: Date.now(),
+          },
+        },
+      };
+    });
+  };
+
+  const setDestinationInput = (valOrFn) => {
+    updateActiveSession((cur) => ({
+      destinationInput: typeof valOrFn === 'function' ? valOrFn(cur.destinationInput) : valOrFn,
+    }));
+  };
+
+  const setMemberCount = (valOrFn) => {
+    updateActiveSession((cur) => {
+      const next = typeof valOrFn === 'function' ? valOrFn(cur.memberCount) : valOrFn;
+      return { memberCount: Math.max(1, Number(next) || 1) };
+    });
+  };
+
+  const setBudgetTier = (valOrFn) => {
+    updateActiveSession((cur) => ({
+      budgetTier: typeof valOrFn === 'function' ? valOrFn(cur.budgetTier) : valOrFn,
+    }));
+  };
+
+  const setCustomEditorText = (valOrFn) => {
+    updateActiveSession((cur) => ({
+      customEditorText: typeof valOrFn === 'function' ? valOrFn(cur.customEditorText) : valOrFn,
+    }));
+  };
+
+  // Persist multi-session state to localStorage
+  useEffect(() => {
+    try {
+      localStorage.setItem(TRAVEL_SESSIONS_STORAGE_KEY, JSON.stringify(sessionStore));
+    } catch (err) {
+      console.warn('Unable to persist Tourist & Travel Budget sessions:', err);
+    }
+  }, [sessionStore]);
+
+  // Listen for session updates and direct launches from Split & Collect
+  useEffect(() => {
+    const handleSessionsUpdated = () => {
+      const summaries = readSplitSessionSummaries();
+      if (summaries.length === 0) return;
+      setSessionStore((prev) => mergeSplitSummariesIntoStore(prev, summaries));
+    };
+
+    const handleOpenSessionEvent = (event) => {
+      const detail = event?.detail || consumeActiveTravelSessionTarget();
+      if (!detail?.sessionId) return;
+      const summaries = readSplitSessionSummaries();
+      setSessionStore((prev) => mergeSplitSummariesIntoStore(prev, summaries, detail));
+      setEditingDayNumber(null);
+      if (detail.summary?.destination) {
+        const count = detail.summary.memberCount || 1;
+        setPdfFeedback(
+          `Loaded ${detail.summary.groupTitle || 'Trip'} session: ${detail.summary.destination} (${count} ${count === 1 ? 'Member' : 'Members'})`
+        );
+        setTimeout(() => setPdfFeedback(''), 3500);
+      }
+    };
+
+    window.addEventListener('sts_travel_sessions_updated', handleSessionsUpdated);
+    window.addEventListener('sts_open_tourist_budget_session', handleOpenSessionEvent);
+    return () => {
+      window.removeEventListener('sts_travel_sessions_updated', handleSessionsUpdated);
+      window.removeEventListener('sts_open_tourist_budget_session', handleOpenSessionEvent);
+    };
+  }, []);
+
+  // Silently discover all Split & Collect groups from existing backend endpoint on mount
+  useEffect(() => {
+    let cancelled = false;
+    const syncGroupsFromApi = async () => {
+      try {
+        const res = await apiClient.get('/api/splits/groups');
+        if (!res.ok || cancelled) return;
+        const json = await res.json();
+        if (json.success && Array.isArray(json.data) && !cancelled) {
+          const summaries = syncSplitGroupsToTravelSessions(json.data);
+          const pendingTarget = consumeActiveTravelSessionTarget();
+          setSessionStore((prev) =>
+            mergeSplitSummariesIntoStore(prev, summaries, pendingTarget)
+          );
+        }
+      } catch (err) {
+        // Offline or unauthenticated fallback gracefully uses cached localStorage sessions
+      }
+    };
+    syncGroupsFromApi();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const handleSelectSession = (sessionId) => {
+    setSessionStore((prev) => ({
+      ...prev,
+      activeSessionId: sessionId,
+    }));
+    setEditingDayNumber(null);
+  };
+
+  const handleCreateCustomTrip = () => {
+    const existingDestinations = new Set(
+      allSessionsList.map((s) => (s.activeDestination || '').toLowerCase())
+    );
+    const nextSuggested =
+      POPULAR_DESTINATIONS.find((c) => !existingDestinations.has(c.toLowerCase())) ||
+      'Puducherry';
+    const newId = `custom-${Date.now()}`;
+    const newRecord = createSessionRecord({
+      id: newId,
+      source: 'custom',
+      groupTitle: 'Custom Trip',
+      destination: nextSuggested,
+      memberCount: 2,
+      daysCount: 2,
+      budgetTier: 'standard',
+    });
+
+    setSessionStore((prev) => ({
+      activeSessionId: newId,
+      sessions: {
+        ...(prev.sessions || {}),
+        [newId]: newRecord,
+      },
+    }));
+    setEditingDayNumber(null);
+    setPdfFeedback(`Created new custom trip session for ${nextSuggested}!`);
+    setTimeout(() => setPdfFeedback(''), 3000);
+  };
+
+  const handleDeleteCustomSession = (e, sessionId) => {
+    e.stopPropagation();
+    if (allSessionsList.length <= 1) return;
+    setSessionStore((prev) => {
+      const nextSessions = { ...(prev.sessions || {}) };
+      delete nextSessions[sessionId];
+      const remainingIds = Object.keys(nextSessions);
+      const nextActive =
+        prev.activeSessionId === sessionId ? remainingIds[0] : prev.activeSessionId;
+      return {
+        activeSessionId: nextActive,
+        sessions: nextSessions,
+      };
+    });
+  };
+
+  const handleReturnToSplitGroup = () => {
+    if (activeSession?.source === 'split' && activeSession?.splitGroupId != null) {
+      try {
+        localStorage.setItem(REOPEN_SPLIT_GROUP_KEY, String(activeSession.splitGroupId));
+      } catch (e) {
+        console.warn(e);
+      }
+    }
+    if (typeof onBackToSplitCollect === 'function') {
+      onBackToSplitCollect();
+    }
+  };
 
   const tierObj = useMemo(
     () => BUDGET_TIERS.find((tier) => tier.id === budgetTier) || BUDGET_TIERS[1],
@@ -716,43 +1112,11 @@ export default function TouristTravelBudget() {
     };
   }, [itineraryDays, memberCount, tierObj]);
 
-  // Persist draft to localStorage
-  useEffect(() => {
-    try {
-      localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify({
-          destinationInput,
-          activeDestination,
-          memberCount,
-          daysCount,
-          budgetTier,
-          itineraryDays,
-          customEditorText,
-        })
-      );
-    } catch (err) {
-      console.warn('Unable to persist Tourist & Travel Budget draft:', err);
-    }
-  }, [
-    destinationInput,
-    activeDestination,
-    memberCount,
-    daysCount,
-    budgetTier,
-    itineraryDays,
-    customEditorText,
-  ]);
-
   const handleGeneratePlan = (overrideDest = null, overrideDays = null) => {
     const targetDest = (overrideDest ?? destinationInput).trim() || 'Puducherry';
     const targetDays = Math.min(14, Math.max(1, Number(overrideDays ?? daysCount) || 2));
 
     const { displayDestination, days } = generateItineraryDays(targetDest, targetDays);
-    setDestinationInput(displayDestination);
-    setActiveDestination(displayDestination);
-    setDaysCount(targetDays);
-    setItineraryDays(days);
     setEditingDayNumber(null);
 
     const mult = tierObj.multiplier;
@@ -773,37 +1137,57 @@ export default function TouristTravelBudget() {
       };
     });
     const perPersonBudget = previewDays.reduce((s, d) => s + d.scaledPerPerson.total, 0);
-    setCustomEditorText(
-      buildInitialCustomEditorText(displayDestination, memberCount, previewDays, {
+    const nextCustomText = buildInitialCustomEditorText(
+      displayDestination,
+      memberCount,
+      previewDays,
+      {
         perPersonBudget,
         totalBudget: perPersonBudget * memberCount,
-      })
+      }
     );
+
+    updateActiveSession({
+      destinationInput: displayDestination,
+      activeDestination: displayDestination,
+      daysCount: targetDays,
+      itineraryDays: days,
+      customEditorText: nextCustomText,
+    });
+
     setPdfFeedback(`Generated ${targetDays}-day itinerary & budget for ${displayDestination}!`);
     setTimeout(() => setPdfFeedback(''), 3500);
   };
 
   const handleDaysCountChange = (nextDays) => {
     const clamped = Math.min(14, Math.max(1, nextDays));
-    setDaysCount(clamped);
     const { days } = generateItineraryDays(activeDestination, clamped);
-    setItineraryDays((prev) =>
-      days.map((freshDay, idx) =>
-        prev[idx] && prev[idx].dayNumber === freshDay.dayNumber
-          ? {
-              ...freshDay,
-              area: prev[idx].area || freshDay.area,
-              customDayNote: prev[idx].customDayNote || '',
-            }
-          : freshDay
-      )
-    );
+    updateActiveSession((cur) => {
+      const prevDays = Array.isArray(cur.itineraryDays) ? cur.itineraryDays : [];
+      return {
+        daysCount: clamped,
+        itineraryDays: days.map((freshDay, idx) =>
+          prevDays[idx] && prevDays[idx].dayNumber === freshDay.dayNumber
+            ? {
+                ...freshDay,
+                area: prevDays[idx].area || freshDay.area,
+                customDayNote: prevDays[idx].customDayNote || '',
+              }
+            : freshDay
+        ),
+      };
+    });
   };
 
   const handleUpdateDayField = (dayNumber, field, value) => {
-    setItineraryDays((prev) =>
-      prev.map((d) => (d.dayNumber === dayNumber ? { ...d, [field]: value } : d))
-    );
+    updateActiveSession((cur) => {
+      const prevDays = Array.isArray(cur.itineraryDays) ? cur.itineraryDays : [];
+      return {
+        itineraryDays: prevDays.map((d) =>
+          d.dayNumber === dayNumber ? { ...d, [field]: value } : d
+        ),
+      };
+    });
   };
 
   // Rich Custom Text Editor toolbar helpers
@@ -1121,6 +1505,110 @@ export default function TouristTravelBudget() {
         </div>
       )}
 
+      {/* Your Trip Sessions Switcher Bar (Auto-synced from Split & Collect + Custom Trips) */}
+      <section className="bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <div className="p-2 rounded-xl bg-[#F2FBF7] dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/70 text-emerald-700 dark:text-emerald-400">
+              <Layers className="w-4 h-4" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h2 className="text-sm font-extrabold text-slate-900 dark:text-white tracking-tight">
+                  Your Trip Sessions
+                </h2>
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#F2FBF7] dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                  {allSessionsList.length} {allSessionsList.length === 1 ? 'Session' : 'Sessions'}
+                </span>
+              </div>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                Auto-synced with Split &amp; Collect groups and your custom trip plans — click any session to open immediately.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 flex-wrap">
+            {activeSession?.source === 'split' && typeof onBackToSplitCollect === 'function' && (
+              <button
+                type="button"
+                onClick={handleReturnToSplitGroup}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition cursor-pointer"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>Back to Split &amp; Collect</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={handleCreateCustomTrip}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F2FBF7] dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-xs font-bold transition cursor-pointer"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>New Custom Trip</span>
+            </button>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          {allSessionsList.map((sess) => {
+            const isActive = sess.id === activeSession.id;
+            const mCount = Math.max(1, Number(sess.memberCount) || 1);
+            const mLabel = `${mCount} ${mCount === 1 ? 'Member' : 'Members'}`;
+            const labelText =
+              sess.source === 'split'
+                ? `${sess.groupTitle} — ${sess.activeDestination} (${mLabel})`
+                : `${sess.activeDestination} (${mLabel})`;
+
+            return (
+              <div
+                key={sess.id}
+                onClick={() => handleSelectSession(sess.id)}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    handleSelectSession(sess.id);
+                  }
+                }}
+                className={`inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
+                  isActive
+                    ? 'bg-[#0d5236] dark:bg-emerald-600 text-white border-[#0d5236] dark:border-emerald-500 shadow-sm'
+                    : 'bg-[#F2FBF7] dark:bg-zinc-950 hover:bg-emerald-100/70 dark:hover:bg-zinc-800 text-slate-800 dark:text-slate-200 border-emerald-200/80 dark:border-zinc-800'
+                }`}
+              >
+                <span
+                  className={`text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded font-extrabold ${
+                    isActive
+                      ? 'bg-white/20 text-white'
+                      : sess.source === 'split'
+                      ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300'
+                      : 'bg-slate-200/80 dark:bg-zinc-800 text-slate-600 dark:text-slate-300'
+                  }`}
+                >
+                  {sess.source === 'split' ? 'Split Group' : 'Custom'}
+                </span>
+                <span className="truncate max-w-[260px] sm:max-w-none">{labelText}</span>
+                {sess.source !== 'split' && allSessionsList.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={(e) => handleDeleteCustomSession(e, sess.id)}
+                    title="Remove custom trip session"
+                    className={`p-0.5 rounded-full transition cursor-pointer ${
+                      isActive
+                        ? 'hover:bg-white/20 text-white/80 hover:text-white'
+                        : 'hover:bg-slate-200 dark:hover:bg-zinc-700 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
+                    }`}
+                  >
+                    <X className="w-3 h-3" />
+                  </button>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
       {/* Top Page Header & Trip Configuration Control Card */}
       <section className="bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 rounded-2xl p-6 shadow-sm space-y-6">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-5 border-b border-slate-100 dark:border-zinc-800">
@@ -1136,6 +1624,11 @@ export default function TouristTravelBudget() {
                 <span className="text-[10px] uppercase font-bold px-2.5 py-0.5 rounded-full bg-[#F2FBF7] dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 tracking-wider">
                   TRIP PLANNER &amp; PDF STUDIO
                 </span>
+                {activeSession?.source === 'split' && activeSession?.groupTitle && (
+                  <span className="text-[10px] uppercase font-bold px-2.5 py-0.5 rounded-full bg-emerald-600 text-white tracking-wider">
+                    Synced: {activeSession.groupTitle}
+                  </span>
+                )}
               </div>
               <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
                 {t(
