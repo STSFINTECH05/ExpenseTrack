@@ -24,6 +24,8 @@ import {
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import apiClient, { API_BASE_URL } from '../apiClient';
+import BankStatementUploadCard from './BankStatementUploadCard';
+import { isStatementUploadFeatureEnabled } from '../utils/statementUploadConfig';
 
 const formatINR = (value) => {
   const num = Number(value) || 0;
@@ -339,8 +341,11 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
       {/* Main Two Cards Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
         {/* ========================================================================= */}
-        {/* CARD 1: Upload Last 12 Months Bank Statement (Disabled — Coming Soon)     */}
+        {/* CARD 1: Upload Last 12 Months Bank Statement (Feature Flagged)            */}
         {/* ========================================================================= */}
+        {isStatementUploadFeatureEnabled() ? (
+          <BankStatementUploadCard onNavigate={handleNavigate} />
+        ) : (
         <div className="rounded-2xl bg-white dark:bg-[#0c1322] border border-slate-200 dark:border-slate-800 p-6 sm:p-7 shadow-sm flex flex-col justify-between transition-all duration-200 relative overflow-hidden">
           <div>
             {/* Card Header */}
@@ -427,6 +432,7 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
             </button>
           </div>
         </div>
+        )}
 
         {/* ========================================================================= */}
         {/* CARD 2: I Will Enter Manually (Enhanced with Live Widgets & 4-Button Grid)*/}
