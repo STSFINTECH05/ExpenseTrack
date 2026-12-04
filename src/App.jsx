@@ -171,11 +171,54 @@ export default function App() {
     const path = window.location.pathname;
     return path === '/signup' ? 'signup' : 'signin';
   });
+  const sanitizeUserForStorage = (user) => {
+    if (!user || typeof user !== 'object') return null;
+    const { password, password_hash, passwordHash, ...safeUser } = user;
+    return safeUser;
+  };
+
+  const sanitizeLegacyStorageOnStartup = () => {
+    try {
+      const storedUser = localStorage.getItem('sts_user');
+      if (storedUser) {
+        const parsed = JSON.parse(storedUser);
+        if (parsed && ('password' in parsed || 'password_hash' in parsed || 'passwordHash' in parsed)) {
+          localStorage.setItem('sts_user', JSON.stringify(sanitizeUserForStorage(parsed)));
+        }
+      }
+    } catch {}
+
+    try {
+      const storedAccounts = localStorage.getItem('sts_bank_accounts');
+      if (storedAccounts) {
+        const parsed = JSON.parse(storedAccounts);
+        if (Array.isArray(parsed)) {
+          let changed = false;
+          const sanitized = parsed.map((acc) => {
+            if (!acc || typeof acc !== 'object') return acc;
+            if ('accountNumber' in acc) {
+              changed = true;
+              const clean = String(acc.accountNumber || '').replace(/\D/g, '');
+              const last4 = (acc.last4 || clean.slice(-4) || '0000').slice(-4);
+              const { accountNumber, ...rest } = acc;
+              return { ...rest, last4 };
+            }
+            return acc;
+          });
+          if (changed) {
+            localStorage.setItem('sts_bank_accounts', JSON.stringify(sanitized));
+          }
+        }
+      }
+    } catch {}
+  };
+
   const [currentUser, setCurrentUser] = useState(() => {
+    sanitizeLegacyStorageOnStartup();
     try {
       const stored = localStorage.getItem('sts_user');
       const avatar = localStorage.getItem('sts_user_avatar');
-      const user = stored ? JSON.parse(stored) : null;
+      const user = stored ? sanitizeUserForStorage(JSON.parse(stored)) : null;
       if (user && avatar) {
         user.avatar = avatar;
       }
@@ -292,11 +335,11 @@ export default function App() {
           if (data?.success && data?.user) {
             if (isMounted) {
               const avatar = localStorage.getItem('sts_user_avatar');
-              const userObj = { ...data.user };
+              const userObj = sanitizeUserForStorage({ ...data.user });
               if (avatar) userObj.avatar = avatar;
               setCurrentUser(userObj);
               try {
-                localStorage.setItem('sts_user', JSON.stringify(userObj));
+                localStorage.setItem('sts_user', JSON.stringify(sanitizeUserForStorage(userObj)));
               } catch (e) {}
               apiClient.fetchCsrfToken();
             }
@@ -354,9 +397,12 @@ export default function App() {
 
   const handleAuthSuccess = (userData) => {
     clearUserStorage();
-    setCurrentUser(userData);
+    const safeUser = sanitizeUserForStorage(userData);
+    setCurrentUser(safeUser);
     try {
-      localStorage.setItem('sts_user', JSON.stringify(userData));
+      if (safeUser) {
+        localStorage.setItem('sts_user', JSON.stringify(safeUser));
+      }
     } catch (e) {
       console.warn(e);
     }

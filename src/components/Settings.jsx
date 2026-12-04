@@ -17,8 +17,10 @@ import {
   Save,
   Calendar,
   Check,
+  ShieldCheck,
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import apiClient from '../apiClient';
 
 // Self-contained supported languages for mother tongue localization
 const LANGUAGES = [
@@ -279,27 +281,40 @@ export default function Settings({ currentUser, setCurrentUser }) {
   // 3. Profile Information State (CRUD / Editable Form)
   // ---------------------------------------------------------------------------
   const [isEditingProfile, setIsEditingProfile] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
   const [profileErrorMsg, setProfileErrorMsg] = useState(null);
   const [profileSuccessMsg, setProfileSuccessMsg] = useState(null);
   const fileInputRef = useRef(null);
+
+  // Secure Server-Backed Password Change State (never stored in localStorage)
+  const [passwordForm, setPasswordForm] = useState({
+    currentPassword: '',
+    newPassword: '',
+    confirmPassword: '',
+  });
+  const [showCurrentPw, setShowCurrentPw] = useState(false);
+  const [showNewPw, setShowNewPw] = useState(false);
+  const [isChangingPassword, setIsChangingPassword] = useState(false);
+  const [passwordErrorMsg, setPasswordErrorMsg] = useState(null);
+  const [passwordSuccessMsg, setPasswordSuccessMsg] = useState(null);
 
   const [profileFormData, setProfileFormData] = useState(() => {
     try {
       const stored = localStorage.getItem('sts_user');
       const parsed = stored ? JSON.parse(stored) : null;
+      if (parsed && ('password' in parsed || 'password_hash' in parsed || 'passwordHash' in parsed)) {
+        const { password, password_hash, passwordHash, ...safeParsed } = parsed;
+        localStorage.setItem('sts_user', JSON.stringify(safeParsed));
+      }
       return {
-        name: currentUser?.name || parsed?.name || 'Santhosh Kumar',
-        age: currentUser?.age || parsed?.age || 28,
-        email: currentUser?.email || parsed?.email || 'santhosh.stsfintech@gmail.com',
-        password: currentUser?.password || parsed?.password || 'StsSecure#2026',
+        name: currentUser?.name || parsed?.name || '',
+        age: currentUser?.age || parsed?.age || '',
+        email: currentUser?.email || parsed?.email || '',
       };
     } catch {
       return {
-        name: currentUser?.name || 'Santhosh Kumar',
-        age: currentUser?.age || 28,
-        email: currentUser?.email || 'santhosh.stsfintech@gmail.com',
-        password: currentUser?.password || 'StsSecure#2026',
+        name: currentUser?.name || '',
+        age: currentUser?.age || '',
+        email: currentUser?.email || '',
       };
     }
   });
@@ -339,7 +354,6 @@ export default function Settings({ currentUser, setCurrentUser }) {
         name: currentUser.name || prev.name,
         email: currentUser.email || prev.email,
         age: currentUser.age !== undefined ? currentUser.age : prev.age,
-        password: currentUser.password || prev.password,
       }));
     }
   }, [currentUser]);
@@ -373,7 +387,7 @@ export default function Settings({ currentUser, setCurrentUser }) {
         localStorage.setItem('sts_user_avatar', dataUrl);
         const storedUser = localStorage.getItem('sts_user');
         if (storedUser) {
-          const parsed = JSON.parse(storedUser);
+          const { password, password_hash, passwordHash, ...parsed } = JSON.parse(storedUser);
           parsed.avatar = dataUrl;
           localStorage.setItem('sts_user', JSON.stringify(parsed));
         }
@@ -399,7 +413,7 @@ export default function Settings({ currentUser, setCurrentUser }) {
       localStorage.removeItem('sts_user_avatar');
       const storedUser = localStorage.getItem('sts_user');
       if (storedUser) {
-        const parsed = JSON.parse(storedUser);
+        const { password, password_hash, passwordHash, ...parsed } = JSON.parse(storedUser);
         delete parsed.avatar;
         localStorage.setItem('sts_user', JSON.stringify(parsed));
       }
@@ -440,8 +454,7 @@ export default function Settings({ currentUser, setCurrentUser }) {
 
     const cleanName = profileFormData.name.trim();
     const cleanEmail = profileFormData.email.trim();
-    const cleanAge = parseInt(profileFormData.age, 10);
-    const cleanPassword = profileFormData.password;
+    const cleanAge = profileFormData.age === '' ? undefined : parseInt(profileFormData.age, 10);
 
     if (!cleanName) {
       setProfileErrorMsg('Full name cannot be blank.');
@@ -451,21 +464,17 @@ export default function Settings({ currentUser, setCurrentUser }) {
       setProfileErrorMsg('Please provide a valid email address.');
       return;
     }
-    if (isNaN(cleanAge) || cleanAge < 1 || cleanAge > 120) {
+    if (cleanAge !== undefined && (isNaN(cleanAge) || cleanAge < 1 || cleanAge > 120)) {
       setProfileErrorMsg('Please enter a valid age between 1 and 120.');
       return;
     }
-    if (!cleanPassword || cleanPassword.length < 4) {
-      setProfileErrorMsg('Password must be at least 4 characters long.');
-      return;
-    }
 
+    const { password, password_hash, passwordHash, ...safeCurrentUser } = currentUser || {};
     const updatedUser = {
-      ...(currentUser || {}),
+      ...safeCurrentUser,
       name: cleanName,
       email: cleanEmail,
-      age: cleanAge,
-      password: cleanPassword,
+      ...(cleanAge !== undefined ? { age: cleanAge } : {}),
       avatar: userAvatar || undefined,
     };
 
@@ -480,19 +489,69 @@ export default function Settings({ currentUser, setCurrentUser }) {
     }
 
     setIsEditingProfile(false);
-    setProfileSuccessMsg('Profile updated successfully! All credentials saved.');
+    setProfileSuccessMsg('Profile details updated.');
     setTimeout(() => setProfileSuccessMsg(null), 4000);
   };
 
   const handleCancelProfile = () => {
     setProfileFormData({
-      name: currentUser?.name || 'Santhosh Kumar',
-      age: currentUser?.age || 28,
-      email: currentUser?.email || 'santhosh.stsfintech@gmail.com',
-      password: currentUser?.password || 'StsSecure#2026',
+      name: currentUser?.name || '',
+      age: currentUser?.age || '',
+      email: currentUser?.email || '',
     });
     setProfileErrorMsg(null);
     setIsEditingProfile(false);
+  };
+
+  const handleChangePassword = async (e) => {
+    e.preventDefault();
+    if (isChangingPassword) return;
+    setPasswordErrorMsg(null);
+    setPasswordSuccessMsg(null);
+
+    if (!passwordForm.currentPassword) {
+      setPasswordErrorMsg('Please enter your current password.');
+      return;
+    }
+    if (!passwordForm.newPassword || passwordForm.newPassword.length < 12) {
+      setPasswordErrorMsg('New password must be at least 12 characters long.');
+      return;
+    }
+    if (passwordForm.newPassword !== passwordForm.confirmPassword) {
+      setPasswordErrorMsg('New password and confirmation do not match.');
+      return;
+    }
+    if (passwordForm.newPassword === passwordForm.currentPassword) {
+      setPasswordErrorMsg('New password must be different from your current password.');
+      return;
+    }
+
+    setIsChangingPassword(true);
+    try {
+      const res = await apiClient.post('/api/auth/change-password', {
+        currentPassword: passwordForm.currentPassword,
+        newPassword: passwordForm.newPassword,
+        confirmPassword: passwordForm.confirmPassword,
+      });
+      const data = await res.json();
+
+      if (!res.ok || !data?.success) {
+        setPasswordErrorMsg(data?.message || 'Unable to update password.');
+        return;
+      }
+
+      if (data.csrfToken) {
+        apiClient.setCsrfToken(data.csrfToken);
+      }
+
+      setPasswordForm({ currentPassword: '', newPassword: '', confirmPassword: '' });
+      setPasswordSuccessMsg('Password changed securely on server.');
+      setTimeout(() => setPasswordSuccessMsg(null), 4500);
+    } catch (err) {
+      setPasswordErrorMsg(err?.message || 'Unable to reach authentication server.');
+    } finally {
+      setIsChangingPassword(false);
+    }
   };
 
   return (
@@ -670,7 +729,6 @@ export default function Settings({ currentUser, setCurrentUser }) {
                     name="age"
                     min="1"
                     max="120"
-                    required
                     value={profileFormData.age}
                     onChange={handleProfileChange}
                     placeholder="e.g. 28"
@@ -680,7 +738,7 @@ export default function Settings({ currentUser, setCurrentUser }) {
               </div>
 
               {/* Email / Gmail Input */}
-              <div>
+              <div className="md:col-span-2">
                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase mb-1.5">
                   {t('email', 'Gmail / Work Email')}
                 </label>
@@ -694,38 +752,9 @@ export default function Settings({ currentUser, setCurrentUser }) {
                     required
                     value={profileFormData.email}
                     onChange={handleProfileChange}
-                    placeholder="e.g. santhosh.stsfintech@gmail.com"
+                    placeholder="you@example.com"
                     className="w-full bg-slate-50 dark:bg-[#080d18] border border-slate-200 dark:border-slate-700 rounded-xl pl-10 pr-4 py-2.5 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:bg-white dark:focus:bg-[#080d18] transition"
                   />
-                </div>
-              </div>
-
-              {/* Password Input with show/hide toggle */}
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase mb-1.5">
-                  {t('password', 'Password')}
-                </label>
-                <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                    <Lock className="w-4 h-4" />
-                  </div>
-                  <input
-                    type={showPassword ? 'text' : 'password'}
-                    name="password"
-                    required
-                    value={profileFormData.password}
-                    onChange={handleProfileChange}
-                    placeholder="Enter password"
-                    className="w-full bg-slate-50 dark:bg-[#080d18] border border-slate-200 dark:border-slate-700 rounded-xl pl-10 pr-11 py-2.5 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:bg-white dark:focus:bg-[#080d18] transition"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition cursor-pointer"
-                    title={showPassword ? 'Hide password' : 'Show password'}
-                  >
-                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                  </button>
                 </div>
               </div>
             </div>
@@ -770,7 +799,7 @@ export default function Settings({ currentUser, setCurrentUser }) {
                   </div>
                 )}
                 <p className="text-sm font-bold text-slate-900 dark:text-slate-100 truncate">
-                  {profileFormData.name}
+                  {profileFormData.name || 'Member'}
                 </p>
               </div>
               <span className="inline-block mt-2 text-[10px] font-bold text-emerald-800 dark:text-emerald-300 bg-emerald-100/90 dark:bg-emerald-950/80 px-2.5 py-0.5 rounded-full border border-emerald-300 dark:border-emerald-700 shadow-2xs">
@@ -785,10 +814,13 @@ export default function Settings({ currentUser, setCurrentUser }) {
                 <span>{t('age', 'Age')}</span>
               </p>
               <p className="text-sm font-bold text-slate-900 dark:text-slate-100">
-                {profileFormData.age} <span className="text-xs font-normal text-slate-500 dark:text-slate-400">years</span>
+                {profileFormData.age || '—'}{' '}
+                {profileFormData.age ? (
+                  <span className="text-xs font-normal text-slate-500 dark:text-slate-400">years</span>
+                ) : null}
               </p>
               <span className="inline-block mt-2 text-[10px] font-bold text-red-800 dark:text-red-300 bg-red-100/90 dark:bg-red-950/80 px-2.5 py-0.5 rounded-full border border-red-300 dark:border-red-700 shadow-2xs">
-                Verified Identity
+                Profile Attribute
               </span>
             </div>
 
@@ -799,38 +831,144 @@ export default function Settings({ currentUser, setCurrentUser }) {
                 <span>{t('email', 'Gmail / Email')}</span>
               </p>
               <p className="text-sm font-bold text-slate-900 dark:text-slate-100 truncate" title={profileFormData.email}>
-                {profileFormData.email}
+                {profileFormData.email || '—'}
               </p>
               <span className="inline-block mt-2 text-[10px] font-bold text-emerald-800 dark:text-emerald-300 bg-emerald-100/90 dark:bg-emerald-950/80 px-2.5 py-0.5 rounded-full border border-emerald-300 dark:border-emerald-700 shadow-2xs">
                 Primary Auth
               </span>
             </div>
 
-            {/* 4. Password */}
-            <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#080d18] border border-slate-200 dark:border-slate-800/80 hover:border-rose-500/30 transition">
-              <div className="flex items-center justify-between mb-1">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center space-x-1.5">
-                  <Lock className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
-                  <span>{t('password', 'Password')}</span>
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="text-[10px] text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition flex items-center gap-1 font-medium cursor-pointer"
-                >
-                  {showPassword ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
-                  <span>{showPassword ? 'Hide' : 'Reveal'}</span>
-                </button>
-              </div>
-              <p className="text-sm font-mono font-bold text-slate-900 dark:text-slate-100 truncate">
-                {showPassword ? profileFormData.password : '••••••••••••'}
+            {/* 4. Password Status (never stored client-side) */}
+            <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#080d18] border border-slate-200 dark:border-slate-800/80 hover:border-emerald-500/30 transition">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1 flex items-center space-x-1.5">
+                <Lock className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                <span>{t('password', 'Password')}</span>
               </p>
-              <span className="inline-block mt-2 text-[10px] font-bold text-rose-800 dark:text-rose-300 bg-rose-100/90 dark:bg-rose-950/80 px-2.5 py-0.5 rounded-full border border-rose-300 dark:border-rose-700 shadow-2xs">
-                256-Bit Encrypted
+              <p className="text-sm font-mono font-bold text-slate-900 dark:text-slate-100 truncate">
+                ••••••••••••
+              </p>
+              <span className="inline-block mt-2 text-[10px] font-bold text-emerald-800 dark:text-emerald-300 bg-emerald-100/90 dark:bg-emerald-950/80 px-2.5 py-0.5 rounded-full border border-emerald-300 dark:border-emerald-700 shadow-2xs">
+                Argon2id Server-Managed
               </span>
             </div>
           </div>
         )}
+      </section>
+
+      {/* ========================================================================= */}
+      {/* SECTION A2: ACCOUNT SECURITY & PASSWORD CHANGE (SERVER-VERIFIED)          */}
+      {/* ========================================================================= */}
+      <section className="bg-white dark:bg-[#0c1322] rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm transition">
+        <div className="flex items-center space-x-3 pb-4 border-b border-slate-200 dark:border-slate-800 mb-6">
+          <div className="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+            <ShieldCheck className="w-5 h-5" />
+          </div>
+          <div>
+            <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100">
+              Account Security &amp; Password
+            </h3>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Passwords are never stored in browser storage and are verified directly against the server.
+            </p>
+          </div>
+        </div>
+
+        {passwordSuccessMsg && (
+          <div className="mb-5 p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-xs flex items-center space-x-2.5">
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
+            <span>{passwordSuccessMsg}</span>
+          </div>
+        )}
+
+        {passwordErrorMsg && (
+          <div className="mb-5 p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-300 dark:border-rose-800 text-rose-800 dark:text-rose-300 text-xs flex items-center space-x-2.5">
+            <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 flex-shrink-0" />
+            <span>{passwordErrorMsg}</span>
+          </div>
+        )}
+
+        <form onSubmit={handleChangePassword} className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase mb-1.5">
+              Current Password
+            </label>
+            <div className="relative">
+              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                <Lock className="w-4 h-4" />
+              </div>
+              <input
+                type={showCurrentPw ? 'text' : 'password'}
+                required
+                value={passwordForm.currentPassword}
+                onChange={(e) => setPasswordForm((p) => ({ ...p, currentPassword: e.target.value }))}
+                placeholder="Enter current password"
+                className="w-full bg-slate-50 dark:bg-[#080d18] border border-slate-200 dark:border-slate-700 rounded-xl pl-10 pr-10 py-2.5 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+              />
+              <button
+                type="button"
+                onClick={() => setShowCurrentPw((v) => !v)}
+                className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                aria-label={showCurrentPw ? 'Hide current password' : 'Show current password'}
+              >
+                {showCurrentPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase mb-1.5">
+              New Password (min 12 chars)
+            </label>
+            <div className="relative">
+              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                <Lock className="w-4 h-4" />
+              </div>
+              <input
+                type={showNewPw ? 'text' : 'password'}
+                required
+                minLength={12}
+                value={passwordForm.newPassword}
+                onChange={(e) => setPasswordForm((p) => ({ ...p, newPassword: e.target.value }))}
+                placeholder="At least 12 characters"
+                className="w-full bg-slate-50 dark:bg-[#080d18] border border-slate-200 dark:border-slate-700 rounded-xl pl-10 pr-10 py-2.5 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+              />
+              <button
+                type="button"
+                onClick={() => setShowNewPw((v) => !v)}
+                className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                aria-label={showNewPw ? 'Hide new password' : 'Show new password'}
+              >
+                {showNewPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase mb-1.5">
+              Confirm New Password
+            </label>
+            <input
+              type="password"
+              required
+              minLength={12}
+              value={passwordForm.confirmPassword}
+              onChange={(e) => setPasswordForm((p) => ({ ...p, confirmPassword: e.target.value }))}
+              placeholder="Re-enter new password"
+              className="w-full bg-slate-50 dark:bg-[#080d18] border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+            />
+          </div>
+
+          <div className="md:col-span-3 flex justify-end pt-2">
+            <button
+              type="submit"
+              disabled={isChangingPassword}
+              className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 text-white font-bold text-xs transition shadow-md shadow-emerald-600/20 cursor-pointer"
+            >
+              <Lock className="w-4 h-4" />
+              <span>{isChangingPassword ? 'Updating Password...' : 'Update Password'}</span>
+            </button>
+          </div>
+        </form>
       </section>
 
       {/* ========================================================================= */}

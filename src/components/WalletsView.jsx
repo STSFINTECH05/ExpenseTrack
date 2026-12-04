@@ -61,13 +61,31 @@ export default function WalletsView({ currentUser }) {
     console.warn('WalletsView LanguageContext fallback:', err);
   }
 
-  // State: Bank accounts list
+  const sanitizeAccountRecord = (acc) => {
+    if (!acc || typeof acc !== 'object') return acc;
+    const rawDigits = String(acc.accountNumber || acc.last4 || '').replace(/\D/g, '');
+    const last4 = (acc.last4 || rawDigits.slice(-4) || '0000').slice(-4);
+    const { accountNumber, ...rest } = acc;
+    return {
+      ...rest,
+      last4,
+    };
+  };
+
+  // State: Bank accounts list (never stores full account numbers in localStorage; last4 only)
   const [accounts, setAccounts] = useState(() => {
     try {
       const stored = localStorage.getItem('sts_bank_accounts');
       if (stored) {
         const parsed = JSON.parse(stored);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          const needsMigration = parsed.some((a) => a && 'accountNumber' in a);
+          const sanitized = parsed.map(sanitizeAccountRecord);
+          if (needsMigration) {
+            localStorage.setItem('sts_bank_accounts', JSON.stringify(sanitized));
+          }
+          return sanitized;
+        }
       }
     } catch (e) {
       console.warn('Error reading sts_bank_accounts:', e);
@@ -100,11 +118,12 @@ export default function WalletsView({ currentUser }) {
   const [formErrors, setFormErrors] = useState({});
   const [showAccountNum, setShowAccountNum] = useState(false);
 
-  // Persist accounts whenever changed
+  // Persist accounts whenever changed (strip any full accountNumber defensively)
   const saveAccounts = (newAccounts) => {
-    setAccounts(newAccounts);
+    const sanitized = (Array.isArray(newAccounts) ? newAccounts : []).map(sanitizeAccountRecord);
+    setAccounts(sanitized);
     try {
-      localStorage.setItem('sts_bank_accounts', JSON.stringify(newAccounts));
+      localStorage.setItem('sts_bank_accounts', JSON.stringify(sanitized));
       window.dispatchEvent(new Event('sts_bank_accounts_updated'));
     } catch (e) {
       console.warn('Error persisting sts_bank_accounts:', e);
@@ -151,8 +170,8 @@ export default function WalletsView({ currentUser }) {
       bankName: isCustom ? 'Other' : acc.bankName,
       customBankName: isCustom ? acc.bankName : '',
       accountHolder: acc.accountHolder || 'Santhosh',
-      accountNumber: acc.accountNumber || '',
-      confirmAccountNumber: acc.accountNumber || '',
+      accountNumber: '',
+      confirmAccountNumber: '',
       ifsc: acc.ifsc || '',
       accountType: acc.accountType || 'Savings',
       isPrimary: Boolean(acc.isPrimary),
@@ -162,13 +181,14 @@ export default function WalletsView({ currentUser }) {
     setIsModalOpen(true);
   };
 
-  // Copy masked or unmasked account number to clipboard
+  // Copy masked account label (only last 4 digits are retained)
   const handleCopy = (acc, e) => {
     e?.stopPropagation();
     try {
-      navigator.clipboard.writeText(acc.accountNumber);
+      const masked = formatMaskedAccount(acc);
+      navigator.clipboard.writeText(masked);
       setCopiedId(acc.id);
-      showToast(`Copied ${acc.bankName} Account Number to clipboard`);
+      showToast(`Copied masked ${acc.bankName} reference (${masked})`);
       setTimeout(() => setCopiedId(null), 2000);
     } catch (err) {
       console.warn('Clipboard copy failed:', err);
@@ -228,12 +248,14 @@ export default function WalletsView({ currentUser }) {
     const cleanNum = formData.accountNumber.replace(/\s+/g, '');
     const cleanConfirm = formData.confirmAccountNumber.replace(/\s+/g, '');
 
-    if (!cleanNum || cleanNum.length < 9) {
-      errors.accountNumber = 'Enter a valid account number (minimum 9 digits)';
-    }
+    if (!editingId || cleanNum.length > 0 || cleanConfirm.length > 0) {
+      if (!cleanNum || cleanNum.length < 9) {
+        errors.accountNumber = 'Enter a valid account number (minimum 9 digits)';
+      }
 
-    if (cleanNum !== cleanConfirm) {
-      errors.confirmAccountNumber = 'Account numbers do not match';
+      if (cleanNum !== cleanConfirm) {
+        errors.confirmAccountNumber = 'Account numbers do not match';
+      }
     }
 
     const cleanIfsc = formData.ifsc.trim().toUpperCase();
@@ -264,14 +286,15 @@ export default function WalletsView({ currentUser }) {
     }
 
     if (editingId) {
-      // Edit existing
+      // Edit existing (retain existing last4 unless user entered a new account number)
       const updated = accounts.map((acc) => {
         if (acc.id === editingId) {
+          const nextLast4 = cleanNum ? cleanNum.slice(-4) : acc.last4 || '0000';
           return {
             ...acc,
             bankName: finalBankName,
             accountHolder: formData.accountHolder.trim(),
-            accountNumber: cleanNum,
+            last4: nextLast4,
             ifsc: cleanIfsc,
             accountType: formData.accountType,
             isPrimary: formData.isPrimary,
@@ -288,12 +311,12 @@ export default function WalletsView({ currentUser }) {
       saveAccounts(updated);
       showToast(`Updated ${finalBankName} successfully`);
     } else {
-      // Create new
+      // Create new (persist only last4; discard full account number)
       const newAcc = {
         id: `acc-${Date.now()}`,
         bankName: finalBankName,
         accountHolder: formData.accountHolder.trim(),
-        accountNumber: cleanNum,
+        last4: cleanNum.slice(-4),
         ifsc: cleanIfsc,
         branchName: detectedIfscBank ? detectedIfscBank.split('•')[0].trim() : 'Core Banking Branch',
         accountType: formData.accountType,
@@ -315,9 +338,13 @@ export default function WalletsView({ currentUser }) {
   };
 
   // Mask account number: e.g. "•••• •••• •••• 4209"
-  const formatMaskedAccount = (num) => {
-    if (!num) return '•••• •••• •••• 0000';
-    const clean = String(num).replace(/\s+/g, '');
+  const formatMaskedAccount = (accOrNum) => {
+    if (!accOrNum) return '•••• •••• •••• 0000';
+    if (typeof accOrNum === 'object') {
+      const last4 = String(accOrNum.last4 || '0000').slice(-4);
+      return `•••• •••• •••• ${last4}`;
+    }
+    const clean = String(accOrNum).replace(/\s+/g, '');
     const last4 = clean.slice(-4);
     return `•••• •••• •••• ${last4}`;
   };
@@ -332,7 +359,7 @@ export default function WalletsView({ currentUser }) {
         a.accountHolder.toLowerCase().includes(q) ||
         a.ifsc.toLowerCase().includes(q) ||
         a.accountType.toLowerCase().includes(q) ||
-        String(a.accountNumber).includes(q)
+        String(a.last4 || '').includes(q)
     );
   }, [accounts, searchQuery]);
 
@@ -405,10 +432,10 @@ export default function WalletsView({ currentUser }) {
           </div>
           <div>
             <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
-              Bank-Grade Security
+              Privacy Mode
             </p>
             <p className="text-xs font-bold text-slate-700 dark:text-slate-300">
-              256-Bit Masked Encrypted Vault
+              Last 4 Digits Stored Only
             </p>
           </div>
         </div>
@@ -579,7 +606,7 @@ export default function WalletsView({ currentUser }) {
                   {/* Masked Account Number with Copy Button */}
                   <div className="flex items-center justify-between bg-black/30 backdrop-blur-md px-3.5 py-2 rounded-xl border border-white/5">
                     <span className="font-mono text-sm sm:text-base font-bold tracking-widest text-white">
-                      {formatMaskedAccount(acc.accountNumber)}
+                      {formatMaskedAccount(acc)}
                     </span>
                     <button
                       type="button"
@@ -717,7 +744,7 @@ export default function WalletsView({ currentUser }) {
               <div>
                 <div className="flex items-center justify-between mb-1.5">
                   <label className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-                    Account Number <span className="text-rose-500">*</span>
+                    Account Number {!editingId && <span className="text-rose-500">*</span>}
                   </label>
                   <button
                     type="button"
@@ -730,7 +757,7 @@ export default function WalletsView({ currentUser }) {
                 </div>
                 <input
                   type={showAccountNum ? 'text' : 'password'}
-                  placeholder="Enter numeric account number"
+                  placeholder={editingId ? 'Leave blank to keep existing last 4 digits' : 'Enter numeric account number (only last 4 stored)'}
                   value={formData.accountNumber}
                   onChange={(e) =>
                     setFormData({ ...formData, accountNumber: e.target.value.replace(/\D/g, '') })
@@ -745,11 +772,11 @@ export default function WalletsView({ currentUser }) {
               {/* Field 4: Confirm Account Number */}
               <div>
                 <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
-                  Confirm Account Number <span className="text-rose-500">*</span>
+                  Confirm Account Number {!editingId && <span className="text-rose-500">*</span>}
                 </label>
                 <input
                   type="text"
-                  placeholder="Re-enter numeric account number"
+                  placeholder={editingId ? 'Leave blank to keep existing last 4 digits' : 'Re-enter numeric account number'}
                   value={formData.confirmAccountNumber}
                   onChange={(e) =>
                     setFormData({

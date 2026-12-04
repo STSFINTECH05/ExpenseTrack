@@ -70,78 +70,14 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
   const handleDrag = (e) => {
     e.preventDefault();
     e.stopPropagation();
-    if (e.type === 'dragenter' || e.type === 'dragover') {
-      setDragActive(true);
-    } else if (e.type === 'dragleave') {
-      setDragActive(false);
-    }
-  };
-
-  const validateAndProcessFile = (file) => {
-    if (!file) return;
-
-    const validExtensions = ['.pdf', '.csv'];
-    const fileName = file.name.toLowerCase();
-    const isValid = validExtensions.some((ext) => fileName.endsWith(ext));
-
-    if (!isValid) {
-      setErrorMessage('Invalid file type. Please upload a PDF or CSV bank statement.');
-      setUploadStatus('error');
-      setSelectedFile(null);
-      return;
-    }
-
-    setErrorMessage('');
-    setSelectedFile(file);
-    setUploadStatus('uploading');
-    setUploadProgress(10);
-
-    let current = 10;
-    const interval = setInterval(() => {
-      current += 25;
-      if (current >= 100) {
-        clearInterval(interval);
-        setUploadProgress(100);
-        setUploadStatus('success');
-      } else {
-        setUploadProgress(current);
-      }
-    }, 180);
   };
 
   const handleDrop = (e) => {
     e.preventDefault();
     e.stopPropagation();
-    setDragActive(false);
-    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-      validateAndProcessFile(e.dataTransfer.files[0]);
-    }
   };
 
-  const handleFileChange = (e) => {
-    if (e.target.files && e.target.files[0]) {
-      validateAndProcessFile(e.target.files[0]);
-    }
-  };
-
-  const removeFile = (e) => {
-    e?.stopPropagation();
-    setSelectedFile(null);
-    setUploadStatus('idle');
-    setUploadProgress(0);
-    setErrorMessage('');
-    if (fileInputRef.current) {
-      fileInputRef.current.value = '';
-    }
-  };
-
-  const formatFileSize = (bytes) => {
-    if (!bytes || bytes === 0) return '0 B';
-    const k = 1024;
-    const sizes = ['B', 'KB', 'MB', 'GB'];
-    const i = Math.floor(Math.log(bytes) / Math.log(k));
-    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
-  };
+  const handleFileChange = () => {};
 
   // =========================================================================
   // 2. Dynamic Financial Data Hooks & Synchronization (Card 2)
@@ -403,182 +339,92 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
       {/* Main Two Cards Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
         {/* ========================================================================= */}
-        {/* CARD 1: Upload Last 12 Months Bank Statement                              */}
+        {/* CARD 1: Upload Last 12 Months Bank Statement (Disabled — Coming Soon)     */}
         {/* ========================================================================= */}
-        <div className="rounded-2xl bg-white dark:bg-[#0c1322] border border-slate-200 dark:border-slate-800 p-6 sm:p-7 shadow-sm flex flex-col justify-between hover:border-slate-300 dark:hover:border-slate-700/80 transition-all duration-200 relative overflow-hidden group">
-          <div className="absolute top-0 right-0 w-32 h-32 bg-emerald-500/5 rounded-full blur-2xl pointer-events-none" />
-
+        <div className="rounded-2xl bg-white dark:bg-[#0c1322] border border-slate-200 dark:border-slate-800 p-6 sm:p-7 shadow-sm flex flex-col justify-between transition-all duration-200 relative overflow-hidden">
           <div>
             {/* Card Header */}
             <div className="flex items-start justify-between gap-4 pb-5 border-b border-slate-100 dark:border-slate-800/80">
               <div className="flex items-center space-x-3.5">
-                <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/60 flex-shrink-0">
+                <div className="p-3 rounded-xl bg-slate-100 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700 flex-shrink-0">
                   <UploadCloud className="w-6 h-6" />
                 </div>
                 <div>
-                  <h3 className="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100 tracking-tight">
-                    Upload Last 12 Months Bank Statement
-                  </h3>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100 tracking-tight">
+                      Upload Last 12 Months Bank Statement
+                    </h3>
+                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
+                      Coming soon
+                    </span>
+                  </div>
                   <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                    Automated transaction extraction for all recognized banks
+                    Server-side statement parsing and month-wise import are currently under development.
                   </p>
                 </div>
               </div>
             </div>
 
-            {/* Supported Badges */}
+            {/* Planned Formats */}
             <div className="flex flex-wrap items-center gap-2 mt-4 text-xs">
               <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
-                Supported formats:
+                Planned formats:
               </span>
-              <span className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-md bg-rose-500/10 text-rose-600 dark:text-rose-400 font-bold border border-rose-500/20 text-[11px]">
+              <span className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold border border-slate-200 dark:border-slate-700 text-[11px]">
                 <FileText className="w-3.5 h-3.5" />
-                <span>PDF</span>
+                <span>PDF / Scanned PDF</span>
               </span>
-              <span className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold border border-emerald-500/20 text-[11px]">
+              <span className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold border border-slate-200 dark:border-slate-700 text-[11px]">
                 <FileSpreadsheet className="w-3.5 h-3.5" />
-                <span>CSV</span>
+                <span>CSV / Excel</span>
               </span>
             </div>
 
-            {/* File Dropzone */}
+            {/* Disabled File Dropzone */}
             <div className="mt-5">
               <input
                 ref={fileInputRef}
                 type="file"
-                accept=".pdf,.csv"
+                accept=".pdf,.csv,.xlsx,.xls,image/*"
+                disabled
                 onChange={handleFileChange}
                 className="hidden"
                 id="bank-statement-upload"
               />
 
-              {!selectedFile ? (
-                <div
-                  onDragEnter={handleDrag}
-                  onDragLeave={handleDrag}
-                  onDragOver={handleDrag}
-                  onDrop={handleDrop}
-                  onClick={() => fileInputRef.current?.click()}
-                  className={`relative cursor-pointer rounded-2xl border-2 border-dashed p-7 sm:p-9 text-center transition-all duration-200 flex flex-col items-center justify-center ${
-                    dragActive
-                      ? 'border-emerald-500 bg-emerald-500/10 scale-[1.01] shadow-md shadow-emerald-500/10'
-                      : 'border-slate-300 dark:border-slate-700/80 bg-slate-50/50 dark:bg-slate-900/40 hover:border-emerald-500/60 hover:bg-slate-100/60 dark:hover:bg-slate-800/40'
-                  }`}
-                >
-                  <div className="p-3.5 rounded-full bg-emerald-50 dark:bg-emerald-950/70 text-emerald-600 dark:text-emerald-400 mb-3 border border-emerald-200 dark:border-emerald-800/50">
-                    <UploadCloud className="w-7 h-7 animate-pulse" />
-                  </div>
-
-                  <p className="text-sm font-bold text-slate-800 dark:text-slate-200">
-                    <span className="text-emerald-600 dark:text-emerald-400 underline underline-offset-2">
-                      Click to browse
-                    </span>{' '}
-                    or drag & drop your statement here
-                  </p>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                    Upload your 12-month PDF or CSV statement (up to 25MB)
-                  </p>
-
-                  <div className="mt-4 flex items-center space-x-2 text-[11px] text-slate-400 bg-white/70 dark:bg-slate-800/60 px-3 py-1.5 rounded-lg border border-slate-200/60 dark:border-slate-700/60">
-                    <Lock className="w-3.5 h-3.5 text-emerald-500" />
-                    <span>Password-protected bank statements are supported</span>
-                  </div>
+              <div
+                onDragEnter={handleDrag}
+                onDragLeave={handleDrag}
+                onDragOver={handleDrag}
+                onDrop={handleDrop}
+                aria-disabled="true"
+                className="relative cursor-not-allowed opacity-75 rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700/80 bg-slate-100/70 dark:bg-slate-900/50 p-7 sm:p-9 text-center flex flex-col items-center justify-center"
+              >
+                <div className="p-3.5 rounded-full bg-slate-200/80 dark:bg-slate-800 text-slate-500 dark:text-slate-400 mb-3 border border-slate-300 dark:border-slate-700">
+                  <UploadCloud className="w-7 h-7" />
                 </div>
-              ) : (
-                /* Selected File Card State */
-                <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-900/60 p-5 space-y-4">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-center space-x-3 overflow-hidden">
-                      <div className="p-2.5 rounded-xl bg-emerald-500/15 text-emerald-500 border border-emerald-500/30 flex-shrink-0">
-                        {selectedFile.name.endsWith('.csv') ? (
-                          <FileSpreadsheet className="w-6 h-6" />
-                        ) : (
-                          <FileText className="w-6 h-6" />
-                        )}
-                      </div>
-                      <div className="min-w-0">
-                        <p className="text-sm font-bold text-slate-900 dark:text-slate-100 truncate" title={selectedFile.name}>
-                          {selectedFile.name}
-                        </p>
-                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                          {formatFileSize(selectedFile.size)} • Statement Ready
-                        </p>
-                      </div>
-                    </div>
 
-                    <button
-                      type="button"
-                      onClick={removeFile}
-                      className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition cursor-pointer"
-                      title="Remove file"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  </div>
-
-                  {/* Progress Bar / Success */}
-                  {uploadStatus === 'uploading' && (
-                    <div className="space-y-1.5">
-                      <div className="flex justify-between text-xs text-slate-500 dark:text-slate-400">
-                        <span>Parsing bank statements...</span>
-                        <span className="font-mono font-bold text-emerald-500">{uploadProgress}%</span>
-                      </div>
-                      <div className="w-full bg-slate-200 dark:bg-slate-800 rounded-full h-2 overflow-hidden">
-                        <div
-                          className="bg-emerald-500 h-2 rounded-full transition-all duration-300"
-                          style={{ width: `${uploadProgress}%` }}
-                        />
-                      </div>
-                    </div>
-                  )}
-
-                  {uploadStatus === 'success' && (
-                    <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 text-xs flex items-center space-x-2">
-                      <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
-                      <span className="font-medium">
-                        Statement parsed successfully! Ready for ledger synchronization.
-                      </span>
-                    </div>
-                  )}
-
-                  {/* Action row when file is loaded */}
-                  <div className="flex items-center justify-between pt-2">
-                    <button
-                      type="button"
-                      onClick={() => fileInputRef.current?.click()}
-                      className="text-xs font-semibold text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 underline cursor-pointer"
-                    >
-                      Choose different file
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => handleNavigate('segregation')}
-                      className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition shadow-sm active:scale-95 cursor-pointer"
-                    >
-                      <span>View Extracted Ledger</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              {errorMessage && (
-                <div className="mt-3 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs flex items-center space-x-2">
-                  <AlertCircle className="w-4 h-4 flex-shrink-0" />
-                  <span>{errorMessage}</span>
-                </div>
-              )}
+                <p className="text-sm font-bold text-slate-700 dark:text-slate-300">
+                  Bank statement upload is disabled — Coming soon
+                </p>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-md">
+                  Upload and automated extraction are not active yet. Use &ldquo;I Will Enter Manually&rdquo; or Segregation to record entries in the meantime.
+                </p>
+              </div>
             </div>
           </div>
 
-          {/* Card Footer Security Guarantee */}
+          {/* Card Footer Status */}
           <div className="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
-            <div className="flex items-center space-x-1.5">
-              <ShieldCheck className="w-4 h-4 text-emerald-500" />
-              <span>256-Bit Bank-Grade Encryption</span>
-            </div>
-            <span className="text-[11px] text-slate-500">100% Confidential</span>
+            <span>Statement import pipeline: Coming soon</span>
+            <button
+              type="button"
+              onClick={() => handleNavigate('segregation')}
+              className="inline-flex items-center space-x-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer"
+            >
+              <span>Open Manual Ledger</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
           </div>
         </div>
 
