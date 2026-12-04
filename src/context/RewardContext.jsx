@@ -9,6 +9,11 @@ export const MAX_SEARCHES_PER_DAY = 20;
 export const MAX_POINTS_PER_DAY = POINTS_PER_SEARCH * MAX_SEARCHES_PER_DAY; // 60
 export const POINTS_PER_MODULE_VISIT = 5;
 export const CLAIM_THRESHOLD_POINTS = 7000;
+export const WEEKLY_STREAK_DAYS = 7;
+export const WEEKLY_STREAK_BONUS_POINTS = 100;
+export const TWELVE_WEEK_MILESTONE = 12;
+export const TWELVE_WEEK_STREAK_DAYS = WEEKLY_STREAK_DAYS * TWELVE_WEEK_MILESTONE; // 84
+export const TWELVE_WEEK_MEGA_BONUS_POINTS = 1000;
 
 export const DAILY_MODULE_QUESTS = [
   {
@@ -199,6 +204,20 @@ export function getTodayDateKey() {
   return `${year}-${month}-${day}`;
 }
 
+function parseDateKeyToUtcMs(dateKey) {
+  if (!dateKey || typeof dateKey !== 'string') return null;
+  const parts = dateKey.split('-').map(Number);
+  if (parts.length !== 3 || parts.some((n) => isNaN(n))) return null;
+  return Date.UTC(parts[0], parts[1] - 1, parts[2]);
+}
+
+function getDayDifference(fromKey, toKey) {
+  const fromMs = parseDateKeyToUtcMs(fromKey);
+  const toMs = parseDateKeyToUtcMs(toKey);
+  if (fromMs === null || toMs === null) return null;
+  return Math.round((toMs - fromMs) / 86400000);
+}
+
 function loadSessionClaimedModules(todayKey = getTodayDateKey()) {
   try {
     const raw = sessionStorage.getItem(REWARDS_SESSION_KEY);
@@ -239,6 +258,140 @@ function createInitialRewardState(dateKey = getTodayDateKey()) {
     claimedModulesToday: [],
     modulePointsToday: 0,
     claimHistory: [],
+    currentStreakDays: 0,
+    bestStreakDays: 0,
+    awardedWeeks: [],
+    lastStreakCompletedDate: null,
+    streakBonusLog: [],
+  };
+}
+
+function normalizeStreakFields(raw, todayKey) {
+  const lastStreakCompletedDate =
+    typeof raw.lastStreakCompletedDate === 'string' && raw.lastStreakCompletedDate.trim()
+      ? raw.lastStreakCompletedDate.trim()
+      : null;
+  const bestStreakDays = Math.max(0, Number(raw.bestStreakDays) || 0);
+  const streakBonusLog = Array.isArray(raw.streakBonusLog) ? raw.streakBonusLog : [];
+
+  let currentStreakDays = Math.max(0, Number(raw.currentStreakDays) || 0);
+  let awardedWeeks = Array.isArray(raw.awardedWeeks)
+    ? Array.from(
+        new Set(
+          raw.awardedWeeks
+            .map((w) => Number(w))
+            .filter((w) => Number.isInteger(w) && w > 0)
+        )
+      )
+    : [];
+
+  if (!lastStreakCompletedDate) {
+    currentStreakDays = 0;
+    awardedWeeks = [];
+  } else {
+    const gap = getDayDifference(lastStreakCompletedDate, todayKey);
+    // If more than 1 calendar day has passed since the last qualified day, the streak was broken
+    if (gap === null || gap > 1 || gap < 0) {
+      currentStreakDays = 0;
+      awardedWeeks = [];
+    }
+  }
+
+  return {
+    currentStreakDays,
+    bestStreakDays: Math.max(bestStreakDays, currentStreakDays),
+    awardedWeeks,
+    lastStreakCompletedDate,
+    streakBonusLog,
+  };
+}
+
+function evaluateDailyStreakProgress(state) {
+  const todayKey = state.dateKey || getTodayDateKey();
+  const searchCountToday = Math.max(0, Number(state.searchesToday) || 0);
+  const moduleVisitCountToday = Array.isArray(state.claimedModulesToday)
+    ? state.claimedModulesToday.length
+    : 0;
+
+  const isDualConditionMet = searchCountToday >= 1 && moduleVisitCountToday >= 1;
+  if (!isDualConditionMet || state.lastStreakCompletedDate === todayKey) {
+    return { nextState: state, streakToast: null, bonusPointsAwarded: 0 };
+  }
+
+  const gap = state.lastStreakCompletedDate
+    ? getDayDifference(state.lastStreakCompletedDate, todayKey)
+    : null;
+
+  const isConsecutiveDay = gap === 1;
+  const nextStreakDays = isConsecutiveDay
+    ? (Math.max(0, Number(state.currentStreakDays) || 0) + 1)
+    : 1;
+  const nextBestStreakDays = Math.max(
+    Number(state.bestStreakDays) || 0,
+    nextStreakDays
+  );
+
+  let nextAwardedWeeks = isConsecutiveDay
+    ? [...(Array.isArray(state.awardedWeeks) ? state.awardedWeeks : [])]
+    : [];
+  let nextStreakBonusLog = Array.isArray(state.streakBonusLog)
+    ? [...state.streakBonusLog]
+    : [];
+  let bonusPointsAwarded = 0;
+  let streakToast = null;
+
+  if (nextStreakDays > 0 && nextStreakDays % WEEKLY_STREAK_DAYS === 0) {
+    const completedWeek = nextStreakDays / WEEKLY_STREAK_DAYS;
+    if (!nextAwardedWeeks.includes(completedWeek)) {
+      nextAwardedWeeks.push(completedWeek);
+      if (completedWeek === TWELVE_WEEK_MILESTONE) {
+        bonusPointsAwarded = TWELVE_WEEK_MEGA_BONUS_POINTS;
+        const logLabel =
+          '12-Week Continuous Streak (84 Days) Mega Bonus (+1,000 pts)';
+        streakToast =
+          '🏆 12-Week Continuous Streak (84 Days)! +1,000 Mega Bonus Points earned!';
+        nextStreakBonusLog = [
+          {
+            id: `sb-${Date.now()}-w${completedWeek}`,
+            week: completedWeek,
+            streakDays: nextStreakDays,
+            points: TWELVE_WEEK_MEGA_BONUS_POINTS,
+            label: logLabel,
+            timestamp: new Date().toISOString(),
+          },
+          ...nextStreakBonusLog,
+        ].slice(0, 30);
+      } else {
+        bonusPointsAwarded = WEEKLY_STREAK_BONUS_POINTS;
+        const logLabel = `Week ${completedWeek} Continuous Streak (${nextStreakDays} Days) Bonus (+100 pts)`;
+        streakToast = `🔥 Week ${completedWeek} Streak (${nextStreakDays} Days)! +100 Bonus Points earned!`;
+        nextStreakBonusLog = [
+          {
+            id: `sb-${Date.now()}-w${completedWeek}`,
+            week: completedWeek,
+            streakDays: nextStreakDays,
+            points: WEEKLY_STREAK_BONUS_POINTS,
+            label: logLabel,
+            timestamp: new Date().toISOString(),
+          },
+          ...nextStreakBonusLog,
+        ].slice(0, 30);
+      }
+    }
+  }
+
+  return {
+    nextState: {
+      ...state,
+      totalPoints: Math.max(0, Number(state.totalPoints) || 0) + bonusPointsAwarded,
+      currentStreakDays: nextStreakDays,
+      bestStreakDays: nextBestStreakDays,
+      awardedWeeks: nextAwardedWeeks,
+      lastStreakCompletedDate: todayKey,
+      streakBonusLog: nextStreakBonusLog,
+    },
+    streakToast,
+    bonusPointsAwarded,
   };
 }
 
@@ -251,6 +404,7 @@ function normalizeRewardState(raw) {
 
   const totalPoints = Math.max(0, Number(raw.totalPoints) || 0);
   const claimHistory = Array.isArray(raw.claimHistory) ? raw.claimHistory : [];
+  const streakFields = normalizeStreakFields(raw, todayKey);
 
   if (raw.dateKey !== todayKey) {
     saveSessionClaimedModules(todayKey, []);
@@ -264,6 +418,7 @@ function normalizeRewardState(raw) {
       claimedModulesToday: [],
       modulePointsToday: 0,
       claimHistory,
+      ...streakFields,
     };
   }
 
@@ -309,6 +464,7 @@ function normalizeRewardState(raw) {
     claimedModulesToday,
     modulePointsToday,
     claimHistory,
+    ...streakFields,
   };
 }
 
@@ -358,6 +514,11 @@ const RewardContext = createContext({
   claimedModulesToday: [],
   modulePointsToday: 0,
   claimHistory: [],
+  currentStreakDays: 0,
+  bestStreakDays: 0,
+  awardedWeeks: [],
+  lastStreakCompletedDate: null,
+  streakBonusLog: [],
   giftCards: DEFAULT_ADMIN_GIFT_CARDS,
   recordSearch: () => ({ awarded: false }),
   recordModuleVisit: () => ({ awarded: false }),
@@ -376,9 +537,10 @@ export function RewardProvider({ children }) {
       clearTimeout(toastTimerRef.current);
     }
     setToast({ id: Date.now(), message, type });
+    const duration = type === 'streak' ? 4800 : 3200;
     toastTimerRef.current = setTimeout(() => {
       setToast(null);
-    }, 3200);
+    }, duration);
   }, []);
 
   useEffect(() => {
@@ -401,6 +563,19 @@ export function RewardProvider({ children }) {
       console.warn('Unable to save sts_rewards_v1:', err);
     }
   }, []);
+
+  // Reconcile streak on initial load if today's dual-condition was already satisfied prior to update
+  useEffect(() => {
+    const current = loadRewardState();
+    const { nextState, streakToast } = evaluateDailyStreakProgress(current);
+    if (nextState !== current) {
+      setRewardState(nextState);
+      persistState(nextState);
+      if (streakToast) {
+        showToast(streakToast, 'streak');
+      }
+    }
+  }, [persistState, showToast]);
 
   const refreshRewards = useCallback(() => {
     setRewardState(loadRewardState());
@@ -480,7 +655,7 @@ export function RewardProvider({ children }) {
         timestamp: new Date().toISOString(),
       };
 
-      const nextState = {
+      const draftState = {
         ...current,
         totalPoints: nextTotalPoints,
         searchesToday: nextSearchesToday,
@@ -489,18 +664,30 @@ export function RewardProvider({ children }) {
         recentSearchesToday: [entry, ...current.recentSearchesToday].slice(0, 30),
       };
 
+      const {
+        nextState,
+        streakToast,
+        bonusPointsAwarded,
+      } = evaluateDailyStreakProgress(draftState);
+
       setRewardState(nextState);
       persistState(nextState);
-      showToast(
-        `+${POINTS_PER_SEARCH} Reward Points! (${nextSearchesToday}/${MAX_SEARCHES_PER_DAY} searches today)`,
-        'points'
-      );
+
+      if (streakToast) {
+        showToast(streakToast, 'streak');
+      } else {
+        showToast(
+          `+${POINTS_PER_SEARCH} Reward Points! (${nextSearchesToday}/${MAX_SEARCHES_PER_DAY} searches today)`,
+          'points'
+        );
+      }
 
       return {
         awarded: true,
-        pointsAdded: POINTS_PER_SEARCH,
+        pointsAdded: POINTS_PER_SEARCH + bonusPointsAwarded,
         searchesToday: nextSearchesToday,
-        totalPoints: nextTotalPoints,
+        totalPoints: nextState.totalPoints,
+        currentStreakDays: nextState.currentStreakDays,
       };
     },
     [persistState, rewardState.dateKey, showToast]
@@ -521,7 +708,14 @@ export function RewardProvider({ children }) {
         current.claimedModulesToday.includes(quest.id) ||
         sessionClaimed.includes(quest.id)
       ) {
-        if (current.dateKey !== rewardState.dateKey) {
+        const { nextState, streakToast } = evaluateDailyStreakProgress(current);
+        if (nextState !== current) {
+          setRewardState(nextState);
+          persistState(nextState);
+          if (streakToast) {
+            showToast(streakToast, 'streak');
+          }
+        } else if (current.dateKey !== rewardState.dateKey) {
           setRewardState(current);
         }
         return { awarded: false, reason: 'already_claimed_today', quest };
@@ -534,7 +728,7 @@ export function RewardProvider({ children }) {
       );
       const nextTotalPoints = current.totalPoints + POINTS_PER_MODULE_VISIT;
 
-      const nextState = {
+      const draftState = {
         ...current,
         dateKey: todayKey,
         totalPoints: nextTotalPoints,
@@ -542,20 +736,32 @@ export function RewardProvider({ children }) {
         modulePointsToday: nextModulePoints,
       };
 
+      const {
+        nextState,
+        streakToast,
+        bonusPointsAwarded,
+      } = evaluateDailyStreakProgress(draftState);
+
       setRewardState(nextState);
       persistState(nextState);
-      showToast(
-        `+${POINTS_PER_MODULE_VISIT} Reward Points! ${quest.name} session bonus earned.`,
-        'module'
-      );
+
+      if (streakToast) {
+        showToast(streakToast, 'streak');
+      } else {
+        showToast(
+          `+${POINTS_PER_MODULE_VISIT} Reward Points! ${quest.name} session bonus earned.`,
+          'module'
+        );
+      }
 
       return {
         awarded: true,
-        pointsAdded: POINTS_PER_MODULE_VISIT,
+        pointsAdded: POINTS_PER_MODULE_VISIT + bonusPointsAwarded,
         quest,
         claimedModulesToday: nextClaimedModules,
         modulePointsToday: nextModulePoints,
-        totalPoints: nextTotalPoints,
+        totalPoints: nextState.totalPoints,
+        currentStreakDays: nextState.currentStreakDays,
       };
     },
     [persistState, rewardState.dateKey, showToast]
@@ -628,6 +834,11 @@ export function RewardProvider({ children }) {
         claimedModulesToday: rewardState.claimedModulesToday,
         modulePointsToday: rewardState.modulePointsToday,
         claimHistory: rewardState.claimHistory,
+        currentStreakDays: rewardState.currentStreakDays,
+        bestStreakDays: rewardState.bestStreakDays,
+        awardedWeeks: rewardState.awardedWeeks,
+        lastStreakCompletedDate: rewardState.lastStreakCompletedDate,
+        streakBonusLog: rewardState.streakBonusLog,
         giftCards,
         recordSearch,
         recordModuleVisit,

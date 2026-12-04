@@ -26,6 +26,8 @@ import {
   PhoneCall,
   Settings as SettingsIcon,
   Compass,
+  Flame,
+  Trophy,
 } from 'lucide-react';
 import {
   useRewards,
@@ -34,6 +36,11 @@ import {
   MAX_SEARCHES_PER_DAY,
   DAILY_MODULE_QUESTS,
   MAX_MODULE_POINTS_PER_DAY,
+  WEEKLY_STREAK_DAYS,
+  WEEKLY_STREAK_BONUS_POINTS,
+  TWELVE_WEEK_MILESTONE,
+  TWELVE_WEEK_STREAK_DAYS,
+  TWELVE_WEEK_MEGA_BONUS_POINTS,
 } from '../context/RewardContext';
 import { useLanguage } from '../context/LanguageContext';
 
@@ -98,6 +105,10 @@ export default function Rewards({ onNavigateModule }) {
     claimedModulesToday,
     modulePointsToday,
     claimHistory,
+    currentStreakDays,
+    bestStreakDays,
+    awardedWeeks,
+    streakBonusLog,
     giftCards,
     recordModuleVisit,
     claimGiftCard,
@@ -120,6 +131,23 @@ export default function Rewards({ onNavigateModule }) {
   const pointsRemaining = Math.max(0, CLAIM_THRESHOLD_POINTS - totalPoints);
   const totalEarnedToday = (searchPointsToday || 0) + (modulePointsToday || 0);
   const maxDailyTotal = MAX_POINTS_PER_DAY + MAX_MODULE_POINTS_PER_DAY;
+  const isSearchDoneToday = searchesToday >= 1;
+  const isVisitDoneToday = claimedModulesToday.length >= 1;
+  const isDualConditionDoneToday = isSearchDoneToday && isVisitDoneToday;
+  const daysIntoCurrentWeek =
+    currentStreakDays % WEEKLY_STREAK_DAYS === 0 && currentStreakDays > 0
+      ? WEEKLY_STREAK_DAYS
+      : currentStreakDays % WEEKLY_STREAK_DAYS;
+  const completedWeeksCount = Math.floor(currentStreakDays / WEEKLY_STREAK_DAYS);
+  const weeklyProgressPct = Math.min(
+    100,
+    (daysIntoCurrentWeek / WEEKLY_STREAK_DAYS) * 100
+  );
+  const eightyFourDayProgress = Math.min(currentStreakDays, TWELVE_WEEK_STREAK_DAYS);
+  const eightyFourDayPct = Math.min(
+    100,
+    (eightyFourDayProgress / TWELVE_WEEK_STREAK_DAYS) * 100
+  );
 
   const handleConfirmClaim = () => {
     if (!selectedCard) return;
@@ -326,6 +354,195 @@ export default function Rewards({ onNavigateModule }) {
             </div>
           </div>
         </div>
+      </section>
+
+      {/* Continuous Streak & Weekly Milestones Card */}
+      <section className="bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 rounded-2xl p-6 shadow-sm space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-5 border-b border-slate-100 dark:border-zinc-800">
+          <div className="flex items-start sm:items-center gap-3">
+            <div className="p-2.5 rounded-xl bg-[#F2FBF7] dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/70 text-emerald-700 dark:text-emerald-400 shrink-0">
+              <Flame className="w-5 h-5" />
+            </div>
+            <div>
+              <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+                {t('continuous_streak_title', 'Continuous Streak & Weekly Milestones')}
+              </h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                Complete both a search &amp; a site visit daily—missing a day resets streak to 0
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 self-start sm:self-auto flex-wrap">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F2FBF7] dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800 text-xs font-black text-emerald-800 dark:text-emerald-300 tabular-nums">
+              <Flame className="w-3.5 h-3.5 text-amber-500" />
+              <span>
+                {currentStreakDays} {currentStreakDays === 1 ? 'Day' : 'Days'} Streak
+              </span>
+            </span>
+            <span className="text-[11px] font-semibold px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-slate-300 tabular-nums">
+              Best: {bestStreakDays}d
+            </span>
+          </div>
+        </div>
+
+        {/* Dual Daily Check-In Status Indicators */}
+        <div className="flex flex-wrap items-center justify-between gap-2.5 p-3.5 rounded-xl bg-[#F2FBF7]/80 dark:bg-zinc-950/70 border border-emerald-200/70 dark:border-zinc-800">
+          <div className="flex flex-wrap items-center gap-2">
+            <span
+              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${
+                isSearchDoneToday
+                  ? 'bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 border-emerald-300 dark:border-emerald-700'
+                  : 'bg-white dark:bg-zinc-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-zinc-700'
+              }`}
+            >
+              <span>{isSearchDoneToday ? '✓ Search Done' : '○ Search Pending'}</span>
+            </span>
+
+            <span
+              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${
+                isVisitDoneToday
+                  ? 'bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 border-emerald-300 dark:border-emerald-700'
+                  : 'bg-white dark:bg-zinc-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-zinc-700'
+              }`}
+            >
+              <span>{isVisitDoneToday ? '✓ Site Visit Done' : '○ Visit Pending'}</span>
+            </span>
+          </div>
+
+          <span
+            className={`text-xs font-bold px-2.5 py-1 rounded-lg ${
+              isDualConditionDoneToday
+                ? 'bg-emerald-600 text-white'
+                : 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
+            }`}
+          >
+            {isDualConditionDoneToday
+              ? "Today's Streak Secured ✓"
+              : 'Do both today to advance streak'}
+          </span>
+        </div>
+
+        {/* Recurring Every-7-Days (+100 pts) & 12-Week (+1,000 pts) Milestone Badges */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {/* Milestone 1: Every 7 Days (+100 pts) */}
+          <div className="rounded-2xl bg-slate-50/80 dark:bg-zinc-950/60 border border-slate-200/80 dark:border-zinc-800 p-5 flex flex-col justify-between gap-3">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+                  Recurring Milestone
+                </span>
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white mt-0.5">
+                  Every 7 Days (Weekly Streak)
+                </h3>
+              </div>
+              <span className="shrink-0 inline-flex items-center px-2.5 py-1 rounded-full text-xs font-black bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 tabular-nums">
+                +{WEEKLY_STREAK_BONUS_POINTS} pts
+              </span>
+            </div>
+
+            <div>
+              <div className="flex items-center justify-between text-xs mb-1.5">
+                <span className="font-semibold text-slate-700 dark:text-slate-300 tabular-nums">
+                  {daysIntoCurrentWeek} / {WEEKLY_STREAK_DAYS} days to next +100 pts
+                </span>
+                <span className="font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
+                  {completedWeeksCount} / {TWELVE_WEEK_MILESTONE} Weeks
+                </span>
+              </div>
+              <div className="w-full h-2.5 rounded-full bg-slate-200 dark:bg-zinc-800 overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-emerald-600 dark:bg-emerald-500 transition-all duration-500"
+                  style={{ width: `${weeklyProgressPct}%` }}
+                />
+              </div>
+
+              {/* 7-day cycle indicators */}
+              <div className="grid grid-cols-7 gap-1.5 mt-3">
+                {Array.from({ length: WEEKLY_STREAK_DAYS }, (_, idx) => {
+                  const dayNum = idx + 1;
+                  const reached = daysIntoCurrentWeek >= dayNum;
+                  return (
+                    <div
+                      key={dayNum}
+                      className={`py-1 rounded-lg text-center text-[10px] font-bold border tabular-nums ${
+                        reached
+                          ? 'bg-emerald-600 text-white border-emerald-600'
+                          : 'bg-white dark:bg-zinc-900 text-slate-400 dark:text-slate-500 border-slate-200 dark:border-zinc-800'
+                      }`}
+                    >
+                      D{dayNum}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
+          {/* Milestone 2: 12 Weeks / 84 Continuous Days (+1,000 pts) */}
+          <div className="rounded-2xl bg-[#F2FBF7]/70 dark:bg-zinc-950/60 border border-emerald-200/80 dark:border-zinc-800 p-5 flex flex-col justify-between gap-3">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-start gap-2.5">
+                <div className="p-2 rounded-xl bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/70 shrink-0">
+                  <Trophy className="w-4 h-4" />
+                </div>
+                <div>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">
+                    Mega Bonus Milestone
+                  </span>
+                  <h3 className="text-sm font-bold text-slate-900 dark:text-white mt-0.5">
+                    12 Weeks (84 Continuous Days)
+                  </h3>
+                </div>
+              </div>
+              <span className="shrink-0 inline-flex items-center px-2.5 py-1 rounded-full text-xs font-black bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 tabular-nums">
+                +{TWELVE_WEEK_MEGA_BONUS_POINTS.toLocaleString()} pts
+              </span>
+            </div>
+
+            <div>
+              <div className="flex items-center justify-between text-xs mb-1.5">
+                <span className="font-semibold text-slate-700 dark:text-slate-300 tabular-nums">
+                  {eightyFourDayProgress} / {TWELVE_WEEK_STREAK_DAYS} days
+                </span>
+                <span className="font-bold text-amber-700 dark:text-amber-400 tabular-nums">
+                  {awardedWeeks.includes(TWELVE_WEEK_MILESTONE)
+                    ? '🏆 Mega Bonus Awarded'
+                    : `${Math.round(eightyFourDayPct)}% complete`}
+                </span>
+              </div>
+              <div className="w-full h-2.5 rounded-full bg-slate-200 dark:bg-zinc-800 overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-amber-500 dark:bg-amber-400 transition-all duration-500"
+                  style={{ width: `${eightyFourDayPct}%` }}
+                />
+              </div>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-3">
+                Earn +100 pts on Weeks 1–11 and a massive +1,000 pts Mega Bonus on Week 12 (Day 84).
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Recent Streak Milestone Payout Log */}
+        {streakBonusLog.length > 0 && (
+          <div className="pt-2 border-t border-slate-100 dark:border-zinc-800">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
+              Recent Streak Milestone Payouts
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {streakBonusLog.slice(0, 4).map((entry) => (
+                <span
+                  key={entry.id}
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/70 text-xs font-semibold text-emerald-800 dark:text-emerald-300"
+                >
+                  <Sparkles className="w-3.5 h-3.5 shrink-0" />
+                  <span>{entry.label}</span>
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
       </section>
 
       {/* Daily Module Check-In Quests (+5 Points Each Per Session) - Vertical "Down by Down" Stack */}
