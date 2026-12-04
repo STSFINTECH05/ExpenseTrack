@@ -248,8 +248,14 @@ export default function BusinessPlan() {
   const [customerType, setCustomerType] = useState('regular'); // 'regular' | 'favourite'
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
-  const [cart, setCart] = useState([]); // [{ productId, qty }]
+  const [cart, setCart] = useState([]); // [{ productId, qty } | { id, productId, title, appliedUnitPrice, qty, quantity, isCustom: true }]
   const [billingFeedback, setBillingFeedback] = useState(null);
+
+  // Quick Custom Item Entry State (Live POS Billing)
+  const [quickItemTitle, setQuickItemTitle] = useState('');
+  const [quickItemRate, setQuickItemRate] = useState('');
+  const [quickItemQty, setQuickItemQty] = useState('1');
+  const [quickItemError, setQuickItemError] = useState('');
 
   // Receipt Modal State
   const [activeReceipt, setActiveReceipt] = useState(null);
@@ -331,14 +337,40 @@ export default function BusinessPlan() {
   }, [products, bills]);
 
   // Live POS Cart Computed Line Items & Totals
-  const cartSummary = useMemo(() => {
+  const computeCartSummary = (cartEntries, productList, activeCustomerType) => {
     const items = [];
     let regularSubtotal = 0;
     let appliedSubtotal = 0;
     let totalCost = 0;
 
-    cart.forEach((entry) => {
-      const product = products.find((p) => p.id === entry.productId);
+    cartEntries.forEach((entry) => {
+      if (entry?.isCustom) {
+        const qty = Math.max(1, Math.floor(Number(entry.qty ?? entry.quantity) || 1));
+        const unitPrice = Math.max(0, Number(entry.appliedUnitPrice) || 0);
+        const lineTotal = unitPrice * qty;
+
+        regularSubtotal += lineTotal;
+        appliedSubtotal += lineTotal;
+
+        items.push({
+          id: entry.id || entry.productId,
+          productId: entry.productId || entry.id,
+          title: entry.title,
+          category: 'Quick Entry',
+          stock: Infinity,
+          qty,
+          buyingRate: 0,
+          sellingRate: unitPrice,
+          favouriteRate: unitPrice,
+          appliedUnitPrice: unitPrice,
+          lineTotal,
+          lineProfit: lineTotal,
+          isCustom: true,
+        });
+        return;
+      }
+
+      const product = productList.find((p) => p.id === entry.productId);
       if (!product || (Number(product.stock) || 0) <= 0) return;
 
       const maxStock = Math.max(0, Math.floor(Number(product.stock) || 0));
@@ -349,7 +381,7 @@ export default function BusinessPlan() {
       const favouriteRate =
         Number.isFinite(favRateRaw) && favRateRaw >= 0 ? favRateRaw : sellingRate;
 
-      const appliedUnitPrice = customerType === 'favourite' ? favouriteRate : sellingRate;
+      const appliedUnitPrice = activeCustomerType === 'favourite' ? favouriteRate : sellingRate;
       const lineRegularTotal = sellingRate * qty;
       const lineTotal = appliedUnitPrice * qty;
       const lineProfit = (appliedUnitPrice - buyingRate) * qty;
@@ -370,11 +402,12 @@ export default function BusinessPlan() {
         appliedUnitPrice,
         lineTotal,
         lineProfit,
+        isCustom: false,
       });
     });
 
     const discountSaved =
-      customerType === 'favourite' ? Math.max(0, regularSubtotal - appliedSubtotal) : 0;
+      activeCustomerType === 'favourite' ? Math.max(0, regularSubtotal - appliedSubtotal) : 0;
     const estimatedProfit = appliedSubtotal - totalCost;
 
     return {
@@ -385,7 +418,12 @@ export default function BusinessPlan() {
       grandTotal: appliedSubtotal,
       estimatedProfit,
     };
-  }, [cart, products, customerType]);
+  };
+
+  const cartSummary = useMemo(
+    () => computeCartSummary(cart, products, customerType),
+    [cart, products, customerType]
+  );
 
   // Open Add Product Modal
   const openAddProductModal = () => {
@@ -568,16 +606,22 @@ export default function BusinessPlan() {
     setCart((prev) =>
       prev
         .map((item) => {
-          if (item.productId !== productId) return item;
+          if (item.productId !== productId && item.id !== productId) return item;
+          if (item.isCustom) {
+            const nextQty = (Number(item.qty ?? item.quantity) || 1) + delta;
+            return { ...item, qty: nextQty, quantity: nextQty };
+          }
           const nextQty = Math.min(maxStock, item.qty + delta);
           return { ...item, qty: nextQty };
         })
-        .filter((item) => item.qty > 0)
+        .filter((item) => (item.qty ?? item.quantity ?? 0) > 0)
     );
   };
 
   const handleRemoveFromCart = (productId) => {
-    setCart((prev) => prev.filter((item) => item.productId !== productId));
+    setCart((prev) =>
+      prev.filter((item) => item.productId !== productId && item.id !== productId)
+    );
   };
 
   const handleSelectFavouriteCustomer = (favCustomer) => {
@@ -617,14 +661,68 @@ export default function BusinessPlan() {
     setBillingFeedback(`Saved "${cleanName}" to Favourite Customers!`);
   };
 
-  // Complete & Generate Bill
-  const handleCompleteSale = () => {
-    if (cartSummary.items.length === 0) return;
+  // Build validated custom quick-entry cart item
+  const buildValidatedQuickItem = () => {
+    const cleanTitle = quickItemTitle.trim();
+    const parsedRate = parseFloat(quickItemRate);
+    const parsedQty = parseInt(quickItemQty, 10);
 
-    // 1. Deduct billed quantities from product stock immediately
+    if (!cleanTitle) {
+      return { error: 'Please enter an item title (e.g., Chicken Rice).' };
+    }
+    if (isNaN(parsedRate) || parsedRate < 0) {
+      return { error: 'Please enter a valid rate (₹0 or greater).' };
+    }
+    if (isNaN(parsedQty) || parsedQty < 1) {
+      return { error: 'Please enter a quantity of 1 or more.' };
+    }
+
+    const customId = `custom_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    return {
+      item: {
+        id: customId,
+        productId: customId,
+        title: cleanTitle,
+        appliedUnitPrice: parsedRate,
+        qty: parsedQty,
+        quantity: parsedQty,
+        isCustom: true,
+      },
+    };
+  };
+
+  const resetQuickItemInputs = () => {
+    setQuickItemTitle('');
+    setQuickItemRate('');
+    setQuickItemQty('1');
+    setQuickItemError('');
+  };
+
+  const handleQuickAddItem = (e) => {
+    if (e) e.preventDefault();
+    setQuickItemError('');
+    setBillingFeedback(null);
+
+    const result = buildValidatedQuickItem();
+    if (result.error) {
+      setQuickItemError(result.error);
+      return;
+    }
+
+    setCart((prev) => [...prev, result.item]);
+    resetQuickItemInputs();
+  };
+
+  // Shared Checkout Flow
+  const completeSaleWithSummary = (summaryToBill) => {
+    if (!summaryToBill || summaryToBill.items.length === 0) return;
+
+    // 1. Deduct billed quantities from catalog product stock immediately
     const qtyByProductId = {};
-    cartSummary.items.forEach((item) => {
-      qtyByProductId[item.productId] = item.qty;
+    summaryToBill.items.forEach((item) => {
+      if (!item.isCustom) {
+        qtyByProductId[item.productId] = (qtyByProductId[item.productId] || 0) + item.qty;
+      }
     });
 
     setProducts((prev) =>
@@ -676,7 +774,7 @@ export default function BusinessPlan() {
       customerType,
       customerName: cleanCustomerName,
       customerPhone: cleanCustomerPhone,
-      items: cartSummary.items.map((item) => ({
+      items: summaryToBill.items.map((item) => ({
         productId: item.productId,
         title: item.title,
         category: item.category,
@@ -687,11 +785,12 @@ export default function BusinessPlan() {
         appliedUnitPrice: item.appliedUnitPrice,
         lineTotal: item.lineTotal,
         lineProfit: item.lineProfit,
+        isCustom: Boolean(item.isCustom),
       })),
-      subtotal: cartSummary.subtotal,
-      discountSaved: cartSummary.discountSaved,
-      grandTotal: cartSummary.grandTotal,
-      profitEarned: cartSummary.estimatedProfit,
+      subtotal: summaryToBill.subtotal,
+      discountSaved: summaryToBill.discountSaved,
+      grandTotal: summaryToBill.grandTotal,
+      profitEarned: summaryToBill.estimatedProfit,
     };
 
     setBills((prev) => [newBill, ...prev]);
@@ -702,6 +801,38 @@ export default function BusinessPlan() {
     setBillingFeedback(
       `Bill ${newBill.invoiceId} completed for ${formatINR(newBill.grandTotal)}!`
     );
+  };
+
+  // Complete & Generate Bill
+  const handleCompleteSale = () => {
+    completeSaleWithSummary(cartSummary);
+  };
+
+  // Quick Entry: Add typed item (if filled) + immediately generate bill
+  const handleQuickSubmitAndGenerateBill = () => {
+    setQuickItemError('');
+    const hasTitle = quickItemTitle.trim().length > 0;
+    const hasRate = quickItemRate.trim().length > 0;
+
+    if (hasTitle || hasRate) {
+      const result = buildValidatedQuickItem();
+      if (result.error) {
+        setQuickItemError(result.error);
+        return;
+      }
+      const nextCart = [...cart, result.item];
+      const nextSummary = computeCartSummary(nextCart, products, customerType);
+      resetQuickItemInputs();
+      completeSaleWithSummary(nextSummary);
+      return;
+    }
+
+    if (cartSummary.items.length > 0) {
+      completeSaleWithSummary(cartSummary);
+      return;
+    }
+
+    setQuickItemError('Please enter an item title and rate to generate a bill.');
   };
 
   const handlePrintReceipt = () => {
@@ -1267,6 +1398,104 @@ export default function BusinessPlan() {
             )}
           </div>
 
+          {/* Quick Custom Item Entry Box */}
+          <form
+            onSubmit={handleQuickAddItem}
+            className="bg-emerald-50/40 dark:bg-slate-800/60 border border-emerald-200/70 dark:border-slate-700 rounded-xl p-3 space-y-2"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#0d5236] dark:text-emerald-400">
+                Quick Item Entry
+              </span>
+              <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+                Direct POS Item
+              </span>
+            </div>
+
+            {quickItemError && (
+              <div className="rounded-lg bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 px-2.5 py-1.5 text-[11px] font-semibold text-rose-700 dark:text-rose-300">
+                {quickItemError}
+              </div>
+            )}
+
+            {/* Input 1: Title */}
+            <div>
+              <label className="block text-[10px] font-bold text-slate-600 dark:text-slate-300 mb-1">
+                Title
+              </label>
+              <input
+                type="text"
+                required
+                value={quickItemTitle}
+                onChange={(e) => {
+                  setQuickItemTitle(e.target.value);
+                  if (quickItemError) setQuickItemError('');
+                }}
+                placeholder="Enter item title (e.g., Chicken Rice)"
+                className="w-full bg-white dark:bg-[#0c1322] border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-1.5 text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+              />
+            </div>
+
+            {/* Inputs 2 & 3: Rate & Qty / Stock */}
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <label className="block text-[10px] font-bold text-slate-600 dark:text-slate-300 mb-1">
+                  Rate (₹)
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  step="any"
+                  required
+                  value={quickItemRate}
+                  onChange={(e) => {
+                    setQuickItemRate(e.target.value);
+                    if (quickItemError) setQuickItemError('');
+                  }}
+                  placeholder="Rate ₹"
+                  className="w-full bg-white dark:bg-[#0c1322] border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-1.5 text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-emerald-500 tabular-nums"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[10px] font-bold text-slate-600 dark:text-slate-300 mb-1">
+                  Qty / Stock
+                </label>
+                <input
+                  type="number"
+                  min="1"
+                  step="1"
+                  value={quickItemQty}
+                  onChange={(e) => {
+                    setQuickItemQty(e.target.value);
+                    if (quickItemError) setQuickItemError('');
+                  }}
+                  placeholder="Qty"
+                  className="w-full bg-white dark:bg-[#0c1322] border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-1.5 text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-emerald-500 tabular-nums"
+                />
+              </div>
+            </div>
+
+            {/* Action Buttons Row */}
+            <div className="grid grid-cols-2 gap-2 pt-0.5">
+              <button
+                type="submit"
+                className="py-2 px-3 rounded-xl bg-white dark:bg-[#0c1322] hover:bg-emerald-50 dark:hover:bg-emerald-950/60 text-[#0d5236] dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700 text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer"
+              >
+                <span>+ Add Item</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleQuickSubmitAndGenerateBill}
+                className="py-2 px-3 rounded-xl bg-[#0d5236] hover:bg-[#093d28] dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition cursor-pointer"
+              >
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                <span>Submit &amp; Generate Bill</span>
+              </button>
+            </div>
+          </form>
+
           {/* Live Bill Line Items Table */}
           <div className="rounded-2xl border border-slate-200 dark:border-zinc-800 overflow-hidden">
             {cartSummary.items.length === 0 ? (
@@ -1289,7 +1518,9 @@ export default function BusinessPlan() {
                 </div>
                 {cartSummary.items.map((item) => {
                   const hasFavDiscount =
-                    customerType === 'favourite' && item.favouriteRate < item.sellingRate;
+                    !item.isCustom &&
+                    customerType === 'favourite' &&
+                    item.favouriteRate < item.sellingRate;
                   return (
                     <div
                       key={item.productId}
@@ -1299,19 +1530,26 @@ export default function BusinessPlan() {
                         <p className="font-bold text-slate-900 dark:text-white truncate">
                           {item.title}
                         </p>
-                        <button
-                          type="button"
-                          onClick={() => handleRemoveFromCart(item.productId)}
-                          className="text-[10px] text-rose-500 hover:underline cursor-pointer"
-                        >
-                          Remove
-                        </button>
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveFromCart(item.productId)}
+                            className="text-[10px] text-rose-500 hover:underline cursor-pointer"
+                          >
+                            Remove
+                          </button>
+                          {item.isCustom && (
+                            <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300">
+                              Custom
+                            </span>
+                          )}
+                        </div>
                       </div>
 
                       <div className="col-span-2 text-right tabular-nums">
                         <span
                           className={`font-bold block ${
-                            customerType === 'favourite'
+                            !item.isCustom && customerType === 'favourite'
                               ? 'text-emerald-700 dark:text-emerald-400'
                               : 'text-slate-800 dark:text-slate-200'
                           }`}
@@ -1338,7 +1576,7 @@ export default function BusinessPlan() {
                         </span>
                         <button
                           type="button"
-                          disabled={item.qty >= item.stock}
+                          disabled={!item.isCustom && item.qty >= item.stock}
                           onClick={() => handleUpdateCartQty(item.productId, 1)}
                           className="w-6 h-6 rounded-lg bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 text-slate-700 dark:text-slate-200 flex items-center justify-center cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                         >
