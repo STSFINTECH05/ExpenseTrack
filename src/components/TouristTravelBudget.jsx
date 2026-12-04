@@ -28,6 +28,7 @@ import {
   ArrowLeft,
   X,
   Layers,
+  Globe,
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import apiClient from '../apiClient';
@@ -39,457 +40,34 @@ import {
   syncSplitGroupsToTravelSessions,
   consumeActiveTravelSessionTarget,
 } from '../utils/travelBudgetSessions';
+import {
+  COUNTRY_OPTIONS,
+  STATES_BY_COUNTRY,
+  DISTRICTS_BY_STATE,
+  POPULAR_QUICK_PICKS,
+  BUDGET_TIERS,
+  resolveRegionalTier,
+  resolveDestinationHierarchy,
+  generateItineraryForLocation,
+} from '../utils/travelLocationPredictor';
 
 const STORAGE_KEY = 'sts_tourist_travel_budget_v1';
 
-const POPULAR_DESTINATIONS = [
-  'Puducherry',
-  'Goa',
-  'Ooty',
-  'Munnar',
-  'Chennai',
-  'Bengaluru',
-  'Kodaikanal',
-  'Madurai',
-];
-
-const BUDGET_TIERS = [
-  {
-    id: 'budget',
-    label: 'Budget',
-    multiplier: 0.75,
-    stayNote: 'Hostels / Budget Guesthouses',
-    travelNote: 'Shared Autos, Buses & Rentals',
-  },
-  {
-    id: 'standard',
-    label: 'Standard',
-    multiplier: 1.0,
-    stayNote: '3-Star Hotels / Boutique Stays',
-    travelNote: 'Scooter / Cab & Local Rides',
-  },
-  {
-    id: 'comfort',
-    label: 'Comfort',
-    multiplier: 1.65,
-    stayNote: 'Premium Resorts / Heritage Hotels',
-    travelNote: 'Private AC Cab & Chauffeur',
-  },
-];
-
-// Curated area-by-area day templates for popular destinations
-const DESTINATION_TEMPLATES = {
-  puducherry: {
-    displayName: 'Puducherry',
-    basePerPerson: { stay: 1400, food: 850, travel: 500 },
-    days: [
-      {
-        area: 'White Town & Promenade Beach',
-        places: [
-          { name: 'Rock Beach (Promenade) Sunrise Walk', timing: '6:00 AM - 8:30 AM', cost: 0 },
-          { name: 'Sri Aurobindo Ashram', timing: '9:00 AM - 11:00 AM', cost: 0 },
-          { name: 'French Quarter Heritage Lanes & Basilica', timing: '11:30 AM - 1:30 PM', cost: 50 },
-          { name: 'Bharathi Park & Puducherry Museum', timing: '4:00 PM - 6:00 PM', cost: 30 },
-        ],
-        food: [
-          { meal: 'Breakfast', spot: 'Baker Street', dish: 'Croissants, Quiche & Fresh Brewed Coffee', cost: 260 },
-          { meal: 'Lunch', spot: 'Surguru Veg / Villa Shanti', dish: 'South Indian Thali / Coastal Platter', cost: 340 },
-          { meal: 'Snacks', spot: 'Promenade Beach Carts', dish: 'Masala Sundal, Cold Coffee & Crepes', cost: 120 },
-          { meal: 'Dinner', spot: 'Coromandel Cafe', dish: 'Pondy Seafood / Wood-Fired Flatbread', cost: 420 },
-        ],
-      },
-      {
-        area: 'Auroville & Chunnambar Boat House',
-        places: [
-          { name: 'Auroville Matrimandir Viewpoint', timing: '8:30 AM - 11:30 AM', cost: 0 },
-          { name: 'Serenity Beach & Surf Walk', timing: '12:00 PM - 1:30 PM', cost: 0 },
-          { name: 'Chunnambar Boat House & Paradise Beach', timing: '3:00 PM - 6:00 PM', cost: 350 },
-        ],
-        food: [
-          { meal: 'Breakfast', spot: 'Bread & Chocolate (Auroville)', dish: 'Sourdough Toast & Smoothie Bowl', cost: 280 },
-          { meal: 'Lunch', spot: 'Auroville Solar Kitchen / Tantos', dish: 'Organic Lunch / Wood-Fired Pizza', cost: 360 },
-          { meal: 'Snacks', spot: 'Marc’s Cafe', dish: 'Artisanal Pour-Over & Banana Cake', cost: 180 },
-          { meal: 'Dinner', spot: 'Le Dupleix Courtyard', dish: 'Franco-Tamil Pepper Roast & Rice', cost: 430 },
-        ],
-      },
-      {
-        area: 'Arikamedu, Botanical Garden & Heritage Town',
-        places: [
-          { name: 'Botanical Garden Heritage Walk', timing: '8:00 AM - 10:00 AM', cost: 30 },
-          { name: 'Arikamedu Roman Archaeological Site', timing: '10:30 AM - 12:30 PM', cost: 0 },
-          { name: 'Goubert Market & Mission Street Shopping', timing: '4:00 PM - 6:30 PM', cost: 100 },
-        ],
-        food: [
-          { meal: 'Breakfast', spot: 'Hotel Surguru (Mission St)', dish: 'Ghee Pongal, Medu Vada & Filter Coffee', cost: 160 },
-          { meal: 'Lunch', spot: 'Appachi Chettinad Mess', dish: 'Chettinad Banana Leaf Meals', cost: 280 },
-          { meal: 'Snacks', spot: 'GMT Ice Cream (Goubert Ave)', dish: 'Belgian Chocolate & Mango Gelato', cost: 160 },
-          { meal: 'Dinner', spot: 'Carte Blanche', dish: 'Creole Curry & Herb-Roasted Chicken', cost: 400 },
-        ],
-      },
-    ],
-  },
-  goa: {
-    displayName: 'Goa',
-    basePerPerson: { stay: 1800, food: 1100, travel: 650 },
-    days: [
-      {
-        area: 'North Goa, Baga & Calangute Belt',
-        places: [
-          { name: 'Fort Aguada & Sinquerim Lighthouse', timing: '8:30 AM - 10:30 AM', cost: 50 },
-          { name: 'Candolim & Calangute Beachfront', timing: '11:00 AM - 1:30 PM', cost: 0 },
-          { name: 'Chapora Fort Sunset Point & Vagator', timing: '4:30 PM - 6:45 PM', cost: 0 },
-        ],
-        food: [
-          { meal: 'Breakfast', spot: 'Infantaria (Calangute)', dish: 'Goan Omelette, Poi Bread & Bebinca', cost: 280 },
-          { meal: 'Lunch', spot: 'Britto’s (Baga)', dish: 'Goan Fish Curry Rice / Veg Xacuti', cost: 420 },
-          { meal: 'Snacks', spot: 'Anjuna Cliff Shacks', dish: 'Cutlet Pao & Kokum Cooler', cost: 180 },
-          { meal: 'Dinner', spot: 'Thalassa / Curlies', dish: 'Grilled Skewers & Coastal Platter', cost: 520 },
-        ],
-      },
-      {
-        area: 'Old Goa & Fontainhas Latin Quarter',
-        places: [
-          { name: 'Basilica of Bom Jesus & Se Cathedral', timing: '9:00 AM - 11:30 AM', cost: 0 },
-          { name: 'Fontainhas Coloured Heritage Streets', timing: '12:00 PM - 1:30 PM', cost: 0 },
-          { name: 'Dona Paula Jetty & Mandovi River Cruise', timing: '4:30 PM - 7:30 PM', cost: 500 },
-        ],
-        food: [
-          { meal: 'Breakfast', spot: 'Cafe Bhonsle (Panjim)', dish: 'Bhaji Pao & Mirchi Bajji', cost: 140 },
-          { meal: 'Lunch', spot: 'Viva Panjim', dish: 'Prawn Balchao / Mushroom Vindaloo', cost: 440 },
-          { meal: 'Snacks', spot: 'Confeitaria 31 de Janeiro', dish: 'Serradura & Traditional Goan Tarts', cost: 160 },
-          { meal: 'Dinner', spot: 'Ritz Classic (Panjim)', dish: 'Kingfish Thali & Solkadhi', cost: 450 },
-        ],
-      },
-      {
-        area: 'South Goa, Palolem & Cabo de Rama',
-        places: [
-          { name: 'Cabo de Rama Fort Cliff View', timing: '9:00 AM - 11:00 AM', cost: 0 },
-          { name: 'Cola Beach Lagoon Kayaking', timing: '11:30 AM - 2:00 PM', cost: 350 },
-          { name: 'Palolem Crescent Beach Sunset', timing: '4:30 PM - 6:30 PM', cost: 0 },
-        ],
-        food: [
-          { meal: 'Breakfast', spot: 'Art Resort Cafe (Palolem)', dish: 'Pancakes, Eggs & Fresh Coconut Water', cost: 260 },
-          { meal: 'Lunch', spot: 'Dropadi Beach Shack', dish: 'Cafreal Chicken / Paneer Masala & Rice', cost: 380 },
-          { meal: 'Snacks', spot: 'Zest Cafe (Agonda)', dish: 'Avocado Toast & Iced Chai', cost: 220 },
-          { meal: 'Dinner', spot: 'Martin’s Corner (Betalbatim)', dish: 'Butter Garlic Crab / Goan Veg Curry', cost: 550 },
-        ],
-      },
-    ],
-  },
-  ooty: {
-    displayName: 'Ooty',
-    basePerPerson: { stay: 1500, food: 780, travel: 550 },
-    days: [
-      {
-        area: 'Ooty Lake, Botanical Garden & Charring Cross',
-        places: [
-          { name: 'Government Botanical Garden', timing: '8:30 AM - 11:00 AM', cost: 50 },
-          { name: 'Ooty Lake Boating & Cycle Track', timing: '11:30 AM - 1:30 PM', cost: 280 },
-          { name: 'Rose Garden & Commercial Road Walk', timing: '4:00 PM - 6:00 PM', cost: 40 },
-        ],
-        food: [
-          { meal: 'Breakfast', spot: 'A2B / Nahar Sidewalk Cafe', dish: 'Hot Idli-Vada, Dosa & Nilgiri Tea', cost: 180 },
-          { meal: 'Lunch', spot: 'Hyderabad Biryani House / Shinkows', dish: 'Steaming Biryani / Mountain Hakka', cost: 320 },
-          { meal: 'Snacks', spot: 'Moddy’s Chocolates & King Star', dish: 'Homemade Fudge & Hot Chocolate', cost: 170 },
-          { meal: 'Dinner', spot: 'Earl’s Secret (Kings Cliff)', dish: 'Herb Soup, Roast & Warm Brownie', cost: 420 },
-        ],
-      },
-      {
-        area: 'Doddabetta Peak, Tea Factory & Coonoor',
-        places: [
-          { name: 'Doddabetta Peak Observatory', timing: '8:00 AM - 10:30 AM', cost: 20 },
-          { name: 'Tea Museum & Chocolate Factory', timing: '11:00 AM - 1:00 PM', cost: 50 },
-          { name: 'Nilgiri Mountain Toy Train to Coonoor', timing: '2:30 PM - 5:30 PM', cost: 300 },
-        ],
-        food: [
-          { meal: 'Breakfast', spot: 'Junior Kuppanna / Sri Ambika', dish: 'Appam, Stew & Filter Coffee', cost: 170 },
-          { meal: 'Lunch', spot: 'Culinarium (Coonoor)', dish: 'Mountain Pot Pie & Wood-Fired Pasta', cost: 390 },
-          { meal: 'Snacks', spot: 'Highfield Tea Estate', dish: 'Fresh Masala Chai & Varkey Biscuits', cost: 110 },
-          { meal: 'Dinner', spot: 'Place To Bee', dish: 'Organic Millets & Wood-Fired Pizza', cost: 360 },
-        ],
-      },
-      {
-        area: 'Pykara Falls, Pine Forest & Avalanche',
-        places: [
-          { name: 'Shooting Point (Wenlock Downs)', timing: '8:30 AM - 10:00 AM', cost: 30 },
-          { name: 'Pykara Lake Speedboat & Waterfalls', timing: '10:30 AM - 1:00 PM', cost: 250 },
-          { name: 'Pine Forest & Emerald Lake Sunset', timing: '3:30 PM - 6:00 PM', cost: 40 },
-        ],
-        food: [
-          { meal: 'Breakfast', spot: 'Willy’s Coffee Pub', dish: 'Toast, Scrambled Eggs & French Press', cost: 220 },
-          { meal: 'Lunch', spot: 'Pykara View Mess', dish: 'Hot Kongu Meals & Pepper Rasam', cost: 240 },
-          { meal: 'Snacks', spot: 'Pine Forest Stalls', dish: 'Steamed Masala Corn & Hot Tea', cost: 100 },
-          { meal: 'Dinner', spot: 'Ascot Multi-Cuisine', dish: 'Tandoori Platter & Butter Naan', cost: 380 },
-        ],
-      },
-    ],
-  },
-  munnar: {
-    displayName: 'Munnar',
-    basePerPerson: { stay: 1600, food: 800, travel: 600 },
-    days: [
-      {
-        area: 'Eravikulam, Tea Museum & Old Munnar',
-        places: [
-          { name: 'Eravikulam National Park (Rajamalai)', timing: '8:00 AM - 11:30 AM', cost: 200 },
-          { name: 'Tata Tea Museum (Nallathanni)', timing: '12:00 PM - 1:30 PM', cost: 150 },
-          { name: 'Blossom Hydel Park & Town Market', timing: '4:00 PM - 6:00 PM', cost: 30 },
-        ],
-        food: [
-          { meal: 'Breakfast', spot: 'Saravana Bhavan (Munnar)', dish: 'Ghee Roast Dosa & Cardamom Tea', cost: 180 },
-          { meal: 'Lunch', spot: 'Rapsy Restaurant', dish: 'Kerala Parotta & Pepper Chicken/Paneer', cost: 300 },
-          { meal: 'Snacks', spot: 'Tea Tales Cafe', dish: 'Single-Estate Tea & Pazham Pori', cost: 140 },
-          { meal: 'Dinner', spot: 'Eastend Spice Route', dish: 'Puttu, Kadala Curry & Appam', cost: 340 },
-        ],
-      },
-      {
-        area: 'Mattupetty Dam, Echo Point & Top Station',
-        places: [
-          { name: 'Mattupetty Dam Boating', timing: '9:00 AM - 11:00 AM', cost: 250 },
-          { name: 'Echo Point & Kundala Lake', timing: '11:30 AM - 1:30 PM', cost: 100 },
-          { name: 'Top Station Cloud Viewpoint', timing: '3:30 PM - 5:45 PM', cost: 50 },
-        ],
-        food: [
-          { meal: 'Breakfast', spot: 'Sree Mahaveer Bhojanalaya', dish: 'Poori Bhaji & Hot Masala Chai', cost: 150 },
-          { meal: 'Lunch', spot: 'Guru’s Restaurant', dish: 'Kerala Sadya Meal on Banana Leaf', cost: 280 },
-          { meal: 'Snacks', spot: 'Top Station Ridge Stalls', dish: 'Hot Maggi, Corn & Ginger Tea', cost: 120 },
-          { meal: 'Dinner', spot: 'SN Sujatha Mess / Copper Castle', dish: 'Malabar Biryani & Grilled Fish/Veg', cost: 360 },
-        ],
-      },
-    ],
-  },
-  chennai: {
-    displayName: 'Chennai',
-    basePerPerson: { stay: 1650, food: 850, travel: 500 },
-    days: [
-      {
-        area: 'Marina Beach, Mylapore & Santhome',
-        places: [
-          { name: 'Marina Beach & Lighthouse Tower', timing: '6:30 AM - 8:30 AM', cost: 20 },
-          { name: 'Kapaleeshwarar Temple & Mylapore Tank', timing: '9:00 AM - 11:00 AM', cost: 0 },
-          { name: 'Santhome Cathedral & Besant Nagar Beach', timing: '4:30 PM - 7:00 PM', cost: 0 },
-        ],
-        food: [
-          { meal: 'Breakfast', spot: 'Ratna Cafe (Triplicane)', dish: 'Idli Drenched in Sambar & Filter Kaapi', cost: 160 },
-          { meal: 'Lunch', spot: 'Karpagambal Mess (Mylapore)', dish: 'Traditional Tamil Meals & Keerai Vadai', cost: 260 },
-          { meal: 'Snacks', spot: 'Elliot’s Beach / Marina Stalls', dish: 'Molaga Bajji, Sundal & Murukku Sandwich', cost: 140 },
-          { meal: 'Dinner', spot: 'Sangeetha / Murugan Idli Shop', dish: 'Podi Idli, Jigarthanda & Kal Dosa', cost: 290 },
-        ],
-      },
-      {
-        area: 'ECR, DakshinaChitra & Mahabalipuram Trail',
-        places: [
-          { name: 'DakshinaChitra Heritage Village', timing: '9:30 AM - 12:00 PM', cost: 150 },
-          { name: 'Shore Temple & Pancha Rathas (ECR)', timing: '2:30 PM - 5:30 PM', cost: 40 },
-          { name: 'Covelong Beach Sunset Walk', timing: '5:45 PM - 6:45 PM', cost: 0 },
-        ],
-        food: [
-          { meal: 'Breakfast', spot: 'Amethyst Cafe (Royapettah)', dish: 'Eggs, Pancakes & Cold Coffee', cost: 340 },
-          { meal: 'Lunch', spot: 'Moonrakers (Mahabalipuram)', dish: 'Grilled Seafood / Garlic Butter Paneer', cost: 390 },
-          { meal: 'Snacks', spot: 'Writer’s Cafe', dish: 'Swiss Roll & Iced Filter Coffee', cost: 180 },
-          { meal: 'Dinner', spot: 'Buhari / Junior Kuppanna', dish: 'Chicken 65 & Seeraga Samba Biryani', cost: 360 },
-        ],
-      },
-    ],
-  },
-  bengaluru: {
-    displayName: 'Bengaluru',
-    basePerPerson: { stay: 1750, food: 950, travel: 550 },
-    days: [
-      {
-        area: 'Lalbagh, Cubbon Park & MG Road Core',
-        places: [
-          { name: 'Lalbagh Botanical Garden Glass House', timing: '7:30 AM - 10:00 AM', cost: 30 },
-          { name: 'Cubbon Park & Vidhana Soudha Photo Walk', timing: '10:30 AM - 12:30 PM', cost: 0 },
-          { name: 'Bangalore Palace & Church Street', timing: '3:30 PM - 6:30 PM', cost: 240 },
-        ],
-        food: [
-          { meal: 'Breakfast', spot: 'MTR (Lalbagh Road)', dish: 'Rava Idli, Khara Bath & Brass-Cup Coffee', cost: 180 },
-          { meal: 'Lunch', spot: 'Koshy’s / Vidyarthi Bhavan', dish: 'Benne Masala Dosa / Roast Platter', cost: 290 },
-          { meal: 'Snacks', spot: 'Third Wave Coffee (Church St)', dish: 'Cold Brew & Croissant', cost: 220 },
-          { meal: 'Dinner', spot: 'VV Puram Food Street / Empire', dish: 'Holige, Paddu & Ghee Rice Kebabs', cost: 350 },
-        ],
-      },
-      {
-        area: 'Indiranagar, Ulsoor & Art District',
-        places: [
-          { name: 'ISKCON Temple & Orion Lakeside', timing: '9:00 AM - 11:30 AM', cost: 0 },
-          { name: 'National Gallery of Modern Art', timing: '12:30 PM - 2:30 PM', cost: 50 },
-          { name: 'Indiranagar 100ft Road Walk & Boutiques', timing: '4:30 PM - 7:30 PM', cost: 0 },
-        ],
-        food: [
-          { meal: 'Breakfast', spot: 'Rameshwaram Cafe (Indiranagar)', dish: 'Ghee Pudi Idli & Open Butter Dosa', cost: 190 },
-          { meal: 'Lunch', spot: 'Meghana Foods', dish: 'Boneless Biryani / Paneer Curry Meal', cost: 350 },
-          { meal: 'Snacks', spot: 'Corner House (Indiranagar)', dish: 'Death By Chocolate Sundae', cost: 210 },
-          { meal: 'Dinner', spot: 'Toit / Glen’s Bakehouse', dish: 'Wood-Fired Pizza & Red Velvet Cupcake', cost: 440 },
-        ],
-      },
-    ],
-  },
-  kodaikanal: {
-    displayName: 'Kodaikanal',
-    basePerPerson: { stay: 1550, food: 760, travel: 550 },
-    days: [
-      {
-        area: 'Coaker’s Walk, Kodai Lake & Bryant Park',
-        places: [
-          { name: 'Coaker’s Walk Misty Morning Trail', timing: '7:30 AM - 9:30 AM', cost: 20 },
-          { name: 'Bryant Park & Kodai Lake Cycling', timing: '10:00 AM - 1:00 PM', cost: 200 },
-          { name: 'Upper Lake View & Kurinji Andavar Temple', timing: '4:00 PM - 6:00 PM', cost: 0 },
-        ],
-        food: [
-          { meal: 'Breakfast', spot: 'Astoria Veg Restaurant', dish: 'Mini Tiffin & Hot Filter Coffee', cost: 170 },
-          { meal: 'Lunch', spot: 'Tava Vegetarian / Muncheez', dish: 'North Indian Thali / Hot Wraps', cost: 290 },
-          { meal: 'Snacks', spot: 'Pastry Corner & Pot Luck Cafe', dish: 'Cinnamon Roll, Hot Chocolate & Fudge', cost: 180 },
-          { meal: 'Dinner', spot: 'Cloud Street', dish: 'Wood-Fired Pizza & Garlic Bread', cost: 380 },
-        ],
-      },
-      {
-        area: 'Pillar Rocks, Guna Caves & Vattakanal',
-        places: [
-          { name: 'Moir Point & Pine Forest Trail', timing: '8:30 AM - 10:30 AM', cost: 30 },
-          { name: 'Guna Caves & Pillar Rocks Viewpoint', timing: '11:00 AM - 1:30 PM', cost: 40 },
-          { name: 'Vattakanal Dolphin’s Nose Trek', timing: '3:00 PM - 5:30 PM', cost: 0 },
-        ],
-        food: [
-          { meal: 'Breakfast', spot: 'Aby’s Cafe', dish: 'Shakshuka, Pancakes & Mountain Tea', cost: 240 },
-          { meal: 'Lunch', spot: 'Royal Tibet', dish: 'Steaming Chicken/Veg Momos & Thukpa', cost: 270 },
-          { meal: 'Snacks', spot: 'Altaf’s Cafe (Vattakanal)', dish: 'Falafel Wrap & Mint Lemon Tea', cost: 200 },
-          { meal: 'Dinner', spot: 'Hilltop Inn Restaurant', dish: 'Pepper Chicken / Paneer Butter Masala', cost: 350 },
-        ],
-      },
-    ],
-  },
-  madurai: {
-    displayName: 'Madurai',
-    basePerPerson: { stay: 1200, food: 680, travel: 420 },
-    days: [
-      {
-        area: 'Meenakshi Temple, Thirumalai Palace & Town Hall',
-        places: [
-          { name: 'Meenakshi Amman Temple Darshan', timing: '7:00 AM - 10:00 AM', cost: 50 },
-          { name: 'Thirumalai Nayakkar Mahal', timing: '10:30 AM - 12:30 PM', cost: 30 },
-          { name: 'Gandhi Memorial Museum & Vandiyur Tank', timing: '4:00 PM - 6:30 PM', cost: 20 },
-        ],
-        food: [
-          { meal: 'Breakfast', spot: 'Murugan Idli Shop (West Masi)', dish: 'Mallige Idli, 4 Chutneys & Jigarthanda', cost: 160 },
-          { meal: 'Lunch', spot: 'Sree Sabarees / Kumar Mess', dish: 'Madurai Virundhu / Mutton & Veg Meals', cost: 290 },
-          { meal: 'Snacks', spot: 'Famous Jigarthanda (Vilakkuthoon)', dish: 'Signature Madurai Jigarthanda', cost: 90 },
-          { meal: 'Dinner', spot: 'Konar Mess (Simmakkal)', dish: 'Kari Dosa / Parotta & Salna', cost: 280 },
-        ],
-      },
-      {
-        area: 'Alagar Kovil, Samanar Hills & Banana Market',
-        places: [
-          { name: 'Alagar Kovil & Pazhamudhir Solai', timing: '8:00 AM - 11:30 AM', cost: 20 },
-          { name: 'Samanar Malai Ancient Caves', timing: '3:30 PM - 5:30 PM', cost: 0 },
-          { name: 'Puthu Mandapam Handicraft Walk', timing: '6:00 PM - 7:30 PM', cost: 0 },
-        ],
-        food: [
-          { meal: 'Breakfast', spot: 'Modern Restaurant (Netaji Rd)', dish: 'Kaima Idli, Pongal & Coffee', cost: 140 },
-          { meal: 'Lunch', spot: 'Amma Mess (Alagar Kovil Rd)', dish: 'Traditional Madurai Banana Leaf Lunch', cost: 260 },
-          { meal: 'Snacks', spot: 'Simmakkal Paruthi Paal Stall', dish: 'Warm Cottonseed Milk & Crisp Vada', cost: 80 },
-          { meal: 'Dinner', spot: 'Temple City Restaurant', dish: 'Bun Parotta, Kothu & Filter Coffee', cost: 240 },
-        ],
-      },
-    ],
-  },
-};
-
-function buildCustomDestinationDay(destinationName, dayNum) {
-  const cleanName = destinationName.trim() || 'Destination';
-  const zones = [
-    {
-      area: `${cleanName} Central Heritage & Old Quarter`,
-      places: [
-        { name: `${cleanName} Landmark Heritage Monument`, timing: '8:30 AM - 10:30 AM', cost: 50 },
-        { name: `${cleanName} City Museum & Cultural Walk`, timing: '11:00 AM - 1:00 PM', cost: 60 },
-        { name: `${cleanName} Evening Bazaar & Promenade`, timing: '4:30 PM - 7:00 PM', cost: 0 },
-      ],
-      food: [
-        { meal: 'Breakfast', spot: `${cleanName} Heritage Tiffin House`, dish: 'Local Morning Breakfast & Filter Coffee/Tea', cost: 180 },
-        { meal: 'Lunch', spot: `Central Kitchen ${cleanName}`, dish: 'Regional Thali & Signature Specialties', cost: 300 },
-        { meal: 'Snacks', spot: 'Old Town Street Corner', dish: 'Hot Local Fritters & Fresh Juice', cost: 130 },
-        { meal: 'Dinner', spot: `${cleanName} Courtyard Bistro`, dish: 'Chef Special Dinner Platter', cost: 380 },
-      ],
-    },
-    {
-      area: `${cleanName} Scenic Waterfront & Nature Trails`,
-      places: [
-        { name: `${cleanName} Sunrise Viewpoint / Park`, timing: '6:30 AM - 8:30 AM', cost: 30 },
-        { name: `${cleanName} Lakeside / Botanical Reserve`, timing: '10:30 AM - 1:30 PM', cost: 120 },
-        { name: `${cleanName} Sunset Lookout & Boat Ride`, timing: '4:30 PM - 6:30 PM', cost: 200 },
-      ],
-      food: [
-        { meal: 'Breakfast', spot: 'Lakeside Bakery & Cafe', dish: 'Fresh Bakes, Eggs & Artisanal Tea/Coffee', cost: 220 },
-        { meal: 'Lunch', spot: `${cleanName} Garden Restaurant`, dish: 'Fresh Farm-to-Table Regional Meal', cost: 320 },
-        { meal: 'Snacks', spot: 'Viewpoint Tea Stall', dish: 'Masala Chai & Roasted Snacks', cost: 110 },
-        { meal: 'Dinner', spot: 'Riverside Grill & Kitchen', dish: 'Local Tandoor / Curry Bowl', cost: 390 },
-      ],
-    },
-    {
-      area: `${cleanName} Artisan Markets & Nearby Excursions`,
-      places: [
-        { name: `${cleanName} Craft Village & Local Studios`, timing: '9:00 AM - 11:30 AM', cost: 80 },
-        { name: `${cleanName} Outskirts Scenic Point`, timing: '12:30 PM - 3:00 PM', cost: 100 },
-        { name: `${cleanName} Night Food & Souvenir Square`, timing: '5:30 PM - 8:00 PM', cost: 0 },
-      ],
-      food: [
-        { meal: 'Breakfast', spot: 'Town Square Darshini', dish: 'Traditional Breakfast Combo & Beverage', cost: 170 },
-        { meal: 'Lunch', spot: 'Highway Spice Dhaba', dish: 'Homestyle Curries, Breads & Lassi', cost: 290 },
-        { meal: 'Snacks', spot: 'Night Square Chaat Cart', dish: 'Crispy Regional Street Snacks & Sweets', cost: 140 },
-        { meal: 'Dinner', spot: `${cleanName} Rooftop Dining`, dish: 'Signature Dinner & Dessert', cost: 400 },
-      ],
-    },
-  ];
-  return zones[(dayNum - 1) % zones.length];
-}
-
-function generateItineraryDays(destination, daysCount) {
-  const normalized = (destination || '').trim().toLowerCase();
-  const matchedKey = Object.keys(DESTINATION_TEMPLATES).find(
-    (k) => normalized === k || normalized.includes(k) || k.includes(normalized)
-  );
-  const template = matchedKey ? DESTINATION_TEMPLATES[matchedKey] : null;
-  const displayDestination =
-    (destination || '').trim() || template?.displayName || 'Puducherry';
-  const baseRates = template?.basePerPerson || { stay: 1450, food: 820, travel: 520 };
-
-  const days = [];
-  for (let i = 1; i <= daysCount; i += 1) {
-    const sourceDay = template
-      ? template.days[(i - 1) % template.days.length]
-      : buildCustomDestinationDay(displayDestination, i);
-
-    const cycleSuffix =
-      template && i > template.days.length
-        ? ` (Extended Exploration — Day ${i})`
-        : '';
-
-    const sightseeingCost = sourceDay.places.reduce(
-      (sum, p) => sum + (Number(p.cost) || 0),
-      0
-    );
-    const foodCostFromSpots = sourceDay.food.reduce(
-      (sum, f) => sum + (Number(f.cost) || 0),
-      0
-    );
-
-    days.push({
-      dayNumber: i,
-      area: `${sourceDay.area}${cycleSuffix}`,
-      places: sourceDay.places.map((p) => ({ ...p })),
-      food: sourceDay.food.map((f) => ({ ...f })),
-      baseCostsPerPerson: {
-        stay: baseRates.stay,
-        food: Math.max(baseRates.food, foodCostFromSpots),
-        travel: baseRates.travel,
-        sightseeing: Math.max(100, sightseeingCost),
-      },
-      customDayNote: '',
-    });
-  }
-  return { displayDestination, days };
+function generateItineraryDays(destinationOrLoc, daysCount) {
+  const hierarchy =
+    destinationOrLoc && typeof destinationOrLoc === 'object'
+      ? destinationOrLoc
+      : resolveDestinationHierarchy(destinationOrLoc || 'Puducherry');
+  const result = generateItineraryForLocation({
+    country: hierarchy.country,
+    state: hierarchy.state,
+    district: hierarchy.district,
+    daysCount,
+  });
+  return {
+    ...result,
+    displayDestination: result.displayDistrict,
+  };
 }
 
 function formatINR(value) {
@@ -595,6 +173,9 @@ function createSessionRecord({
   splitGroupId = null,
   groupTitle = 'Custom Trip',
   destination = 'Puducherry',
+  country = null,
+  state = null,
+  district = null,
   memberCount = 2,
   daysCount = 2,
   budgetTier = 'standard',
@@ -602,7 +183,23 @@ function createSessionRecord({
 }) {
   const safeMembers = Math.max(1, Number(memberCount) || 1);
   const safeDays = Math.min(14, Math.max(1, Number(daysCount) || 2));
-  const { displayDestination, days } = generateItineraryDays(destination, safeDays);
+  const resolvedHierarchy =
+    country && state && district
+      ? { country, state, district }
+      : resolveDestinationHierarchy(district || destination || 'Puducherry');
+
+  const {
+    displayCountry,
+    displayState,
+    displayDistrict,
+    days,
+  } = generateItineraryForLocation({
+    country: resolvedHierarchy.country,
+    state: resolvedHierarchy.state,
+    district: resolvedHierarchy.district,
+    daysCount: safeDays,
+  });
+
   const tierMult =
     (BUDGET_TIERS.find((t) => t.id === budgetTier) || BUDGET_TIERS[1]).multiplier;
 
@@ -629,9 +226,15 @@ function createSessionRecord({
     source,
     splitGroupId,
     groupTitle: groupTitle || (source === 'split' ? 'Group Trip' : 'Custom Trip'),
-    destinationInput: displayDestination,
-    activeDestination: displayDestination,
-    syncedDestination: displayDestination,
+    countryInput: displayCountry,
+    stateInput: displayState,
+    districtInput: displayDistrict,
+    activeCountry: displayCountry,
+    activeState: displayState,
+    activeDistrict: displayDistrict,
+    destinationInput: displayDistrict,
+    activeDestination: displayDistrict,
+    syncedDestination: destination || displayDistrict,
     memberCount: safeMembers,
     syncedMemberCount: safeMembers,
     daysCount: safeDays,
@@ -639,7 +242,7 @@ function createSessionRecord({
     participants: Array.isArray(participants) ? participants : [],
     itineraryDays: days,
     customEditorText: buildInitialCustomEditorText(
-      displayDestination,
+      `${displayDistrict}, ${displayState}`,
       safeMembers,
       previewDays,
       {
@@ -682,19 +285,28 @@ function mergeSplitSummariesIntoStore(prevStore, splitSummaries = [], requestedT
         typeof summary.memberCount === 'number' &&
         summary.memberCount !== existing.syncedMemberCount;
 
-      if (destChanged) {
+      if (destChanged || !existing.activeCountry || !existing.activeState || !existing.activeDistrict) {
+        const targetDest = destChanged
+          ? summary.destination
+          : existing.activeDistrict || existing.activeDestination || summary.destination;
         const regenerated = createSessionRecord({
           id: summary.id,
           source: 'split',
           splitGroupId: summary.splitGroupId,
           groupTitle: nextGroupTitle,
-          destination: summary.destination,
-          memberCount: summary.memberCount || existing.memberCount,
+          destination: targetDest,
+          memberCount: memberCountChanged ? summary.memberCount : existing.memberCount,
           daysCount: existing.daysCount || 2,
           budgetTier: existing.budgetTier || 'standard',
           participants: nextParticipants,
         });
-        sessions[summary.id] = regenerated;
+        sessions[summary.id] = destChanged
+          ? regenerated
+          : {
+              ...regenerated,
+              itineraryDays: existing.itineraryDays || regenerated.itineraryDays,
+              customEditorText: existing.customEditorText || regenerated.customEditorText,
+            };
       } else {
         sessions[summary.id] = {
           ...existing,
@@ -744,7 +356,9 @@ function mergeSplitSummariesIntoStore(prevStore, splitSummaries = [], requestedT
       id: 'custom-default',
       source: 'custom',
       groupTitle: 'Custom Trip',
-      destination: 'Puducherry',
+      country: 'India',
+      state: 'Puducherry',
+      district: 'Puducherry',
       memberCount: 2,
       daysCount: 2,
       budgetTier: 'standard',
@@ -773,7 +387,25 @@ function loadInitialSessionStore() {
     if (rawMulti) {
       const parsed = JSON.parse(rawMulti);
       if (parsed && typeof parsed === 'object' && parsed.sessions && typeof parsed.sessions === 'object') {
-        baseStore = parsed;
+        const hydrated = {};
+        Object.entries(parsed.sessions).forEach(([k, sess]) => {
+          if (!sess || typeof sess !== 'object') return;
+          if (!sess.activeCountry || !sess.activeState || !sess.activeDistrict) {
+            const h = resolveDestinationHierarchy(sess.activeDestination || sess.destinationInput || 'Puducherry');
+            hydrated[k] = {
+              ...sess,
+              countryInput: sess.countryInput || h.country,
+              stateInput: sess.stateInput || h.state,
+              districtInput: sess.districtInput || h.district,
+              activeCountry: sess.activeCountry || h.country,
+              activeState: sess.activeState || h.state,
+              activeDistrict: sess.activeDistrict || h.district,
+            };
+          } else {
+            hydrated[k] = sess;
+          }
+        });
+        baseStore = { ...parsed, sessions: hydrated };
       }
     } else {
       // Migrate legacy single-session draft if present
@@ -782,8 +414,9 @@ function loadInitialSessionStore() {
       if (rawLegacy) {
         const legacy = JSON.parse(rawLegacy);
         if (legacy && typeof legacy === 'object') {
+          const h = resolveDestinationHierarchy(legacy.activeDestination || legacy.destinationInput || 'Puducherry');
           const fallbackDays = generateItineraryDays(
-            legacy.activeDestination || legacy.destinationInput || 'Puducherry',
+            h,
             Math.min(14, Math.max(1, Number(legacy.daysCount) || 2))
           ).days;
           baseStore = {
@@ -794,9 +427,15 @@ function loadInitialSessionStore() {
                 source: 'custom',
                 splitGroupId: null,
                 groupTitle: 'Custom Trip',
-                destinationInput: legacy.destinationInput || 'Puducherry',
-                activeDestination: legacy.activeDestination || 'Puducherry',
-                syncedDestination: legacy.activeDestination || 'Puducherry',
+                countryInput: h.country,
+                stateInput: h.state,
+                districtInput: h.district,
+                activeCountry: h.country,
+                activeState: h.state,
+                activeDistrict: h.district,
+                destinationInput: h.district,
+                activeDestination: h.district,
+                syncedDestination: h.district,
                 memberCount: Math.max(1, Number(legacy.memberCount) || 2),
                 syncedMemberCount: Math.max(1, Number(legacy.memberCount) || 2),
                 daysCount: Math.min(14, Math.max(1, Number(legacy.daysCount) || 2)),
@@ -833,6 +472,10 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
   const [pdfFeedback, setPdfFeedback] = useState('');
   const [isExportingPdf, setIsExportingPdf] = useState(false);
 
+  const [customCountryInputMode, setCustomCountryInputMode] = useState(false);
+  const [customStateInputMode, setCustomStateInputMode] = useState(false);
+  const [customDistrictInputMode, setCustomDistrictInputMode] = useState(false);
+
   const activeSession = useMemo(() => {
     const map = sessionStore?.sessions || {};
     const current = map[sessionStore?.activeSessionId];
@@ -843,7 +486,9 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
       id: 'custom-default',
       source: 'custom',
       groupTitle: 'Custom Trip',
-      destination: 'Puducherry',
+      country: 'India',
+      state: 'Puducherry',
+      district: 'Puducherry',
       memberCount: 2,
     });
   }, [sessionStore]);
@@ -857,8 +502,34 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
     });
   }, [sessionStore]);
 
-  const destinationInput = activeSession.destinationInput || 'Puducherry';
-  const activeDestination = activeSession.activeDestination || 'Puducherry';
+  const fallbackHierarchy = useMemo(
+    () => resolveDestinationHierarchy(activeSession.activeDestination || activeSession.destinationInput || 'Puducherry'),
+    [activeSession.activeDestination, activeSession.destinationInput]
+  );
+
+  const countryInput = activeSession.countryInput ?? activeSession.activeCountry ?? fallbackHierarchy.country;
+  const stateInput = activeSession.stateInput ?? activeSession.activeState ?? fallbackHierarchy.state;
+  const districtInput = activeSession.districtInput ?? activeSession.activeDistrict ?? fallbackHierarchy.district;
+
+  const activeCountry = activeSession.activeCountry || fallbackHierarchy.country;
+  const activeState = activeSession.activeState || fallbackHierarchy.state;
+  const activeDistrict = activeSession.activeDistrict || fallbackHierarchy.district;
+  const activeDestination = activeDistrict;
+
+  const availableStates = useMemo(
+    () => STATES_BY_COUNTRY[countryInput] || [],
+    [countryInput]
+  );
+  const availableDistricts = useMemo(
+    () => DISTRICTS_BY_STATE[stateInput] || [],
+    [stateInput]
+  );
+
+  const regionalTier = useMemo(
+    () => resolveRegionalTier(activeCountry, activeState, activeDistrict),
+    [activeCountry, activeState, activeDistrict]
+  );
+
   const memberCount = Math.max(1, Number(activeSession.memberCount) || 1);
   const daysCount = Math.min(14, Math.max(1, Number(activeSession.daysCount) || 2));
   const budgetTier = activeSession.budgetTier || 'standard';
@@ -866,9 +537,29 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
     if (Array.isArray(activeSession.itineraryDays) && activeSession.itineraryDays.length > 0) {
       return activeSession.itineraryDays;
     }
-    return generateItineraryDays(activeDestination, daysCount).days;
-  }, [activeSession.itineraryDays, activeDestination, daysCount]);
+    return generateItineraryForLocation({
+      country: activeCountry,
+      state: activeState,
+      district: activeDistrict,
+      daysCount,
+    }).days;
+  }, [activeSession.itineraryDays, activeCountry, activeState, activeDistrict, daysCount]);
   const customEditorText = activeSession.customEditorText || '';
+
+  // Keep custom input modes aligned when switching sessions
+  useEffect(() => {
+    setCustomCountryInputMode(
+      Boolean(countryInput) && !COUNTRY_OPTIONS.includes(countryInput)
+    );
+    setCustomStateInputMode(
+      availableStates.length === 0 ||
+        (Boolean(stateInput) && !availableStates.includes(stateInput))
+    );
+    setCustomDistrictInputMode(
+      availableDistricts.length === 0 ||
+        (Boolean(districtInput) && !availableDistricts.includes(districtInput))
+    );
+  }, [activeSession.id, countryInput, stateInput, districtInput, availableStates, availableDistricts]);
 
   const updateActiveSession = (updater) => {
     setSessionStore((prev) => {
@@ -888,12 +579,6 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
         },
       };
     });
-  };
-
-  const setDestinationInput = (valOrFn) => {
-    updateActiveSession((cur) => ({
-      destinationInput: typeof valOrFn === 'function' ? valOrFn(cur.destinationInput) : valOrFn,
-    }));
   };
 
   const setMemberCount = (valOrFn) => {
@@ -989,18 +674,23 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
   };
 
   const handleCreateCustomTrip = () => {
-    const existingDestinations = new Set(
-      allSessionsList.map((s) => (s.activeDestination || '').toLowerCase())
+    const existingDistricts = new Set(
+      allSessionsList.map((s) => (s.activeDistrict || s.activeDestination || '').toLowerCase())
     );
     const nextSuggested =
-      POPULAR_DESTINATIONS.find((c) => !existingDestinations.has(c.toLowerCase())) ||
-      'Puducherry';
+      POPULAR_QUICK_PICKS.find((c) => {
+        const h = resolveDestinationHierarchy(c);
+        return !existingDistricts.has(h.district.toLowerCase());
+      }) || 'Puducherry';
+    const h = resolveDestinationHierarchy(nextSuggested);
     const newId = `custom-${Date.now()}`;
     const newRecord = createSessionRecord({
       id: newId,
       source: 'custom',
       groupTitle: 'Custom Trip',
-      destination: nextSuggested,
+      country: h.country,
+      state: h.state,
+      district: h.district,
       memberCount: 2,
       daysCount: 2,
       budgetTier: 'standard',
@@ -1014,7 +704,7 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
       },
     }));
     setEditingDayNumber(null);
-    setPdfFeedback(`Created new custom trip session for ${nextSuggested}!`);
+    setPdfFeedback(`Created new custom trip session for ${h.district}, ${h.state}!`);
     setTimeout(() => setPdfFeedback(''), 3000);
   };
 
@@ -1112,11 +802,29 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
     };
   }, [itineraryDays, memberCount, tierObj]);
 
-  const handleGeneratePlan = (overrideDest = null, overrideDays = null) => {
-    const targetDest = (overrideDest ?? destinationInput).trim() || 'Puducherry';
-    const targetDays = Math.min(14, Math.max(1, Number(overrideDays ?? daysCount) || 2));
+  const applyLocationPrediction = ({
+    nextCountry,
+    nextState,
+    nextDistrict,
+    nextDaysCount = daysCount,
+    showToast = true,
+  }) => {
+    const targetCountry = String(nextCountry || 'India').trim() || 'India';
+    const targetState = String(nextState || '').trim() || targetCountry;
+    const targetDistrict = String(nextDistrict || '').trim() || targetState;
+    const targetDays = Math.min(14, Math.max(1, Number(nextDaysCount) || 2));
 
-    const { displayDestination, days } = generateItineraryDays(targetDest, targetDays);
+    const {
+      displayCountry,
+      displayState,
+      displayDistrict,
+      days,
+    } = generateItineraryForLocation({
+      country: targetCountry,
+      state: targetState,
+      district: targetDistrict,
+      daysCount: targetDays,
+    });
     setEditingDayNumber(null);
 
     const mult = tierObj.multiplier;
@@ -1138,7 +846,7 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
     });
     const perPersonBudget = previewDays.reduce((s, d) => s + d.scaledPerPerson.total, 0);
     const nextCustomText = buildInitialCustomEditorText(
-      displayDestination,
+      `${displayDistrict}, ${displayState}`,
       memberCount,
       previewDays,
       {
@@ -1148,20 +856,110 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
     );
 
     updateActiveSession({
-      destinationInput: displayDestination,
-      activeDestination: displayDestination,
+      countryInput: displayCountry,
+      stateInput: displayState,
+      districtInput: displayDistrict,
+      activeCountry: displayCountry,
+      activeState: displayState,
+      activeDistrict: displayDistrict,
+      destinationInput: displayDistrict,
+      activeDestination: displayDistrict,
       daysCount: targetDays,
       itineraryDays: days,
       customEditorText: nextCustomText,
     });
 
-    setPdfFeedback(`Generated ${targetDays}-day itinerary & budget for ${displayDestination}!`);
-    setTimeout(() => setPdfFeedback(''), 3500);
+    if (showToast) {
+      setPdfFeedback(
+        `Predicted ${targetDays}-day itinerary & budget for ${displayDistrict}, ${displayState}!`
+      );
+      setTimeout(() => setPdfFeedback(''), 3500);
+    }
+  };
+
+  const handleCountryChange = (val) => {
+    if (val === '__custom__') {
+      setCustomCountryInputMode(true);
+      setCustomStateInputMode(true);
+      setCustomDistrictInputMode(true);
+      updateActiveSession({ countryInput: '', stateInput: '', districtInput: '' });
+      return;
+    }
+    setCustomCountryInputMode(false);
+    const nextStates = STATES_BY_COUNTRY[val] || [];
+    const nextState = nextStates[0] || '';
+    const nextDistricts = DISTRICTS_BY_STATE[nextState] || [];
+    const nextDistrict = nextDistricts[0] || nextState || val;
+    setCustomStateInputMode(nextStates.length === 0);
+    setCustomDistrictInputMode(nextDistricts.length === 0);
+    applyLocationPrediction({
+      nextCountry: val,
+      nextState: nextState || val,
+      nextDistrict,
+    });
+  };
+
+  const handleStateChange = (val) => {
+    if (val === '__custom__') {
+      setCustomStateInputMode(true);
+      setCustomDistrictInputMode(true);
+      updateActiveSession({ stateInput: '', districtInput: '' });
+      return;
+    }
+    setCustomStateInputMode(false);
+    const nextDistricts = DISTRICTS_BY_STATE[val] || [];
+    const nextDistrict = nextDistricts[0] || val;
+    setCustomDistrictInputMode(nextDistricts.length === 0);
+    applyLocationPrediction({
+      nextCountry: countryInput || 'India',
+      nextState: val,
+      nextDistrict,
+    });
+  };
+
+  const handleDistrictChange = (val) => {
+    if (val === '__custom__') {
+      setCustomDistrictInputMode(true);
+      updateActiveSession({ districtInput: '' });
+      return;
+    }
+    setCustomDistrictInputMode(false);
+    applyLocationPrediction({
+      nextCountry: countryInput || 'India',
+      nextState: stateInput || 'Tamil Nadu',
+      nextDistrict: val,
+    });
+  };
+
+  const handleQuickPick = (city) => {
+    const h = resolveDestinationHierarchy(city);
+    setCustomCountryInputMode(false);
+    setCustomStateInputMode(false);
+    setCustomDistrictInputMode(false);
+    applyLocationPrediction({
+      nextCountry: h.country,
+      nextState: h.state,
+      nextDistrict: h.district,
+    });
+  };
+
+  const handleGeneratePlan = () => {
+    applyLocationPrediction({
+      nextCountry: countryInput || activeCountry || 'India',
+      nextState: stateInput || activeState || 'Tamil Nadu',
+      nextDistrict: districtInput || activeDistrict || 'Puducherry',
+      nextDaysCount: daysCount,
+    });
   };
 
   const handleDaysCountChange = (nextDays) => {
     const clamped = Math.min(14, Math.max(1, nextDays));
-    const { days } = generateItineraryDays(activeDestination, clamped);
+    const { days } = generateItineraryForLocation({
+      country: activeCountry,
+      state: activeState,
+      district: activeDistrict,
+      daysCount: clamped,
+    });
     updateActiveSession((cur) => {
       const prevDays = Array.isArray(cur.itineraryDays) ? cur.itineraryDays : [];
       return {
@@ -1247,7 +1045,7 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
   const handleResetEditorToPlan = () => {
     setCustomEditorText(
       buildInitialCustomEditorText(
-        activeDestination,
+        `${activeDistrict}, ${activeState}`,
         memberCount,
         daysWithBudget,
         budgetTotals
@@ -1302,10 +1100,10 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
       doc.text('STS FINTECH - Tourist & Travel Budget Plan', margin + 5, y + 9);
 
       doc.setFont('helvetica', 'normal');
-      doc.setFontSize(9);
+      doc.setFontSize(8.5);
       doc.setTextColor(209, 250, 229);
       doc.text(
-        `Destination: ${activeDestination}  |  Duration: ${daysWithBudget.length} Day(s)  |  Group: ${getTravellerLabel(memberCount)}  |  Tier: ${tierObj.label}`,
+        `Location: ${activeDistrict}, ${activeState}, ${activeCountry}  |  ${daysWithBudget.length}D  |  ${getTravellerLabel(memberCount)}  |  ${tierObj.label}`,
         margin + 5,
         y + 17
       );
@@ -1460,7 +1258,7 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
         doc.setFontSize(8);
         doc.setTextColor(100, 116, 139);
         doc.text(
-          `Generated by STS FINTECH ExpenseTrack  •  ${activeDestination} Travel Budget Plan`,
+          `Generated by STS FINTECH ExpenseTrack  •  ${activeDistrict}, ${activeState}, ${activeCountry}`,
           margin,
           pageHeight - 8
         );
@@ -1469,13 +1267,17 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
         });
       }
 
-      const fileSlug = activeDestination
-        .trim()
-        .replace(/[^a-zA-Z0-9]+/g, '-')
-        .replace(/^-+|-+$/g, '') || 'Trip';
-      doc.save(`${fileSlug}-Travel-Budget-Plan.pdf`);
+      const toSlug = (val, fallback) =>
+        String(val || '')
+          .trim()
+          .replace(/[^a-zA-Z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, '') || fallback;
+      const districtSlug = toSlug(activeDistrict, 'Trip');
+      const stateSlug = toSlug(activeState, activeCountry || 'Plan');
+      const pdfFileName = `${districtSlug}-${stateSlug}-Travel-Budget-Plan.pdf`;
+      doc.save(pdfFileName);
 
-      setPdfFeedback(`Downloaded ${fileSlug}-Travel-Budget-Plan.pdf!`);
+      setPdfFeedback(`Downloaded ${pdfFileName}!`);
       setTimeout(() => setPdfFeedback(''), 4000);
     } catch (err) {
       console.error('PDF generation fallback to print:', err);
@@ -1554,10 +1356,11 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
             const isActive = sess.id === activeSession.id;
             const mCount = Math.max(1, Number(sess.memberCount) || 1);
             const mLabel = `${mCount} ${mCount === 1 ? 'Member' : 'Members'}`;
+            const sessDistrict = sess.activeDistrict || sess.activeDestination || 'Puducherry';
             const labelText =
               sess.source === 'split'
-                ? `${sess.groupTitle} — ${sess.activeDestination} (${mLabel})`
-                : `${sess.activeDestination} (${mLabel})`;
+                ? `${sess.groupTitle} — ${sessDistrict} (${mLabel})`
+                : `${sessDistrict} (${mLabel})`;
 
             return (
               <div
@@ -1663,62 +1466,207 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
 
         {/* Trip Configuration Controls */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          {/* Left 7 cols: Destination & Quick-Pick Chips + Days + Tier */}
+          {/* Left 7 cols: Cascading Country -> State -> District Predictors + Quick-Pick Chips + Days + Tier */}
           <div className="lg:col-span-7 space-y-4">
-            <div>
-              <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5">
-                Destination Place
-              </label>
-              <div className="flex flex-col sm:flex-row gap-2.5">
-                <div className="relative flex-1">
-                  <MapPin className="w-4 h-4 text-emerald-600 dark:text-emerald-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                  <input
-                    type="text"
-                    value={destinationInput}
-                    onChange={(e) => setDestinationInput(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') {
-                        e.preventDefault();
-                        handleGeneratePlan();
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <label className="text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+                  <Globe className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                  <span>Location Predictor (Country → State → District)</span>
+                </label>
+                <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#F2FBF7] dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                  {regionalTier.label}
+                </span>
+              </div>
+
+              {/* 3-Column Cascading Selectors */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                {/* 1. Country */}
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between">
+                    <label className="text-[11px] font-bold text-slate-600 dark:text-slate-300">
+                      Country
+                    </label>
+                    {customCountryInputMode && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCustomCountryInputMode(false);
+                          handleCountryChange('India');
+                        }}
+                        className="text-[10px] font-bold text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer"
+                      >
+                        Use List
+                      </button>
+                    )}
+                  </div>
+                  {customCountryInputMode ? (
+                    <input
+                      type="text"
+                      value={countryInput}
+                      onChange={(e) =>
+                        updateActiveSession({ countryInput: e.target.value })
                       }
-                    }}
-                    placeholder="Enter city or destination (e.g. Puducherry, Goa, Jaipur)..."
-                    className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-[#F2FBF7] dark:bg-zinc-950 border border-emerald-200/80 dark:border-zinc-700 text-sm font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
-                  />
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          handleGeneratePlan();
+                        }
+                      }}
+                      placeholder="Type country..."
+                      className="w-full px-3 py-2.5 rounded-xl bg-[#F2FBF7] dark:bg-zinc-950 border border-emerald-200/80 dark:border-zinc-700 text-xs sm:text-sm font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+                    />
+                  ) : (
+                    <select
+                      value={COUNTRY_OPTIONS.includes(countryInput) ? countryInput : '__custom__'}
+                      onChange={(e) => handleCountryChange(e.target.value)}
+                      className="w-full px-3 py-2.5 rounded-xl bg-[#F2FBF7] dark:bg-zinc-950 border border-emerald-200/80 dark:border-zinc-700 text-xs sm:text-sm font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/40 cursor-pointer"
+                    >
+                      {COUNTRY_OPTIONS.map((c) => (
+                        <option key={c} value={c}>
+                          {c}
+                        </option>
+                      ))}
+                      <option value="__custom__">+ Custom Country...</option>
+                    </select>
+                  )}
                 </div>
+
+                {/* 2. State */}
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between">
+                    <label className="text-[11px] font-bold text-slate-600 dark:text-slate-300">
+                      State / Region
+                    </label>
+                    {customStateInputMode && availableStates.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCustomStateInputMode(false);
+                          handleStateChange(availableStates[0]);
+                        }}
+                        className="text-[10px] font-bold text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer"
+                      >
+                        Use List
+                      </button>
+                    )}
+                  </div>
+                  {customStateInputMode || availableStates.length === 0 ? (
+                    <input
+                      type="text"
+                      value={stateInput}
+                      onChange={(e) =>
+                        updateActiveSession({ stateInput: e.target.value })
+                      }
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          handleGeneratePlan();
+                        }
+                      }}
+                      placeholder="Type state..."
+                      className="w-full px-3 py-2.5 rounded-xl bg-[#F2FBF7] dark:bg-zinc-950 border border-emerald-200/80 dark:border-zinc-700 text-xs sm:text-sm font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+                    />
+                  ) : (
+                    <select
+                      value={availableStates.includes(stateInput) ? stateInput : '__custom__'}
+                      onChange={(e) => handleStateChange(e.target.value)}
+                      className="w-full px-3 py-2.5 rounded-xl bg-[#F2FBF7] dark:bg-zinc-950 border border-emerald-200/80 dark:border-zinc-700 text-xs sm:text-sm font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/40 cursor-pointer"
+                    >
+                      {availableStates.map((st) => (
+                        <option key={st} value={st}>
+                          {st}
+                        </option>
+                      ))}
+                      <option value="__custom__">+ Custom State...</option>
+                    </select>
+                  )}
+                </div>
+
+                {/* 3. District */}
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between">
+                    <label className="text-[11px] font-bold text-slate-600 dark:text-slate-300">
+                      District / City
+                    </label>
+                    {customDistrictInputMode && availableDistricts.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCustomDistrictInputMode(false);
+                          handleDistrictChange(availableDistricts[0]);
+                        }}
+                        className="text-[10px] font-bold text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer"
+                      >
+                        Use List
+                      </button>
+                    )}
+                  </div>
+                  {customDistrictInputMode || availableDistricts.length === 0 ? (
+                    <input
+                      type="text"
+                      value={districtInput}
+                      onChange={(e) =>
+                        updateActiveSession({ districtInput: e.target.value })
+                      }
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          handleGeneratePlan();
+                        }
+                      }}
+                      placeholder="Type district or city..."
+                      className="w-full px-3 py-2.5 rounded-xl bg-[#F2FBF7] dark:bg-zinc-950 border border-emerald-200/80 dark:border-zinc-700 text-xs sm:text-sm font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+                    />
+                  ) : (
+                    <select
+                      value={availableDistricts.includes(districtInput) ? districtInput : '__custom__'}
+                      onChange={(e) => handleDistrictChange(e.target.value)}
+                      className="w-full px-3 py-2.5 rounded-xl bg-[#F2FBF7] dark:bg-zinc-950 border border-emerald-200/80 dark:border-zinc-700 text-xs sm:text-sm font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/40 cursor-pointer"
+                    >
+                      {availableDistricts.map((dist) => (
+                        <option key={dist} value={dist}>
+                          {dist}
+                        </option>
+                      ))}
+                      <option value="__custom__">+ Custom District...</option>
+                    </select>
+                  )}
+                </div>
+              </div>
+
+              {/* Action CTA + Quick-Pick Chips */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-0.5">
+                <div className="flex flex-wrap gap-1.5">
+                  {POPULAR_QUICK_PICKS.map((city) => {
+                    const chipHierarchy = resolveDestinationHierarchy(city);
+                    const isSelected =
+                      activeDistrict.toLowerCase() === chipHierarchy.district.toLowerCase();
+                    return (
+                      <button
+                        key={city}
+                        type="button"
+                        onClick={() => handleQuickPick(city)}
+                        className={`px-2.5 py-1 rounded-full text-xs font-semibold border transition cursor-pointer ${
+                          isSelected
+                            ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
+                            : 'bg-[#F2FBF7] dark:bg-zinc-950 text-emerald-900 dark:text-slate-300 border-emerald-200/80 dark:border-zinc-800 hover:border-emerald-400'
+                        }`}
+                      >
+                        {city}
+                      </button>
+                    );
+                  })}
+                </div>
+
                 <button
                   type="button"
-                  onClick={() => handleGeneratePlan()}
+                  onClick={handleGeneratePlan}
                   className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition cursor-pointer active:scale-[0.99] shrink-0"
                 >
                   <Sparkles className="w-4 h-4" />
                   <span>Generate Day-Wise Plan &amp; Budget</span>
                 </button>
-              </div>
-
-              {/* Quick-Pick Destination Chips */}
-              <div className="flex flex-wrap gap-1.5 mt-2.5">
-                {POPULAR_DESTINATIONS.map((city) => {
-                  const isSelected =
-                    activeDestination.toLowerCase() === city.toLowerCase();
-                  return (
-                    <button
-                      key={city}
-                      type="button"
-                      onClick={() => {
-                        setDestinationInput(city);
-                        handleGeneratePlan(city, daysCount);
-                      }}
-                      className={`px-3 py-1 rounded-full text-xs font-semibold border transition cursor-pointer ${
-                        isSelected
-                          ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
-                          : 'bg-[#F2FBF7] dark:bg-zinc-950 text-emerald-900 dark:text-slate-300 border-emerald-200/80 dark:border-zinc-800 hover:border-emerald-400'
-                      }`}
-                    >
-                      {city}
-                    </button>
-                  );
-                })}
               </div>
             </div>
 
@@ -1914,7 +1862,7 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
                     Day-by-Day Area, Famous Places &amp; Local Food Plan
                   </h2>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
-                    {activeDestination} • Scaled dynamically for {getTravellerLabel(memberCount)} ({tierObj.label} Tier)
+                    {activeDistrict}, {activeState}, {activeCountry} • {regionalTier.label} • Scaled for {getTravellerLabel(memberCount)} ({tierObj.label} Tier)
                   </p>
                 </div>
               </div>
@@ -2208,16 +2156,18 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
                 </span>
               </div>
 
-              <div className="mt-3 pt-2.5 border-t border-white/15 grid grid-cols-3 gap-2 text-[11px]">
-                <div>
-                  <span className="text-emerald-200 block text-[9px] uppercase">Destination</span>
-                  <span className="font-bold">{activeDestination}</span>
+              <div className="mt-3 pt-2.5 border-t border-white/15 grid grid-cols-12 gap-2 text-[11px]">
+                <div className="col-span-6">
+                  <span className="text-emerald-200 block text-[9px] uppercase">Location (District, State, Country)</span>
+                  <span className="font-bold leading-snug block">
+                    {activeDistrict}, {activeState}, {activeCountry}
+                  </span>
                 </div>
-                <div>
+                <div className="col-span-3">
                   <span className="text-emerald-200 block text-[9px] uppercase">Group Size</span>
                   <span className="font-bold">{getTravellerLabel(memberCount)}</span>
                 </div>
-                <div>
+                <div className="col-span-3">
                   <span className="text-emerald-200 block text-[9px] uppercase">Duration</span>
                   <span className="font-bold">{daysWithBudget.length} Days</span>
                 </div>
