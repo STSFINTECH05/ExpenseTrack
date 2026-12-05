@@ -15,6 +15,10 @@ import {
   Landmark,
   X,
   Info,
+  Eye,
+  Play,
+  AlertTriangle,
+  HelpCircle,
 } from 'lucide-react';
 import apiClient from '../apiClient';
 import {
@@ -31,6 +35,52 @@ function formatBytes(bytes) {
   if (b < 1024 * 1024) return `${(b / 1024).toFixed(1)} KB`;
   return `${(b / (1024 * 1024)).toFixed(2)} MB`;
 }
+
+function formatInrString(decimalStr) {
+  if (decimalStr === null || decimalStr === undefined || decimalStr === '') return '—';
+  const str = String(decimalStr).trim();
+  const neg = str.startsWith('-');
+  const clean = neg ? str.slice(1) : str;
+  const [intPart, fracPart = '00'] = clean.split('.');
+  const lastThree = intPart.slice(-3);
+  const rest = intPart.slice(0, -3);
+  const formattedInt = rest
+    ? rest.replace(/\B(?=(\d{2})+(?!\d))/g, ',') + ',' + lastThree
+    : lastThree;
+  return `${neg ? '-' : ''}₹${formattedInt}.${fracPart.padEnd(2, '0')}`;
+}
+
+function CheckStatusBadge({ status }) {
+  if (status === 'passed' || status === 'verified') {
+    return (
+      <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+        <CheckCircle2 className="w-3 h-3" />
+        <span>PASSED</span>
+      </span>
+    );
+  }
+  if (status === 'failed' || status === 'mismatch') {
+    return (
+      <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30">
+        <AlertCircle className="w-3 h-3" />
+        <span>FAILED</span>
+      </span>
+    );
+  }
+  return (
+    <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-500/15 text-slate-700 dark:text-slate-300 border border-slate-500/30">
+      <HelpCircle className="w-3 h-3" />
+      <span>NOT VERIFIABLE</span>
+    </span>
+  );
+}
+
+const CHECK_LABELS = {
+  row_validity: 'Row Date / Amount / Direction',
+  period_coverage: 'Statement Period Coverage',
+  running_balance_continuity: 'Running Balance Continuity',
+  opening_closing_reconciliation: 'Opening + Credits − Debits = Closing',
+};
 
 export default function BankStatementUploadCard({ onNavigate }) {
   const fileInputRef = useRef(null);
@@ -60,6 +110,14 @@ export default function BankStatementUploadCard({ onNavigate }) {
   const [unlockErrors, setUnlockErrors] = useState({});
   const [unlockBusyId, setUnlockBusyId] = useState(null);
   const [retryBusy, setRetryBusy] = useState(false);
+
+  // Phase 3A extraction & read-only preview state
+  const [extractBusyId, setExtractBusyId] = useState(null);
+  const [extractPromptIds, setExtractPromptIds] = useState({});
+  const [extractPasswords, setExtractPasswords] = useState({});
+  const [extractErrors, setExtractErrors] = useState({});
+  const [activePreview, setActivePreview] = useState(null);
+  const [previewFilter, setPreviewFilter] = useState('all');
 
   const loadBankAccountsAndStatements = async () => {
     try {
@@ -96,6 +154,17 @@ export default function BankStatementUploadCard({ onNavigate }) {
     () => selectedFiles.some((f) => getFileExtension(f.name) === '.pdf'),
     [selectedFiles]
   );
+
+  const filteredPreviewRows = useMemo(() => {
+    if (!activePreview?.rows) return [];
+    if (previewFilter === 'flagged') {
+      return activePreview.rows.filter((r) => r.accuracyStatus === 'failed' || r.precisionFlagged);
+    }
+    if (previewFilter === 'duplicates') {
+      return activePreview.rows.filter((r) => r.duplicateStatus !== 'unique');
+    }
+    return activePreview.rows;
+  }, [activePreview, previewFilter]);
 
   const addFilesToQueue = (incomingList) => {
     setUploadError('');
@@ -205,7 +274,6 @@ export default function BankStatementUploadCard({ onNavigate }) {
     try {
       const res = await apiClient.post('/api/statements/upload', formData);
       const json = await res.json().catch(() => ({}));
-      // Clear password from memory immediately after request completes
       setPdfPassword('');
 
       if (!res.ok) {
@@ -217,7 +285,7 @@ export default function BankStatementUploadCard({ onNavigate }) {
       setSelectedFiles([]);
       setUploadBanner(
         json.message ||
-          'Statements encrypted and uploaded. Transaction extraction is not available yet.'
+          'Statements encrypted and uploaded. Click Extract on any CSV, Excel, or digital PDF below.'
       );
       await loadBankAccountsAndStatements();
     } catch {
@@ -256,8 +324,7 @@ export default function BankStatementUploadCard({ onNavigate }) {
         setActiveJob(json.data.job);
       }
       setUploadBanner(
-        json.message ||
-          'PDF unlocked and stored securely. Transaction extraction is not available yet.'
+        json.message || 'PDF unlocked and stored securely. Click Extract to preview rows.'
       );
       await loadBankAccountsAndStatements();
     } catch {
@@ -268,6 +335,84 @@ export default function BankStatementUploadCard({ onNavigate }) {
       }));
     } finally {
       setUnlockBusyId(null);
+    }
+  };
+
+  const handleExtractStatement = async (statementId, explicitPassword = null) => {
+    setExtractBusyId(statementId);
+    setExtractErrors((prev) => ({ ...prev, [statementId]: '' }));
+    setUploadError('');
+    try {
+      const body =
+        typeof explicitPassword === 'string' && explicitPassword.length > 0
+          ? { password: explicitPassword }
+          : {};
+      const res = await apiClient.post(`/api/statements/${statementId}/extract`, body);
+      const json = await res.json().catch(() => ({}));
+      setExtractPasswords((prev) => ({ ...prev, [statementId]: '' }));
+
+      if (!res.ok) {
+        if (json.details?.requiresPassword || json.error === 'PASSWORD_REQUIRED' || json.error === 'INVALID_PDF_PASSWORD') {
+          setExtractPromptIds((prev) => ({ ...prev, [statementId]: true }));
+        }
+        setExtractErrors((prev) => ({
+          ...prev,
+          [statementId]: json.message || 'Extraction failed.',
+        }));
+        await loadBankAccountsAndStatements();
+        return;
+      }
+
+      setExtractPromptIds((prev) => ({ ...prev, [statementId]: false }));
+
+      if (json.aiExtractionRequired) {
+        setUploadBanner(json.message || 'AI extraction not available yet');
+        if (activePreview?.statement?.id === statementId) {
+          setActivePreview(null);
+        }
+      } else if (json.preview) {
+        setActivePreview(json.preview);
+        setPreviewFilter('all');
+        setUploadBanner(
+          json.message ||
+            'Read-only preview ready. Classification and ledger posting are not enabled yet.'
+        );
+      }
+
+      await loadBankAccountsAndStatements();
+    } catch {
+      setExtractPasswords((prev) => ({ ...prev, [statementId]: '' }));
+      setExtractErrors((prev) => ({
+        ...prev,
+        [statementId]: 'Network error while extracting statement.',
+      }));
+    } finally {
+      setExtractBusyId(null);
+    }
+  };
+
+  const handleLoadPreview = async (statementId) => {
+    setExtractBusyId(statementId);
+    setExtractErrors((prev) => ({ ...prev, [statementId]: '' }));
+    try {
+      const res = await apiClient.get(`/api/statements/${statementId}/preview`);
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setExtractErrors((prev) => ({
+          ...prev,
+          [statementId]: json.message || 'Could not load preview.',
+        }));
+        return;
+      }
+      setActivePreview(json.data || null);
+      setPreviewFilter('all');
+    } catch {
+      setExtractErrors((prev) => ({
+        ...prev,
+        [statementId]: 'Network error while loading preview.',
+      }));
+    } finally {
+      setExtractBusyId(null);
     }
   };
 
@@ -283,9 +428,7 @@ export default function BankStatementUploadCard({ onNavigate }) {
         return;
       }
       setActiveJob(json.data || null);
-      setUploadBanner(
-        json.message || 'Job re-verified. Transaction extraction is not available yet.'
-      );
+      setUploadBanner(json.message || 'Job re-verified. Ready for extraction.');
       await loadBankAccountsAndStatements();
     } catch {
       setUploadError('Network error while retrying job.');
@@ -299,6 +442,9 @@ export default function BankStatementUploadCard({ onNavigate }) {
       const res = await apiClient.delete(`/api/statements/${statementId}`);
       if (res.ok) {
         setStatements((prev) => prev.filter((s) => s.id !== statementId));
+        if (activePreview?.statement?.id === statementId) {
+          setActivePreview(null);
+        }
       }
     } catch {
       // Ignore transient delete error
@@ -321,11 +467,11 @@ export default function BankStatementUploadCard({ onNavigate }) {
                 </h3>
                 <span className="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
                   <ShieldCheck className="w-3 h-3" />
-                  <span>AES-256 Encrypted Upload</span>
+                  <span>Local Deterministic Extraction (Read-Only Preview)</span>
                 </span>
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                PDF, JPG, PNG, HEIC (multi-page photo grouping), CSV, XLS &amp; XLSX • Max 25 MB/file, 120 pages, 250 MB batch
+                CSV, XLS, XLSX &amp; digital PDF extracted locally • Scanned PDFs &amp; photos await AI phase • Max 25 MB/file, 120 pages
               </p>
             </div>
           </div>
@@ -335,15 +481,15 @@ export default function BankStatementUploadCard({ onNavigate }) {
         <div className="flex flex-wrap items-center gap-2 mt-4 text-xs">
           <span className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold border border-slate-200 dark:border-slate-700 text-[11px]">
             <FileText className="w-3.5 h-3.5" />
-            <span>PDF (Unlocked or Password)</span>
-          </span>
-          <span className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold border border-slate-200 dark:border-slate-700 text-[11px]">
-            <ImageIcon className="w-3.5 h-3.5" />
-            <span>JPG / PNG / HEIC</span>
+            <span>Digital PDF (Unlocked / Password)</span>
           </span>
           <span className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold border border-slate-200 dark:border-slate-700 text-[11px]">
             <FileSpreadsheet className="w-3.5 h-3.5" />
             <span>CSV / XLS / XLSX</span>
+          </span>
+          <span className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 font-semibold border border-slate-200 dark:border-slate-700 text-[11px]">
+            <ImageIcon className="w-3.5 h-3.5" />
+            <span>JPG / PNG / HEIC (Upload stored; AI OCR later)</span>
           </span>
         </div>
 
@@ -542,7 +688,7 @@ export default function BankStatementUploadCard({ onNavigate }) {
           </div>
         )}
 
-        {/* Error / Upload Status Feedback */}
+        {/* Error / Status Feedback */}
         {uploadError && (
           <div className="mt-3 p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 flex items-start space-x-2 text-xs text-rose-700 dark:text-rose-300">
             <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
@@ -551,12 +697,12 @@ export default function BankStatementUploadCard({ onNavigate }) {
         )}
 
         {uploadBanner && (
-          <div className="mt-3 p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 space-y-1 text-xs text-amber-800 dark:text-amber-200">
+          <div className="mt-3 p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 space-y-1 text-xs text-emerald-800 dark:text-emerald-200">
             <div className="flex items-center space-x-1.5 font-bold">
               <Info className="w-4 h-4 flex-shrink-0" />
-              <span>Upload Complete — Transaction Extraction Not Available Yet</span>
+              <span>Statement Status</span>
             </div>
-            <p className="text-[11px] opacity-90">{uploadBanner}</p>
+            <p className="text-[11px] opacity-95">{uploadBanner}</p>
           </div>
         )}
 
@@ -595,89 +741,429 @@ export default function BankStatementUploadCard({ onNavigate }) {
             <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
               Uploaded Statements ({statements.length})
             </p>
-            <div className="max-h-48 overflow-y-auto space-y-2">
-              {statements.map((stmt) => (
-                <div
-                  key={stmt.id}
-                  className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 space-y-2 text-xs"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="min-w-0">
-                      <p className="font-bold text-slate-800 dark:text-slate-100 truncate">
-                        {stmt.originalFilename}
-                      </p>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                        {stmt.fileFormat.toUpperCase()} • {stmt.pageCount} page(s) •{' '}
-                        {formatBytes(stmt.fileSizeBytes)}
-                        {stmt.bankName ? ` • ${stmt.bankName} •••• ${stmt.accountLast4 || '----'}` : ''}
-                      </p>
-                    </div>
-                    <div className="flex items-center space-x-2 flex-shrink-0">
-                      <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                          stmt.status === 'uploaded'
-                            ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
-                            : stmt.status === 'needs_password'
-                            ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
-                            : 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
-                        }`}
-                      >
-                        {stmt.status === 'uploaded' ? (
-                          <span className="inline-flex items-center space-x-1">
-                            <CheckCircle2 className="w-3 h-3" />
-                            <span>Uploaded</span>
-                          </span>
-                        ) : stmt.status === 'needs_password' ? (
-                          'Needs Password'
-                        ) : (
-                          stmt.status
-                        )}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteStatement(stmt.id)}
-                        className="p-1 text-slate-400 hover:text-rose-500 cursor-pointer"
-                        title="Delete uploaded statement"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  </div>
+            <div className="max-h-60 overflow-y-auto space-y-2">
+              {statements.map((stmt) => {
+                const isImageType = ['jpg', 'png', 'heic', 'photo_group'].includes(stmt.fileFormat);
+                const canExtract =
+                  stmt.storageAvailable &&
+                  stmt.status !== 'needs_password' &&
+                  stmt.status !== 'confirmed' &&
+                  stmt.status !== 'partially_confirmed';
 
-                  {stmt.status === 'needs_password' && (
-                    <div className="flex flex-col gap-1 pt-1">
-                      <div className="flex items-center gap-2">
-                        <input
-                          type="password"
-                          value={unlockPasswords[stmt.id] || ''}
-                          onChange={(e) =>
-                            setUnlockPasswords((prev) => ({
-                              ...prev,
-                              [stmt.id]: e.target.value,
-                            }))
-                          }
-                          placeholder="Enter PDF password to unlock"
-                          autoComplete="off"
-                          className="flex-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0b101c] px-2.5 py-1 text-xs"
-                        />
+                return (
+                  <div
+                    key={stmt.id}
+                    className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 space-y-2 text-xs"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="font-bold text-slate-800 dark:text-slate-100 truncate">
+                          {stmt.originalFilename}
+                        </p>
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                          {stmt.fileFormat.toUpperCase()} • {stmt.pageCount} page(s) •{' '}
+                          {formatBytes(stmt.fileSizeBytes)}
+                          {stmt.bankName
+                            ? ` • ${stmt.bankName} •••• ${stmt.accountLast4 || '----'}`
+                            : ''}
+                          {stmt.rowCountExtracted > 0
+                            ? ` • ${stmt.rowCountExtracted} rows`
+                            : ''}
+                        </p>
+                      </div>
+                      <div className="flex items-center space-x-1.5 flex-shrink-0">
+                        {stmt.status === 'ready_for_review' && (
+                          <span
+                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                              stmt.reconciliationStatus === 'verified'
+                                ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                                : stmt.reconciliationStatus === 'mismatch'
+                                ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
+                                : 'bg-slate-500/15 text-slate-700 dark:text-slate-300'
+                            }`}
+                          >
+                            {stmt.reconciliationStatus === 'verified'
+                              ? 'Verified'
+                              : stmt.reconciliationStatus === 'mismatch'
+                              ? 'Mismatch'
+                              : 'Not Verifiable'}
+                          </span>
+                        )}
+
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                            stmt.status === 'ready_for_review' || stmt.status === 'uploaded'
+                              ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                              : stmt.status === 'needs_password'
+                              ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                              : stmt.status === 'ai_extraction_not_available'
+                              ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                              : 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
+                          }`}
+                        >
+                          {stmt.status === 'uploaded' ? (
+                            <span className="inline-flex items-center space-x-1">
+                              <CheckCircle2 className="w-3 h-3" />
+                              <span>Uploaded</span>
+                            </span>
+                          ) : stmt.status === 'ready_for_review' ? (
+                            'Extracted'
+                          ) : stmt.status === 'ai_extraction_not_available' ? (
+                            'AI Extraction Pending'
+                          ) : stmt.status === 'needs_password' ? (
+                            'Needs Password'
+                          ) : (
+                            stmt.status
+                          )}
+                        </span>
+
+                        {stmt.status === 'ready_for_review' && (
+                          <button
+                            type="button"
+                            onClick={() => handleLoadPreview(stmt.id)}
+                            disabled={extractBusyId === stmt.id}
+                            className="inline-flex items-center space-x-1 px-2 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[10px] font-bold cursor-pointer disabled:opacity-50"
+                            title="View read-only extraction preview"
+                          >
+                            <Eye className="w-3 h-3" />
+                            <span>Preview</span>
+                          </button>
+                        )}
+
+                        {canExtract && stmt.status !== 'ai_extraction_not_available' && (
+                          <button
+                            type="button"
+                            onClick={() => handleExtractStatement(stmt.id)}
+                            disabled={extractBusyId === stmt.id}
+                            className="inline-flex items-center space-x-1 px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold cursor-pointer disabled:opacity-50"
+                            title={
+                              isImageType
+                                ? 'Check extraction support'
+                                : 'Extract transactions locally (read-only)'
+                            }
+                          >
+                            <Play className="w-3 h-3" />
+                            <span>
+                              {extractBusyId === stmt.id
+                                ? 'Extracting...'
+                                : stmt.status === 'ready_for_review'
+                                ? 'Re-extract'
+                                : 'Extract'}
+                            </span>
+                          </button>
+                        )}
+
                         <button
                           type="button"
-                          onClick={() => handleUnlockStatement(stmt.id)}
-                          disabled={unlockBusyId === stmt.id}
-                          className="px-3 py-1 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-[11px] font-bold cursor-pointer disabled:opacity-50"
+                          onClick={() => handleDeleteStatement(stmt.id)}
+                          className="p-1 text-slate-400 hover:text-rose-500 cursor-pointer"
+                          title="Delete uploaded statement"
                         >
-                          {unlockBusyId === stmt.id ? 'Checking...' : 'Unlock'}
+                          <Trash2 className="w-3.5 h-3.5" />
                         </button>
                       </div>
-                      {unlockErrors[stmt.id] && (
-                        <p className="text-[11px] text-rose-600 dark:text-rose-400">
-                          {unlockErrors[stmt.id]}
-                        </p>
-                      )}
                     </div>
+
+                    {stmt.status === 'ai_extraction_not_available' && (
+                      <p className="text-[11px] text-amber-700 dark:text-amber-300 flex items-center space-x-1">
+                        <Info className="w-3.5 h-3.5 flex-shrink-0" />
+                        <span>AI extraction not available yet for scanned PDFs or photos.</span>
+                      </p>
+                    )}
+
+                    {stmt.status === 'needs_password' && (
+                      <div className="flex flex-col gap-1 pt-1">
+                        <div className="flex items-center gap-2">
+                          <input
+                            type="password"
+                            value={unlockPasswords[stmt.id] || ''}
+                            onChange={(e) =>
+                              setUnlockPasswords((prev) => ({
+                                ...prev,
+                                [stmt.id]: e.target.value,
+                              }))
+                            }
+                            placeholder="Enter PDF password to unlock"
+                            autoComplete="off"
+                            className="flex-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0b101c] px-2.5 py-1 text-xs"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => handleUnlockStatement(stmt.id)}
+                            disabled={unlockBusyId === stmt.id}
+                            className="px-3 py-1 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-[11px] font-bold cursor-pointer disabled:opacity-50"
+                          >
+                            {unlockBusyId === stmt.id ? 'Checking...' : 'Unlock'}
+                          </button>
+                        </div>
+                        {unlockErrors[stmt.id] && (
+                          <p className="text-[11px] text-rose-600 dark:text-rose-400">
+                            {unlockErrors[stmt.id]}
+                          </p>
+                        )}
+                      </div>
+                    )}
+
+                    {extractPromptIds[stmt.id] && stmt.status !== 'needs_password' && (
+                      <div className="flex flex-col gap-1 pt-1">
+                        <div className="flex items-center gap-2">
+                          <input
+                            type="password"
+                            value={extractPasswords[stmt.id] || ''}
+                            onChange={(e) =>
+                              setExtractPasswords((prev) => ({
+                                ...prev,
+                                [stmt.id]: e.target.value,
+                              }))
+                            }
+                            placeholder="Re-enter PDF password for extraction (in memory only)"
+                            autoComplete="off"
+                            className="flex-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0b101c] px-2.5 py-1 text-xs"
+                          />
+                          <button
+                            type="button"
+                            onClick={() =>
+                              handleExtractStatement(stmt.id, extractPasswords[stmt.id] || '')
+                            }
+                            disabled={extractBusyId === stmt.id}
+                            className="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold cursor-pointer disabled:opacity-50"
+                          >
+                            {extractBusyId === stmt.id ? 'Extracting...' : 'Unlock & Extract'}
+                          </button>
+                        </div>
+                      </div>
+                    )}
+
+                    {extractErrors[stmt.id] && (
+                      <p className="text-[11px] text-rose-600 dark:text-rose-400">
+                        {extractErrors[stmt.id]}
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* Phase 3A Read-Only Extraction Preview Panel */}
+        {activePreview && (
+          <div className="mt-5 p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 space-y-4">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <div className="flex items-center space-x-2">
+                  <h4 className="text-sm font-black text-slate-900 dark:text-slate-100">
+                    Read-Only Extraction Preview: {activePreview.statement.originalFilename}
+                  </h4>
+                  <CheckStatusBadge status={activePreview.statement.reconciliationStatus} />
+                </div>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                  Method: {activePreview.statement.extractionMethod || '—'} • Order:{' '}
+                  {activePreview.statement.detectedOrder || '—'} • Period:{' '}
+                  {activePreview.statement.periodStart && activePreview.statement.periodEnd
+                    ? `${activePreview.statement.periodStart} to ${activePreview.statement.periodEnd}`
+                    : 'Not declared in file metadata'}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActivePreview(null)}
+                className="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                aria-label="Close preview"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-[11px] text-amber-800 dark:text-amber-200 flex items-center space-x-2">
+              <Info className="w-4 h-4 flex-shrink-0" />
+              <span>
+                Phase 3A Read-Only Preview: Classification and ledger posting are not enabled yet. Your main Expense Tracker ledger has not been modified.
+              </span>
+            </div>
+
+            {/* Summary KPIs */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+              <div className="p-2.5 rounded-xl bg-white dark:bg-[#0b101c] border border-slate-200 dark:border-slate-800">
+                <p className="text-[10px] font-bold uppercase text-slate-400">Extracted Rows</p>
+                <p className="font-black text-slate-900 dark:text-slate-100 mt-0.5">
+                  {activePreview.statement.rowCountExtracted}
+                  {activePreview.statement.rowCountFailed > 0 && (
+                    <span className="text-rose-500 text-[11px] ml-1">
+                      ({activePreview.statement.rowCountFailed} flagged)
+                    </span>
+                  )}
+                </p>
+              </div>
+              <div className="p-2.5 rounded-xl bg-white dark:bg-[#0b101c] border border-slate-200 dark:border-slate-800">
+                <p className="text-[10px] font-bold uppercase text-slate-400">Total Credits</p>
+                <p className="font-black text-emerald-600 dark:text-emerald-400 mt-0.5">
+                  {formatInrString(activePreview.statement.totalCredits)}
+                </p>
+              </div>
+              <div className="p-2.5 rounded-xl bg-white dark:bg-[#0b101c] border border-slate-200 dark:border-slate-800">
+                <p className="text-[10px] font-bold uppercase text-slate-400">Total Debits</p>
+                <p className="font-black text-rose-600 dark:text-rose-400 mt-0.5">
+                  {formatInrString(activePreview.statement.totalDebits)}
+                </p>
+              </div>
+              <div className="p-2.5 rounded-xl bg-white dark:bg-[#0b101c] border border-slate-200 dark:border-slate-800">
+                <p className="text-[10px] font-bold uppercase text-slate-400">Closing Balance</p>
+                <p className="font-black text-slate-900 dark:text-slate-100 mt-0.5">
+                  {formatInrString(activePreview.statement.closingBalance)}
+                </p>
+              </div>
+            </div>
+
+            {/* Honest Verification Checks */}
+            {activePreview.statement.reconciliationDetails?.checks && (
+              <div className="space-y-1.5">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                  Verification Checks (Honest Statement Proof)
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {Object.entries(activePreview.statement.reconciliationDetails.checks).map(
+                    ([key, chk]) => (
+                      <div
+                        key={key}
+                        className="p-2.5 rounded-xl bg-white dark:bg-[#0b101c] border border-slate-200 dark:border-slate-800 text-[11px] space-y-1"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-bold text-slate-800 dark:text-slate-200">
+                            {CHECK_LABELS[key] || key}
+                          </span>
+                          <CheckStatusBadge status={chk.status} />
+                        </div>
+                        <p className="text-slate-500 dark:text-slate-400">{chk.reason}</p>
+                      </div>
+                    )
                   )}
                 </div>
-              ))}
+              </div>
+            )}
+
+            {/* Month-wise Breakdown */}
+            {activePreview.monthSummaries?.length > 0 && (
+              <div className="space-y-1.5">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                  Month-Wise Coverage
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {activePreview.monthSummaries.map((ms) => (
+                    <div
+                      key={ms.month}
+                      className="px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#0b101c] border border-slate-200 dark:border-slate-800 text-[11px]"
+                    >
+                      <span className="font-bold text-slate-800 dark:text-slate-200">
+                        {ms.month}
+                      </span>{' '}
+                      <span className="text-slate-500">({ms.totalCount} rows)</span>
+                      <span className="ml-2 text-emerald-600 dark:text-emerald-400">
+                        +{formatInrString(ms.totalCredits)}
+                      </span>
+                      <span className="ml-1.5 text-rose-600 dark:text-rose-400">
+                        -{formatInrString(ms.totalDebits)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Row Filter & Table */}
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                <span className="font-bold uppercase tracking-wider text-slate-400">
+                  Extracted Transactions ({filteredPreviewRows.length})
+                </span>
+                <div className="flex items-center gap-1.5">
+                  {[
+                    { id: 'all', label: 'All' },
+                    { id: 'flagged', label: 'Flagged' },
+                    { id: 'duplicates', label: 'Duplicates' },
+                  ].map((tab) => (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setPreviewFilter(tab.id)}
+                      className={`px-2 py-0.5 rounded-md font-bold cursor-pointer ${
+                        previewFilter === tab.id
+                          ? 'bg-emerald-600 text-white'
+                          : 'bg-white dark:bg-[#0b101c] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800'
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="max-h-64 overflow-auto rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0b101c]">
+                <table className="w-full text-left border-collapse text-[11px]">
+                  <thead className="sticky top-0 bg-slate-100 dark:bg-slate-800/90 text-slate-600 dark:text-slate-300">
+                    <tr>
+                      <th className="py-2 px-2.5 font-bold">Date</th>
+                      <th className="py-2 px-2.5 font-bold">Description</th>
+                      <th className="py-2 px-2.5 font-bold text-right">Amount</th>
+                      <th className="py-2 px-2.5 font-bold text-right">Balance</th>
+                      <th className="py-2 px-2.5 font-bold">Checks</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                    {filteredPreviewRows.slice(0, 200).map((row) => (
+                      <tr key={row.id} className="hover:bg-slate-50 dark:hover:bg-slate-900/40">
+                        <td className="py-1.5 px-2.5 font-mono whitespace-nowrap text-slate-700 dark:text-slate-300">
+                          {row.txnDate || row.rawDateText || '—'}
+                        </td>
+                        <td className="py-1.5 px-2.5 text-slate-800 dark:text-slate-200 max-w-[220px] truncate">
+                          {row.cleanMerchant}
+                        </td>
+                        <td
+                          className={`py-1.5 px-2.5 text-right font-mono whitespace-nowrap font-bold ${
+                            row.direction === 'credit'
+                              ? 'text-emerald-600 dark:text-emerald-400'
+                              : row.direction === 'debit'
+                              ? 'text-rose-600 dark:text-rose-400'
+                              : 'text-slate-500'
+                          }`}
+                        >
+                          {row.amount
+                            ? `${row.direction === 'credit' ? '+' : '-'}${formatInrString(row.amount)}`
+                            : row.rawAmountText || '—'}
+                        </td>
+                        <td className="py-1.5 px-2.5 text-right font-mono whitespace-nowrap text-slate-500">
+                          {row.balanceAfter
+                            ? formatInrString(row.balanceAfter)
+                            : row.rawBalanceText || '—'}
+                        </td>
+                        <td className="py-1.5 px-2.5 whitespace-nowrap space-x-1">
+                          {row.accuracyStatus === 'failed' && (
+                            <span className="inline-flex items-center space-x-0.5 px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-600 dark:text-rose-300 font-bold text-[10px]">
+                              <AlertTriangle className="w-3 h-3" />
+                              <span>{row.accuracyErrors.join(', ')}</span>
+                            </span>
+                          )}
+                          {row.duplicateStatus === 'exact_statement_duplicate' && (
+                            <span className="px-1.5 py-0.5 rounded bg-slate-500/15 text-slate-600 dark:text-slate-300 font-bold text-[10px]">
+                              Overlap Duplicate
+                            </span>
+                          )}
+                          {row.duplicateStatus === 'potential_manual_duplicate' && (
+                            <span className="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 font-bold text-[10px]">
+                              Possible Manual Match
+                            </span>
+                          )}
+                          {row.accuracyStatus === 'passed' && row.duplicateStatus === 'unique' && (
+                            <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
+                              OK
+                            </span>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
         )}
@@ -685,7 +1171,7 @@ export default function BankStatementUploadCard({ onNavigate }) {
 
       {/* Card Footer Status */}
       <div className="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
-        <span>Extraction &amp; ledger posting: Not available yet</span>
+        <span>Classification &amp; ledger posting: Not enabled yet (Phase 3A preview only)</span>
         <button
           type="button"
           onClick={() => onNavigate?.('segregation')}
