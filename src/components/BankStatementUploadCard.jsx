@@ -19,6 +19,10 @@ import {
   Play,
   AlertTriangle,
   HelpCircle,
+  Sparkles,
+  Check,
+  Edit3,
+  Tag,
 } from 'lucide-react';
 import apiClient from '../apiClient';
 import {
@@ -82,6 +86,78 @@ const CHECK_LABELS = {
   opening_closing_reconciliation: 'Opening + Credits − Debits = Closing',
 };
 
+const FLOW_TYPE_OPTIONS = [
+  { value: 'fixed_income', label: 'Fixed Income (Income • Fixed)' },
+  { value: 'additional_income', label: 'Additional Income (Income • Additional)' },
+  { value: 'fixed_expense', label: 'Fixed Expense (Expense • Fixed)' },
+  { value: 'bill', label: 'Fixed, variable amount (Bill • Fixed)' },
+  { value: 'additional_expense', label: 'Additional Expense (Expense • Additional)' },
+  { value: 'self_transfer', label: 'Self Transfer (Neutral • Excluded)' },
+  { value: 'refund', label: 'Refund (Neutral • Excluded)' },
+  { value: 'investment', label: 'Investment / SIP (Neutral • Excluded)' },
+  { value: 'cc_bill_payment', label: 'CC Bill Payment (Neutral • Excluded)' },
+];
+
+const DEFAULT_CATEGORIES = [
+  'Payroll & Salaries',
+  'Consulting',
+  'Retainer',
+  'Software Subscription',
+  'Investment & Yield',
+  'Infrastructure & Cloud',
+  'Office Rent',
+  'Utilities & Bills',
+  'Operations & Travel',
+  'Legal & Compliance',
+  'Cash Withdrawal',
+  'General',
+  'Uncategorised',
+];
+
+function formatFlowAndNatureBadge(row) {
+  const st = row.suggestedType;
+  if (!st) return { label: 'Unclassified', cls: 'bg-slate-500/15 text-slate-500' };
+  if (st === 'fixed_income') return { label: 'Fixed Income', cls: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' };
+  if (st === 'additional_income') return { label: 'Additional Income', cls: 'bg-teal-500/15 text-teal-700 dark:text-teal-300' };
+  if (st === 'fixed_expense') return { label: 'Fixed Expense', cls: 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300' };
+  if (st === 'bill') return { label: 'Fixed, variable amount', cls: 'bg-violet-500/15 text-violet-700 dark:text-violet-300' };
+  if (st === 'additional_expense') return { label: 'Additional Expense', cls: 'bg-rose-500/15 text-rose-700 dark:text-rose-300' };
+  if (st === 'self_transfer') return { label: 'Self Transfer (Neutral)', cls: 'bg-sky-500/15 text-sky-700 dark:text-sky-300' };
+  if (st === 'refund') return { label: 'Refund (Neutral)', cls: 'bg-cyan-500/15 text-cyan-700 dark:text-cyan-300' };
+  if (st === 'investment') return { label: 'Investment (Neutral)', cls: 'bg-amber-500/15 text-amber-700 dark:text-amber-300' };
+  if (st === 'cc_bill_payment') return { label: 'CC Bill Pay (Neutral)', cls: 'bg-slate-500/15 text-slate-700 dark:text-slate-300' };
+  return { label: st, cls: 'bg-slate-500/15 text-slate-600' };
+}
+
+function SeriesStatusBadge({ status }) {
+  if (status === 'confirmed') {
+    return (
+      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
+        Confirmed
+      </span>
+    );
+  }
+  if (status === 'rejected') {
+    return (
+      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/15 text-rose-700 dark:text-rose-300">
+        Rejected
+      </span>
+    );
+  }
+  if (status === 'needs_confirmation') {
+    return (
+      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300">
+        Needs Confirmation
+      </span>
+    );
+  }
+  return (
+    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">
+      Detected
+    </span>
+  );
+}
+
 export default function BankStatementUploadCard({ onNavigate }) {
   const fileInputRef = useRef(null);
 
@@ -111,13 +187,23 @@ export default function BankStatementUploadCard({ onNavigate }) {
   const [unlockBusyId, setUnlockBusyId] = useState(null);
   const [retryBusy, setRetryBusy] = useState(false);
 
-  // Phase 3A extraction & read-only preview state
+  // Phase 3A/4A extraction, classification & review state
   const [extractBusyId, setExtractBusyId] = useState(null);
+  const [classifyBusyId, setClassifyBusyId] = useState(null);
   const [extractPromptIds, setExtractPromptIds] = useState({});
   const [extractPasswords, setExtractPasswords] = useState({});
   const [extractErrors, setExtractErrors] = useState({});
   const [activePreview, setActivePreview] = useState(null);
   const [previewFilter, setPreviewFilter] = useState('all');
+
+  // Phase 4A inline edit & confirmed rule creation state
+  const [editingRowId, setEditingRowId] = useState(null);
+  const [editFlowType, setEditFlowType] = useState('additional_expense');
+  const [editCategory, setEditCategory] = useState('General');
+  const [pendingRuleConfirmation, setPendingRuleConfirmation] = useState(false);
+  const [rowSaveBusy, setRowSaveBusy] = useState(false);
+  const [rowSaveError, setRowSaveError] = useState('');
+  const [seriesBusyId, setSeriesBusyId] = useState(null);
 
   const loadBankAccountsAndStatements = async () => {
     try {
@@ -155,8 +241,25 @@ export default function BankStatementUploadCard({ onNavigate }) {
     [selectedFiles]
   );
 
+  const filterCounts = useMemo(() => {
+    const rows = activePreview?.rows || [];
+    return {
+      all: rows.length,
+      needs_review: rows.filter((r) => r.needsReview).length,
+      uncategorised: rows.filter((r) => r.suggestedCategory === 'Uncategorised').length,
+      flagged: rows.filter((r) => r.accuracyStatus === 'failed' || r.precisionFlagged).length,
+      duplicates: rows.filter((r) => r.duplicateStatus !== 'unique').length,
+    };
+  }, [activePreview]);
+
   const filteredPreviewRows = useMemo(() => {
     if (!activePreview?.rows) return [];
+    if (previewFilter === 'needs_review') {
+      return activePreview.rows.filter((r) => r.needsReview);
+    }
+    if (previewFilter === 'uncategorised') {
+      return activePreview.rows.filter((r) => r.suggestedCategory === 'Uncategorised');
+    }
     if (previewFilter === 'flagged') {
       return activePreview.rows.filter((r) => r.accuracyStatus === 'failed' || r.precisionFlagged);
     }
@@ -165,6 +268,13 @@ export default function BankStatementUploadCard({ onNavigate }) {
     }
     return activePreview.rows;
   }, [activePreview, previewFilter]);
+
+  const categoryOptions = useMemo(() => {
+    const fromApi = Array.isArray(activePreview?.canonicalCategories)
+      ? activePreview.canonicalCategories
+      : DEFAULT_CATEGORIES;
+    return fromApi;
+  }, [activePreview]);
 
   const addFilesToQueue = (incomingList) => {
     setUploadError('');
@@ -324,7 +434,7 @@ export default function BankStatementUploadCard({ onNavigate }) {
         setActiveJob(json.data.job);
       }
       setUploadBanner(
-        json.message || 'PDF unlocked and stored securely. Click Extract to preview rows.'
+        json.message || 'PDF unlocked and stored securely. Click Extract to preview & classify rows.'
       );
       await loadBankAccountsAndStatements();
     } catch {
@@ -335,6 +445,40 @@ export default function BankStatementUploadCard({ onNavigate }) {
       }));
     } finally {
       setUnlockBusyId(null);
+    }
+  };
+
+  const handleClassifyStatement = async (statementId, { keepFilter = false } = {}) => {
+    setClassifyBusyId(statementId);
+    setExtractErrors((prev) => ({ ...prev, [statementId]: '' }));
+    try {
+      const res = await apiClient.post(`/api/statements/${statementId}/classify`, {});
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setExtractErrors((prev) => ({
+          ...prev,
+          [statementId]: json.message || 'Classification failed.',
+        }));
+        return null;
+      }
+      if (json.preview) {
+        setActivePreview(json.preview);
+        if (!keepFilter) setPreviewFilter('all');
+        setUploadBanner(
+          json.message ||
+            'Deterministic classification complete (review only; main ledger not modified).'
+        );
+      }
+      await loadBankAccountsAndStatements();
+      return json.preview || null;
+    } catch {
+      setExtractErrors((prev) => ({
+        ...prev,
+        [statementId]: 'Network error while classifying statement.',
+      }));
+      return null;
+    } finally {
+      setClassifyBusyId(null);
     }
   };
 
@@ -352,7 +496,11 @@ export default function BankStatementUploadCard({ onNavigate }) {
       setExtractPasswords((prev) => ({ ...prev, [statementId]: '' }));
 
       if (!res.ok) {
-        if (json.details?.requiresPassword || json.error === 'PASSWORD_REQUIRED' || json.error === 'INVALID_PDF_PASSWORD') {
+        if (
+          json.details?.requiresPassword ||
+          json.error === 'PASSWORD_REQUIRED' ||
+          json.error === 'INVALID_PDF_PASSWORD'
+        ) {
           setExtractPromptIds((prev) => ({ ...prev, [statementId]: true }));
         }
         setExtractErrors((prev) => ({
@@ -370,16 +518,13 @@ export default function BankStatementUploadCard({ onNavigate }) {
         if (activePreview?.statement?.id === statementId) {
           setActivePreview(null);
         }
+        await loadBankAccountsAndStatements();
       } else if (json.preview) {
         setActivePreview(json.preview);
         setPreviewFilter('all');
-        setUploadBanner(
-          json.message ||
-            'Read-only preview ready. Classification and ledger posting are not enabled yet.'
-        );
+        // Automatically run Phase 4A deterministic classification after successful extraction
+        await handleClassifyStatement(statementId);
       }
-
-      await loadBankAccountsAndStatements();
     } catch {
       setExtractPasswords((prev) => ({ ...prev, [statementId]: '' }));
       setExtractErrors((prev) => ({
@@ -404,8 +549,12 @@ export default function BankStatementUploadCard({ onNavigate }) {
         }));
         return;
       }
-      setActivePreview(json.data || null);
+      const data = json.data || null;
+      setActivePreview(data);
       setPreviewFilter('all');
+      if (data && !data.classificationAvailable) {
+        await handleClassifyStatement(statementId);
+      }
     } catch {
       setExtractErrors((prev) => ({
         ...prev,
@@ -413,6 +562,86 @@ export default function BankStatementUploadCard({ onNavigate }) {
       }));
     } finally {
       setExtractBusyId(null);
+    }
+  };
+
+  const handleStartRowEdit = (row) => {
+    setEditingRowId(row.id);
+    setEditFlowType(row.suggestedType || (row.direction === 'credit' ? 'additional_income' : 'additional_expense'));
+    setEditCategory(row.suggestedCategory || 'General');
+    setPendingRuleConfirmation(false);
+    setRowSaveError('');
+  };
+
+  const handleSaveRowEdit = async (row, { applyToSimilar = false, confirmSaveRule = false } = {}) => {
+    if (!activePreview?.statement?.id) return;
+    if (applyToSimilar && !confirmSaveRule) {
+      setPendingRuleConfirmation(true);
+      return;
+    }
+
+    setRowSaveBusy(true);
+    setRowSaveError('');
+    try {
+      const res = await apiClient.patch(
+        `/api/statements/${activePreview.statement.id}/rows/${row.id}`,
+        {
+          suggestedType: editFlowType,
+          suggestedCategory: editCategory,
+          applyToSimilar,
+          confirmSaveRule,
+        }
+      );
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setRowSaveError(json.message || 'Could not update row classification.');
+        return;
+      }
+      if (json.preview) {
+        setActivePreview(json.preview);
+      }
+      if (json.savedRule) {
+        setUploadBanner(
+          `Saved category rule "${json.savedRule.patternValue}" -> ${json.savedRule.assignedCategory} and applied to ${json.updatedSimilarCount} similar row(s).`
+        );
+      }
+      setEditingRowId(null);
+      setPendingRuleConfirmation(false);
+    } catch {
+      setRowSaveError('Network error while saving row edit.');
+    } finally {
+      setRowSaveBusy(false);
+    }
+  };
+
+  const handleSeriesDecision = async (seriesId, action) => {
+    if (!activePreview?.statement?.id) return;
+    setSeriesBusyId(seriesId);
+    try {
+      const res = await apiClient.post(
+        `/api/statements/recurring-series/${seriesId}/${action}`,
+        {}
+      );
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setUploadError(json.message || `Could not ${action} recurring series.`);
+        return;
+      }
+      setUploadBanner(
+        action === 'confirm'
+          ? `Confirmed recurring series (${json.series?.displayName || ''}).`
+          : `Rejected recurring series (${json.series?.displayName || ''}); rows kept as additional.`
+      );
+      // Reload current statement preview to reflect confirmed/rejected series on rows
+      const prevRes = await apiClient.get(`/api/statements/${activePreview.statement.id}/preview`);
+      const prevJson = await prevRes.json().catch(() => ({}));
+      if (prevRes.ok && prevJson.data) {
+        setActivePreview(prevJson.data);
+      }
+    } catch {
+      setUploadError(`Network error while updating recurring series.`);
+    } finally {
+      setSeriesBusyId(null);
     }
   };
 
@@ -467,11 +696,11 @@ export default function BankStatementUploadCard({ onNavigate }) {
                 </h3>
                 <span className="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
                   <ShieldCheck className="w-3 h-3" />
-                  <span>Local Deterministic Extraction (Read-Only Preview)</span>
+                  <span>Local Deterministic Extraction &amp; Classification (Review Only)</span>
                 </span>
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                CSV, XLS, XLSX &amp; digital PDF extracted locally • Scanned PDFs &amp; photos await AI phase • Max 25 MB/file, 120 pages
+                CSV, XLS, XLSX &amp; digital PDF processed locally • Scanned PDFs &amp; photos await AI phase • Max 25 MB/file, 120 pages
               </p>
             </div>
           </div>
@@ -807,7 +1036,7 @@ export default function BankStatementUploadCard({ onNavigate }) {
                               <span>Uploaded</span>
                             </span>
                           ) : stmt.status === 'ready_for_review' ? (
-                            'Extracted'
+                            stmt.classifiedAt ? 'Classified' : 'Extracted'
                           ) : stmt.status === 'ai_extraction_not_available' ? (
                             'AI Extraction Pending'
                           ) : stmt.status === 'needs_password' ? (
@@ -818,16 +1047,34 @@ export default function BankStatementUploadCard({ onNavigate }) {
                         </span>
 
                         {stmt.status === 'ready_for_review' && (
-                          <button
-                            type="button"
-                            onClick={() => handleLoadPreview(stmt.id)}
-                            disabled={extractBusyId === stmt.id}
-                            className="inline-flex items-center space-x-1 px-2 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[10px] font-bold cursor-pointer disabled:opacity-50"
-                            title="View read-only extraction preview"
-                          >
-                            <Eye className="w-3 h-3" />
-                            <span>Preview</span>
-                          </button>
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => handleLoadPreview(stmt.id)}
+                              disabled={extractBusyId === stmt.id || classifyBusyId === stmt.id}
+                              className="inline-flex items-center space-x-1 px-2 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[10px] font-bold cursor-pointer disabled:opacity-50"
+                              title="Review extracted & classified rows"
+                            >
+                              <Eye className="w-3 h-3" />
+                              <span>Review</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleClassifyStatement(stmt.id, { keepFilter: true })}
+                              disabled={classifyBusyId === stmt.id || extractBusyId === stmt.id}
+                              className="inline-flex items-center space-x-1 px-2 py-1 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-[10px] font-bold cursor-pointer disabled:opacity-50"
+                              title="Re-run deterministic classification (preserves your edits)"
+                            >
+                              <Sparkles className="w-3 h-3" />
+                              <span>
+                                {classifyBusyId === stmt.id
+                                  ? 'Classifying...'
+                                  : stmt.classifiedAt
+                                  ? 'Reclassify'
+                                  : 'Classify'}
+                              </span>
+                            </button>
+                          </>
                         )}
 
                         {canExtract && stmt.status !== 'ai_extraction_not_available' && (
@@ -839,7 +1086,7 @@ export default function BankStatementUploadCard({ onNavigate }) {
                             title={
                               isImageType
                                 ? 'Check extraction support'
-                                : 'Extract transactions locally (read-only)'
+                                : 'Extract & classify transactions locally (review only)'
                             }
                           >
                             <Play className="w-3 h-3" />
@@ -946,14 +1193,14 @@ export default function BankStatementUploadCard({ onNavigate }) {
           </div>
         )}
 
-        {/* Phase 3A Read-Only Extraction Preview Panel */}
+        {/* Phase 3A / 4A Classification & Review Panel */}
         {activePreview && (
           <div className="mt-5 p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 space-y-4">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
-                <div className="flex items-center space-x-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <h4 className="text-sm font-black text-slate-900 dark:text-slate-100">
-                    Read-Only Extraction Preview: {activePreview.statement.originalFilename}
+                    Classification &amp; Review Preview: {activePreview.statement.originalFilename}
                   </h4>
                   <CheckStatusBadge status={activePreview.statement.reconciliationStatus} />
                 </div>
@@ -965,20 +1212,35 @@ export default function BankStatementUploadCard({ onNavigate }) {
                     : 'Not declared in file metadata'}
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => setActivePreview(null)}
-                className="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
-                aria-label="Close preview"
-              >
-                <X className="w-4 h-4" />
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() =>
+                    handleClassifyStatement(activePreview.statement.id, { keepFilter: true })
+                  }
+                  disabled={classifyBusyId === activePreview.statement.id}
+                  className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-[11px] font-bold cursor-pointer disabled:opacity-50"
+                >
+                  <Sparkles className="w-3 h-3" />
+                  <span>
+                    {classifyBusyId === activePreview.statement.id ? 'Reclassifying...' : 'Reclassify'}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActivePreview(null)}
+                  className="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                  aria-label="Close preview"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
             </div>
 
             <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-[11px] text-amber-800 dark:text-amber-200 flex items-center space-x-2">
               <Info className="w-4 h-4 flex-shrink-0" />
               <span>
-                Phase 3A Read-Only Preview: Classification and ledger posting are not enabled yet. Your main Expense Tracker ledger has not been modified.
+                Phase 4A Classification &amp; Review Only: Confirm recurring commitments, edit categories or flows, and review flagged items. Your main Expense Tracker ledger has not been modified yet.
               </span>
             </div>
 
@@ -988,9 +1250,9 @@ export default function BankStatementUploadCard({ onNavigate }) {
                 <p className="text-[10px] font-bold uppercase text-slate-400">Extracted Rows</p>
                 <p className="font-black text-slate-900 dark:text-slate-100 mt-0.5">
                   {activePreview.statement.rowCountExtracted}
-                  {activePreview.statement.rowCountFailed > 0 && (
-                    <span className="text-rose-500 text-[11px] ml-1">
-                      ({activePreview.statement.rowCountFailed} flagged)
+                  {filterCounts.needs_review > 0 && (
+                    <span className="text-amber-600 dark:text-amber-400 text-[11px] ml-1">
+                      ({filterCounts.needs_review} review)
                     </span>
                   )}
                 </p>
@@ -1014,6 +1276,207 @@ export default function BankStatementUploadCard({ onNavigate }) {
                 </p>
               </div>
             </div>
+
+            {/* Account Month Coverage & Fixed Income Eligibility Note */}
+            {activePreview.monthCoverage && (
+              <div
+                className={`p-3 rounded-xl border text-[11px] space-y-1.5 ${
+                  activePreview.fixedIncomeStatus?.canDetermine
+                    ? 'bg-emerald-500/5 border-emerald-500/25 text-slate-700 dark:text-slate-200'
+                    : 'bg-amber-500/10 border-amber-500/30 text-amber-900 dark:text-amber-200'
+                }`}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-bold">
+                    Account Month Coverage: {activePreview.monthCoverage.coveredMonthsCount} month(s) uploaded
+                    {activePreview.monthCoverage.coveredMonths?.length > 0 && (
+                      <span className="font-normal opacity-85 ml-1.5">
+                        ({activePreview.monthCoverage.coveredMonths[0]} to{' '}
+                        {activePreview.monthCoverage.coveredMonths[
+                          activePreview.monthCoverage.coveredMonths.length - 1
+                        ]}
+                        )
+                      </span>
+                    )}
+                  </span>
+                  <span className="font-mono text-[10px] font-bold uppercase">
+                    {activePreview.fixedIncomeStatus?.canDetermine
+                      ? 'Fixed Income Analysis Active'
+                      : `Need ${activePreview.monthCoverage.minMonthsForFixedIncome}+ Months`}
+                  </span>
+                </div>
+                <p>{activePreview.fixedIncomeStatus?.message}</p>
+              </div>
+            )}
+
+            {/* Fixed Income & Fixed Expenses Cards with Confirm / Reject */}
+            {activePreview.classificationAvailable && (
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+                {/* Fixed Income Card */}
+                <div className="p-3 rounded-xl bg-white dark:bg-[#0b101c] border border-slate-200 dark:border-slate-800 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <h5 className="text-xs font-black text-slate-900 dark:text-slate-100">
+                      Detected Fixed Income ({activePreview.recurringSeries?.fixedIncome?.length || 0})
+                    </h5>
+                    <span className="text-[10px] font-semibold text-slate-400">
+                      Per-Account ≥ 70% &amp; 3+ months
+                    </span>
+                  </div>
+
+                  {(!activePreview.recurringSeries?.fixedIncome ||
+                    activePreview.recurringSeries.fixedIncome.length === 0) ? (
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                      {activePreview.fixedIncomeStatus?.canDetermine
+                        ? 'No recurring fixed income series detected on this account yet.'
+                        : 'Cannot be decided yet — upload at least 3 months of statements for this account.'}
+                    </p>
+                  ) : (
+                    <div className="space-y-2 max-h-48 overflow-y-auto">
+                      {activePreview.recurringSeries.fixedIncome.map((s) => (
+                        <div
+                          key={s.id}
+                          className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 text-[11px] space-y-1.5"
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <div>
+                              <div className="flex items-center gap-1.5 flex-wrap">
+                                <span className="font-bold text-slate-900 dark:text-slate-100">
+                                  {s.displayName}
+                                </span>
+                                <SeriesStatusBadge status={s.reviewStatus} />
+                              </div>
+                              <p className="text-slate-500 dark:text-slate-400">
+                                {formatInrString(s.expectedAmount)} • {s.cadence} • {s.occurrenceCount} month(s)
+                                {s.expectedDayOfMonth ? ` • around day ${s.expectedDayOfMonth}` : ''}
+                              </p>
+                            </div>
+                            <div className="flex items-center gap-1 flex-shrink-0">
+                              <button
+                                type="button"
+                                onClick={() => handleSeriesDecision(s.id, 'confirm')}
+                                disabled={seriesBusyId === s.id || s.reviewStatus === 'confirmed'}
+                                className="inline-flex items-center space-x-0.5 px-2 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold cursor-pointer disabled:opacity-40"
+                              >
+                                <Check className="w-3 h-3" />
+                                <span>Confirm</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleSeriesDecision(s.id, 'reject')}
+                                disabled={seriesBusyId === s.id || s.reviewStatus === 'rejected'}
+                                className="inline-flex items-center space-x-0.5 px-2 py-1 rounded bg-rose-600 hover:bg-rose-500 text-white text-[10px] font-bold cursor-pointer disabled:opacity-40"
+                              >
+                                <X className="w-3 h-3" />
+                                <span>Reject</span>
+                              </button>
+                            </div>
+                          </div>
+
+                          {s.metadata?.stepChange && (
+                            <p className="text-[10px] text-emerald-700 dark:text-emerald-300 font-semibold">
+                              Raise detected: {formatInrString(s.metadata.stepChange.previousAmount)} →{' '}
+                              {formatInrString(s.metadata.stepChange.newAmount)} from{' '}
+                              {s.metadata.stepChange.effectiveMonth} (+{s.metadata.stepChange.changePct}%)
+                            </p>
+                          )}
+                          {Array.isArray(s.metadata?.lateOccurrences) && s.metadata.lateOccurrences.length > 0 && (
+                            <p className="text-[10px] text-amber-700 dark:text-amber-300">
+                              Late outlier(s):{' '}
+                              {s.metadata.lateOccurrences
+                                .map((l) => `${l.month} (+${l.delayDays}d)`)
+                                .join(', ')}
+                            </p>
+                          )}
+                          {Array.isArray(s.metadata?.gapReasons) && s.metadata.gapReasons.length > 0 && (
+                            <p className="text-[10px] text-amber-700 dark:text-amber-300">
+                              Below auto-threshold: {s.metadata.gapReasons.join(', ')}
+                            </p>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* Fixed Expenses Card */}
+                <div className="p-3 rounded-xl bg-white dark:bg-[#0b101c] border border-slate-200 dark:border-slate-800 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <h5 className="text-xs font-black text-slate-900 dark:text-slate-100">
+                      Detected Fixed Expenses &amp; Bills ({activePreview.recurringSeries?.fixedExpenses?.length || 0})
+                    </h5>
+                    <span className="text-[10px] font-semibold text-slate-400">
+                      Rent / EMI / NACH / Subscriptions / Utilities
+                    </span>
+                  </div>
+
+                  {(!activePreview.recurringSeries?.fixedExpenses ||
+                    activePreview.recurringSeries.fixedExpenses.length === 0) ? (
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                      No recurring fixed expenses or variable bills detected on this account yet.
+                    </p>
+                  ) : (
+                    <div className="space-y-2 max-h-48 overflow-y-auto">
+                      {activePreview.recurringSeries.fixedExpenses.map((s) => (
+                        <div
+                          key={s.id}
+                          className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 text-[11px] space-y-1.5"
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <div>
+                              <div className="flex items-center gap-1.5 flex-wrap">
+                                <span className="font-bold text-slate-900 dark:text-slate-100">
+                                  {s.displayName}
+                                </span>
+                                <SeriesStatusBadge status={s.reviewStatus} />
+                                {s.amountVariability === 'variable_amount' && (
+                                  <span className="px-1.5 py-0.5 rounded bg-violet-500/15 text-violet-700 dark:text-violet-300 text-[10px] font-bold">
+                                    Fixed, variable amount
+                                  </span>
+                                )}
+                              </div>
+                              <p className="text-slate-500 dark:text-slate-400">
+                                ~{formatInrString(s.expectedAmount)} • {s.cadence} • {s.category} •{' '}
+                                {s.occurrenceCount}x
+                              </p>
+                            </div>
+                            <div className="flex items-center gap-1 flex-shrink-0">
+                              <button
+                                type="button"
+                                onClick={() => handleSeriesDecision(s.id, 'confirm')}
+                                disabled={seriesBusyId === s.id || s.reviewStatus === 'confirmed'}
+                                className="inline-flex items-center space-x-0.5 px-2 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold cursor-pointer disabled:opacity-40"
+                              >
+                                <Check className="w-3 h-3" />
+                                <span>Confirm</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleSeriesDecision(s.id, 'reject')}
+                                disabled={seriesBusyId === s.id || s.reviewStatus === 'rejected'}
+                                className="inline-flex items-center space-x-0.5 px-2 py-1 rounded bg-rose-600 hover:bg-rose-500 text-white text-[10px] font-bold cursor-pointer disabled:opacity-40"
+                              >
+                                <X className="w-3 h-3" />
+                                <span>Reject</span>
+                              </button>
+                            </div>
+                          </div>
+
+                          {s.metadata?.priceChange && (
+                            <p className="text-[10px] text-amber-700 dark:text-amber-300 font-semibold">
+                              Subscription price change: {formatInrString(s.metadata.priceChange.previousAmount)} →{' '}
+                              {formatInrString(s.metadata.priceChange.newAmount)} from{' '}
+                              {s.metadata.priceChange.effectiveMonth} (
+                              {s.metadata.priceChange.changePct > 0 ? '+' : ''}
+                              {s.metadata.priceChange.changePct}%)
+                            </p>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
 
             {/* Honest Verification Checks */}
             {activePreview.statement.reconciliationDetails?.checks && (
@@ -1074,13 +1537,15 @@ export default function BankStatementUploadCard({ onNavigate }) {
             <div className="space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
                 <span className="font-bold uppercase tracking-wider text-slate-400">
-                  Extracted Transactions ({filteredPreviewRows.length})
+                  Classified Transactions ({filteredPreviewRows.length})
                 </span>
-                <div className="flex items-center gap-1.5">
+                <div className="flex flex-wrap items-center gap-1.5">
                   {[
-                    { id: 'all', label: 'All' },
-                    { id: 'flagged', label: 'Flagged' },
-                    { id: 'duplicates', label: 'Duplicates' },
+                    { id: 'all', label: `All (${filterCounts.all})` },
+                    { id: 'needs_review', label: `Needs Review (${filterCounts.needs_review})` },
+                    { id: 'uncategorised', label: `Uncategorised (${filterCounts.uncategorised})` },
+                    { id: 'flagged', label: `Flagged (${filterCounts.flagged})` },
+                    { id: 'duplicates', label: `Duplicates (${filterCounts.duplicates})` },
                   ].map((tab) => (
                     <button
                       key={tab.id}
@@ -1098,69 +1563,223 @@ export default function BankStatementUploadCard({ onNavigate }) {
                 </div>
               </div>
 
-              <div className="max-h-64 overflow-auto rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0b101c]">
+              {rowSaveError && (
+                <p className="text-[11px] text-rose-600 dark:text-rose-400 font-semibold">
+                  {rowSaveError}
+                </p>
+              )}
+
+              <div className="max-h-96 overflow-auto rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0b101c]">
                 <table className="w-full text-left border-collapse text-[11px]">
-                  <thead className="sticky top-0 bg-slate-100 dark:bg-slate-800/90 text-slate-600 dark:text-slate-300">
+                  <thead className="sticky top-0 bg-slate-100 dark:bg-slate-800/95 text-slate-600 dark:text-slate-300 z-10">
                     <tr>
                       <th className="py-2 px-2.5 font-bold">Date</th>
-                      <th className="py-2 px-2.5 font-bold">Description</th>
+                      <th className="py-2 px-2.5 font-bold">Channel</th>
+                      <th className="py-2 px-2.5 font-bold">Counterparty</th>
                       <th className="py-2 px-2.5 font-bold text-right">Amount</th>
-                      <th className="py-2 px-2.5 font-bold text-right">Balance</th>
-                      <th className="py-2 px-2.5 font-bold">Checks</th>
+                      <th className="py-2 px-2.5 font-bold">Flow &amp; Nature</th>
+                      <th className="py-2 px-2.5 font-bold">Category</th>
+                      <th className="py-2 px-2.5 font-bold">Confidence &amp; Reason</th>
+                      <th className="py-2 px-2.5 font-bold">Action</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                    {filteredPreviewRows.slice(0, 200).map((row) => (
-                      <tr key={row.id} className="hover:bg-slate-50 dark:hover:bg-slate-900/40">
-                        <td className="py-1.5 px-2.5 font-mono whitespace-nowrap text-slate-700 dark:text-slate-300">
-                          {row.txnDate || row.rawDateText || '—'}
-                        </td>
-                        <td className="py-1.5 px-2.5 text-slate-800 dark:text-slate-200 max-w-[220px] truncate">
-                          {row.cleanMerchant}
-                        </td>
-                        <td
-                          className={`py-1.5 px-2.5 text-right font-mono whitespace-nowrap font-bold ${
-                            row.direction === 'credit'
-                              ? 'text-emerald-600 dark:text-emerald-400'
-                              : row.direction === 'debit'
-                              ? 'text-rose-600 dark:text-rose-400'
-                              : 'text-slate-500'
-                          }`}
-                        >
-                          {row.amount
-                            ? `${row.direction === 'credit' ? '+' : '-'}${formatInrString(row.amount)}`
-                            : row.rawAmountText || '—'}
-                        </td>
-                        <td className="py-1.5 px-2.5 text-right font-mono whitespace-nowrap text-slate-500">
-                          {row.balanceAfter
-                            ? formatInrString(row.balanceAfter)
-                            : row.rawBalanceText || '—'}
-                        </td>
-                        <td className="py-1.5 px-2.5 whitespace-nowrap space-x-1">
-                          {row.accuracyStatus === 'failed' && (
-                            <span className="inline-flex items-center space-x-0.5 px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-600 dark:text-rose-300 font-bold text-[10px]">
-                              <AlertTriangle className="w-3 h-3" />
-                              <span>{row.accuracyErrors.join(', ')}</span>
-                            </span>
+                    {filteredPreviewRows.slice(0, 250).map((row) => {
+                      const flowBadge = formatFlowAndNatureBadge(row);
+                      const isEditing = editingRowId === row.id;
+                      const confPct =
+                        row.classificationConfidence !== null
+                          ? `${Math.round(Number(row.classificationConfidence) * 100)}%`
+                          : '—';
+
+                      return (
+                        <React.Fragment key={row.id}>
+                          <tr className="hover:bg-slate-50 dark:hover:bg-slate-900/40">
+                            <td className="py-1.5 px-2.5 font-mono whitespace-nowrap text-slate-700 dark:text-slate-300">
+                              {row.txnDate || row.rawDateText || '—'}
+                            </td>
+                            <td className="py-1.5 px-2.5 whitespace-nowrap">
+                              <span className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-mono text-[10px] font-bold">
+                                {row.detectedChannel || 'OTHER'}
+                              </span>
+                            </td>
+                            <td className="py-1.5 px-2.5 text-slate-800 dark:text-slate-200 max-w-[190px]">
+                              <div className="truncate font-semibold">
+                                {row.normalizedCounterparty || row.cleanMerchant}
+                              </div>
+                              <div className="truncate text-[10px] text-slate-400">
+                                {row.cleanMerchant}
+                              </div>
+                            </td>
+                            <td
+                              className={`py-1.5 px-2.5 text-right font-mono whitespace-nowrap font-bold ${
+                                row.direction === 'credit'
+                                  ? 'text-emerald-600 dark:text-emerald-400'
+                                  : row.direction === 'debit'
+                                  ? 'text-rose-600 dark:text-rose-400'
+                                  : 'text-slate-500'
+                              }`}
+                            >
+                              {row.amount
+                                ? `${row.direction === 'credit' ? '+' : '-'}${formatInrString(row.amount)}`
+                                : row.rawAmountText || '—'}
+                            </td>
+                            <td className="py-1.5 px-2.5 whitespace-nowrap">
+                              <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${flowBadge.cls}`}>
+                                {flowBadge.label}
+                              </span>
+                              {row.isUserEdited && (
+                                <span className="ml-1 px-1 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[9px] font-bold">
+                                  Edited
+                                </span>
+                              )}
+                            </td>
+                            <td className="py-1.5 px-2.5 whitespace-nowrap">
+                              <span
+                                className={`inline-flex items-center space-x-1 px-1.5 py-0.5 rounded text-[10px] font-semibold ${
+                                  row.suggestedCategory === 'Uncategorised'
+                                    ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 font-bold'
+                                    : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
+                                }`}
+                              >
+                                <Tag className="w-2.5 h-2.5" />
+                                <span>{row.suggestedCategory || 'Uncategorised'}</span>
+                              </span>
+                            </td>
+                            <td className="py-1.5 px-2.5 max-w-[230px]">
+                              <div className="flex items-center gap-1 flex-wrap">
+                                <span className="font-mono font-bold text-[10px] text-slate-600 dark:text-slate-300">
+                                  {confPct}
+                                </span>
+                                {row.needsReview && (
+                                  <span className="px-1 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 font-bold text-[9px]">
+                                    Review
+                                  </span>
+                                )}
+                                {row.accuracyStatus === 'failed' && (
+                                  <span className="inline-flex items-center space-x-0.5 px-1 py-0.5 rounded bg-rose-500/15 text-rose-600 dark:text-rose-300 font-bold text-[9px]">
+                                    <AlertTriangle className="w-2.5 h-2.5" />
+                                    <span>{row.accuracyErrors.join(', ')}</span>
+                                  </span>
+                                )}
+                                {row.duplicateStatus === 'exact_statement_duplicate' && (
+                                  <span className="px-1 py-0.5 rounded bg-slate-500/15 text-slate-600 dark:text-slate-300 font-bold text-[9px]">
+                                    Overlap
+                                  </span>
+                                )}
+                                {row.duplicateStatus === 'potential_manual_duplicate' && (
+                                  <span className="px-1 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 font-bold text-[9px]">
+                                    Manual Match
+                                  </span>
+                                )}
+                              </div>
+                              <p
+                                className="truncate text-[10px] text-slate-500 dark:text-slate-400"
+                                title={row.classificationReason || ''}
+                              >
+                                {row.classificationReason || '—'}
+                              </p>
+                            </td>
+                            <td className="py-1.5 px-2.5 whitespace-nowrap">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  isEditing ? setEditingRowId(null) : handleStartRowEdit(row)
+                                }
+                                className="inline-flex items-center space-x-1 px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-[10px] font-bold cursor-pointer"
+                              >
+                                <Edit3 className="w-2.5 h-2.5" />
+                                <span>{isEditing ? 'Close' : 'Edit'}</span>
+                              </button>
+                            </td>
+                          </tr>
+
+                          {isEditing && (
+                            <tr className="bg-emerald-500/5">
+                              <td colSpan={8} className="p-2.5 space-y-2">
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <select
+                                    value={editFlowType}
+                                    onChange={(e) => setEditFlowType(e.target.value)}
+                                    aria-label="Edit flow and nature"
+                                    className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0b101c] px-2 py-1 text-[11px]"
+                                  >
+                                    {FLOW_TYPE_OPTIONS.map((opt) => (
+                                      <option key={opt.value} value={opt.value}>
+                                        {opt.label}
+                                      </option>
+                                    ))}
+                                  </select>
+
+                                  <select
+                                    value={editCategory}
+                                    onChange={(e) => setEditCategory(e.target.value)}
+                                    aria-label="Edit category"
+                                    className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0b101c] px-2 py-1 text-[11px]"
+                                  >
+                                    {categoryOptions.map((cat) => (
+                                      <option key={cat} value={cat}>
+                                        {cat}
+                                      </option>
+                                    ))}
+                                  </select>
+
+                                  <button
+                                    type="button"
+                                    disabled={rowSaveBusy}
+                                    onClick={() => handleSaveRowEdit(row, { applyToSimilar: false })}
+                                    className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold cursor-pointer disabled:opacity-50"
+                                  >
+                                    Save Row
+                                  </button>
+
+                                  <button
+                                    type="button"
+                                    disabled={rowSaveBusy}
+                                    onClick={() => setPendingRuleConfirmation(true)}
+                                    className="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold cursor-pointer disabled:opacity-50"
+                                  >
+                                    Apply to similar rows
+                                  </button>
+                                </div>
+
+                                {pendingRuleConfirmation && (
+                                  <div className="p-2 rounded-lg bg-amber-500/10 border border-amber-500/30 flex flex-wrap items-center justify-between gap-2 text-[11px] text-amber-900 dark:text-amber-200">
+                                    <span>
+                                      Confirm saving a rule for{' '}
+                                      <strong>{row.normalizedCounterparty || row.cleanMerchant}</strong> →{' '}
+                                      <strong>{editCategory}</strong> ({editFlowType}) and applying to similar unposted rows?
+                                    </span>
+                                    <div className="flex items-center gap-1.5">
+                                      <button
+                                        type="button"
+                                        disabled={rowSaveBusy}
+                                        onClick={() =>
+                                          handleSaveRowEdit(row, {
+                                            applyToSimilar: true,
+                                            confirmSaveRule: true,
+                                          })
+                                        }
+                                        className="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold cursor-pointer disabled:opacity-50"
+                                      >
+                                        Confirm &amp; Save Rule
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() => setPendingRuleConfirmation(false)}
+                                        className="px-2 py-1 rounded bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-[10px] font-bold cursor-pointer"
+                                      >
+                                        Cancel
+                                      </button>
+                                    </div>
+                                  </div>
+                                )}
+                              </td>
+                            </tr>
                           )}
-                          {row.duplicateStatus === 'exact_statement_duplicate' && (
-                            <span className="px-1.5 py-0.5 rounded bg-slate-500/15 text-slate-600 dark:text-slate-300 font-bold text-[10px]">
-                              Overlap Duplicate
-                            </span>
-                          )}
-                          {row.duplicateStatus === 'potential_manual_duplicate' && (
-                            <span className="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 font-bold text-[10px]">
-                              Possible Manual Match
-                            </span>
-                          )}
-                          {row.accuracyStatus === 'passed' && row.duplicateStatus === 'unique' && (
-                            <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
-                              OK
-                            </span>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
+                        </React.Fragment>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
@@ -1171,7 +1790,7 @@ export default function BankStatementUploadCard({ onNavigate }) {
 
       {/* Card Footer Status */}
       <div className="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
-        <span>Classification &amp; ledger posting: Not enabled yet (Phase 3A preview only)</span>
+        <span>Ledger posting: Not enabled yet (Phase 4A deterministic review only)</span>
         <button
           type="button"
           onClick={() => onNavigate?.('segregation')}
