@@ -31,6 +31,9 @@ import {
   Pencil,
   Plane,
   Users as UsersIcon,
+  Percent,
+  AlertTriangle,
+  ArrowLeftRight,
 } from 'lucide-react';
 import apiClient from '../apiClient';
 import { useLanguage } from '../context/LanguageContext';
@@ -108,6 +111,65 @@ const saveTicketParticipantsPhones = (ticketId, participantsList) => {
       if (p.email) saveStoredPhone(ticketId, p.email, p.phone);
       saveStoredPhone('global', p.name, p.phone);
     }
+  });
+};
+
+const QUICK_SPLIT_CURRENCIES = [
+  { code: 'INR', symbol: '₹', label: 'INR ₹', fxToInr: 1 },
+  { code: 'USD', symbol: '$', label: 'USD $', fxToInr: 84.5 },
+  { code: 'EUR', symbol: '€', label: 'EUR €', fxToInr: 91.2 },
+  { code: 'GBP', symbol: '£', label: 'GBP £', fxToInr: 107.4 },
+  { code: 'AED', symbol: 'د.إ', label: 'AED د.إ', fxToInr: 23.01 },
+  { code: 'SGD', symbol: 'S$', label: 'SGD S$', fxToInr: 63.1 },
+  { code: 'JPY', symbol: '¥', label: 'JPY ¥', fxToInr: 0.56 },
+  { code: 'AUD', symbol: 'A$', label: 'AUD A$', fxToInr: 55.2 },
+];
+
+const extractCurrencyCode = (currencyStr = 'INR (₹)') => {
+  const upper = String(currencyStr || 'INR').toUpperCase();
+  const match = QUICK_SPLIT_CURRENCIES.find(
+    (c) => upper.includes(c.code) || String(currencyStr).includes(c.symbol)
+  );
+  return match ? match.code : 'INR';
+};
+
+const getCurrencyMeta = (codeOrStr = 'INR') => {
+  const code = extractCurrencyCode(codeOrStr);
+  return (
+    QUICK_SPLIT_CURRENCIES.find((c) => c.code === code) || QUICK_SPLIT_CURRENCIES[0]
+  );
+};
+
+const getDefaultFxRate = (fromCode, toCode) => {
+  if (!fromCode || !toCode || fromCode === toCode) return 1;
+  const fromMeta = getCurrencyMeta(fromCode);
+  const toMeta = getCurrencyMeta(toCode);
+  const ratio = (fromMeta.fxToInr || 1) / (toMeta.fxToInr || 1);
+  if (ratio >= 1) return Math.round(ratio * 100) / 100;
+  return Math.round(ratio * 10000) / 10000;
+};
+
+const formatMoneyWithCurrency = (val, codeOrStr = 'INR') => {
+  const meta = getCurrencyMeta(codeOrStr);
+  const num = Number(val) || 0;
+  return `${meta.symbol}${num.toLocaleString('en-IN', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
+};
+
+const distributeEqualPercentages = (membersList) => {
+  const n = membersList.length;
+  if (n === 0) return [];
+  const base = Math.floor(10000 / n);
+  const remainder = 10000 - base * n;
+  return membersList.map((m, idx) => {
+    const basisPoints = base + (idx === n - 1 ? remainder : 0);
+    const pctStr =
+      basisPoints % 100 === 0
+        ? String(basisPoints / 100)
+        : (basisPoints / 100).toFixed(2);
+    return { ...m, percentage: pctStr };
   });
 };
 
@@ -1345,6 +1407,20 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
   const [expensePaidBy, setExpensePaidBy] = useState('You');
   const [expenseSearchQuery, setExpenseSearchQuery] = useState('');
 
+  // Modal State: Quick Split (in Active Ticket Detail View - Frontend State Only)
+  const [showQuickSplitModal, setShowQuickSplitModal] = useState(false);
+  const [quickSplitTitle, setQuickSplitTitle] = useState('');
+  const [quickSplitPaidBy, setQuickSplitPaidBy] = useState('You');
+  const [quickSplitCurrency, setQuickSplitCurrency] = useState('INR');
+  const [quickSplitAmount, setQuickSplitAmount] = useState('');
+  const [quickSplitFxRate, setQuickSplitFxRate] = useState('1');
+  const [quickSplitMembers, setQuickSplitMembers] = useState([]);
+  const [quickSplitEqually, setQuickSplitEqually] = useState(true);
+  const [showAddQuickMemberForm, setShowAddQuickMemberForm] = useState(false);
+  const [quickNewMemberName, setQuickNewMemberName] = useState('');
+  const [quickNewMemberPhone, setQuickNewMemberPhone] = useState('');
+  const [quickNewMemberEmail, setQuickNewMemberEmail] = useState('');
+
   // =========================================================================
   // Handlers for Creating & Editing Split Tickets
   // =========================================================================
@@ -1753,17 +1829,262 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
   };
 
   const formatCurrency = (val, currencyStr = 'INR (₹)') => {
-    const symbol = currencyStr.includes('$')
-      ? '$'
-      : currencyStr.includes('€')
-        ? '€'
-        : currencyStr.includes('£')
-          ? '£'
-          : '₹';
-    return `${symbol}${Number(val).toLocaleString('en-IN', {
+    const meta = getCurrencyMeta(currencyStr);
+    return `${meta.symbol}${Number(val || 0).toLocaleString('en-IN', {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
     })}`;
+  };
+
+  // =========================================================================
+  // Quick Split Modal Handlers (Frontend State Only - No Backend/DB Changes)
+  // =========================================================================
+  const handleOpenQuickSplit = () => {
+    if (!activeTicket) return;
+    const baseCode = extractCurrencyCode(activeTicket.currency);
+    const currentParticipants = Array.isArray(activeTicket.participants)
+      ? activeTicket.participants
+      : [];
+    const baseMembers =
+      currentParticipants.length > 0
+        ? currentParticipants.map((p, idx) => ({
+            id: p.id || `qmem-${idx}-${Date.now()}`,
+            name: p.name || `Member ${idx + 1}`,
+            phone: p.phone || getMemberPhone(activeTicket.id, p) || '',
+            email: p.email || '',
+            isSelf: Boolean(p.isSelf || String(p.name || '').toLowerCase() === 'you'),
+            isAdHoc: false,
+          }))
+        : [
+            {
+              id: 'user-you',
+              name: 'You',
+              phone: '',
+              email: '',
+              isSelf: true,
+              isAdHoc: false,
+            },
+          ];
+
+    const selfMember = baseMembers.find((m) => m.isSelf) || baseMembers[0];
+    setQuickSplitTitle('');
+    setQuickSplitPaidBy(selfMember?.name || 'You');
+    setQuickSplitCurrency(baseCode);
+    setQuickSplitAmount('');
+    setQuickSplitFxRate('1');
+    setQuickSplitMembers(distributeEqualPercentages(baseMembers));
+    setQuickSplitEqually(true);
+    setShowAddQuickMemberForm(false);
+    setQuickNewMemberName('');
+    setQuickNewMemberPhone('');
+    setQuickNewMemberEmail('');
+    setShowQuickSplitModal(true);
+  };
+
+  const handleQuickSplitCurrencyChange = (nextCode) => {
+    const baseCode = extractCurrencyCode(activeTicket?.currency);
+    setQuickSplitCurrency(nextCode);
+    const defaultRate = getDefaultFxRate(nextCode, baseCode);
+    setQuickSplitFxRate(String(defaultRate));
+  };
+
+  const handleToggleSplitEqually = () => {
+    setQuickSplitEqually(true);
+    setQuickSplitMembers((prev) => distributeEqualPercentages(prev));
+  };
+
+  const handleQuickMemberPercentageChange = (memberId, nextVal) => {
+    setQuickSplitEqually(false);
+    setQuickSplitMembers((prev) =>
+      prev.map((m) => (m.id === memberId ? { ...m, percentage: nextVal } : m))
+    );
+  };
+
+  const handleQuickMemberFieldChange = (memberId, field, nextVal) => {
+    setQuickSplitMembers((prev) =>
+      prev.map((m) => (m.id === memberId ? { ...m, [field]: nextVal } : m))
+    );
+  };
+
+  const handleAddQuickSplitMember = () => {
+    const cleanName = quickNewMemberName.trim();
+    if (!cleanName) return;
+    const newMember = {
+      id: `adhoc-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      name: cleanName,
+      phone: quickNewMemberPhone.trim(),
+      email:
+        quickNewMemberEmail.trim() ||
+        `${cleanName.toLowerCase().replace(/[^a-z0-9]/g, '')}@stsfintech.com`,
+      isSelf: false,
+      isAdHoc: true,
+      percentage: '0',
+    };
+
+    setQuickSplitMembers((prev) => {
+      const nextList = [...prev, newMember];
+      if (quickSplitEqually) {
+        return distributeEqualPercentages(nextList);
+      }
+      const existingTotal = prev.reduce(
+        (sum, m) => sum + (parseFloat(m.percentage) || 0),
+        0
+      );
+      const remaining = Math.max(0, Math.round((100 - existingTotal) * 100) / 100);
+      return [
+        ...prev,
+        {
+          ...newMember,
+          percentage: remaining > 0 ? String(remaining) : '0',
+        },
+      ];
+    });
+
+    setQuickNewMemberName('');
+    setQuickNewMemberPhone('');
+    setQuickNewMemberEmail('');
+    setShowAddQuickMemberForm(false);
+  };
+
+  const handleRemoveQuickSplitMember = (memberId) => {
+    setQuickSplitMembers((prev) => {
+      const filtered = prev.filter((m) => m.id !== memberId || !m.isAdHoc);
+      if (quickSplitEqually) {
+        return distributeEqualPercentages(filtered);
+      }
+      return filtered;
+    });
+  };
+
+  const handleSaveQuickSplit = (e) => {
+    e.preventDefault();
+    if (!activeTicket) return;
+
+    const baseCode = extractCurrencyCode(activeTicket.currency);
+    const isForeign = quickSplitCurrency !== baseCode;
+    const rawAmount = Math.max(0, parseFloat(quickSplitAmount) || 0);
+    const fxRate = isForeign ? Math.max(0, parseFloat(quickSplitFxRate) || 0) : 1;
+    const convertedBaseTotal = Math.round(rawAmount * fxRate * 100) / 100;
+
+    const totalPct = quickSplitMembers.reduce(
+      (sum, m) => sum + (parseFloat(m.percentage) || 0),
+      0
+    );
+
+    if (
+      !quickSplitTitle.trim() ||
+      rawAmount <= 0 ||
+      fxRate <= 0 ||
+      quickSplitMembers.length === 0 ||
+      Math.abs(totalPct - 100) > 0.02
+    ) {
+      return;
+    }
+
+    const existingParticipants = Array.isArray(activeTicket.participants)
+      ? activeTicket.participants
+      : [];
+    const existingNames = existingParticipants.map((p) => p.name);
+    const existingNameSet = new Set(existingNames.map((n) => n.toLowerCase()));
+
+    const normalizedQuickMembers = quickSplitMembers
+      .filter((m) => m.name && m.name.trim())
+      .map((m, idx) => ({
+        id: m.id || `qmem-${Date.now()}-${idx}`,
+        name: m.name.trim(),
+        phone: (m.phone || '').trim(),
+        email: (m.email || '').trim(),
+        isSelf: Boolean(m.isSelf),
+        percentage: Math.max(0, parseFloat(m.percentage) || 0),
+      }));
+
+    const newAdHocParticipants = normalizedQuickMembers
+      .filter((m) => !existingNameSet.has(m.name.toLowerCase()))
+      .map((m) => ({
+        id: m.id,
+        name: m.name,
+        phone: m.phone,
+        email: m.email,
+        isSelf: false,
+      }));
+
+    const mergedParticipants = [...existingParticipants, ...newAdHocParticipants];
+    saveTicketParticipantsPhones(activeTicket.id, mergedParticipants);
+
+    // Ensure exact sum of shares equals convertedBaseTotal
+    const customShares = {};
+    let runningBase = 0;
+    const nonZeroIndices = normalizedQuickMembers
+      .map((m, i) => (m.percentage > 0 ? i : -1))
+      .filter((i) => i !== -1);
+    const lastNonZeroIdx =
+      nonZeroIndices.length > 0 ? nonZeroIndices[nonZeroIndices.length - 1] : 0;
+
+    const splitPercentages = normalizedQuickMembers.map((m, idx) => {
+      let baseShare = 0;
+      if (idx === lastNonZeroIdx && m.percentage > 0) {
+        baseShare = Math.round((convertedBaseTotal - runningBase) * 100) / 100;
+      } else {
+        baseShare = Math.round(((convertedBaseTotal * m.percentage) / 100) * 100) / 100;
+        runningBase += baseShare;
+      }
+      customShares[m.name] = (customShares[m.name] || 0) + baseShare;
+      return {
+        name: m.name,
+        percentage: Math.round(m.percentage * 100) / 100,
+        baseAmount: baseShare,
+      };
+    });
+
+    // Preserve historical equal-split participant list if ad-hoc members were added
+    const existingExpenses = Array.isArray(activeTicket.expenses)
+      ? activeTicket.expenses
+      : [];
+    const snapshottedExpenses =
+      newAdHocParticipants.length > 0
+        ? existingExpenses.map((exp) =>
+            exp.customShares || (Array.isArray(exp.splitWithNames) && exp.splitWithNames.length > 0)
+              ? exp
+              : { ...exp, splitWithNames: existingNames }
+          )
+        : existingExpenses;
+
+    const fxSubtitle = isForeign
+      ? `${formatMoneyWithCurrency(rawAmount, quickSplitCurrency)} ${quickSplitCurrency} → ${formatMoneyWithCurrency(convertedBaseTotal, baseCode)} ${baseCode}`
+      : null;
+
+    const newExpense = {
+      id: `qsplit-${Date.now()}`,
+      title: quickSplitTitle.trim(),
+      amount: convertedBaseTotal,
+      paidBy: quickSplitPaidBy || 'You',
+      createdAt: new Date().toISOString(),
+      isQuickSplit: true,
+      originalCurrency: quickSplitCurrency,
+      originalAmount: rawAmount,
+      baseCurrency: baseCode,
+      exchangeRate: fxRate,
+      splitSubtitle: fxSubtitle,
+      customShares,
+      splitPercentages,
+    };
+
+    const nextExpenses = [newExpense, ...snapshottedExpenses];
+    const nextOutlay =
+      Math.round((calculateTotalOutlay(activeTicket) + convertedBaseTotal) * 100) / 100;
+
+    const updatedTicket = {
+      ...activeTicket,
+      participants: mergedParticipants,
+      expenses: nextExpenses,
+      total_outlay: nextOutlay,
+    };
+
+    setActiveTicket(updatedTicket);
+    setTicketsList((prev) =>
+      prev.map((t) => (t.id === updatedTicket.id ? updatedTicket : t))
+    );
+    setShowQuickSplitModal(false);
   };
 
   // Resolve attractions based on ticket destination
@@ -1832,6 +2153,54 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
     ];
   };
 
+  // Compute per-member totalPaid, totalOwed, and net balance respecting custom Quick Split shares
+  const computeRawMemberBalances = (ticket) => {
+    const ticketParticipants = Array.isArray(ticket?.participants) ? ticket.participants : [];
+    const ticketExpenses = Array.isArray(ticket?.expenses) ? ticket.expenses : [];
+    if (!ticket || ticketParticipants.length === 0) return [];
+
+    const paidByName = {};
+    const owedByName = {};
+    ticketParticipants.forEach((p) => {
+      paidByName[p.name] = 0;
+      owedByName[p.name] = 0;
+    });
+
+    ticketExpenses.forEach((exp) => {
+      const expAmount = Number(exp.amount) || 0;
+      if (exp.paidBy) {
+        paidByName[exp.paidBy] = (paidByName[exp.paidBy] || 0) + expAmount;
+      }
+
+      if (exp.customShares && typeof exp.customShares === 'object') {
+        Object.entries(exp.customShares).forEach(([memberName, shareVal]) => {
+          owedByName[memberName] = (owedByName[memberName] || 0) + (Number(shareVal) || 0);
+        });
+      } else {
+        const targetNames =
+          Array.isArray(exp.splitWithNames) && exp.splitWithNames.length > 0
+            ? exp.splitWithNames
+            : ticketParticipants.map((p) => p.name);
+        const perPerson = targetNames.length > 0 ? expAmount / targetNames.length : 0;
+        targetNames.forEach((name) => {
+          owedByName[name] = (owedByName[name] || 0) + perPerson;
+        });
+      }
+    });
+
+    return ticketParticipants.map((p) => {
+      const totalPaid = paidByName[p.name] || 0;
+      const totalOwed = owedByName[p.name] || 0;
+      const net = Math.round((totalPaid - totalOwed) * 100) / 100;
+      return {
+        name: p.name,
+        totalPaid,
+        totalOwed,
+        net,
+      };
+    });
+  };
+
   // Compute simplified debt transactions minimizing payments
   const calculateSimplifiedDebts = (ticket) => {
     const ticketParticipants = Array.isArray(ticket?.participants) ? ticket.participants : [];
@@ -1840,20 +2209,7 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
       return [];
     }
 
-    const totalOutlay = calculateTotalOutlay(ticket);
-    const count = ticketParticipants.length || 1;
-    const equalShare = totalOutlay / count;
-
-    const rawBalances = ticketParticipants.map((p) => {
-      const totalPaid = ticketExpenses
-        .filter((exp) => exp.paidBy === p.name)
-        .reduce((sum, exp) => sum + (Number(exp.amount) || 0), 0);
-      const net = totalPaid - equalShare;
-      return {
-        name: p.name,
-        net: Math.round(net * 100) / 100,
-      };
-    });
+    const rawBalances = computeRawMemberBalances(ticket);
 
     const debtors = [];
     const creditors = [];
@@ -1904,11 +2260,13 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
 
   const computeParticipantBalances = (ticket, simplifiedDebts = []) => {
     const ticketParticipants = Array.isArray(ticket?.participants) ? ticket.participants : [];
-    const ticketExpenses = Array.isArray(ticket?.expenses) ? ticket.expenses : [];
     if (!ticket || ticketParticipants.length === 0) return [];
-    const totalOutlay = calculateTotalOutlay(ticket);
-    const count = ticketParticipants.length || 1;
-    const equalShare = totalOutlay / count;
+
+    const rawBalanceList = computeRawMemberBalances(ticket);
+    const rawMap = {};
+    rawBalanceList.forEach((b) => {
+      rawMap[b.name] = b;
+    });
 
     const adjustments = {};
     ticketParticipants.forEach((p) => {
@@ -1928,17 +2286,14 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
 
     return ticketParticipants.map((participant) => {
       const phone = participant.phone || getMemberPhone(ticket.id, participant) || '';
-      const totalPaidByPerson = ticketExpenses
-        .filter((exp) => exp.paidBy === participant.name)
-        .reduce((sum, exp) => sum + (Number(exp.amount) || 0), 0);
-
-      const rawBalance = totalPaidByPerson - equalShare;
-      const netBalance = Math.round((rawBalance + (adjustments[participant.name] || 0)) * 100) / 100;
+      const entry = rawMap[participant.name] || { totalPaid: 0, net: 0 };
+      const netBalance =
+        Math.round((entry.net + (adjustments[participant.name] || 0)) * 100) / 100;
 
       return {
         ...participant,
         phone,
-        totalPaid: totalPaidByPerson,
+        totalPaid: entry.totalPaid,
         netBalance: Math.abs(netBalance) < 0.01 ? 0 : netBalance,
       };
     });
@@ -2116,17 +2471,28 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
             </p>
           </div>
 
-          <div className="md:text-right p-4 rounded-xl bg-slate-50 dark:bg-[#080d19] border border-slate-200 dark:border-slate-800 md:bg-transparent md:border-0 md:p-0">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              TOTAL GROUP OUTLAY
-            </p>
-            <p className="text-2xl sm:text-3xl font-black text-[#0d5236] dark:text-emerald-400 mt-0.5">
-              {formatCurrency(totalOutlay, activeTicket.currency)}
-            </p>
-            <p className="text-[11px] text-slate-400 mt-1">
-              {activeParticipants.length} active participant
-              {activeParticipants.length > 1 ? 's' : ''}
-            </p>
+          <div className="flex flex-col sm:flex-row sm:items-center md:justify-end gap-4">
+            <div className="md:text-right p-4 rounded-xl bg-slate-50 dark:bg-[#080d19] border border-slate-200 dark:border-slate-800 md:bg-transparent md:border-0 md:p-0">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                TOTAL GROUP OUTLAY
+              </p>
+              <p className="text-2xl sm:text-3xl font-black text-[#0d5236] dark:text-emerald-400 mt-0.5">
+                {formatCurrency(totalOutlay, activeTicket.currency)}
+              </p>
+              <p className="text-[11px] text-slate-400 mt-1">
+                {activeParticipants.length} active participant
+                {activeParticipants.length > 1 ? 's' : ''}
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleOpenQuickSplit}
+              className="inline-flex items-center justify-center space-x-2 px-4 py-2.5 rounded-xl bg-[#166534] hover:bg-[#14532d] dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold shadow-sm transition active:scale-95 cursor-pointer shrink-0 self-start sm:self-center"
+            >
+              <Plus className="w-4 h-4 stroke-[2.5]" />
+              <span>Quick Split</span>
+            </button>
           </div>
         </div>
 
@@ -2208,22 +2574,46 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
                 {filteredExpenses.map((exp) => (
                   <div
                     key={exp.id}
-                    className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between hover:bg-slate-100/70 transition"
+                    className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#080d19] border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 hover:bg-slate-100/70 dark:hover:bg-slate-900/60 transition"
                   >
-                    <div className="flex items-center space-x-3">
-                      <div className="w-9 h-9 rounded-xl bg-emerald-100/70 text-[#0d5236] flex items-center justify-center font-bold text-xs">
+                    <div className="flex items-center space-x-3 min-w-0">
+                      <div className="w-9 h-9 rounded-xl bg-emerald-100/70 dark:bg-emerald-950/70 text-[#0d5236] dark:text-emerald-400 flex items-center justify-center font-bold text-xs shrink-0">
                         <Receipt className="w-4 h-4" />
                       </div>
-                      <div>
-                        <p className="text-sm font-bold text-slate-900">{exp.title}</p>
-                        <p className="text-[11px] text-slate-500">
-                          Paid by <span className="font-semibold text-slate-700">{exp.paidBy}</span> •{' '}
-                          Split equally across {activeParticipants.length}
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <p className="text-sm font-bold text-slate-900 dark:text-slate-100 truncate">
+                            {exp.title}
+                          </p>
+                          {exp.isQuickSplit && (
+                            <span className="text-[9px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/70 text-[#166534] dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                              Quick Split
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                          Paid by <span className="font-semibold text-slate-700 dark:text-slate-300">{exp.paidBy}</span> •{' '}
+                          {exp.isQuickSplit && Array.isArray(exp.splitPercentages)
+                            ? `Split across ${exp.splitPercentages.filter((s) => s.percentage > 0).length || exp.splitPercentages.length} (${exp.splitPercentages
+                                .filter((s) => s.percentage > 0)
+                                .slice(0, 3)
+                                .map((s) => `${s.name} ${s.percentage}%`)
+                                .join(', ')}${exp.splitPercentages.filter((s) => s.percentage > 0).length > 3 ? '…' : ''})`
+                            : `Split equally across ${
+                                Array.isArray(exp.splitWithNames) && exp.splitWithNames.length > 0
+                                  ? exp.splitWithNames.length
+                                  : activeParticipants.length
+                              }`}
                         </p>
+                        {exp.splitSubtitle && (
+                          <p className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 mt-0.5 font-mono">
+                            {exp.splitSubtitle}
+                          </p>
+                        )}
                       </div>
                     </div>
-                    <div className="text-right">
-                      <p className="text-sm font-black font-mono text-[#0d5236]">
+                    <div className="text-right shrink-0">
+                      <p className="text-sm font-black font-mono text-[#0d5236] dark:text-emerald-400">
                         {formatCurrency(exp.amount, activeTicket.currency)}
                       </p>
                       <p className="text-[10px] text-slate-400">
@@ -2872,6 +3262,436 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
             </div>
           </div>
         )}
+
+        {/* Modal: Quick Split (Currency Converter + Percentage Allocation + Ad-hoc Members) */}
+        {showQuickSplitModal && (() => {
+          const baseCurrencyCode = extractCurrencyCode(activeTicket.currency);
+          const isForeign = quickSplitCurrency !== baseCurrencyCode;
+          const numericAmount = Math.max(0, parseFloat(quickSplitAmount) || 0);
+          const numericRate = isForeign ? Math.max(0, parseFloat(quickSplitFxRate) || 0) : 1;
+          const convertedBaseTotal = Math.round(numericAmount * numericRate * 100) / 100;
+
+          const totalAllocatedPct = quickSplitMembers.reduce(
+            (sum, m) => sum + (parseFloat(m.percentage) || 0),
+            0
+          );
+          const roundedTotalPct = Math.round(totalAllocatedPct * 100) / 100;
+          const remainingPct = Math.round((100 - roundedTotalPct) * 100) / 100;
+          const isPctValid =
+            quickSplitMembers.length > 0 && Math.abs(roundedTotalPct - 100) <= 0.02;
+          const canSubmitQuickSplit =
+            quickSplitTitle.trim().length > 0 &&
+            numericAmount > 0 &&
+            (!isForeign || numericRate > 0) &&
+            isPctValid &&
+            quickSplitMembers.every((m) => m.name && m.name.trim().length > 0);
+
+          return (
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/55 backdrop-blur-sm animate-fadeIn">
+              <div className="bg-white dark:bg-[#0c1322] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden">
+                {/* Modal Header */}
+                <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-[#F2FBF7]/60 dark:bg-[#080d19]">
+                  <div className="flex items-center gap-3">
+                    <div className="w-9 h-9 rounded-xl bg-[#166534] text-white flex items-center justify-center shadow-xs">
+                      <Percent className="w-4 h-4 stroke-[2.5]" />
+                    </div>
+                    <div>
+                      <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white">
+                        Quick Split Expense
+                      </h3>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">
+                        Split &ldquo;{activeTicket.title}&rdquo; by custom % or equal shares ({baseCurrencyCode} ledger)
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowQuickSplitModal(false)}
+                    className="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
+
+                {/* Scrollable Body */}
+                <form
+                  id="quick-split-form"
+                  onSubmit={handleSaveQuickSplit}
+                  className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-5"
+                >
+                  {/* Row 1: Split Title & Paid By */}
+                  <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                    <div className="sm:col-span-8">
+                      <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1">
+                        Split Title *
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={quickSplitTitle}
+                        onChange={(e) => setQuickSplitTitle(e.target.value)}
+                        placeholder='e.g., "Dinner Bill", "Cab Fare", "Hotel Stay"'
+                        className="w-full bg-slate-50 dark:bg-[#080d19] border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#166534]/40 focus:bg-white dark:focus:bg-[#0c1322]"
+                      />
+                    </div>
+
+                    <div className="sm:col-span-4">
+                      <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1">
+                        Paid By
+                      </label>
+                      <select
+                        value={quickSplitPaidBy}
+                        onChange={(e) => setQuickSplitPaidBy(e.target.value)}
+                        className="w-full bg-slate-50 dark:bg-[#080d19] border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#166534]/40"
+                      >
+                        {quickSplitMembers
+                          .filter((m) => m.name && m.name.trim())
+                          .map((m) => (
+                            <option key={m.id} value={m.name.trim()}>
+                              {m.name.trim()} {m.isSelf ? '(You)' : ''}
+                            </option>
+                          ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  {/* Row 2: Currency Selector + Total Amount + Live FX Conversion Helper */}
+                  <div className="rounded-2xl bg-[#F2FBF7]/70 dark:bg-[#080d19] border border-emerald-200/80 dark:border-slate-800 p-4 space-y-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+                      <div className="sm:col-span-4">
+                        <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1">
+                          Currency
+                        </label>
+                        <select
+                          value={quickSplitCurrency}
+                          onChange={(e) => handleQuickSplitCurrencyChange(e.target.value)}
+                          className="w-full bg-white dark:bg-[#0c1322] border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#166534]/40"
+                        >
+                          {QUICK_SPLIT_CURRENCIES.map((c) => (
+                            <option key={c.code} value={c.code}>
+                              {c.label}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      <div className="sm:col-span-8">
+                        <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1">
+                          Total Amount ({quickSplitCurrency}) *
+                        </label>
+                        <div className="relative">
+                          <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-500 dark:text-slate-400">
+                            {getCurrencyMeta(quickSplitCurrency).symbol}
+                          </span>
+                          <input
+                            type="number"
+                            min="0.01"
+                            step="any"
+                            required
+                            value={quickSplitAmount}
+                            onChange={(e) => setQuickSplitAmount(e.target.value)}
+                            placeholder="1000"
+                            className="w-full bg-white dark:bg-[#0c1322] border border-slate-200 dark:border-slate-700 rounded-xl pl-9 pr-4 py-2.5 text-sm font-mono font-bold text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#166534]/40"
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Live Currency Conversion Helper when foreign currency is selected */}
+                    {isForeign && (
+                      <div className="rounded-xl bg-white dark:bg-[#0c1322] border border-emerald-300 dark:border-emerald-700/60 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div className="flex items-center gap-2">
+                          <div className="w-7 h-7 rounded-lg bg-emerald-100 dark:bg-emerald-950/70 text-[#166534] dark:text-emerald-400 flex items-center justify-center shrink-0">
+                            <ArrowLeftRight className="w-3.5 h-3.5" />
+                          </div>
+                          <div>
+                            <p className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+                              Live Currency Conversion ({quickSplitCurrency} → {baseCurrencyCode})
+                            </p>
+                            <p className="text-xs sm:text-sm font-black text-slate-900 dark:text-white font-mono">
+                              ≈ {formatMoneyWithCurrency(convertedBaseTotal, baseCurrencyCode)} {baseCurrencyCode}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-1.5 text-xs shrink-0">
+                          <span className="text-slate-500 dark:text-slate-400 font-semibold">
+                            1 {quickSplitCurrency} =
+                          </span>
+                          <input
+                            type="number"
+                            min="0.0001"
+                            step="any"
+                            value={quickSplitFxRate}
+                            onChange={(e) => setQuickSplitFxRate(e.target.value)}
+                            aria-label="Exchange rate"
+                            className="w-24 bg-slate-50 dark:bg-[#080d19] border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1 text-xs font-mono font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-[#166534]"
+                          />
+                          <span className="text-slate-600 dark:text-slate-300 font-bold">
+                            {baseCurrencyCode}
+                          </span>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Row 3: Members & Percentage Allocation List */}
+                  <div className="space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <h4 className="text-xs font-black uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                          Members &amp; Percentage Allocation ({quickSplitMembers.length})
+                        </h4>
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                          Edit percentages or split equally; owed amounts update in real time.
+                        </p>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={handleToggleSplitEqually}
+                          className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer flex items-center gap-1.5 ${
+                            quickSplitEqually
+                              ? 'bg-[#166534] text-white border-[#166534]'
+                              : 'bg-emerald-50 dark:bg-emerald-950/60 text-[#166534] dark:text-emerald-300 border-emerald-200 dark:border-emerald-700 hover:bg-emerald-100'
+                          }`}
+                        >
+                          <Users className="w-3.5 h-3.5" />
+                          <span>Split Equally</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => setShowAddQuickMemberForm((v) => !v)}
+                          className="px-3 py-1.5 rounded-xl text-xs font-bold bg-white dark:bg-[#080d19] hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition cursor-pointer flex items-center gap-1"
+                        >
+                          <Plus className="w-3.5 h-3.5 text-[#166534] dark:text-emerald-400" />
+                          <span>Add Member</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Inline Ad-hoc Member Add Form */}
+                    {showAddQuickMemberForm && (
+                      <div className="rounded-2xl bg-emerald-50/50 dark:bg-[#080d19] border border-emerald-200 dark:border-emerald-800/70 p-3.5 space-y-2.5 animate-fadeIn">
+                        <div className="flex items-center justify-between">
+                          <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#166534] dark:text-emerald-400">
+                            Add Ad-Hoc Member
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setShowAddQuickMemberForm(false)}
+                            className="text-slate-400 hover:text-slate-600 cursor-pointer"
+                          >
+                            <X className="w-4 h-4" />
+                          </button>
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                          <input
+                            type="text"
+                            value={quickNewMemberName}
+                            onChange={(e) => setQuickNewMemberName(e.target.value)}
+                            placeholder="Name *"
+                            className="bg-white dark:bg-[#0c1322] border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-[#166534]"
+                          />
+                          <input
+                            type="tel"
+                            value={quickNewMemberPhone}
+                            onChange={(e) => setQuickNewMemberPhone(e.target.value)}
+                            placeholder="Phone Number"
+                            className="bg-white dark:bg-[#0c1322] border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-[#166534]"
+                          />
+                          <input
+                            type="email"
+                            value={quickNewMemberEmail}
+                            onChange={(e) => setQuickNewMemberEmail(e.target.value)}
+                            placeholder="Email"
+                            className="bg-white dark:bg-[#0c1322] border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-[#166534]"
+                          />
+                        </div>
+                        <div className="flex justify-end">
+                          <button
+                            type="button"
+                            onClick={handleAddQuickSplitMember}
+                            disabled={!quickNewMemberName.trim()}
+                            className="px-3.5 py-1.5 rounded-xl bg-[#166534] hover:bg-[#14532d] disabled:opacity-50 text-white text-xs font-bold cursor-pointer transition"
+                          >
+                            Add to Split List
+                          </button>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Members Rows */}
+                    <div className="space-y-2">
+                      {quickSplitMembers.map((member) => {
+                        const pct = Math.max(0, parseFloat(member.percentage) || 0);
+                        const shareOriginal = Math.round(((numericAmount * pct) / 100) * 100) / 100;
+                        const shareBase = Math.round(((convertedBaseTotal * pct) / 100) * 100) / 100;
+
+                        return (
+                          <div
+                            key={member.id}
+                            className="rounded-2xl bg-slate-50 dark:bg-[#080d19] border border-slate-200 dark:border-slate-800 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                          >
+                            <div className="flex items-start gap-2.5 min-w-0 flex-1">
+                              <div className="w-8 h-8 rounded-lg bg-emerald-100 dark:bg-emerald-950/70 text-[#166534] dark:text-emerald-300 flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">
+                                {(member.name || '?').slice(0, 2).toUpperCase()}
+                              </div>
+                              <div className="min-w-0 flex-1">
+                                {member.isAdHoc ? (
+                                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
+                                    <input
+                                      type="text"
+                                      value={member.name}
+                                      onChange={(e) =>
+                                        handleQuickMemberFieldChange(member.id, 'name', e.target.value)
+                                      }
+                                      placeholder="Name *"
+                                      className="bg-white dark:bg-[#0c1322] border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-slate-900 dark:text-white"
+                                    />
+                                    <input
+                                      type="tel"
+                                      value={member.phone}
+                                      onChange={(e) =>
+                                        handleQuickMemberFieldChange(member.id, 'phone', e.target.value)
+                                      }
+                                      placeholder="Phone Number"
+                                      className="bg-white dark:bg-[#0c1322] border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1 text-xs text-slate-700 dark:text-slate-300"
+                                    />
+                                    <input
+                                      type="email"
+                                      value={member.email}
+                                      onChange={(e) =>
+                                        handleQuickMemberFieldChange(member.id, 'email', e.target.value)
+                                      }
+                                      placeholder="Email"
+                                      className="bg-white dark:bg-[#0c1322] border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1 text-xs text-slate-700 dark:text-slate-300"
+                                    />
+                                  </div>
+                                ) : (
+                                  <>
+                                    <p className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5 truncate">
+                                      <span className="truncate">{member.name}</span>
+                                      {member.isSelf && (
+                                        <span className="text-[10px] font-semibold text-slate-400">
+                                          (You)
+                                        </span>
+                                      )}
+                                    </p>
+                                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">
+                                      {member.phone && <span>📞 {member.phone}</span>}
+                                      {member.email && <span className="truncate">{member.email}</span>}
+                                    </div>
+                                  </>
+                                )}
+                              </div>
+                            </div>
+
+                            {/* Percentage Input + Real-Time Share Display */}
+                            <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0">
+                              <div className="relative w-24">
+                                <input
+                                  type="number"
+                                  min="0"
+                                  max="100"
+                                  step="0.01"
+                                  value={member.percentage}
+                                  onChange={(e) =>
+                                    handleQuickMemberPercentageChange(member.id, e.target.value)
+                                  }
+                                  aria-label={`${member.name} percentage`}
+                                  className="w-full bg-white dark:bg-[#0c1322] border border-slate-200 dark:border-slate-700 rounded-xl pl-2.5 pr-6 py-1.5 text-xs font-mono font-bold text-right text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#166534]/40"
+                                />
+                                <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-bold text-slate-400">
+                                  %
+                                </span>
+                              </div>
+
+                              <div className="text-right min-w-[105px]">
+                                <p className="text-xs font-black font-mono text-[#166534] dark:text-emerald-400">
+                                  {formatMoneyWithCurrency(shareOriginal, quickSplitCurrency)} {quickSplitCurrency}
+                                </p>
+                                {isForeign && (
+                                  <p className="text-[10px] font-semibold font-mono text-slate-500 dark:text-slate-400">
+                                    ≈ {formatMoneyWithCurrency(shareBase, baseCurrencyCode)} {baseCurrencyCode}
+                                  </p>
+                                )}
+                              </div>
+
+                              {member.isAdHoc && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleRemoveQuickSplitMember(member.id)}
+                                  title="Remove ad-hoc member"
+                                  className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition cursor-pointer"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    {/* Allocation Validation Indicator Bar */}
+                    <div
+                      className={`rounded-2xl px-4 py-3 border flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs font-bold ${
+                        isPctValid
+                          ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-300 dark:border-emerald-700 text-emerald-800 dark:text-emerald-300'
+                          : 'bg-amber-50 dark:bg-amber-950/50 border-amber-300 dark:border-amber-700 text-amber-800 dark:text-amber-300'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2">
+                        {isPctValid ? (
+                          <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                        ) : (
+                          <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
+                        )}
+                        <span>
+                          Total Allocated: {roundedTotalPct}% / 100%
+                        </span>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <span className="font-mono">
+                          Remaining: {remainingPct}%
+                        </span>
+                        {!isPctValid && (
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800">
+                            Must equal 100%
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </form>
+
+                {/* Modal Footer */}
+                <div className="px-6 py-4 border-t border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-[#080d19] flex flex-col-reverse sm:flex-row sm:items-center justify-end gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setShowQuickSplitModal(false)}
+                    className="px-4 py-2.5 rounded-xl bg-white dark:bg-[#0c1322] hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold transition cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    form="quick-split-form"
+                    disabled={!canSubmitQuickSplit}
+                    className="px-5 py-2.5 rounded-xl bg-[#166534] hover:bg-[#14532d] dark:bg-emerald-600 dark:hover:bg-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer active:scale-98 flex items-center justify-center gap-1.5"
+                  >
+                    <CheckCircle2 className="w-4 h-4" />
+                    <span>Save &amp; Apply Quick Split</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          );
+        })()}
 
         <WhatsAppReminderModal
           isOpen={Boolean(whatsAppReminderTarget)}
