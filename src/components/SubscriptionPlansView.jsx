@@ -120,8 +120,8 @@ export default function SubscriptionPlansView({ currentUser }) {
       price: '₹499',
       period: '/year',
       icon: Gem,
-      accentBorder: 'border-slate-200 dark:border-slate-800 hover:border-slate-400 dark:hover:border-slate-700',
-      iconBg: 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300',
+      accentBorder: 'border-white/10 hover:border-[#a66bff]/50',
+      iconBg: 'bg-[#242424] text-[#A3A3A3]',
       buttonVariant: 'secondary',
       popular: false,
       features: [
@@ -139,8 +139,8 @@ export default function SubscriptionPlansView({ currentUser }) {
       price: '₹1,299',
       period: '/year',
       icon: Crown,
-      accentBorder: 'border-emerald-500/80 dark:border-emerald-500/70 shadow-lg shadow-emerald-500/10 ring-1 ring-emerald-500/30',
-      iconBg: 'bg-emerald-50 dark:bg-emerald-950/80 text-emerald-600 dark:text-emerald-400',
+      accentBorder: 'border-[#fff21a]/80 shadow-lg shadow-[#fff21a]/10 ring-1 ring-[#fff21a]/30',
+      iconBg: 'bg-[#fff21a]/15 text-[#fff21a]',
       buttonVariant: 'primary',
       popular: true,
       features: [
@@ -159,8 +159,8 @@ export default function SubscriptionPlansView({ currentUser }) {
       price: '₹2,999',
       period: '/year',
       icon: Sparkles,
-      accentBorder: 'border-slate-200 dark:border-slate-800 hover:border-red-500/60 dark:hover:border-red-500/50',
-      iconBg: 'bg-red-50 dark:bg-red-950/80 text-red-600 dark:text-red-400',
+      accentBorder: 'border-white/10 hover:border-[#a66bff]/60',
+      iconBg: 'bg-[#a66bff]/15 text-[#a66bff]',
       buttonVariant: 'secondary',
       popular: false,
       features: [
@@ -217,8 +217,8 @@ export default function SubscriptionPlansView({ currentUser }) {
     <div className="space-y-8 animate-fadeIn pb-16">
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 p-4 rounded-xl bg-emerald-950/90 border border-emerald-500/40 text-emerald-200 text-xs shadow-2xl flex items-center space-x-3 backdrop-blur-md animate-fadeIn">
-          <CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0" />
+        <div className="fixed bottom-6 right-6 z-50 p-4 rounded-xl bg-[#1f1f1f] border border-[#a66bff]/40 text-white text-xs shadow-2xl flex items-center space-x-3 backdrop-blur-md animate-fadeIn">
+          <CheckCircle2 className="w-4 h-4 text-[#fff21a] flex-shrink-0" />
           <span className="font-semibold">{toastMessage}</span>
         </div>
       )}
@@ -226,7 +226,7 @@ export default function SubscriptionPlansView({ currentUser }) {
       {/* Header bar matching clean STS FINTECH aesthetic */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
             {t('subscription_plan', 'Subscription plan')}
           </h1>
         </div>
@@ -241,11 +241,11 @@ export default function SubscriptionPlansView({ currentUser }) {
           return (
             <div
               key={plan.id}
-              className={`rounded-2xl bg-white dark:bg-[#0c1322] border p-6 sm:p-7 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl flex flex-col justify-between relative overflow-hidden group ${plan.accentBorder}`}
+              className={`rounded-2xl bg-[#1f1f1f] border p-6 sm:p-7 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl flex flex-col justify-between relative overflow-hidden group ${plan.accentBorder}`}
             >
               {/* Subtle Ambient Glow for popular tier */}
               {plan.popular && (
-                <div className="absolute top-0 right-0 w-44 h-44 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
+                <div className="absolute top-0 right-0 w-44 h-44 bg-[#fff21a]/10 rounded-full blur-3xl pointer-events-none" />
               )}
 
               <div>
@@ -257,12 +257,12 @@ export default function SubscriptionPlansView({ currentUser }) {
 
                   <div className="flex items-center space-x-1.5">
                     {plan.popular && (
-                      <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-gradient-to-r from-emerald-500 to-green-600 text-slate-950 shadow-sm shadow-emerald-500/20">
+                      <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#fff21a] text-[#171717] shadow-sm shadow-[#fff21a]/20">
                         Popular
                       </span>
                     )}
                     {isCurrentActive && (
-                      <span className="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/40">
+                      <span className="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#a66bff]/20 text-[#a66bff] border border-[#a66bff]/40">
                         <Check className="w-3 h-3 stroke-[3]" />
                         <span>Active</span>
                       </span>
@@ -272,18 +272,18 @@ export default function SubscriptionPlansView({ currentUser }) {
 
                 {/* Plan Title */}
                 <div>
-                  <h3 className="text-xl font-black text-slate-900 dark:text-white tracking-tight">
+                  <h3 className="text-xl font-black text-white tracking-tight">
                     {plan.name}
                   </h3>
                 </div>
 
                 {/* Price Display */}
-                <div className="mt-5 pb-5 border-b border-slate-100 dark:border-slate-800">
+                <div className="mt-5 pb-5 border-b border-white/10">
                   <div className="flex items-baseline space-x-1">
-                    <span className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight">
+                    <span className="text-3xl sm:text-4xl font-black text-white tracking-tight">
                       {plan.price}
                     </span>
-                    <span className="text-xs font-semibold text-slate-400">
+                    <span className="text-xs font-semibold text-[#A3A3A3]">
                       {plan.period}
                     </span>
                   </div>
@@ -291,13 +291,13 @@ export default function SubscriptionPlansView({ currentUser }) {
 
                 {/* Features List */}
                 <div className="mt-5 space-y-2.5">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-[#A3A3A3]">
                     Included Capabilities
                   </p>
-                  <ul className="space-y-2.5 text-xs text-slate-700 dark:text-slate-300">
+                  <ul className="space-y-2.5 text-xs text-white/90">
                     {plan.features.map((feat, idx) => (
                       <li key={idx} className="flex items-start space-x-2.5">
-                        <CheckCircle2 className="w-4 h-4 text-emerald-500 flex-shrink-0 mt-0.5" />
+                        <CheckCircle2 className="w-4 h-4 text-[#a66bff] flex-shrink-0 mt-0.5" />
                         <span className="leading-snug">{feat}</span>
                       </li>
                     ))}
@@ -306,12 +306,12 @@ export default function SubscriptionPlansView({ currentUser }) {
               </div>
 
               {/* Action Button: Disabled "Active plan" for active plan, or "Upgrade here" for remaining tiers */}
-              <div className="mt-8 pt-5 border-t border-slate-100 dark:border-slate-800">
+              <div className="mt-8 pt-5 border-t border-white/10">
                 {isCurrentActive ? (
                   <button
                     type="button"
                     disabled
-                    className="w-full py-3 px-5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 dark:bg-slate-800/80 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 flex items-center justify-center space-x-2 cursor-not-allowed opacity-90 shadow-sm"
+                    className="w-full py-3 px-5 rounded-xl text-xs sm:text-sm font-bold bg-[#242424] text-[#fff21a] border border-[#fff21a]/30 flex items-center justify-center space-x-2 cursor-not-allowed opacity-90 shadow-sm"
                   >
                     <Check className="w-4 h-4 stroke-[2.5]" />
                     <span>Active plan</span>
@@ -322,8 +322,8 @@ export default function SubscriptionPlansView({ currentUser }) {
                     onClick={() => handleOpenPlanModal(plan)}
                     className={`w-full py-3 px-5 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 flex items-center justify-center space-x-2 active:scale-98 cursor-pointer shadow-md ${
                       plan.popular
-                        ? 'bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-500 hover:to-emerald-600 text-white shadow-emerald-950/20 hover:shadow-lg'
-                        : 'bg-slate-900 hover:bg-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 text-white border border-slate-700/60'
+                        ? 'bg-[#fff21a] hover:bg-[#fff21a]/90 text-[#171717] shadow-[#fff21a]/10 hover:shadow-lg'
+                        : 'bg-[#242424] hover:bg-[#a66bff]/20 text-white border border-white/10 hover:border-[#a66bff]/50'
                     }`}
                   >
                     <span>Upgrade here</span>
@@ -348,18 +348,18 @@ export default function SubscriptionPlansView({ currentUser }) {
           />
 
           {/* Modal Container */}
-          <div className="relative w-full max-w-lg rounded-2xl bg-white dark:bg-[#0d1322] border border-slate-200 dark:border-slate-800 shadow-2xl p-6 sm:p-7 z-10 animate-fadeIn max-h-[90vh] overflow-y-auto">
+          <div className="relative w-full max-w-lg rounded-2xl bg-[#1f1f1f] border border-white/10 shadow-2xl p-6 sm:p-7 z-10 animate-fadeIn max-h-[90vh] overflow-y-auto">
             {/* Modal Header */}
-            <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
+            <div className="flex items-center justify-between pb-4 border-b border-white/10">
               <div className="flex items-center space-x-3">
-                <div className="p-2.5 rounded-xl bg-emerald-500/15 text-emerald-500 border border-emerald-500/30">
+                <div className="p-2.5 rounded-xl bg-[#fff21a]/15 text-[#fff21a] border border-[#fff21a]/30">
                   <Crown className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-black text-slate-900 dark:text-white">
+                  <h3 className="text-lg font-black text-white">
                     Confirm Plan Activation
                   </h3>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                  <p className="text-xs text-[#A3A3A3]">
                     Select your preferred payment channel to activate {selectedPlan.name}
                   </p>
                 </div>
@@ -369,7 +369,7 @@ export default function SubscriptionPlansView({ currentUser }) {
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+                  className="p-1.5 rounded-lg text-[#A3A3A3] hover:text-white hover:bg-[#242424] transition"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -380,24 +380,24 @@ export default function SubscriptionPlansView({ currentUser }) {
             {paymentSuccess ? (
               /* Immediate Confirmation Screen */
               <div className="py-8 text-center space-y-4 animate-fadeIn">
-                <div className="w-16 h-16 rounded-full bg-emerald-500/20 text-emerald-500 border-2 border-emerald-500/40 flex items-center justify-center mx-auto shadow-lg shadow-emerald-500/20 animate-bounce">
+                <div className="w-16 h-16 rounded-full bg-[#fff21a]/15 text-[#fff21a] border-2 border-[#fff21a]/40 flex items-center justify-center mx-auto shadow-lg shadow-[#fff21a]/20 animate-bounce">
                   <CheckCircle2 className="w-9 h-9" />
                 </div>
 
                 <div>
-                  <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 text-xs font-black uppercase tracking-wider mb-2">
+                  <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-[#a66bff]/15 text-[#a66bff] border border-[#a66bff]/30 text-xs font-black uppercase tracking-wider mb-2">
                     <Check className="w-3.5 h-3.5 stroke-[3]" />
                     <span>Plan Activated</span>
                   </div>
-                  <h4 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+                  <h4 className="text-2xl font-black text-white tracking-tight">
                     Active Plan: {selectedPlan.name}
                   </h4>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-sm mx-auto">
+                  <p className="text-xs text-[#A3A3A3] mt-1 max-w-sm mx-auto">
                     Payment processed via {selectedMethod}. All {selectedPlan.name} features and API limits are now fully live on your ledger.
                   </p>
                 </div>
 
-                <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 text-xs font-mono text-slate-600 dark:text-slate-300 max-w-xs mx-auto">
+                <div className="p-3 rounded-xl bg-[#242424] border border-white/10 text-xs font-mono text-white/90 max-w-xs mx-auto">
                   <span>Billing Cycle: Yearly • {selectedPlan.price}</span>
                 </div>
               </div>
@@ -405,30 +405,30 @@ export default function SubscriptionPlansView({ currentUser }) {
               /* Payment Methods Selection */
               <div className="mt-5 space-y-5">
                 {/* Plan Summary Card */}
-                <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                <div className="p-4 rounded-xl bg-[#242424] border border-white/10 flex items-center justify-between">
                   <div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#A3A3A3] block">
                       Selected Tier
                     </span>
-                    <span className="text-base font-black text-slate-900 dark:text-white">
+                    <span className="text-base font-black text-white">
                       {selectedPlan.name}
                     </span>
-                    <span className="text-xs text-emerald-600 dark:text-emerald-400 block font-semibold">
+                    <span className="text-xs text-[#fff21a] block font-semibold">
                       Full access granted immediately
                     </span>
                   </div>
 
                   <div className="text-right">
-                    <span className="text-xl font-black text-slate-900 dark:text-white">
+                    <span className="text-xl font-black text-white">
                       {selectedPlan.price}
                     </span>
-                    <span className="text-xs text-slate-400 block">{selectedPlan.period}</span>
+                    <span className="text-xs text-[#A3A3A3] block">{selectedPlan.period}</span>
                   </div>
                 </div>
 
                 {/* Two Primary Payment Options */}
                 <div className="space-y-3">
-                  <p className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                  <p className="text-xs font-bold uppercase tracking-wider text-[#A3A3A3]">
                     Choose Payment Method
                   </p>
 
@@ -436,50 +436,50 @@ export default function SubscriptionPlansView({ currentUser }) {
                   <button
                     type="button"
                     onClick={() => handleActivatePayment('Net Banking')}
-                    className="w-full p-4 rounded-xl text-left bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 hover:border-emerald-500/60 dark:hover:border-emerald-500/50 hover:bg-emerald-50/20 dark:hover:bg-slate-850 hover:shadow-md transition-all duration-200 cursor-pointer flex items-center justify-between group"
+                    className="w-full p-4 rounded-xl text-left bg-[#242424] border border-white/10 hover:border-[#a66bff]/60 hover:bg-[#a66bff]/5 hover:shadow-md transition-all duration-200 cursor-pointer flex items-center justify-between group"
                   >
                     <div className="flex items-center space-x-3.5">
-                      <div className="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 group-hover:scale-105 transition-transform">
+                      <div className="p-2.5 rounded-xl bg-[#a66bff]/15 text-[#a66bff] border border-[#a66bff]/25 group-hover:scale-105 transition-transform">
                         <Landmark className="w-5 h-5" />
                       </div>
                       <div>
-                        <span className="text-sm font-bold text-slate-900 dark:text-white block group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+                        <span className="text-sm font-bold text-white block group-hover:text-[#fff21a] transition-colors">
                           Net Banking
                         </span>
-                        <span className="text-[11px] text-slate-500 dark:text-slate-400 block">
+                        <span className="text-[11px] text-[#A3A3A3] block">
                           HDFC, ICICI, SBI, Axis, Kotak & all major Indian banks
                         </span>
                       </div>
                     </div>
-                    <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-emerald-500 group-hover:translate-x-1 transition-all" />
+                    <ArrowRight className="w-4 h-4 text-[#A3A3A3] group-hover:text-[#fff21a] group-hover:translate-x-1 transition-all" />
                   </button>
 
                   {/* Option 2: UPI */}
                   <button
                     type="button"
                     onClick={() => handleActivatePayment('UPI')}
-                    className="w-full p-4 rounded-xl text-left bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 hover:border-emerald-500/60 dark:hover:border-emerald-500/50 hover:bg-emerald-50/20 dark:hover:bg-slate-850 hover:shadow-md transition-all duration-200 cursor-pointer flex items-center justify-between group"
+                    className="w-full p-4 rounded-xl text-left bg-[#242424] border border-white/10 hover:border-[#a66bff]/60 hover:bg-[#a66bff]/5 hover:shadow-md transition-all duration-200 cursor-pointer flex items-center justify-between group"
                   >
                     <div className="flex items-center space-x-3.5">
-                      <div className="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 group-hover:scale-105 transition-transform">
+                      <div className="p-2.5 rounded-xl bg-[#a66bff]/15 text-[#a66bff] border border-[#a66bff]/25 group-hover:scale-105 transition-transform">
                         <QrCode className="w-5 h-5" />
                       </div>
                       <div>
-                        <span className="text-sm font-bold text-slate-900 dark:text-white block group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+                        <span className="text-sm font-bold text-white block group-hover:text-[#fff21a] transition-colors">
                           UPI
                         </span>
-                        <span className="text-[11px] text-slate-500 dark:text-slate-400 block">
+                        <span className="text-[11px] text-[#A3A3A3] block">
                           Instant UPI QR, Google Pay, PhonePe, Paytm & BHIM
                         </span>
                       </div>
                     </div>
-                    <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-emerald-500 group-hover:translate-x-1 transition-all" />
+                    <ArrowRight className="w-4 h-4 text-[#A3A3A3] group-hover:text-[#fff21a] group-hover:translate-x-1 transition-all" />
                   </button>
                 </div>
 
                 {/* Security Guarantee */}
-                <div className="pt-2 flex items-center justify-center space-x-1.5 text-[11px] text-slate-400">
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
+                <div className="pt-2 flex items-center justify-center space-x-1.5 text-[11px] text-[#A3A3A3]">
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#fff21a]" />
                   <span>256-Bit Bank Grade Encryption • 100% Secure Checkout</span>
                 </div>
               </div>

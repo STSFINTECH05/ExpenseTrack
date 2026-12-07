@@ -215,18 +215,18 @@ export default function LiveWorthView({ currentUser }) {
       {/* ========================================================= */}
       {/* 1. TOP HEADER & TOP RIGHT INPUT AREA                      */}
       {/* ========================================================= */}
-      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
+      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-4 border-b border-white/10">
         <div>
           <div className="flex items-center space-x-2.5">
-            <h2 className="text-xl sm:text-2xl font-black tracking-wider uppercase bg-gradient-to-r from-[#0d5236] via-emerald-700 to-red-600 bg-clip-text text-transparent">
+            <h2 className="text-xl sm:text-2xl font-black tracking-wider uppercase bg-gradient-to-r from-[#fff21a] via-white to-[#a66bff] bg-clip-text text-transparent">
               {t('live_worth', 'LIVE WORTH')}
             </h2>
-            <span className="flex items-center space-x-1 px-2.5 py-0.5 rounded-full bg-emerald-100/90 dark:bg-emerald-950/70 border border-emerald-300 dark:border-emerald-800 text-[10px] font-bold text-emerald-800 dark:text-emerald-300">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping mr-0.5" />
+            <span className="flex items-center space-x-1 px-2.5 py-0.5 rounded-full bg-[#a66bff]/15 border border-[#a66bff]/40 text-[10px] font-bold text-[#a66bff]">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#fff21a] animate-ping mr-0.5" />
               LIVE
             </span>
           </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 font-medium">
+          <p className="text-xs text-[#A3A3A3] mt-1 font-medium">
             Dynamic real-time wealth velocity and continuous per-second accumulation engine.
           </p>
         </div>
@@ -235,7 +235,7 @@ export default function LiveWorthView({ currentUser }) {
         <div className="flex flex-wrap items-center gap-2.5">
           <form onSubmit={handleSetWorth} className="flex items-center space-x-2">
             <div className="relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-xs select-none">
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#A3A3A3] font-bold text-xs select-none">
                 ₹
               </span>
               <input
@@ -245,13 +245,12 @@ export default function LiveWorthView({ currentUser }) {
                 value={inputWorth}
                 onChange={(e) => setInputWorth(e.target.value)}
                 placeholder="Enter base worth..."
-                className="w-40 sm:w-48 pl-7 pr-3 py-2 rounded-xl bg-white dark:bg-[#0d1322] border border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 shadow-2xs transition"
+                className="w-40 sm:w-48 pl-7 pr-3 py-2 rounded-xl bg-[#242424] border border-white/10 text-xs font-semibold text-white placeholder-[#A3A3A3] focus:outline-none focus:ring-2 focus:ring-[#a66bff] focus:border-[#a66bff] shadow-2xs transition"
               />
             </div>
             <button
               type="submit"
-              className="px-3.5 py-2 rounded-xl text-white font-bold text-xs shadow-sm hover:opacity-90 transition active:scale-95 cursor-pointer flex items-center space-x-1.5 flex-shrink-0"
-              style={{ backgroundColor: '#0d5236' }}
+              className="px-3.5 py-2 rounded-xl bg-[#fff21a] hover:bg-[#fff21a]/90 text-[#171717] font-bold text-xs shadow-sm transition active:scale-95 cursor-pointer flex items-center space-x-1.5 flex-shrink-0"
             >
               <CheckCircle2 className="w-3.5 h-3.5" />
               <span>Enter the worth</span>
@@ -262,7 +261,7 @@ export default function LiveWorthView({ currentUser }) {
           <button
             type="button"
             onClick={() => setShowConfigModal(true)}
-            className="p-2 rounded-xl bg-white dark:bg-[#0d1322] border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-400 hover:border-emerald-300 transition cursor-pointer shadow-2xs"
+            className="p-2 rounded-xl bg-[#1f1f1f] border border-white/10 text-[#A3A3A3] hover:text-[#fff21a] hover:border-[#a66bff]/60 transition cursor-pointer shadow-2xs"
             title="Configure Inflow & Yield Rates"
           >
             <SlidersHorizontal className="w-4 h-4" />
@@ -272,14 +271,14 @@ export default function LiveWorthView({ currentUser }) {
 
       {/* Floating Toast Notification */}
       {toastMessage && (
-        <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/80 border border-emerald-300 dark:border-emerald-700 text-emerald-800 dark:text-emerald-200 text-xs font-semibold flex items-center justify-between shadow-sm animate-fadeIn">
+        <div className="p-3 rounded-xl bg-[#1f1f1f] border border-[#a66bff]/40 text-white text-xs font-semibold flex items-center justify-between shadow-sm animate-fadeIn">
           <div className="flex items-center space-x-2">
-            <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
+            <CheckCircle2 className="w-4 h-4 text-[#fff21a] flex-shrink-0" />
             <span>{toastMessage}</span>
           </div>
           <button
             onClick={() => setToastMessage(null)}
-            className="text-emerald-600 dark:text-emerald-400 hover:opacity-75 p-1"
+            className="text-[#A3A3A3] hover:text-white p-1"
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -293,52 +292,52 @@ export default function LiveWorthView({ currentUser }) {
         {/* Circular Card Outer Glow & Border */}
         <div className="relative group">
           {/* Animated Ambient Glow Ring */}
-          <div className="absolute -inset-1 rounded-full bg-gradient-to-tr from-emerald-500/25 via-red-500/15 to-emerald-600/30 blur-xl opacity-75 group-hover:opacity-100 transition duration-700 animate-pulse" />
+          <div className="absolute -inset-1 rounded-full bg-gradient-to-tr from-[#fff21a]/25 via-[#a66bff]/20 to-[#fff21a]/25 blur-xl opacity-75 group-hover:opacity-100 transition duration-700 animate-pulse" />
 
           {/* Main Circular Container */}
-          <div className="relative w-72 h-72 sm:w-88 sm:h-88 md:w-[420px] md:h-[420px] rounded-full bg-white dark:bg-[#0d1322] border-4 border-emerald-500/35 dark:border-emerald-500/30 shadow-2xl flex flex-col items-center justify-center p-6 text-center select-none overflow-hidden transition-transform duration-300">
+          <div className="relative w-72 h-72 sm:w-88 sm:h-88 md:w-[420px] md:h-[420px] rounded-full bg-[#1f1f1f] border-4 border-[#a66bff]/40 shadow-2xl flex flex-col items-center justify-center p-6 text-center select-none overflow-hidden transition-transform duration-300">
             {/* High-tech radial background decoration */}
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(16,185,129,0.08)_0%,transparent_70%)] pointer-events-none" />
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(166,107,255,0.10)_0%,transparent_70%)] pointer-events-none" />
 
             {/* A. Header/Title: "Update Your Profile" with Avatar & Level/Tier */}
             <button
               type="button"
               onClick={() => setShowProfileModal(true)}
-              className="relative z-10 flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 hover:border-emerald-400 dark:hover:border-emerald-500 transition-all cursor-pointer group/btn shadow-xs mb-3"
+              className="relative z-10 flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-[#242424] border border-white/10 hover:border-[#a66bff] transition-all cursor-pointer group/btn shadow-xs mb-3"
               title="Click to update profile & tier level"
             >
-              <div className="w-6 h-6 rounded-full bg-gradient-to-tr from-[#0d5236] to-emerald-500 text-white flex items-center justify-center text-[10px] font-black shadow-xs">
+              <div className="w-6 h-6 rounded-full bg-gradient-to-tr from-[#a66bff] to-[#fff21a] text-[#171717] flex items-center justify-center text-[10px] font-black shadow-xs">
                 {userInitials}
               </div>
-              <span className="text-[11px] font-bold text-slate-800 dark:text-slate-200 group-hover/btn:text-emerald-700 dark:group-hover/btn:text-emerald-400 tracking-wide">
+              <span className="text-[11px] font-bold text-white group-hover/btn:text-[#fff21a] tracking-wide">
                 Update Your Profile • {currentTier.name}
               </span>
-              <ChevronRight className="w-3.5 h-3.5 text-slate-400 group-hover/btn:text-emerald-600 transition-transform group-hover/btn:translate-x-0.5" />
+              <ChevronRight className="w-3.5 h-3.5 text-[#A3A3A3] group-hover/btn:text-[#fff21a] transition-transform group-hover/btn:translate-x-0.5" />
             </button>
 
             {/* B. Main Dynamic Real-Time Counter */}
             <div className="relative z-10 my-1 sm:my-2 w-full px-4 sm:px-6 max-w-full">
-              <span className="block text-[11px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-1">
+              <span className="block text-[11px] font-bold uppercase tracking-widest text-[#A3A3A3] mb-1">
                 Total Live Net Worth
               </span>
               <div className="font-mono font-black tracking-tight flex items-baseline justify-center max-w-full whitespace-nowrap overflow-visible">
-                <span className={`${symbolFontSize} text-[#0d5236] dark:text-emerald-400 mr-1 font-bold flex-shrink-0`}>
+                <span className={`${symbolFontSize} text-[#fff21a] mr-1 font-bold flex-shrink-0`}>
                   ₹
                 </span>
-                <span className={`${integerFontSize} font-black text-slate-900 dark:text-white tabular-nums`}>
+                <span className={`${integerFontSize} font-black text-white tabular-nums`}>
                   {integerPart}
                 </span>
-                <span className={`${fractionFontSize} text-emerald-600 dark:text-emerald-400 font-bold ml-1 tabular-nums flex-shrink-0`}>
+                <span className={`${fractionFontSize} text-[#a66bff] font-bold ml-1 tabular-nums flex-shrink-0`}>
                   .{fractionPart}
                 </span>
               </div>
             </div>
 
-            {/* C. Subtext: "Per second worth calculating" with Live Pulsing Emerald Indicator */}
-            <div className="relative z-10 mt-3 flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-emerald-50/90 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 shadow-2xs">
+            {/* C. Subtext: "Per second worth calculating" with Live Pulsing Indicator */}
+            <div className="relative z-10 mt-3 flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-[#242424] border border-[#a66bff]/40 text-[#fff21a] shadow-2xs">
               <span className="relative flex h-2.5 w-2.5">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-600"></span>
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#fff21a] opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#fff21a]"></span>
               </span>
               <span className="text-[11px] sm:text-xs font-bold tracking-tight">
                 Per second worth calculating
@@ -346,7 +345,7 @@ export default function LiveWorthView({ currentUser }) {
             </div>
 
             {/* Continuous velocity tag */}
-            <div className="relative z-10 mt-2 text-[10px] text-slate-500 dark:text-slate-400 font-semibold font-mono">
+            <div className="relative z-10 mt-2 text-[10px] text-[#A3A3A3] font-semibold font-mono">
               +₹{perSecondIncrement.toFixed(4)} / sec velocity
             </div>
           </div>
@@ -358,56 +357,56 @@ export default function LiveWorthView({ currentUser }) {
       {/* ========================================================= */}
       <section className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4">
         {/* Card 1: Worth / Second */}
-        <div className="bg-white dark:bg-[#0d1322] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xs hover:border-emerald-500/40 transition">
+        <div className="bg-[#1f1f1f] border border-white/10 rounded-2xl p-4 sm:p-5 shadow-xs hover:border-[#a66bff]/50 transition">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+            <span className="text-[11px] font-bold text-[#A3A3A3] uppercase tracking-wider">
               Worth / Second
             </span>
-            <div className="p-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/70 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-400">
+            <div className="p-2 rounded-xl bg-[#a66bff]/15 border border-[#a66bff]/30 text-[#a66bff]">
               <Zap className="w-4 h-4" />
             </div>
           </div>
-          <p className="text-xl sm:text-2xl font-black font-mono text-[#0d5236] dark:text-emerald-400">
+          <p className="text-xl sm:text-2xl font-black font-mono text-[#fff21a]">
             +₹{perSecondIncrement.toFixed(4)}
           </p>
-          <div className="mt-2 flex items-center space-x-1.5 text-xs text-slate-500 dark:text-slate-400 font-medium">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+          <div className="mt-2 flex items-center space-x-1.5 text-xs text-[#A3A3A3] font-medium">
+            <span className="w-2 h-2 rounded-full bg-[#fff21a] animate-pulse" />
             <span>Clock-tick micro accretion</span>
           </div>
         </div>
 
         {/* Card 2: Worth / Hour */}
-        <div className="bg-white dark:bg-[#0d1322] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xs hover:border-emerald-500/40 transition">
+        <div className="bg-[#1f1f1f] border border-white/10 rounded-2xl p-4 sm:p-5 shadow-xs hover:border-[#a66bff]/50 transition">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+            <span className="text-[11px] font-bold text-[#A3A3A3] uppercase tracking-wider">
               Worth / Hour
             </span>
-            <div className="p-2 rounded-xl bg-red-50 dark:bg-red-950/70 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-400">
+            <div className="p-2 rounded-xl bg-[#a66bff]/15 border border-[#a66bff]/30 text-[#a66bff]">
               <Clock className="w-4 h-4" />
             </div>
           </div>
-          <p className="text-xl sm:text-2xl font-black font-mono text-slate-900 dark:text-slate-100">
+          <p className="text-xl sm:text-2xl font-black font-mono text-white">
             +₹{(Math.floor(perHourIncrement * 100) / 100).toLocaleString('en-IN', { maximumFractionDigits: 2, minimumFractionDigits: 2 })}
           </p>
-          <div className="mt-2 text-xs text-slate-500 dark:text-slate-400 font-medium">
+          <div className="mt-2 text-xs text-[#A3A3A3] font-medium">
             Accumulated every 60 minutes
           </div>
         </div>
 
         {/* Card 3: Worth / Day */}
-        <div className="bg-white dark:bg-[#0d1322] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xs hover:border-emerald-500/40 transition">
+        <div className="bg-[#1f1f1f] border border-white/10 rounded-2xl p-4 sm:p-5 shadow-xs hover:border-[#a66bff]/50 transition">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+            <span className="text-[11px] font-bold text-[#A3A3A3] uppercase tracking-wider">
               Worth / Day
             </span>
-            <div className="p-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/70 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-400">
+            <div className="p-2 rounded-xl bg-[#a66bff]/15 border border-[#a66bff]/30 text-[#a66bff]">
               <Calendar className="w-4 h-4" />
             </div>
           </div>
-          <p className="text-xl sm:text-2xl font-black font-mono text-slate-900 dark:text-slate-100">
+          <p className="text-xl sm:text-2xl font-black font-mono text-white">
             +₹{(Math.floor(perDayIncrement * 100) / 100).toLocaleString('en-IN', { maximumFractionDigits: 2, minimumFractionDigits: 2 })}
           </p>
-          <div className="mt-2 text-xs text-slate-500 dark:text-slate-400 font-medium">
+          <div className="mt-2 text-xs text-[#A3A3A3] font-medium">
             24-hour continuous yield rate
           </div>
         </div>
@@ -417,20 +416,20 @@ export default function LiveWorthView({ currentUser }) {
       {/* 4. WEALTH VELOCITY CONFIGURATION DRAWER / MODAL           */}
       {/* ========================================================= */}
       {showConfigModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn">
-          <div className="bg-white dark:bg-[#0d1322] rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-lg mx-4 max-h-[90vh] overflow-y-auto relative animate-scaleIn">
-            <div className="flex items-center justify-between p-5 border-b border-slate-200 dark:border-slate-800">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
+          <div className="bg-[#1f1f1f] rounded-2xl border border-white/10 shadow-2xl w-full max-w-lg mx-4 max-h-[90vh] overflow-y-auto relative animate-scaleIn">
+            <div className="flex items-center justify-between p-5 border-b border-white/10">
               <div className="flex items-center space-x-2.5">
-                <div className="p-2 rounded-xl bg-emerald-100 dark:bg-emerald-950/80 text-[#0d5236] dark:text-emerald-400">
+                <div className="p-2 rounded-xl bg-[#a66bff]/15 text-[#a66bff]">
                   <SlidersHorizontal className="w-4 h-4" />
                 </div>
-                <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                <h3 className="text-base font-bold text-white">
                   Configure Wealth Growth Parameters
                 </h3>
               </div>
               <button
                 onClick={() => setShowConfigModal(false)}
-                className="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition"
+                className="p-1 rounded-lg text-[#A3A3A3] hover:text-white transition"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -439,7 +438,7 @@ export default function LiveWorthView({ currentUser }) {
             <div className="p-5 space-y-4">
               {/* Mode Selector */}
               <div>
-                <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-2">
+                <label className="block text-[11px] font-bold text-[#A3A3A3] uppercase tracking-wider mb-2">
                   Velocity Inflow Calculation Model
                 </label>
                 <div className="grid grid-cols-2 gap-2">
@@ -451,8 +450,8 @@ export default function LiveWorthView({ currentUser }) {
                     }}
                     className={`py-2 px-3 rounded-xl text-xs font-bold border transition ${
                       rateMode === 'income'
-                        ? 'bg-[#0d5236] text-white border-transparent'
-                        : 'bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800'
+                        ? 'bg-[#fff21a] text-[#171717] border-transparent'
+                        : 'bg-[#242424] text-[#A3A3A3] border-white/10'
                     }`}
                   >
                     Annual Inflow (₹/yr)
@@ -465,8 +464,8 @@ export default function LiveWorthView({ currentUser }) {
                     }}
                     className={`py-2 px-3 rounded-xl text-xs font-bold border transition ${
                       rateMode === 'percent'
-                        ? 'bg-[#0d5236] text-white border-transparent'
-                        : 'bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800'
+                        ? 'bg-[#fff21a] text-[#171717] border-transparent'
+                        : 'bg-[#242424] text-[#A3A3A3] border-white/10'
                     }`}
                   >
                     Annual Yield (%)
@@ -476,11 +475,11 @@ export default function LiveWorthView({ currentUser }) {
 
               {rateMode === 'income' ? (
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
+                  <label className="block text-[11px] font-bold text-[#A3A3A3] uppercase tracking-wider mb-1.5">
                     Annual Inflow / Income (₹ / Year)
                   </label>
                   <div className="relative">
-                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-xs">
+                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#A3A3A3] font-bold text-xs">
                       ₹
                     </span>
                     <input
@@ -493,16 +492,16 @@ export default function LiveWorthView({ currentUser }) {
                         setAnnualRate(val);
                         localStorage.setItem('sts_live_worth_rate', String(val));
                       }}
-                      className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl pl-8 pr-3.5 py-2.5 text-xs font-mono text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                      className="w-full bg-[#242424] border border-white/10 rounded-xl pl-8 pr-3.5 py-2.5 text-xs font-mono text-white focus:outline-none focus:ring-2 focus:ring-[#a66bff]"
                     />
                   </div>
-                  <p className="text-[11px] text-slate-400 mt-1">
+                  <p className="text-[11px] text-[#A3A3A3] mt-1">
                     Divided across 31,536,000 seconds per year (+₹{(annualRate / SECONDS_PER_YEAR).toFixed(4)}/sec).
                   </p>
                 </div>
               ) : (
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
+                  <label className="block text-[11px] font-bold text-[#A3A3A3] uppercase tracking-wider mb-1.5">
                     Annual Compound Yield (% / Year)
                   </label>
                   <div className="relative">
@@ -516,13 +515,13 @@ export default function LiveWorthView({ currentUser }) {
                         setYieldPercent(val);
                         localStorage.setItem('sts_live_worth_yield_pct', String(val));
                       }}
-                      className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3.5 py-2.5 text-xs font-mono text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                      className="w-full bg-[#242424] border border-white/10 rounded-xl px-3.5 py-2.5 text-xs font-mono text-white focus:outline-none focus:ring-2 focus:ring-[#a66bff]"
                     />
-                    <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-xs">
+                    <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#A3A3A3] font-bold text-xs">
                       %
                     </span>
                   </div>
-                  <p className="text-[11px] text-slate-400 mt-1">
+                  <p className="text-[11px] text-[#A3A3A3] mt-1">
                     Compounding on your base worth (₹{(baseWorth * (yieldPercent / 100)).toLocaleString('en-IN')} / year).
                   </p>
                 </div>
@@ -530,7 +529,7 @@ export default function LiveWorthView({ currentUser }) {
 
               {/* Quick Presets */}
               <div>
-                <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-2">
+                <label className="block text-[11px] font-bold text-[#A3A3A3] uppercase tracking-wider mb-2">
                   Quick Velocity Inflow Presets
                 </label>
                 <div className="grid grid-cols-2 gap-2">
@@ -549,10 +548,10 @@ export default function LiveWorthView({ currentUser }) {
                         localStorage.setItem('sts_live_worth_mode', 'income');
                         localStorage.setItem('sts_live_worth_rate', String(p.rate));
                       }}
-                      className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 hover:border-emerald-400 text-left transition"
+                      className="p-2.5 rounded-xl border border-white/10 bg-[#242424] hover:border-[#a66bff] text-left transition"
                     >
-                      <p className="text-xs font-bold text-slate-900 dark:text-white">{p.label}</p>
-                      <p className="text-[10px] text-emerald-600 dark:text-emerald-400 font-mono">{p.desc}</p>
+                      <p className="text-xs font-bold text-white">{p.label}</p>
+                      <p className="text-[10px] text-[#fff21a] font-mono">{p.desc}</p>
                     </button>
                   ))}
                 </div>
@@ -561,8 +560,7 @@ export default function LiveWorthView({ currentUser }) {
               <button
                 type="button"
                 onClick={() => setShowConfigModal(false)}
-                className="w-full py-2.5 rounded-xl text-white font-bold text-xs uppercase tracking-wider hover:opacity-95 transition"
-                style={{ backgroundColor: '#0d5236' }}
+                className="w-full py-2.5 rounded-xl bg-[#fff21a] hover:bg-[#fff21a]/90 text-[#171717] font-bold text-xs uppercase tracking-wider transition cursor-pointer"
               >
                 Save & Close
               </button>
@@ -575,20 +573,20 @@ export default function LiveWorthView({ currentUser }) {
       {/* 5. "UPDATE YOUR PROFILE" MODAL                            */}
       {/* ========================================================= */}
       {showProfileModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn">
-          <div className="bg-white dark:bg-[#0d1322] rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-md mx-4 p-5 animate-scaleIn">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
+          <div className="bg-[#1f1f1f] rounded-2xl border border-white/10 shadow-2xl w-full max-w-md mx-4 p-5 animate-scaleIn">
+            <div className="flex items-center justify-between pb-3 border-b border-white/10">
               <div className="flex items-center space-x-2.5">
-                <div className="w-8 h-8 rounded-full bg-emerald-100 dark:bg-emerald-950/80 text-[#0d5236] dark:text-emerald-400 flex items-center justify-center font-bold text-xs">
+                <div className="w-8 h-8 rounded-full bg-[#a66bff]/15 text-[#a66bff] flex items-center justify-center font-bold text-xs">
                   <User className="w-4 h-4" />
                 </div>
-                <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                <h3 className="text-base font-bold text-white">
                   Update Your Profile
                 </h3>
               </div>
               <button
                 onClick={() => setShowProfileModal(false)}
-                className="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition"
+                className="p-1 rounded-lg text-[#A3A3A3] hover:text-white transition"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -596,7 +594,7 @@ export default function LiveWorthView({ currentUser }) {
 
             <div className="py-4 space-y-4">
               <div>
-                <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
+                <label className="block text-[11px] font-bold text-[#A3A3A3] uppercase tracking-wider mb-1.5">
                   Display / Investor Name
                 </label>
                 <input
@@ -604,27 +602,27 @@ export default function LiveWorthView({ currentUser }) {
                   value={profileName}
                   onChange={(e) => setProfileName(e.target.value)}
                   placeholder="e.g. STS Lead Investor"
-                  className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  className="w-full bg-[#242424] border border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:ring-2 focus:ring-[#a66bff]"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
+                <label className="block text-[11px] font-bold text-[#A3A3A3] uppercase tracking-wider mb-1.5">
                   Current Wealth Tier
                 </label>
-                <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                <div className="p-3 rounded-xl bg-[#242424] border border-white/10 flex items-center justify-between">
                   <div className="flex items-center space-x-2.5">
-                    <Award className="w-5 h-5 text-emerald-600" />
+                    <Award className="w-5 h-5 text-[#fff21a]" />
                     <div>
-                      <p className="text-xs font-bold text-slate-900 dark:text-white">
+                      <p className="text-xs font-bold text-white">
                         {currentTier.name}
                       </p>
-                      <p className="text-[10px] text-slate-400">
+                      <p className="text-[10px] text-[#A3A3A3]">
                         Tier range: ₹{currentTier.min.toLocaleString('en-IN')} – {currentTier.max === Infinity ? 'Uncapped' : `₹${currentTier.max.toLocaleString('en-IN')}`}
                       </p>
                     </div>
                   </div>
-                  <span className="px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 text-[10px] font-extrabold uppercase">
+                  <span className="px-2 py-0.5 rounded-full bg-[#a66bff]/15 text-[#a66bff] border border-[#a66bff]/30 text-[10px] font-extrabold uppercase">
                     {currentTier.badge}
                   </span>
                 </div>
@@ -642,8 +640,7 @@ export default function LiveWorthView({ currentUser }) {
                   setToastMessage('Profile details updated successfully');
                   setTimeout(() => setToastMessage(null), 3000);
                 }}
-                className="w-full py-2.5 rounded-xl text-white font-bold text-xs uppercase tracking-wider hover:opacity-95 transition"
-                style={{ backgroundColor: '#0d5236' }}
+                className="w-full py-2.5 rounded-xl bg-[#fff21a] hover:bg-[#fff21a]/90 text-[#171717] font-bold text-xs uppercase tracking-wider transition cursor-pointer"
               >
                 Apply Changes
               </button>

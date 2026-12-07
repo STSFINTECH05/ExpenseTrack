@@ -57,32 +57,32 @@ export default function FinancialComparison({ activeComparison = 'monthly' }) {
   const previousLabel = viewMode === 'yearly' ? `${data?.previousYear?.year || 'Previous Year'}` : 'Previous Month';
 
   return (
-    <div className="bg-white dark:bg-[#0c1322] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-xs space-y-6">
+    <div className="bg-[#1f1f1f] border border-white/10 rounded-2xl p-5 shadow-xs space-y-6">
       {/* Header & Mode Switcher */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-white/10">
         <div className="flex items-center space-x-3">
-          <div className="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
+          <div className="p-2.5 rounded-xl bg-[#a66bff]/15 text-[#a66bff] border border-[#a66bff]/30">
             <GitCompare className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="text-sm font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200">
+            <h3 className="text-sm font-bold uppercase tracking-wider text-white">
               Period-Over-Period Financial Comparison
             </h3>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-[#A3A3A3]">
               Mathematical delta analysis across consecutive accounting periods
             </p>
           </div>
         </div>
 
         {/* View Switcher Toggle: Monthly vs Yearly */}
-        <div className="flex items-center space-x-1.5 bg-slate-100 dark:bg-slate-900 p-1 rounded-xl border border-slate-200 dark:border-slate-800 self-start sm:self-auto">
+        <div className="flex items-center space-x-1.5 bg-[#242424] p-1 rounded-xl border border-white/10 self-start sm:self-auto">
           <button
             type="button"
             onClick={() => setViewMode('monthly')}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
               viewMode === 'monthly'
-                ? 'bg-emerald-600 text-white shadow-xs'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                ? 'bg-[#fff21a] text-[#171717] shadow-xs'
+                : 'text-[#A3A3A3] hover:text-white'
             }`}
           >
             Month vs Month
@@ -92,8 +92,8 @@ export default function FinancialComparison({ activeComparison = 'monthly' }) {
             onClick={() => setViewMode('yearly')}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
               viewMode === 'yearly'
-                ? 'bg-emerald-600 text-white shadow-xs'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                ? 'bg-[#fff21a] text-[#171717] shadow-xs'
+                : 'text-[#A3A3A3] hover:text-white'
             }`}
           >
             Year vs Year
@@ -102,17 +102,17 @@ export default function FinancialComparison({ activeComparison = 'monthly' }) {
       </div>
 
       {isLoading ? (
-        <div className="py-12 flex flex-col items-center justify-center space-y-3 text-slate-400">
-          <RefreshCw className="w-6 h-6 animate-spin text-emerald-500" />
+        <div className="py-12 flex flex-col items-center justify-center space-y-3 text-[#A3A3A3]">
+          <RefreshCw className="w-6 h-6 animate-spin text-[#fff21a]" />
           <span className="text-xs font-semibold">Comparing period ledgers...</span>
         </div>
       ) : errorMessage ? (
-        <div className="p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-500 text-xs flex items-center space-x-2">
+        <div className="p-4 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-400 text-xs flex items-center space-x-2">
           <AlertCircle className="w-4 h-4 flex-shrink-0" />
           <span>{errorMessage}</span>
         </div>
       ) : !data ? (
-        <div className="py-8 text-center text-slate-400 text-xs">
+        <div className="py-8 text-center text-[#A3A3A3] text-xs">
           No comparison data available for this range.
         </div>
       ) : (
@@ -120,12 +120,12 @@ export default function FinancialComparison({ activeComparison = 'monthly' }) {
           {/* Comparison Delta KPI Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {/* 1. Income Delta */}
-            <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+            <div className="p-4 rounded-xl bg-[#242424] border border-white/10">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#A3A3A3]">
                 Income Growth / Delta
               </span>
               <div className="flex items-baseline justify-between mt-2">
-                <span className="text-xl font-black text-slate-900 dark:text-slate-100">
+                <span className="text-xl font-black text-white">
                   {comparison?.incomeDifference >= 0
                     ? `+${formatINR(comparison.incomeDifference)}`
                     : formatINR(comparison?.incomeDifference || 0)}
@@ -133,8 +133,8 @@ export default function FinancialComparison({ activeComparison = 'monthly' }) {
                 <span
                   className={`inline-flex items-center text-xs font-black px-2 py-0.5 rounded-full ${
                     comparison?.incomeChangePct >= 0
-                      ? 'bg-emerald-500/10 text-emerald-500'
-                      : 'bg-rose-500/10 text-rose-500'
+                      ? 'bg-[#fff21a]/15 text-[#fff21a]'
+                      : 'bg-rose-500/15 text-rose-400'
                   }`}
                 >
                   {comparison?.incomeChangePct >= 0 ? (
@@ -147,18 +147,18 @@ export default function FinancialComparison({ activeComparison = 'monthly' }) {
                     : `${comparison?.incomeChangePct}%`}
                 </span>
               </div>
-              <p className="text-[11px] text-slate-400 mt-2">
+              <p className="text-[11px] text-[#A3A3A3] mt-2">
                 vs {previousLabel}: {formatINR(previous?.totalIncome || 0)}
               </p>
             </div>
 
             {/* 2. Expense Delta */}
-            <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+            <div className="p-4 rounded-xl bg-[#242424] border border-white/10">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#A3A3A3]">
                 Expense Growth / Delta
               </span>
               <div className="flex items-baseline justify-between mt-2">
-                <span className="text-xl font-black text-slate-900 dark:text-slate-100">
+                <span className="text-xl font-black text-white">
                   {comparison?.expenseDifference > 0
                     ? `+${formatINR(comparison.expenseDifference)}`
                     : formatINR(comparison?.expenseDifference || 0)}
@@ -166,8 +166,8 @@ export default function FinancialComparison({ activeComparison = 'monthly' }) {
                 <span
                   className={`inline-flex items-center text-xs font-black px-2 py-0.5 rounded-full ${
                     comparison?.expenseChangePct <= 0
-                      ? 'bg-emerald-500/10 text-emerald-500'
-                      : 'bg-rose-500/10 text-rose-500'
+                      ? 'bg-[#a66bff]/15 text-[#a66bff]'
+                      : 'bg-rose-500/15 text-rose-400'
                   }`}
                 >
                   {comparison?.expenseChangePct > 0 ? (
@@ -180,18 +180,18 @@ export default function FinancialComparison({ activeComparison = 'monthly' }) {
                     : `${comparison?.expenseChangePct}%`}
                 </span>
               </div>
-              <p className="text-[11px] text-slate-400 mt-2">
+              <p className="text-[11px] text-[#A3A3A3] mt-2">
                 vs {previousLabel}: {formatINR(previous?.totalExpenses || 0)}
               </p>
             </div>
 
             {/* 3. Savings Delta */}
-            <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+            <div className="p-4 rounded-xl bg-[#242424] border border-white/10">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#A3A3A3]">
                 Net Savings Delta
               </span>
               <div className="flex items-baseline justify-between mt-2">
-                <span className="text-xl font-black text-slate-900 dark:text-slate-100">
+                <span className="text-xl font-black text-white">
                   {comparison?.savingsDifference !== undefined
                     ? comparison.savingsDifference >= 0
                       ? `+${formatINR(comparison.savingsDifference)}`
@@ -202,8 +202,8 @@ export default function FinancialComparison({ activeComparison = 'monthly' }) {
                   <span
                     className={`inline-flex items-center text-xs font-black px-2 py-0.5 rounded-full ${
                       comparison.savingsChangePct >= 0
-                        ? 'bg-emerald-500/10 text-emerald-500'
-                        : 'bg-rose-500/10 text-rose-500'
+                        ? 'bg-[#fff21a]/15 text-[#fff21a]'
+                        : 'bg-rose-500/15 text-rose-400'
                     }`}
                   >
                     {comparison.savingsChangePct >= 0 ? (
@@ -217,42 +217,42 @@ export default function FinancialComparison({ activeComparison = 'monthly' }) {
                   </span>
                 ) : null}
               </div>
-              <p className="text-[11px] text-slate-400 mt-2">
+              <p className="text-[11px] text-[#A3A3A3] mt-2">
                 vs {previousLabel}: {formatINR(previous?.totalSavings || 0)}
               </p>
             </div>
           </div>
 
           {/* Side-by-Side Detailed Breakdown Table */}
-          <div className="rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden text-xs">
+          <div className="rounded-xl border border-white/10 overflow-hidden text-xs">
             <table className="w-full text-left">
-              <thead className="bg-slate-50/80 dark:bg-slate-900 text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider text-[10px] border-b border-slate-200 dark:border-slate-800">
+              <thead className="bg-[#242424] text-[#A3A3A3] font-semibold uppercase tracking-wider text-[10px] border-b border-white/10">
                 <tr>
                   <th className="py-3 px-4">Financial Metric</th>
                   <th className="py-3 px-4 text-right">{previousLabel}</th>
-                  <th className="py-3 px-4 text-right font-bold text-emerald-600 dark:text-emerald-400">
+                  <th className="py-3 px-4 text-right font-bold text-[#fff21a]">
                     {currentLabel}
                   </th>
                   <th className="py-3 px-4 text-right">Variance</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
+              <tbody className="divide-y divide-white/10">
                 <tr>
-                  <td className="py-3 px-4 font-semibold text-slate-700 dark:text-slate-300">
+                  <td className="py-3 px-4 font-semibold text-white">
                     Total Inflow / Income
                   </td>
-                  <td className="py-3 px-4 text-right text-slate-500">
+                  <td className="py-3 px-4 text-right text-[#A3A3A3]">
                     {formatINR(previous?.totalIncome || 0)}
                   </td>
-                  <td className="py-3 px-4 text-right font-bold text-slate-900 dark:text-slate-100">
+                  <td className="py-3 px-4 text-right font-bold text-white">
                     {formatINR(current?.totalIncome || 0)}
                   </td>
                   <td className="py-3 px-4 text-right font-bold">
                     <span
                       className={
                         (comparison?.incomeDifference || 0) >= 0
-                          ? 'text-emerald-500'
-                          : 'text-rose-500'
+                          ? 'text-[#fff21a]'
+                          : 'text-rose-400'
                       }
                     >
                       {(comparison?.incomeDifference || 0) >= 0 ? '+' : ''}
@@ -262,21 +262,21 @@ export default function FinancialComparison({ activeComparison = 'monthly' }) {
                 </tr>
 
                 <tr>
-                  <td className="py-3 px-4 font-semibold text-slate-700 dark:text-slate-300">
+                  <td className="py-3 px-4 font-semibold text-white">
                     Total Outflow / Expenses
                   </td>
-                  <td className="py-3 px-4 text-right text-slate-500">
+                  <td className="py-3 px-4 text-right text-[#A3A3A3]">
                     {formatINR(previous?.totalExpenses || 0)}
                   </td>
-                  <td className="py-3 px-4 text-right font-bold text-slate-900 dark:text-slate-100">
+                  <td className="py-3 px-4 text-right font-bold text-white">
                     {formatINR(current?.totalExpenses || 0)}
                   </td>
                   <td className="py-3 px-4 text-right font-bold">
                     <span
                       className={
                         (comparison?.expenseDifference || 0) <= 0
-                          ? 'text-emerald-500'
-                          : 'text-rose-500'
+                          ? 'text-[#a66bff]'
+                          : 'text-rose-400'
                       }
                     >
                       {(comparison?.expenseDifference || 0) > 0 ? '+' : ''}
@@ -286,21 +286,21 @@ export default function FinancialComparison({ activeComparison = 'monthly' }) {
                 </tr>
 
                 <tr>
-                  <td className="py-3 px-4 font-semibold text-slate-700 dark:text-slate-300">
+                  <td className="py-3 px-4 font-semibold text-white">
                     Net Savings
                   </td>
-                  <td className="py-3 px-4 text-right text-slate-500">
+                  <td className="py-3 px-4 text-right text-[#A3A3A3]">
                     {formatINR(previous?.totalSavings || 0)}
                   </td>
-                  <td className="py-3 px-4 text-right font-bold text-slate-900 dark:text-slate-100">
+                  <td className="py-3 px-4 text-right font-bold text-white">
                     {formatINR(current?.totalSavings || 0)}
                   </td>
                   <td className="py-3 px-4 text-right font-bold">
                     <span
                       className={
                         ((current?.totalSavings || 0) - (previous?.totalSavings || 0)) >= 0
-                          ? 'text-emerald-500'
-                          : 'text-rose-500'
+                          ? 'text-[#fff21a]'
+                          : 'text-rose-400'
                       }
                     >
                       {((current?.totalSavings || 0) - (previous?.totalSavings || 0)) >= 0 ? '+' : ''}
@@ -310,21 +310,21 @@ export default function FinancialComparison({ activeComparison = 'monthly' }) {
                 </tr>
 
                 <tr>
-                  <td className="py-3 px-4 font-semibold text-slate-700 dark:text-slate-300">
+                  <td className="py-3 px-4 font-semibold text-white">
                     Savings Rate
                   </td>
-                  <td className="py-3 px-4 text-right text-slate-500">
+                  <td className="py-3 px-4 text-right text-[#A3A3A3]">
                     {previous?.savingsRate || 0}%
                   </td>
-                  <td className="py-3 px-4 text-right font-bold text-slate-900 dark:text-slate-100">
+                  <td className="py-3 px-4 text-right font-bold text-white">
                     {current?.savingsRate || 0}%
                   </td>
                   <td className="py-3 px-4 text-right font-bold">
                     <span
                       className={
                         (current?.savingsRate || 0) >= (previous?.savingsRate || 0)
-                          ? 'text-emerald-500'
-                          : 'text-rose-500'
+                          ? 'text-[#fff21a]'
+                          : 'text-rose-400'
                       }
                     >
                       {(current?.savingsRate || 0) - (previous?.savingsRate || 0) >= 0 ? '+' : ''}

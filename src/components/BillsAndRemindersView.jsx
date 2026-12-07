@@ -172,14 +172,14 @@ export default function BillsAndRemindersView() {
     <div className="space-y-6 animate-fadeIn">
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200 text-xs flex items-center justify-between shadow-sm animate-fadeIn">
+        <div className="p-3 rounded-xl bg-[#1f1f1f] border border-[#a66bff]/40 text-white text-xs flex items-center justify-between shadow-sm animate-fadeIn">
           <div className="flex items-center space-x-2">
-            <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
+            <CheckCircle2 className="w-4 h-4 text-[#fff21a] flex-shrink-0" />
             <span className="font-medium">{toastMessage}</span>
           </div>
           <button
             onClick={() => setToastMessage(null)}
-            className="text-emerald-600 dark:text-emerald-400 hover:text-emerald-800 dark:hover:text-emerald-200 font-bold ml-2 text-xs cursor-pointer"
+            className="text-[#A3A3A3] hover:text-white font-bold ml-2 text-xs cursor-pointer"
           >
             ✕
           </button>
@@ -187,70 +187,70 @@ export default function BillsAndRemindersView() {
       )}
 
       {/* Main Card Container */}
-      <div className="rounded-2xl bg-white dark:bg-[#0c1322] border border-slate-200 dark:border-slate-800 p-6 sm:p-7 shadow-sm relative overflow-hidden transition-colors">
+      <div className="rounded-2xl bg-[#1f1f1f] border border-white/10 p-6 sm:p-7 shadow-sm relative overflow-hidden transition-colors">
         {/* Header & Actions */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div className="flex items-start sm:items-center space-x-3.5">
             {/* Bell icon in a rounded container with crimson red alert theme */}
-            <div className="p-3.5 rounded-xl bg-red-100 dark:bg-red-950/40 border border-red-300 dark:border-red-800 text-red-600 dark:text-red-400 flex-shrink-0">
+            <div className="p-3.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-400 flex-shrink-0">
               <Bell className="w-6 h-6" />
             </div>
 
             <div>
               <div className="flex items-center space-x-2 flex-wrap">
-                <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-slate-100 tracking-tight">
+                <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight">
                   {t('bills_reminders', 'Bills & Reminders')}
                 </h2>
-                {/* Badge: AUTOMATION ACTIVE in vibrant Emerald */}
-                <span className="text-[10px] uppercase font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 tracking-wider">
+                {/* Badge: AUTOMATION ACTIVE */}
+                <span className="text-[10px] uppercase font-bold px-2.5 py-0.5 rounded-full bg-[#a66bff]/15 text-[#a66bff] border border-[#a66bff]/30 tracking-wider">
                   AUTOMATION ACTIVE
                 </span>
                 {refreshing && (
-                  <RefreshCw className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 animate-spin ml-1" />
+                  <RefreshCw className="w-3.5 h-3.5 text-[#fff21a] animate-spin ml-1" />
                 )}
               </div>
 
               {/* Subtitle */}
-              <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+              <p className="text-xs sm:text-sm text-[#A3A3A3] mt-1">
                 Scheduled payment alerts, utility renewals, and statutory compliance due dates
               </p>
             </div>
           </div>
 
-          {/* Action Button: + Add Bill (Solid vibrant green) */}
+          {/* Action Button: + Add Bill */}
           <button
             onClick={() => setIsModalOpen(true)}
-            className="flex items-center space-x-1.5 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm transition shadow-md shadow-emerald-600/20 self-start sm:self-auto active:scale-95 cursor-pointer"
+            className="flex items-center space-x-1.5 px-4 py-2.5 rounded-xl bg-[#fff21a] hover:bg-[#fff21a]/90 text-[#171717] font-bold text-xs sm:text-sm transition shadow-md shadow-[#fff21a]/10 self-start sm:self-auto active:scale-95 cursor-pointer"
           >
-            <Plus className="w-4 h-4 stroke-[2.5] text-white" />
+            <Plus className="w-4 h-4 stroke-[2.5] text-[#171717]" />
             <span>Add Bill</span>
           </button>
         </div>
 
         {/* Status Box & Bills List */}
-        <div className="mt-6 pt-5 border-t border-slate-100 dark:border-slate-800/80 space-y-4">
+        <div className="mt-6 pt-5 border-t border-white/10 space-y-4">
           {/* Status Box with Interactive All Clear */}
           {isAllCleared ? (
-            <div className="flex items-center justify-between p-4 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-800/60 text-xs sm:text-sm text-emerald-800 dark:text-emerald-300 shadow-sm transition-all duration-200">
+            <div className="flex items-center justify-between p-4 rounded-xl bg-[#242424] border border-[#a66bff]/30 text-xs sm:text-sm text-white shadow-sm transition-all duration-200">
               <div className="flex items-center space-x-2.5">
-                <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
+                <CheckCircle2 className="w-5 h-5 text-[#fff21a] flex-shrink-0" />
                 <span className="font-medium">All bill reminders cleared and up to date.</span>
               </div>
-              <span className="inline-flex items-center space-x-1 text-xs px-2.5 py-1 rounded-full bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700 font-bold whitespace-nowrap shadow-xs">
+              <span className="inline-flex items-center space-x-1 text-xs px-2.5 py-1 rounded-full bg-[#a66bff]/20 text-[#a66bff] border border-[#a66bff]/40 font-bold whitespace-nowrap shadow-xs">
                 <span>✓ Cleared</span>
               </span>
             </div>
           ) : (
-            <div className="flex items-center justify-between p-4 rounded-xl bg-slate-50 dark:bg-[#080d19] border border-slate-200 dark:border-slate-800 text-xs sm:text-sm text-slate-600 dark:text-slate-300 shadow-sm transition-all duration-200">
+            <div className="flex items-center justify-between p-4 rounded-xl bg-[#242424] border border-white/10 text-xs sm:text-sm text-[#A3A3A3] shadow-sm transition-all duration-200">
               <div className="flex items-center space-x-2.5">
-                <Receipt className="w-5 h-5 text-slate-400 flex-shrink-0" />
+                <Receipt className="w-5 h-5 text-[#A3A3A3] flex-shrink-0" />
                 <span>No urgent bill reminders due today. All active bills are synchronized.</span>
               </div>
               {/* Interactive "All clear" button */}
               <button
                 type="button"
                 onClick={handleClearAllReminders}
-                className="text-xs text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300 font-bold whitespace-nowrap pl-2 hover:underline cursor-pointer active:scale-95 transition-all"
+                className="text-xs text-[#fff21a] hover:text-[#fff21a]/80 font-bold whitespace-nowrap pl-2 hover:underline cursor-pointer active:scale-95 transition-all"
                 title="Acknowledge and clear all bill reminders"
               >
                 All clear
@@ -260,8 +260,8 @@ export default function BillsAndRemindersView() {
 
           {/* Bills List / Grid */}
           {loading ? (
-            <div className="py-8 text-center text-xs text-slate-400 dark:text-slate-500">
-              <RefreshCw className="w-5 h-5 animate-spin mx-auto text-emerald-600 dark:text-emerald-400 mb-2" />
+            <div className="py-8 text-center text-xs text-[#A3A3A3]">
+              <RefreshCw className="w-5 h-5 animate-spin mx-auto text-[#fff21a] mb-2" />
               <span>Checking scheduled bills & automation status...</span>
             </div>
           ) : bills.length > 0 ? (
@@ -269,22 +269,22 @@ export default function BillsAndRemindersView() {
               {bills.map((bill) => (
                 <div
                   key={bill.id || bill.name}
-                  className="p-4 rounded-xl bg-white dark:bg-[#080d19] border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between text-xs hover:border-slate-300 dark:hover:border-slate-700 hover:shadow transition gap-3"
+                  className="p-4 rounded-xl bg-[#242424] border border-white/10 shadow-sm flex items-center justify-between text-xs hover:border-[#a66bff]/50 hover:shadow transition gap-3"
                 >
                   <div className="min-w-0 flex-1">
-                    <h5 className="font-bold text-slate-900 dark:text-slate-100 text-sm truncate">
+                    <h5 className="font-bold text-white text-sm truncate">
                       {bill.name || bill.title}
                     </h5>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+                    <p className="text-[11px] text-[#A3A3A3] mt-0.5 truncate">
                       Due: {formatDate(bill.date || bill.dueDate)} • {bill.schedule || bill.frequency || 'Monthly'}
                     </p>
                   </div>
                   <div className="flex items-center space-x-2.5 shrink-0">
                     <div className="text-right">
-                      <span className="font-mono font-bold text-red-600 dark:text-red-400 text-sm block">
+                      <span className="font-mono font-bold text-rose-400 text-sm block">
                         {formatINR(bill.amount)}
                       </span>
-                      <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate max-w-[100px]">
+                      <p className="text-[10px] text-[#A3A3A3] truncate max-w-[100px]">
                         {bill.category || 'Utilities & Bills'}
                       </p>
                     </div>
@@ -295,7 +295,7 @@ export default function BillsAndRemindersView() {
                         setEditingBill(bill);
                         setIsEditModalOpen(true);
                       }}
-                      className="text-xs font-medium text-slate-600 hover:text-emerald-700 dark:text-slate-300 dark:hover:text-emerald-400 bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 px-2.5 py-1 rounded-lg transition-colors flex items-center space-x-1 cursor-pointer"
+                      className="text-xs font-medium text-white hover:text-[#171717] bg-[#1f1f1f] hover:bg-[#fff21a] border border-white/10 px-2.5 py-1 rounded-lg transition-colors flex items-center space-x-1 cursor-pointer"
                       title={`Edit ${bill.name || bill.title}`}
                       aria-label={`Edit ${bill.name || bill.title}`}
                     >
@@ -419,19 +419,19 @@ function EditBillModal({ isOpen, onClose, bill, onSuccess }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fadeIn">
-      <div className="bg-white dark:bg-[#0d1322] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-lg mx-4 max-h-[90vh] overflow-y-auto p-6 space-y-6 relative transition-colors">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs animate-fadeIn">
+      <div className="bg-[#1f1f1f] rounded-3xl border border-white/10 shadow-2xl w-full max-w-lg mx-4 max-h-[90vh] overflow-y-auto p-6 space-y-6 relative transition-colors">
         {/* Header */}
-        <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
+        <div className="flex items-center justify-between pb-4 border-b border-white/10">
           <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 rounded-xl bg-red-100 dark:bg-red-950/40 border border-red-300 dark:border-red-800 text-red-600 dark:text-red-400 flex items-center justify-center flex-shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-400 flex items-center justify-center flex-shrink-0">
               <Bell className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-lg font-black text-slate-900 dark:text-white tracking-tight">
+              <h3 className="text-lg font-black text-white tracking-tight">
                 Edit Bill & Reminder
               </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              <p className="text-xs text-[#A3A3A3] mt-0.5">
                 Modify scheduled bill details, due dates, and frequencies
               </p>
             </div>
@@ -439,7 +439,7 @@ function EditBillModal({ isOpen, onClose, bill, onSuccess }) {
           <button
             onClick={onClose}
             type="button"
-            className="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+            className="p-2 rounded-xl text-[#A3A3A3] hover:text-white hover:bg-[#242424] transition cursor-pointer"
             aria-label="Close modal"
           >
             <X className="w-5 h-5" />
@@ -448,8 +448,8 @@ function EditBillModal({ isOpen, onClose, bill, onSuccess }) {
 
         {/* Error Alert */}
         {error && (
-          <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 text-rose-800 dark:text-rose-300 text-xs flex items-center space-x-2">
-            <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 flex-shrink-0" />
+          <div className="p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs flex items-center space-x-2">
+            <AlertCircle className="w-4 h-4 text-rose-400 flex-shrink-0" />
             <span>{error}</span>
           </div>
         )}
@@ -457,8 +457,8 @@ function EditBillModal({ isOpen, onClose, bill, onSuccess }) {
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Bill Title / Name */}
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
-              Bill Title / Name <span className="text-rose-500">*</span>
+            <label className="block text-xs font-bold uppercase tracking-wider text-[#A3A3A3] mb-1.5">
+              Bill Title / Name <span className="text-rose-400">*</span>
             </label>
             <input
               type="text"
@@ -466,17 +466,17 @@ function EditBillModal({ isOpen, onClose, bill, onSuccess }) {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g., Office Rent, Electricity Bill, AWS Cloud"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 focus:bg-white dark:focus:bg-slate-900 text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-white/10 bg-[#242424] text-xs font-semibold text-white placeholder-[#A3A3A3] focus:outline-none focus:ring-2 focus:ring-[#a66bff]/30 focus:border-[#a66bff] transition"
             />
           </div>
 
           {/* Amount (₹ INR) */}
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
-              Amount (₹ INR) <span className="text-rose-500">*</span>
+            <label className="block text-xs font-bold uppercase tracking-wider text-[#A3A3A3] mb-1.5">
+              Amount (₹ INR) <span className="text-rose-400">*</span>
             </label>
             <div className="relative">
-              <span className="absolute left-3.5 top-1/2 -translate-y-1/2 font-bold text-slate-400 dark:text-slate-500 text-xs">
+              <span className="absolute left-3.5 top-1/2 -translate-y-1/2 font-bold text-[#A3A3A3] text-xs">
                 ₹
               </span>
               <input
@@ -487,7 +487,7 @@ function EditBillModal({ isOpen, onClose, bill, onSuccess }) {
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
                 placeholder="0.00"
-                className="w-full pl-8 pr-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 focus:bg-white dark:focus:bg-slate-900 text-xs font-mono font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition"
+                className="w-full pl-8 pr-3.5 py-2.5 rounded-xl border border-white/10 bg-[#242424] text-xs font-mono font-bold text-white placeholder-[#A3A3A3] focus:outline-none focus:ring-2 focus:ring-[#a66bff]/30 focus:border-[#a66bff] transition"
               />
             </div>
           </div>
@@ -495,26 +495,26 @@ function EditBillModal({ isOpen, onClose, bill, onSuccess }) {
           {/* Due Date & Recurrence / Frequency */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
-                Due Date <span className="text-rose-500">*</span>
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#A3A3A3] mb-1.5">
+                Due Date <span className="text-rose-400">*</span>
               </label>
               <input
                 type="date"
                 required
                 value={dueDate}
                 onChange={(e) => setDueDate(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 focus:bg-white dark:focus:bg-slate-900 text-xs font-medium text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-white/10 bg-[#242424] text-xs font-medium text-white focus:outline-none focus:ring-2 focus:ring-[#a66bff]/30 focus:border-[#a66bff] transition"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#A3A3A3] mb-1.5">
                 Recurrence / Frequency
               </label>
               <select
                 value={schedule}
                 onChange={(e) => setSchedule(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 focus:bg-white dark:focus:bg-slate-900 text-xs font-medium text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition cursor-pointer"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-white/10 bg-[#242424] text-xs font-medium text-white focus:outline-none focus:ring-2 focus:ring-[#a66bff]/30 focus:border-[#a66bff] transition cursor-pointer"
               >
                 <option value="Monthly (1st)">Monthly (1st)</option>
                 <option value="Monthly (15th)">Monthly (15th)</option>
@@ -529,13 +529,13 @@ function EditBillModal({ isOpen, onClose, bill, onSuccess }) {
 
           {/* Category */}
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
+            <label className="block text-xs font-bold uppercase tracking-wider text-[#A3A3A3] mb-1.5">
               Category
             </label>
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 focus:bg-white dark:focus:bg-slate-900 text-xs font-medium text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition cursor-pointer"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-white/10 bg-[#242424] text-xs font-medium text-white focus:outline-none focus:ring-2 focus:ring-[#a66bff]/30 focus:border-[#a66bff] transition cursor-pointer"
             >
               <option value="Utilities & Bills">Utilities & Bills</option>
               <option value="Office Rent">Office Rent</option>
@@ -551,7 +551,7 @@ function EditBillModal({ isOpen, onClose, bill, onSuccess }) {
 
           {/* Notes */}
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
+            <label className="block text-xs font-bold uppercase tracking-wider text-[#A3A3A3] mb-1.5">
               Notes (Optional)
             </label>
             <textarea
@@ -559,26 +559,26 @@ function EditBillModal({ isOpen, onClose, bill, onSuccess }) {
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Add payment instructions, provider account numbers, or reference..."
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 focus:bg-white dark:focus:bg-slate-900 text-xs font-normal text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition resize-none"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-white/10 bg-[#242424] text-xs font-normal text-white placeholder-[#A3A3A3] focus:outline-none focus:ring-2 focus:ring-[#a66bff]/30 focus:border-[#a66bff] transition resize-none"
             />
           </div>
 
           {/* Buttons: Cancel & Save Changes */}
-          <div className="flex items-center justify-end space-x-3 pt-3 border-t border-slate-100 dark:border-slate-800">
+          <div className="flex items-center justify-end space-x-3 pt-3 border-t border-white/10">
             <button
               type="button"
               onClick={onClose}
               disabled={loading}
-              className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold border border-slate-200 dark:border-slate-700 transition cursor-pointer"
+              className="px-4 py-2.5 rounded-xl bg-[#242424] hover:bg-white/10 text-white text-xs font-semibold border border-white/10 transition cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition shadow-sm active:scale-95 cursor-pointer disabled:opacity-50 flex items-center space-x-1.5"
+              className="px-5 py-2.5 rounded-xl bg-[#fff21a] hover:bg-[#fff21a]/90 text-[#171717] text-xs font-bold transition shadow-sm active:scale-95 cursor-pointer disabled:opacity-50 flex items-center space-x-1.5"
             >
-              {loading && <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin mr-1" />}
+              {loading && <div className="w-3.5 h-3.5 border-2 border-[#171717]/30 border-t-[#171717] rounded-full animate-spin mr-1" />}
               <span>Save Changes</span>
             </button>
           </div>

@@ -109,25 +109,25 @@ export default function EditIncomeModal({ isOpen, onClose, entry, onSuccess }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-fadeIn">
-      <div className="bg-white rounded-3xl border border-slate-200 shadow-2xl w-full max-w-lg mx-4 max-h-[90vh] overflow-y-auto p-6 space-y-6 relative">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-fadeIn">
+      <div className="bg-[#1f1f1f] rounded-3xl border border-white/10 shadow-2xl w-full max-w-lg mx-4 max-h-[90vh] overflow-y-auto p-6 space-y-6 relative text-white">
         {/* Header */}
-        <div className="flex items-center justify-between pb-4 border-b border-slate-100">
+        <div className="flex items-center justify-between pb-4 border-b border-white/10">
           <div className="flex items-center space-x-2.5">
             <div
-              className={`w-9 h-9 rounded-xl flex items-center justify-center font-bold text-sm ${
+              className={`w-9 h-9 rounded-xl flex items-center justify-center font-bold text-sm border ${
                 isIncome
-                  ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                  : 'bg-rose-50 text-rose-700 border border-rose-200'
+                  ? 'bg-[#fff21a]/15 text-[#fff21a] border-[#fff21a]/30'
+                  : 'bg-[#a66bff]/15 text-[#a66bff] border-[#a66bff]/30'
               }`}
             >
               <IndianRupee className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-lg font-black text-slate-900 tracking-tight">
+              <h3 className="text-lg font-black text-white tracking-tight">
                 {modalTitle}
               </h3>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-[#A3A3A3]">
                 Modify entry details and auto-update financial ledgers
               </p>
             </div>
@@ -135,7 +135,7 @@ export default function EditIncomeModal({ isOpen, onClose, entry, onSuccess }) {
           <button
             onClick={onClose}
             type="button"
-            className="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+            className="p-2 rounded-xl text-[#A3A3A3] hover:text-white hover:bg-[#242424] transition cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -143,8 +143,8 @@ export default function EditIncomeModal({ isOpen, onClose, entry, onSuccess }) {
 
         {/* Error alert */}
         {error && (
-          <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center space-x-2">
-            <AlertCircle className="w-4 h-4 text-rose-600 flex-shrink-0" />
+          <div className="p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs flex items-center space-x-2">
+            <AlertCircle className="w-4 h-4 text-rose-400 flex-shrink-0" />
             <span>{error}</span>
           </div>
         )}
@@ -152,8 +152,8 @@ export default function EditIncomeModal({ isOpen, onClose, entry, onSuccess }) {
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Name */}
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
-              Entry Name <span className="text-rose-500">*</span>
+            <label className="block text-xs font-bold uppercase tracking-wider text-[#A3A3A3] mb-1.5">
+              Entry Name <span className="text-[#fff21a]">*</span>
             </label>
             <input
               type="text"
@@ -161,17 +161,17 @@ export default function EditIncomeModal({ isOpen, onClose, entry, onSuccess }) {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g., Retainer Contract, Consulting Advisory"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-white/10 bg-[#242424] text-xs font-semibold text-white placeholder-[#737373] focus:outline-none focus:ring-2 focus:ring-[#a66bff]/40 focus:border-[#a66bff] transition"
             />
           </div>
 
           {/* Amount */}
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
-              Amount (₹ INR) <span className="text-rose-500">*</span>
+            <label className="block text-xs font-bold uppercase tracking-wider text-[#A3A3A3] mb-1.5">
+              Amount (₹ INR) <span className="text-[#fff21a]">*</span>
             </label>
             <div className="relative">
-              <span className="absolute left-3.5 top-1/2 -translate-y-1/2 font-bold text-slate-400 text-xs">
+              <span className="absolute left-3.5 top-1/2 -translate-y-1/2 font-bold text-[#A3A3A3] text-xs">
                 ₹
               </span>
               <input
@@ -182,14 +182,14 @@ export default function EditIncomeModal({ isOpen, onClose, entry, onSuccess }) {
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
                 placeholder="0.00"
-                className="w-full pl-8 pr-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition font-mono"
+                className="w-full pl-8 pr-3.5 py-2.5 rounded-xl border border-white/10 bg-[#242424] text-xs font-bold text-white placeholder-[#737373] focus:outline-none focus:ring-2 focus:ring-[#a66bff]/40 focus:border-[#a66bff] transition font-mono"
               />
             </div>
           </div>
 
           {/* Description */}
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+            <label className="block text-xs font-bold uppercase tracking-wider text-[#A3A3A3] mb-1.5">
               Description / Notes
             </label>
             <input
@@ -197,14 +197,14 @@ export default function EditIncomeModal({ isOpen, onClose, entry, onSuccess }) {
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="e.g., Client milestone 2, 4th floor corporate office"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-white/10 bg-[#242424] text-xs text-white placeholder-[#737373] focus:outline-none focus:ring-2 focus:ring-[#a66bff]/40 focus:border-[#a66bff] transition"
             />
           </div>
 
           {/* Date & Time Row */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#A3A3A3] mb-1.5">
                 Date
               </label>
               <div className="relative">
@@ -212,13 +212,13 @@ export default function EditIncomeModal({ isOpen, onClose, entry, onSuccess }) {
                   type="date"
                   value={date}
                   onChange={(e) => setDate(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-white/10 bg-[#242424] text-xs font-medium text-white focus:outline-none focus:ring-2 focus:ring-[#a66bff]/40 focus:border-[#a66bff] transition"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#A3A3A3] mb-1.5">
                 Time
               </label>
               <div className="relative">
@@ -226,7 +226,7 @@ export default function EditIncomeModal({ isOpen, onClose, entry, onSuccess }) {
                   type="time"
                   value={time}
                   onChange={(e) => setTime(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition font-mono"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-white/10 bg-[#242424] text-xs font-medium text-white focus:outline-none focus:ring-2 focus:ring-[#a66bff]/40 focus:border-[#a66bff] transition font-mono"
                 />
               </div>
             </div>
@@ -234,13 +234,13 @@ export default function EditIncomeModal({ isOpen, onClose, entry, onSuccess }) {
 
           {/* Schedule (Select dropdown for Fixed Source tables or recurring items) */}
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+            <label className="block text-xs font-bold uppercase tracking-wider text-[#A3A3A3] mb-1.5">
               Schedule Frequency
             </label>
             <select
               value={schedule}
               onChange={(e) => setSchedule(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-white/10 bg-[#242424] text-xs font-medium text-white focus:outline-none focus:ring-2 focus:ring-[#a66bff]/40 focus:border-[#a66bff] transition"
             >
               {SCHEDULE_OPTIONS.map((opt) => (
                 <option key={opt} value={opt}>
@@ -251,21 +251,21 @@ export default function EditIncomeModal({ isOpen, onClose, entry, onSuccess }) {
           </div>
 
           {/* Buttons: Save Changes & Cancel */}
-          <div className="flex items-center justify-end space-x-3 pt-3 border-t border-slate-100">
+          <div className="flex items-center justify-end space-x-3 pt-3 border-t border-white/10">
             <button
               type="button"
               onClick={onClose}
               disabled={loading}
-              className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold border border-slate-200 transition cursor-pointer"
+              className="px-4 py-2.5 rounded-xl bg-[#242424] hover:border-[#a66bff]/50 text-[#A3A3A3] hover:text-white text-xs font-semibold border border-white/10 transition cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition shadow-sm active:scale-95 cursor-pointer disabled:opacity-50 flex items-center space-x-1.5"
+              className="px-5 py-2.5 rounded-xl bg-[#fff21a] hover:brightness-95 text-[#171717] text-xs font-bold transition shadow-sm active:scale-95 cursor-pointer disabled:opacity-50 flex items-center space-x-1.5"
             >
-              {loading && <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin mr-1" />}
+              {loading && <div className="w-3.5 h-3.5 border-2 border-[#171717]/30 border-t-[#171717] rounded-full animate-spin mr-1" />}
               <span>Save Changes</span>
             </button>
           </div>

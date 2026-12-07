@@ -43,10 +43,10 @@ export const getSpeechRecognition = () => {
 export function VoiceLanguageSelector({ selectedLang, onSelectLang, className = '' }) {
   return (
     <div
-      className={`flex items-center justify-between text-xs py-2 px-3 rounded-xl bg-slate-50 dark:bg-[#080d19] border border-slate-200/80 dark:border-slate-800 transition ${className}`}
+      className={`flex items-center justify-between text-xs py-2 px-3 rounded-xl bg-[#242424] border border-white/10 transition ${className}`}
     >
-      <div className="flex items-center gap-1.5 text-slate-700 dark:text-slate-300 font-bold text-[11px] uppercase tracking-wide">
-        <Globe className="w-3.5 h-3.5 text-[#0d5236] dark:text-emerald-400" />
+      <div className="flex items-center gap-1.5 text-white font-bold text-[11px] uppercase tracking-wide">
+        <Globe className="w-3.5 h-3.5 text-[#a66bff]" />
         <span>Voice Language:</span>
       </div>
       <div className="flex items-center gap-1">
@@ -59,8 +59,8 @@ export function VoiceLanguageSelector({ selectedLang, onSelectLang, className = 
               onClick={() => onSelectLang(lang.code)}
               className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer flex items-center gap-1 ${
                 isSelected
-                  ? 'bg-[#0d5236] text-white shadow-sm'
-                  : 'text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800'
+                  ? 'bg-[#fff21a] text-[#171717] shadow-sm'
+                  : 'text-[#A3A3A3] hover:text-white hover:bg-[#1f1f1f]'
               }`}
               title={`Switch voice recognition to ${lang.label}`}
             >
@@ -95,7 +95,7 @@ export function VoiceMicButton({
       className={`relative ${btnSize} rounded-lg transition-all flex items-center justify-center cursor-pointer ${
         isListening
           ? 'bg-rose-500 text-white animate-pulse shadow-md shadow-rose-500/30'
-          : 'bg-emerald-50 dark:bg-emerald-950/70 text-[#0d5236] dark:text-emerald-400 hover:bg-emerald-100 dark:hover:bg-emerald-900/50'
+          : 'bg-[#a66bff]/15 text-[#a66bff] hover:bg-[#a66bff]/25'
       } ${className}`}
       title={isListening ? 'Stop voice recognition' : title}
       aria-label={isListening ? 'Stop voice recognition' : title}
@@ -131,7 +131,7 @@ export function VoiceStatusBanner({
 
   if (status === 'listening') {
     return (
-      <div className="mt-1.5 flex items-center justify-between px-3 py-1.5 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 rounded-xl text-xs text-rose-700 dark:text-rose-300 animate-fadeIn">
+      <div className="mt-1.5 flex items-center justify-between px-3 py-1.5 bg-rose-500/15 border border-rose-500/30 rounded-xl text-xs text-rose-300 animate-fadeIn">
         <div className="flex items-center gap-2">
           <span className="relative flex h-2 w-2">
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
@@ -148,7 +148,7 @@ export function VoiceStatusBanner({
           <button
             type="button"
             onClick={onStop}
-            className="text-[10px] uppercase font-bold text-rose-800 dark:text-rose-200 hover:underline cursor-pointer ml-1"
+            className="text-[10px] uppercase font-bold text-rose-200 hover:underline cursor-pointer ml-1"
           >
             Stop
           </button>
@@ -159,8 +159,8 @@ export function VoiceStatusBanner({
 
   if (status === 'processing') {
     return (
-      <div className="mt-1.5 flex items-center gap-2 px-3 py-1.5 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/60 rounded-xl text-xs text-amber-700 dark:text-amber-300 animate-fadeIn">
-        <Loader2 className="w-3.5 h-3.5 animate-spin text-amber-600" />
+      <div className="mt-1.5 flex items-center gap-2 px-3 py-1.5 bg-[#fff21a]/15 border border-[#fff21a]/30 rounded-xl text-xs text-[#fff21a] animate-fadeIn">
+        <Loader2 className="w-3.5 h-3.5 animate-spin text-[#fff21a]" />
         <span className="font-medium">{message || 'Processing speech...'}</span>
       </div>
     );
@@ -168,16 +168,16 @@ export function VoiceStatusBanner({
 
   if (status === 'success') {
     return (
-      <div className="mt-1.5 flex items-center justify-between px-3 py-1.5 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/60 rounded-xl text-xs text-emerald-700 dark:text-emerald-300 animate-fadeIn">
+      <div className="mt-1.5 flex items-center justify-between px-3 py-1.5 bg-[#a66bff]/15 border border-[#a66bff]/30 rounded-xl text-xs text-[#a66bff] animate-fadeIn">
         <div className="flex items-center gap-1.5">
-          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-          <span className="font-medium">{message || 'Speech recognized successfully'}</span>
+          <CheckCircle2 className="w-3.5 h-3.5 text-[#a66bff]" />
+          <span className="font-medium text-white">{message || 'Speech recognized successfully'}</span>
         </div>
         {onDismiss && (
           <button
             type="button"
             onClick={onDismiss}
-            className="text-emerald-700 hover:text-emerald-900 cursor-pointer ml-2"
+            className="text-white hover:text-[#fff21a] cursor-pointer ml-2"
           >
             ✕
           </button>
@@ -188,16 +188,16 @@ export function VoiceStatusBanner({
 
   if (status === 'error') {
     return (
-      <div className="mt-1.5 flex items-center justify-between px-3 py-1.5 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 rounded-xl text-xs text-rose-700 dark:text-rose-300 animate-fadeIn">
+      <div className="mt-1.5 flex items-center justify-between px-3 py-1.5 bg-rose-500/15 border border-rose-500/30 rounded-xl text-xs text-rose-300 animate-fadeIn">
         <div className="flex items-center gap-1.5">
-          <AlertCircle className="w-3.5 h-3.5 text-rose-600 shrink-0" />
+          <AlertCircle className="w-3.5 h-3.5 text-rose-400 shrink-0" />
           <span className="font-medium break-words">{message}</span>
         </div>
         {onDismiss && (
           <button
             type="button"
             onClick={onDismiss}
-            className="text-rose-700 hover:text-rose-900 cursor-pointer ml-2"
+            className="text-rose-300 hover:text-white cursor-pointer ml-2"
           >
             ✕
           </button>

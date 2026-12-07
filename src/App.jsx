@@ -756,10 +756,10 @@ export default function App() {
   if (!currentUser) {
     if (isSessionChecking) {
       return (
-        <div className="h-screen w-full flex items-center justify-center bg-slate-50 dark:bg-[#070b14] text-slate-400">
+        <div className="h-screen w-full flex items-center justify-center bg-[#171717] text-[#A3A3A3]">
           <div className="flex flex-col items-center space-y-3">
-            <RefreshCw className="w-6 h-6 animate-spin text-emerald-500" />
-            <span className="text-xs font-semibold">Verifying secure session...</span>
+            <RefreshCw className="w-6 h-6 animate-spin text-[#fff21a]" />
+            <span className="text-xs font-semibold text-white">Verifying secure session...</span>
           </div>
         </div>
       );
@@ -775,7 +775,7 @@ export default function App() {
 
   return (
     <div
-      className="h-screen overflow-hidden overflow-x-hidden max-w-full w-full bg-slate-50 dark:bg-[#070b14] text-slate-900 dark:text-slate-100 flex flex-col font-sans selection:bg-emerald-500 selection:text-white relative transition-colors duration-200"
+      className="h-screen overflow-hidden overflow-x-hidden max-w-full w-full bg-[#171717] text-white flex flex-col font-sans selection:bg-[#fff21a] selection:text-[#171717] relative transition-colors duration-200"
       style={{ height: '100vh', overflow: 'hidden' }}
     >
       {/* Top Navbar Header Component */}
@@ -838,10 +838,10 @@ export default function App() {
         {isMobileMenuOpen && (
           <div className="md:hidden fixed inset-0 z-50 flex animate-fadeIn">
             <div
-              className="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity"
+              className="fixed inset-0 bg-black/70 backdrop-blur-sm transition-opacity"
               onClick={() => setIsMobileMenuOpen(false)}
             />
-            <div className="relative z-10 w-64 max-w-[80vw] bg-[#F2FBF7] dark:bg-[#18181B] h-full shadow-2xl overflow-y-auto transform transition-transform duration-300 ease-in-out">
+            <div className="relative z-10 w-64 max-w-[80vw] bg-[#171717] h-full shadow-2xl overflow-y-auto transform transition-transform duration-300 ease-in-out">
               <Sidebar
                 activeTab={activeTab}
                 setActiveTab={(tab) => {
@@ -866,7 +866,7 @@ export default function App() {
         <main
           className={`flex-1 overflow-y-auto h-full w-full min-w-0 overflow-x-hidden max-w-full px-3 sm:px-4 md:px-6 py-4 md:py-6 ${
             isSidebarOpen ? 'max-w-7xl' : 'w-full max-w-full'
-          } mx-auto bg-slate-50 dark:bg-[#070b14] text-slate-900 dark:text-slate-100 transition-all duration-300 ${
+          } mx-auto bg-[#171717] text-white transition-all duration-300 ${
             activeUtilityTab
               ? 'md:mr-[416px]'
               : isUtilityDockOpen
@@ -988,85 +988,85 @@ export default function App() {
                 <div className="space-y-8 animate-fadeIn">
                   <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                     <div>
-                      <h2 className="text-2xl font-black text-slate-900">Direct Outflow & Payment Processing</h2>
-                      <p className="text-xs text-slate-500">Direct vendor payouts, compliance settlement, and payment dispatch</p>
+                      <h2 className="text-2xl font-black text-white">Direct Outflow & Payment Processing</h2>
+                      <p className="text-xs text-[#A3A3A3]">Direct vendor payouts, compliance settlement, and payment dispatch</p>
                     </div>
                     <button
                       onClick={() => fetchPayments(true)}
                       disabled={refreshing}
-                      className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium border border-slate-200 transition"
+                      className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-[#1f1f1f] hover:bg-[#242424] text-white text-xs font-medium border border-white/10 hover:border-[#a66bff]/60 transition"
                     >
-                      <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin text-emerald-600' : ''}`} />
+                      <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin text-[#fff21a]' : 'text-[#a66bff]'}`} />
                       <span>Sync Payments</span>
                     </button>
                   </div>
 
                   {/* Metric Cards Row */}
                   <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                    <div className="rounded-2xl bg-white dark:bg-[#0c1322] border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
-                      <p className="text-xs font-medium uppercase text-slate-500 dark:text-slate-400">Total Outflow</p>
-                      <h3 className="text-2xl font-black text-slate-900 dark:text-slate-100 mt-1">{formatINR(stats.totalAmount)}</h3>
-                      <p className="text-xs text-emerald-600 dark:text-emerald-400 mt-3 font-semibold">
+                    <div className="rounded-2xl bg-[#1f1f1f] border border-white/10 p-5 shadow-sm">
+                      <p className="text-xs font-medium uppercase text-[#A3A3A3]">Total Outflow</p>
+                      <h3 className="text-2xl font-black text-white mt-1">{formatINR(stats.totalAmount)}</h3>
+                      <p className="text-xs text-[#fff21a] mt-3 font-semibold">
                         {stats.totalCount} transactions
                       </p>
                     </div>
 
-                    <div className="rounded-2xl bg-white dark:bg-[#0c1322] border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
-                      <p className="text-xs font-medium uppercase text-slate-500 dark:text-slate-400">Settled (Completed)</p>
-                      <h3 className="text-2xl font-black text-slate-900 dark:text-slate-100 mt-1">{formatINR(stats.completedAmount)}</h3>
-                      <p className="text-xs text-emerald-600 dark:text-emerald-400 mt-3 font-semibold">
+                    <div className="rounded-2xl bg-[#1f1f1f] border border-white/10 p-5 shadow-sm">
+                      <p className="text-xs font-medium uppercase text-[#A3A3A3]">Settled (Completed)</p>
+                      <h3 className="text-2xl font-black text-white mt-1">{formatINR(stats.completedAmount)}</h3>
+                      <p className="text-xs text-[#a66bff] mt-3 font-semibold">
                         {stats.completedCount} payments
                       </p>
                     </div>
 
-                    <div className="rounded-2xl bg-white dark:bg-[#0c1322] border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
-                      <p className="text-xs font-medium uppercase text-slate-500 dark:text-slate-400">In Pipeline (Pending)</p>
-                      <h3 className="text-2xl font-black text-slate-900 dark:text-slate-100 mt-1">{formatINR(stats.pendingAmount)}</h3>
-                      <p className="text-xs text-amber-600 dark:text-amber-400 mt-3 font-semibold">
+                    <div className="rounded-2xl bg-[#1f1f1f] border border-white/10 p-5 shadow-sm">
+                      <p className="text-xs font-medium uppercase text-[#A3A3A3]">In Pipeline (Pending)</p>
+                      <h3 className="text-2xl font-black text-white mt-1">{formatINR(stats.pendingAmount)}</h3>
+                      <p className="text-xs text-[#fff21a] mt-3 font-semibold">
                         {stats.pendingCount} awaiting
                       </p>
                     </div>
 
-                    <div className="rounded-2xl bg-white dark:bg-[#0c1322] border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
-                      <p className="text-xs font-medium uppercase text-slate-500 dark:text-slate-400">Average Ticket</p>
-                      <h3 className="text-2xl font-black text-slate-900 dark:text-slate-100 mt-1">
+                    <div className="rounded-2xl bg-[#1f1f1f] border border-white/10 p-5 shadow-sm">
+                      <p className="text-xs font-medium uppercase text-[#A3A3A3]">Average Ticket</p>
+                      <h3 className="text-2xl font-black text-white mt-1">
                         {formatINR(stats.totalCount > 0 ? stats.totalAmount / stats.totalCount : 0)}
                       </h3>
-                      <p className="text-xs text-emerald-600 dark:text-emerald-400 mt-3 font-semibold">Real-time mean</p>
+                      <p className="text-xs text-[#a66bff] mt-3 font-semibold">Real-time mean</p>
                     </div>
                   </section>
 
                   {/* Form & Real-time transactions list */}
                   <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-                    <section className="lg:col-span-5 bg-white dark:bg-[#0c1322] rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm">
-                      <div className="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800 mb-6">
+                    <section className="lg:col-span-5 bg-[#1f1f1f] rounded-2xl border border-white/10 p-6 shadow-sm">
+                      <div className="flex items-center justify-between pb-4 border-b border-white/10 mb-6">
                         <div className="flex items-center space-x-2.5">
-                          <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                          <div className="p-2 rounded-lg bg-[#a66bff]/15 text-[#a66bff]">
                             <PlusCircle className="w-5 h-5" />
                           </div>
                           <div>
-                            <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">Record New Payment</h2>
-                            <p className="text-xs text-slate-500 dark:text-slate-400">Direct vendor payment entry</p>
+                            <h2 className="text-lg font-bold text-white">Record New Payment</h2>
+                            <p className="text-xs text-[#A3A3A3]">Direct vendor payment entry</p>
                           </div>
                         </div>
-                        <span className="text-xs font-mono px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">INR (₹)</span>
+                        <span className="text-xs font-mono px-2 py-0.5 rounded bg-[#242424] text-[#a66bff] border border-[#a66bff]/30">INR (₹)</span>
                       </div>
 
                       {formSuccess && (
-                        <div className="mb-4 p-3 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-800 text-xs">
+                        <div className="mb-4 p-3 rounded-xl bg-[#fff21a]/10 border border-[#fff21a]/40 text-[#fff21a] text-xs">
                           {formSuccess}
                         </div>
                       )}
 
                       {formError && (
-                        <div className="mb-4 p-3 rounded-xl bg-rose-50 border border-rose-300 text-rose-800 text-xs">
+                        <div className="mb-4 p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs">
                           {formError}
                         </div>
                       )}
 
                       <form onSubmit={handleSubmit} className="space-y-4">
                         <div>
-                          <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">
+                          <label className="block text-xs font-semibold text-[#A3A3A3] uppercase mb-1">
                             Payment Title / Description
                           </label>
                           <input
@@ -1075,7 +1075,7 @@ export default function App() {
                             value={title}
                             onChange={(e) => setTitle(e.target.value)}
                             placeholder="e.g. AWS Cloud Services"
-                            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:bg-white transition"
+                            className="w-full bg-[#242424] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white placeholder-[#A3A3A3] focus:outline-none focus:ring-2 focus:ring-[#a66bff]/40 focus:border-[#a66bff] transition"
                           />
                           <div className="mt-2 flex flex-wrap gap-1.5">
                             {presetTitles.map((preset) => (
@@ -1083,7 +1083,7 @@ export default function App() {
                                 key={preset}
                                 type="button"
                                 onClick={() => setTitle(preset)}
-                                className="text-[10px] bg-slate-100 text-slate-700 px-2 py-0.5 rounded border border-slate-200 hover:bg-slate-200 transition"
+                                className="text-[10px] bg-[#242424] text-[#A3A3A3] hover:text-white px-2 py-0.5 rounded border border-white/10 hover:border-[#a66bff]/60 transition"
                               >
                                 {preset}
                               </button>
@@ -1092,7 +1092,7 @@ export default function App() {
                         </div>
 
                         <div>
-                          <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">
+                          <label className="block text-xs font-semibold text-[#A3A3A3] uppercase mb-1">
                             Amount in INR (₹)
                           </label>
                           <input
@@ -1103,21 +1103,21 @@ export default function App() {
                             value={amount}
                             onChange={(e) => setAmount(e.target.value)}
                             placeholder="0.00"
-                            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-900 font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:bg-white transition"
+                            className="w-full bg-[#242424] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white placeholder-[#A3A3A3] font-mono focus:outline-none focus:ring-2 focus:ring-[#a66bff]/40 focus:border-[#a66bff] transition"
                           />
                         </div>
 
                         <div>
-                          <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">Status</label>
+                          <label className="block text-xs font-semibold text-[#A3A3A3] uppercase mb-1">Status</label>
                           <div className="grid grid-cols-3 gap-2">
                             {['completed', 'pending', 'processing'].map((s) => (
                               <button
                                 key={s}
                                 type="button"
                                 onClick={() => setStatus(s)}
-                                className={`py-2 rounded-xl text-xs font-semibold capitalize border transition ${status === s
-                                  ? 'bg-emerald-500/15 border-emerald-500 text-emerald-700 font-bold'
-                                  : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
+                                className={`py-2 rounded-xl text-xs capitalize border transition ${status === s
+                                  ? 'bg-[#fff21a] border-[#fff21a] text-[#171717] font-semibold'
+                                  : 'bg-[#242424] border-white/10 text-[#A3A3A3] hover:text-white hover:border-[#a66bff]/50'
                                   }`}
                               >
                                 {s}
@@ -1129,22 +1129,22 @@ export default function App() {
                         <button
                           type="submit"
                           disabled={submitting}
-                          className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition shadow-md shadow-emerald-600/20 active:scale-95 disabled:opacity-50"
+                          className="w-full py-3 rounded-xl bg-[#fff21a] hover:bg-[#e6da17] text-[#171717] font-semibold text-sm transition shadow-md active:scale-95 disabled:opacity-50"
                         >
                           {submitting ? 'Recording...' : 'Authorize Payment'}
                         </button>
                       </form>
                     </section>
 
-                    <section className="lg:col-span-7 bg-white dark:bg-[#0c1322] rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-4">
-                      <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
-                        <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">Direct Payment Records</h3>
-                        <div className="flex items-center space-x-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-lg text-xs">
+                    <section className="lg:col-span-7 bg-[#1f1f1f] rounded-2xl border border-white/10 p-6 shadow-sm space-y-4">
+                      <div className="flex items-center justify-between pb-3 border-b border-white/10">
+                        <h3 className="text-base font-bold text-white">Direct Payment Records</h3>
+                        <div className="flex items-center space-x-1 bg-[#242424] p-1 rounded-lg text-xs border border-white/10">
                           {['all', 'completed', 'pending'].map((tab) => (
                             <button
                               key={tab}
                               onClick={() => setStatusFilter(tab)}
-                              className={`px-2.5 py-1 rounded capitalize transition ${statusFilter === tab ? 'bg-white dark:bg-[#070b14] text-slate-900 dark:text-slate-100 font-bold shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                              className={`px-2.5 py-1 rounded capitalize transition ${statusFilter === tab ? 'bg-[#fff21a] text-[#171717] font-semibold shadow-sm' : 'text-[#A3A3A3] hover:text-white'
                                 }`}
                             >
                               {tab}
@@ -1157,15 +1157,15 @@ export default function App() {
                         {filteredPayments.map((item) => (
                           <div
                             key={item.id}
-                            className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#080d19] border border-slate-200 dark:border-slate-800 flex items-center justify-between hover:bg-slate-100/70 dark:hover:bg-slate-800/40 transition"
+                            className="p-3.5 rounded-xl bg-[#242424] border border-white/10 flex items-center justify-between hover:border-[#a66bff]/50 transition"
                           >
                             <div>
-                              <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">{item.title}</p>
-                              <p className="text-xs text-slate-500 dark:text-slate-400">{formatDate(item.created_at)}</p>
+                              <p className="text-sm font-semibold text-white">{item.title}</p>
+                              <p className="text-xs text-[#A3A3A3]">{formatDate(item.created_at)}</p>
                             </div>
                             <div className="text-right">
-                              <p className="text-sm font-bold font-mono text-emerald-600 dark:text-emerald-400">{formatINR(item.amount)}</p>
-                              <span className="text-[10px] uppercase font-semibold text-slate-500 dark:text-slate-400">{item.status}</span>
+                              <p className="text-sm font-bold font-mono text-[#fff21a]">{formatINR(item.amount)}</p>
+                              <span className="text-[10px] uppercase font-semibold text-[#a66bff]">{item.status}</span>
                             </div>
                           </div>
                         ))}

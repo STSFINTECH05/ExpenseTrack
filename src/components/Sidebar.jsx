@@ -197,13 +197,13 @@ export default function Sidebar({ activeTab, setActiveTab, backendHealth, curren
   });
 
   return (
-    <aside className="w-full md:w-64 flex-shrink-0 h-full md:h-[calc(100vh-4rem)] flex flex-col justify-between overflow-hidden bg-[#F2FBF7] dark:bg-[#18181B] border-r border-emerald-200/70 dark:border-zinc-800 transition-colors duration-200">
+    <aside className="w-full md:w-64 flex-shrink-0 h-full md:h-[calc(100vh-4rem)] flex flex-col justify-between overflow-hidden bg-[#171717] border-r border-white/10 transition-colors duration-200">
       {/* Top Independently Scrollable Navigation Links (Dashboard to Tourist & Travel Budget) */}
       <nav
         ref={navScrollRef}
         aria-label="Primary Sidebar Navigation"
-        className="flex-1 min-h-0 overflow-y-auto px-3 py-3 space-y-1 [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-emerald-200/80 dark:[&::-webkit-scrollbar-thumb]:bg-zinc-700 hover:[&::-webkit-scrollbar-thumb]:bg-emerald-300/90"
-        style={{ scrollbarWidth: 'thin', scrollbarColor: 'rgba(16, 185, 129, 0.28) transparent' }}
+        className="flex-1 min-h-0 overflow-y-auto px-3 py-3 space-y-1 [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-white/15 hover:[&::-webkit-scrollbar-thumb]:bg-[#a66bff]/60"
+        style={{ scrollbarWidth: 'thin', scrollbarColor: 'rgba(166, 107, 255, 0.35) transparent' }}
       >
         {visibleNavItems.map((item) => {
           const isActive =
@@ -227,12 +227,12 @@ export default function Sidebar({ activeTab, setActiveTab, backendHealth, curren
               onClick={() => setActiveTab(item.id)}
               className={`w-full text-left px-3.5 py-2.5 rounded-xl transition flex items-center justify-between group cursor-pointer ${
                 isActive
-                  ? 'bg-emerald-100 dark:bg-[#0a2f1d] text-emerald-900 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-500/40 font-bold shadow-xs'
-                  : 'text-slate-700 dark:text-slate-400 hover:text-emerald-900 dark:hover:text-emerald-300 hover:bg-emerald-100/70 dark:hover:bg-[#071f14]/70 border border-transparent hover:border-emerald-200 dark:hover:border-emerald-500/20'
+                  ? 'bg-[#fff21a] text-[#171717] border border-[#fff21a] font-semibold shadow-xs'
+                  : 'text-[#A3A3A3] hover:text-white hover:bg-[#242424] border border-transparent hover:border-[#a66bff]/50'
               }`}
             >
               <div className="flex items-center min-w-0">
-                <span className={`text-xs font-semibold truncate ${isActive ? 'text-emerald-900 dark:text-emerald-300 font-bold' : 'text-slate-700 dark:text-slate-300 group-hover:text-emerald-900 dark:group-hover:text-slate-100'}`}>
+                <span className={`text-xs truncate ${isActive ? 'text-[#171717] font-semibold' : 'font-semibold text-white/90 group-hover:text-white'}`}>
                   {item.label}
                 </span>
               </div>
@@ -241,8 +241,8 @@ export default function Sidebar({ activeTab, setActiveTab, backendHealth, curren
         })}
       </nav>
 
-      {/* Fixed White Bottom Footer: Subscription Plan Badge + Contact Us + Settings */}
-      <div className="shrink-0 mt-auto bg-white dark:bg-slate-950 border-t border-slate-200/80 dark:border-slate-800 px-3 pt-3 pb-4 space-y-2.5">
+      {/* Fixed Charcoal Bottom Footer: Subscription Plan Badge + Contact Us + Settings */}
+      <div className="shrink-0 mt-auto bg-[#171717] border-t border-white/10 px-3 pt-3 pb-4 space-y-2.5">
         {/* Dynamic Subscription Plan + Days Pill Badge */}
         <div
           role="button"
@@ -254,51 +254,51 @@ export default function Sidebar({ activeTab, setActiveTab, backendHealth, curren
               setActiveTab('subscription');
             }
           }}
-          className="w-full px-3 py-2.5 rounded-2xl bg-[#0F172A] hover:bg-[#1E293B] shadow-md flex items-center justify-between gap-2 cursor-pointer transition-all select-none group"
+          className="w-full px-3 py-2.5 rounded-2xl bg-[#1f1f1f] hover:bg-[#242424] border border-white/10 hover:border-[#a66bff]/60 shadow-md flex items-center justify-between gap-2 cursor-pointer transition-all select-none group"
           title={`Active Subscription: ${planDisplayName} PLAN (${daysLeft} days left)`}
           aria-label={`Open Subscription Plans (${planDisplayName} PLAN, ${daysLeft} days left)`}
         >
-          {/* Left Icon Box: Rounded square with emerald shield-checkmark icon */}
-          <div className="w-9 h-9 rounded-xl bg-emerald-100/95 border border-emerald-500 flex items-center justify-center shrink-0 shadow-xs">
-            <ShieldCheck className="w-5 h-5 text-emerald-700 stroke-[2.5]" />
+          {/* Left Icon Box: Rounded square with vivid violet shield-checkmark icon */}
+          <div className="w-9 h-9 rounded-xl bg-[#a66bff]/15 border border-[#a66bff]/50 flex items-center justify-center shrink-0 shadow-xs">
+            <ShieldCheck className="w-5 h-5 text-[#a66bff] stroke-[2.5]" />
           </div>
 
-          {/* Center Stacked Label: Active plan name in bold uppercase white stacked directly above bold amber/gold PLAN */}
+          {/* Center Stacked Label: Active plan name in bold uppercase white stacked directly above electric yellow PLAN */}
           <div className="flex-1 flex flex-col items-center justify-center text-center min-w-0">
             <span className="text-[13px] font-extrabold tracking-wide text-white leading-none truncate">
               {planDisplayName}
             </span>
-            <span className="text-[10px] font-bold tracking-wider text-amber-400 leading-tight mt-0.5">
+            <span className="text-[10px] font-bold tracking-wider text-[#fff21a] leading-tight mt-0.5">
               {t('plan', 'PLAN')}
             </span>
           </div>
 
-          {/* Right Circular Countdown Badge: White circle displaying bold dark daysLeft above DAYS */}
-          <div className="w-9 h-9 rounded-full bg-white border-2 border-amber-500 flex flex-col items-center justify-center shrink-0 shadow-xs">
-            <span className="text-[11px] font-extrabold text-slate-900 leading-none tabular-nums">
+          {/* Right Circular Countdown Badge: Dark circle with vivid violet ring displaying electric yellow daysLeft */}
+          <div className="w-9 h-9 rounded-full bg-[#242424] border-2 border-[#a66bff] flex flex-col items-center justify-center shrink-0 shadow-xs">
+            <span className="text-[11px] font-extrabold text-[#fff21a] leading-none tabular-nums">
               {daysLeft}
             </span>
-            <span className="text-[7px] font-bold text-slate-700 tracking-tight leading-none mt-0.5">
+            <span className="text-[7px] font-bold text-[#A3A3A3] tracking-tight leading-none mt-0.5">
               {t('days', 'DAYS')}
             </span>
           </div>
         </div>
 
         {/* Bottom Pinned Links: Contact Us & Settings */}
-        <div className="space-y-1 pt-1 border-t border-slate-100 dark:border-slate-800/80">
+        <div className="space-y-1 pt-1 border-t border-white/10">
           <button
             type="button"
             onClick={() => setActiveTab('contact_us')}
             className={`w-full text-left px-3.5 py-2.5 rounded-xl transition flex items-center justify-between group cursor-pointer ${
               activeTab === 'contact_us' || activeTab === 'contact'
-                ? 'bg-emerald-100 dark:bg-[#0a2f1d] text-emerald-900 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-500/40 font-bold shadow-xs'
-                : 'text-slate-700 dark:text-slate-400 hover:text-emerald-900 dark:hover:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-[#071f14]/70 border border-transparent hover:border-emerald-200 dark:hover:border-emerald-500/20'
+                ? 'bg-[#fff21a] text-[#171717] border border-[#fff21a] font-semibold shadow-xs'
+                : 'text-[#A3A3A3] hover:text-white hover:bg-[#242424] border border-transparent hover:border-[#a66bff]/50'
             }`}
           >
             <div className="flex items-center min-w-0">
               <span
-                className={`text-xs font-semibold ${
-                  activeTab === 'contact_us' || activeTab === 'contact' ? 'text-emerald-900 dark:text-emerald-300 font-bold' : 'text-slate-700 dark:text-slate-300 group-hover:text-emerald-900 dark:group-hover:text-slate-100'
+                className={`text-xs ${
+                  activeTab === 'contact_us' || activeTab === 'contact' ? 'text-[#171717] font-semibold' : 'font-semibold text-white/90 group-hover:text-white'
                 }`}
               >
                 {t('contact_us', 'Contact Us')}
@@ -311,14 +311,14 @@ export default function Sidebar({ activeTab, setActiveTab, backendHealth, curren
             onClick={() => setActiveTab('settings')}
             className={`w-full text-left px-3.5 py-2.5 rounded-xl transition flex items-center justify-between group cursor-pointer ${
               activeTab === 'settings'
-                ? 'bg-emerald-100 dark:bg-[#0a2f1d] text-emerald-900 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-500/40 font-bold shadow-xs'
-                : 'text-slate-700 dark:text-slate-400 hover:text-emerald-900 dark:hover:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-[#071f14]/70 border border-transparent hover:border-emerald-200 dark:hover:border-emerald-500/20'
+                ? 'bg-[#fff21a] text-[#171717] border border-[#fff21a] font-semibold shadow-xs'
+                : 'text-[#A3A3A3] hover:text-white hover:bg-[#242424] border border-transparent hover:border-[#a66bff]/50'
             }`}
           >
             <div className="flex items-center min-w-0">
               <span
-                className={`text-xs font-semibold ${
-                  activeTab === 'settings' ? 'text-emerald-900 dark:text-emerald-300 font-bold' : 'text-slate-700 dark:text-slate-300 group-hover:text-emerald-900 dark:group-hover:text-slate-100'
+                className={`text-xs ${
+                  activeTab === 'settings' ? 'text-[#171717] font-semibold' : 'font-semibold text-white/90 group-hover:text-white'
                 }`}
               >
                 {t('settings', 'Settings')}

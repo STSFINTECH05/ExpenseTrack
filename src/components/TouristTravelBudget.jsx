@@ -1292,15 +1292,15 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
     <div className="space-y-6 animate-fadeIn pb-12">
       {/* Feedback Toast */}
       {pdfFeedback && (
-        <div className="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-300 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200 text-xs font-semibold flex items-center justify-between shadow-sm animate-fadeIn">
+        <div className="p-3.5 rounded-xl bg-[#1f1f1f] border border-[#fff21a]/30 text-white text-xs font-semibold flex items-center justify-between shadow-sm animate-fadeIn">
           <div className="flex items-center gap-2">
-            <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+            <Check className="w-4 h-4 text-[#fff21a] shrink-0" />
             <span>{pdfFeedback}</span>
           </div>
           <button
             type="button"
             onClick={() => setPdfFeedback('')}
-            className="text-xs font-bold opacity-70 hover:opacity-100 cursor-pointer"
+            className="text-xs font-bold text-[#A3A3A3] hover:text-white cursor-pointer"
           >
             Dismiss
           </button>
@@ -1308,22 +1308,22 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
       )}
 
       {/* Your Trip Sessions Switcher Bar (Auto-synced from Split & Collect + Custom Trips) */}
-      <section className="bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
+      <section className="bg-[#1f1f1f] border border-white/10 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <div className="flex items-center gap-2.5 flex-wrap">
-            <div className="p-2 rounded-xl bg-[#F2FBF7] dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/70 text-emerald-700 dark:text-emerald-400">
+            <div className="p-2 rounded-xl bg-[#242424] border border-white/10 text-[#a66bff]">
               <Layers className="w-4 h-4" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-sm font-extrabold text-slate-900 dark:text-white tracking-tight">
+                <h2 className="text-sm font-extrabold text-white tracking-tight">
                   Your Trip Sessions
                 </h2>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#F2FBF7] dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#a66bff]/15 text-[#a66bff] border border-[#a66bff]/30">
                   {allSessionsList.length} {allSessionsList.length === 1 ? 'Session' : 'Sessions'}
                 </span>
               </div>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+              <p className="text-[11px] text-[#A3A3A3]">
                 Auto-synced with Split &amp; Collect groups and your custom trip plans — click any session to open immediately.
               </p>
             </div>
@@ -1334,7 +1334,7 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
               <button
                 type="button"
                 onClick={handleReturnToSplitGroup}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#242424] hover:bg-white/10 border border-white/10 text-white text-xs font-bold transition cursor-pointer"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span>Back to Split &amp; Collect</span>
@@ -1343,7 +1343,7 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
             <button
               type="button"
               onClick={handleCreateCustomTrip}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F2FBF7] dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-xs font-bold transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#a66bff]/15 hover:bg-[#a66bff]/25 text-[#a66bff] border border-[#a66bff]/30 text-xs font-bold transition cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>New Custom Trip</span>
@@ -1376,17 +1376,17 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
                 }}
                 className={`inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
                   isActive
-                    ? 'bg-[#0d5236] dark:bg-emerald-600 text-white border-[#0d5236] dark:border-emerald-500 shadow-sm'
-                    : 'bg-[#F2FBF7] dark:bg-zinc-950 hover:bg-emerald-100/70 dark:hover:bg-zinc-800 text-slate-800 dark:text-slate-200 border-emerald-200/80 dark:border-zinc-800'
+                    ? 'bg-[#fff21a] text-[#171717] border-[#fff21a] shadow-sm'
+                    : 'bg-[#242424] hover:bg-white/10 text-white border-white/10 hover:border-[#a66bff]/40'
                 }`}
               >
                 <span
                   className={`text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded font-extrabold ${
                     isActive
-                      ? 'bg-white/20 text-white'
+                      ? 'bg-[#171717]/15 text-[#171717]'
                       : sess.source === 'split'
-                      ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300'
-                      : 'bg-slate-200/80 dark:bg-zinc-800 text-slate-600 dark:text-slate-300'
+                      ? 'bg-[#a66bff]/15 text-[#a66bff]'
+                      : 'bg-white/10 text-[#A3A3A3]'
                   }`}
                 >
                   {sess.source === 'split' ? 'Split Group' : 'Custom'}
@@ -1399,8 +1399,8 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
                     title="Remove custom trip session"
                     className={`p-0.5 rounded-full transition cursor-pointer ${
                       isActive
-                        ? 'hover:bg-white/20 text-white/80 hover:text-white'
-                        : 'hover:bg-slate-200 dark:hover:bg-zinc-700 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
+                        ? 'hover:bg-[#171717]/15 text-[#171717]/70 hover:text-[#171717]'
+                        : 'hover:bg-white/10 text-[#A3A3A3] hover:text-white'
                     }`}
                   >
                     <X className="w-3 h-3" />
@@ -1413,27 +1413,27 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
       </section>
 
       {/* Top Page Header & Trip Configuration Control Card */}
-      <section className="bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 rounded-2xl p-6 shadow-sm space-y-6">
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-5 border-b border-slate-100 dark:border-zinc-800">
+      <section className="bg-[#1f1f1f] border border-white/10 rounded-2xl p-6 shadow-sm space-y-6">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-5 border-b border-white/10">
           <div className="flex items-start sm:items-center gap-3.5">
-            <div className="p-3 rounded-xl bg-[#F2FBF7] dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/70 text-emerald-700 dark:text-emerald-400 shrink-0">
+            <div className="p-3 rounded-xl bg-[#242424] border border-white/10 text-[#fff21a] shrink-0">
               <Plane className="w-6 h-6" />
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+                <h1 className="text-xl sm:text-2xl font-black text-white tracking-tight">
                   {t('tourist_travel_budget', 'Tourist & Travel Budget')}
                 </h1>
-                <span className="text-[10px] uppercase font-bold px-2.5 py-0.5 rounded-full bg-[#F2FBF7] dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 tracking-wider">
+                <span className="text-[10px] uppercase font-bold px-2.5 py-0.5 rounded-full bg-[#a66bff]/15 text-[#a66bff] border border-[#a66bff]/30 tracking-wider">
                   TRIP PLANNER &amp; PDF STUDIO
                 </span>
                 {activeSession?.source === 'split' && activeSession?.groupTitle && (
-                  <span className="text-[10px] uppercase font-bold px-2.5 py-0.5 rounded-full bg-emerald-600 text-white tracking-wider">
+                  <span className="text-[10px] uppercase font-bold px-2.5 py-0.5 rounded-full bg-[#fff21a] text-[#171717] tracking-wider">
                     Synced: {activeSession.groupTitle}
                   </span>
                 )}
               </div>
-              <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+              <p className="text-xs sm:text-sm text-[#A3A3A3] mt-1">
                 {t(
                   'tourist_travel_budget_subtitle',
                   'Plan group trip budgets, Day 1 to Day N famous places & local food, customize your notes, preview live, and download a PDF.'
@@ -1447,7 +1447,7 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#242424] hover:bg-white/10 border border-white/10 text-white text-xs font-bold transition cursor-pointer"
             >
               <Printer className="w-4 h-4" />
               <span>Print Sheet</span>
@@ -1456,7 +1456,7 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
               type="button"
               disabled={isExportingPdf}
               onClick={handleDownloadPdf}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer active:scale-[0.99] disabled:opacity-60"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#fff21a] hover:brightness-95 text-[#171717] text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer active:scale-[0.99] disabled:opacity-60"
             >
               <Download className="w-4 h-4" />
               <span>{isExportingPdf ? 'Generating PDF...' : 'Download PDF'}</span>
@@ -1470,11 +1470,11 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
           <div className="lg:col-span-7 space-y-4">
             <div className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <label className="text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
-                  <Globe className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                <label className="text-xs font-bold text-white flex items-center gap-1.5">
+                  <Globe className="w-3.5 h-3.5 text-[#fff21a]" />
                   <span>Location Predictor (Country → State → District)</span>
                 </label>
-                <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#F2FBF7] dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#a66bff]/15 text-[#a66bff] border border-[#a66bff]/30">
                   {regionalTier.label}
                 </span>
               </div>
@@ -1484,7 +1484,7 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
                 {/* 1. Country */}
                 <div className="space-y-1">
                   <div className="flex items-center justify-between">
-                    <label className="text-[11px] font-bold text-slate-600 dark:text-slate-300">
+                    <label className="text-[11px] font-bold text-[#A3A3A3]">
                       Country
                     </label>
                     {customCountryInputMode && (
@@ -1494,7 +1494,7 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
                           setCustomCountryInputMode(false);
                           handleCountryChange('India');
                         }}
-                        className="text-[10px] font-bold text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer"
+                        className="text-[10px] font-bold text-[#a66bff] hover:underline cursor-pointer"
                       >
                         Use List
                       </button>
@@ -1514,13 +1514,13 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
                         }
                       }}
                       placeholder="Type country..."
-                      className="w-full px-3 py-2.5 rounded-xl bg-[#F2FBF7] dark:bg-zinc-950 border border-emerald-200/80 dark:border-zinc-700 text-xs sm:text-sm font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+                      className="w-full px-3 py-2.5 rounded-xl bg-[#242424] border border-white/10 text-xs sm:text-sm font-semibold text-white placeholder-[#737373] focus:outline-none focus:ring-2 focus:ring-[#a66bff]"
                     />
                   ) : (
                     <select
                       value={COUNTRY_OPTIONS.includes(countryInput) ? countryInput : '__custom__'}
                       onChange={(e) => handleCountryChange(e.target.value)}
-                      className="w-full px-3 py-2.5 rounded-xl bg-[#F2FBF7] dark:bg-zinc-950 border border-emerald-200/80 dark:border-zinc-700 text-xs sm:text-sm font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/40 cursor-pointer"
+                      className="w-full px-3 py-2.5 rounded-xl bg-[#242424] border border-white/10 text-xs sm:text-sm font-semibold text-white focus:outline-none focus:ring-2 focus:ring-[#a66bff] cursor-pointer"
                     >
                       {COUNTRY_OPTIONS.map((c) => (
                         <option key={c} value={c}>
@@ -1535,7 +1535,7 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
                 {/* 2. State */}
                 <div className="space-y-1">
                   <div className="flex items-center justify-between">
-                    <label className="text-[11px] font-bold text-slate-600 dark:text-slate-300">
+                    <label className="text-[11px] font-bold text-[#A3A3A3]">
                       State / Region
                     </label>
                     {customStateInputMode && availableStates.length > 0 && (
@@ -1545,7 +1545,7 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
                           setCustomStateInputMode(false);
                           handleStateChange(availableStates[0]);
                         }}
-                        className="text-[10px] font-bold text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer"
+                        className="text-[10px] font-bold text-[#a66bff] hover:underline cursor-pointer"
                       >
                         Use List
                       </button>
@@ -1565,13 +1565,13 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
                         }
                       }}
                       placeholder="Type state..."
-                      className="w-full px-3 py-2.5 rounded-xl bg-[#F2FBF7] dark:bg-zinc-950 border border-emerald-200/80 dark:border-zinc-700 text-xs sm:text-sm font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+                      className="w-full px-3 py-2.5 rounded-xl bg-[#242424] border border-white/10 text-xs sm:text-sm font-semibold text-white placeholder-[#737373] focus:outline-none focus:ring-2 focus:ring-[#a66bff]"
                     />
                   ) : (
                     <select
                       value={availableStates.includes(stateInput) ? stateInput : '__custom__'}
                       onChange={(e) => handleStateChange(e.target.value)}
-                      className="w-full px-3 py-2.5 rounded-xl bg-[#F2FBF7] dark:bg-zinc-950 border border-emerald-200/80 dark:border-zinc-700 text-xs sm:text-sm font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/40 cursor-pointer"
+                      className="w-full px-3 py-2.5 rounded-xl bg-[#242424] border border-white/10 text-xs sm:text-sm font-semibold text-white focus:outline-none focus:ring-2 focus:ring-[#a66bff] cursor-pointer"
                     >
                       {availableStates.map((st) => (
                         <option key={st} value={st}>
@@ -1586,7 +1586,7 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
                 {/* 3. District */}
                 <div className="space-y-1">
                   <div className="flex items-center justify-between">
-                    <label className="text-[11px] font-bold text-slate-600 dark:text-slate-300">
+                    <label className="text-[11px] font-bold text-[#A3A3A3]">
                       District / City
                     </label>
                     {customDistrictInputMode && availableDistricts.length > 0 && (
@@ -1596,7 +1596,7 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
                           setCustomDistrictInputMode(false);
                           handleDistrictChange(availableDistricts[0]);
                         }}
-                        className="text-[10px] font-bold text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer"
+                        className="text-[10px] font-bold text-[#a66bff] hover:underline cursor-pointer"
                       >
                         Use List
                       </button>
@@ -1616,13 +1616,13 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
                         }
                       }}
                       placeholder="Type district or city..."
-                      className="w-full px-3 py-2.5 rounded-xl bg-[#F2FBF7] dark:bg-zinc-950 border border-emerald-200/80 dark:border-zinc-700 text-xs sm:text-sm font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+                      className="w-full px-3 py-2.5 rounded-xl bg-[#242424] border border-white/10 text-xs sm:text-sm font-semibold text-white placeholder-[#737373] focus:outline-none focus:ring-2 focus:ring-[#a66bff]"
                     />
                   ) : (
                     <select
                       value={availableDistricts.includes(districtInput) ? districtInput : '__custom__'}
                       onChange={(e) => handleDistrictChange(e.target.value)}
-                      className="w-full px-3 py-2.5 rounded-xl bg-[#F2FBF7] dark:bg-zinc-950 border border-emerald-200/80 dark:border-zinc-700 text-xs sm:text-sm font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/40 cursor-pointer"
+                      className="w-full px-3 py-2.5 rounded-xl bg-[#242424] border border-white/10 text-xs sm:text-sm font-semibold text-white focus:outline-none focus:ring-2 focus:ring-[#a66bff] cursor-pointer"
                     >
                       {availableDistricts.map((dist) => (
                         <option key={dist} value={dist}>
@@ -1649,8 +1649,8 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
                         onClick={() => handleQuickPick(city)}
                         className={`px-2.5 py-1 rounded-full text-xs font-semibold border transition cursor-pointer ${
                           isSelected
-                            ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
-                            : 'bg-[#F2FBF7] dark:bg-zinc-950 text-emerald-900 dark:text-slate-300 border-emerald-200/80 dark:border-zinc-800 hover:border-emerald-400'
+                            ? 'bg-[#fff21a] text-[#171717] border-[#fff21a] shadow-xs font-bold'
+                            : 'bg-[#242424] text-[#A3A3A3] border-white/10 hover:border-[#a66bff]/50 hover:text-white'
                         }`}
                       >
                         {city}
@@ -1662,7 +1662,7 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
                 <button
                   type="button"
                   onClick={handleGeneratePlan}
-                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition cursor-pointer active:scale-[0.99] shrink-0"
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#fff21a] hover:brightness-95 text-[#171717] text-xs font-bold shadow-sm transition cursor-pointer active:scale-[0.99] shrink-0"
                 >
                   <Sparkles className="w-4 h-4" />
                   <span>Generate Day-Wise Plan &amp; Budget</span>
@@ -1673,9 +1673,9 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
             {/* Duration & Budget Tier Row */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
               {/* Number of Days Stepper */}
-              <div className="rounded-xl bg-slate-50/80 dark:bg-zinc-950/60 border border-slate-200/80 dark:border-zinc-800 p-3.5">
-                <label className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5 mb-2">
-                  <Calendar className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+              <div className="rounded-xl bg-[#242424] border border-white/10 p-3.5">
+                <label className="text-[11px] font-bold uppercase tracking-wider text-[#A3A3A3] flex items-center gap-1.5 mb-2">
+                  <Calendar className="w-3.5 h-3.5 text-[#a66bff]" />
                   <span>Trip Duration (1–14 Days)</span>
                 </label>
                 <div className="flex items-center justify-between gap-3">
@@ -1683,16 +1683,16 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
                     type="button"
                     onClick={() => handleDaysCountChange(daysCount - 1)}
                     disabled={daysCount <= 1}
-                    className="w-9 h-9 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 flex items-center justify-center text-slate-700 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-zinc-800 disabled:opacity-40 cursor-pointer transition"
+                    className="w-9 h-9 rounded-xl bg-[#1f1f1f] border border-white/10 flex items-center justify-center text-white hover:bg-white/10 disabled:opacity-40 cursor-pointer transition"
                     aria-label="Decrease days"
                   >
                     <Minus className="w-4 h-4" />
                   </button>
                   <div className="text-center">
-                    <span className="text-lg font-black text-slate-900 dark:text-white tabular-nums">
+                    <span className="text-lg font-black text-white tabular-nums">
                       {daysCount}
                     </span>
-                    <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 ml-1">
+                    <span className="text-xs font-semibold text-[#A3A3A3] ml-1">
                       {daysCount === 1 ? 'Day' : 'Days'}
                     </span>
                   </div>
@@ -1700,7 +1700,7 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
                     type="button"
                     onClick={() => handleDaysCountChange(daysCount + 1)}
                     disabled={daysCount >= 14}
-                    className="w-9 h-9 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 flex items-center justify-center text-slate-700 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-zinc-800 disabled:opacity-40 cursor-pointer transition"
+                    className="w-9 h-9 rounded-xl bg-[#1f1f1f] border border-white/10 flex items-center justify-center text-white hover:bg-white/10 disabled:opacity-40 cursor-pointer transition"
                     aria-label="Increase days"
                   >
                     <Plus className="w-4 h-4" />
@@ -1709,9 +1709,9 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
               </div>
 
               {/* Budget Tier Selector */}
-              <div className="rounded-xl bg-slate-50/80 dark:bg-zinc-950/60 border border-slate-200/80 dark:border-zinc-800 p-3.5">
-                <label className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5 mb-2">
-                  <Wallet className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+              <div className="rounded-xl bg-[#242424] border border-white/10 p-3.5">
+                <label className="text-[11px] font-bold uppercase tracking-wider text-[#A3A3A3] flex items-center gap-1.5 mb-2">
+                  <Wallet className="w-3.5 h-3.5 text-[#a66bff]" />
                   <span>Budget Tier</span>
                 </label>
                 <div className="grid grid-cols-3 gap-1.5">
@@ -1724,8 +1724,8 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
                         onClick={() => setBudgetTier(tier.id)}
                         className={`py-2 px-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
                           active
-                            ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
-                            : 'bg-white dark:bg-zinc-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-zinc-700 hover:border-emerald-400'
+                            ? 'bg-[#fff21a] text-[#171717] border-[#fff21a] shadow-xs'
+                            : 'bg-[#1f1f1f] text-[#A3A3A3] border-white/10 hover:border-[#a66bff]/50 hover:text-white'
                         }`}
                       >
                         {tier.label}
@@ -1739,13 +1739,13 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
 
           {/* Right 5 cols: Traveller / Group Size Selector + Total & Per-Person KPI */}
           <div className="lg:col-span-5 space-y-4">
-            <div className="rounded-2xl bg-[#F2FBF7]/80 dark:bg-zinc-950/70 border border-emerald-200/80 dark:border-zinc-800 p-4 space-y-3">
+            <div className="rounded-2xl bg-[#242424] border border-white/10 p-4 space-y-3">
               <div className="flex items-center justify-between">
-                <label className="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
-                  <Users className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                <label className="text-xs font-bold text-white flex items-center gap-1.5">
+                  <Users className="w-4 h-4 text-[#fff21a]" />
                   <span>Travellers / Group Size</span>
                 </label>
-                <span className="text-xs font-extrabold text-emerald-800 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-950/70 px-2.5 py-0.5 rounded-full">
+                <span className="text-xs font-extrabold text-[#a66bff] bg-[#a66bff]/15 border border-[#a66bff]/30 px-2.5 py-0.5 rounded-full">
                   {getTravellerLabel(memberCount)}
                 </span>
               </div>
@@ -1765,8 +1765,8 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
                       onClick={() => setMemberCount(opt.count)}
                       className={`py-2 px-2 rounded-xl text-[11px] font-bold border transition cursor-pointer ${
                         active
-                          ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
-                          : 'bg-white dark:bg-zinc-900 text-slate-700 dark:text-slate-300 border-emerald-200/80 dark:border-zinc-700 hover:border-emerald-400'
+                          ? 'bg-[#fff21a] text-[#171717] border-[#fff21a] shadow-xs'
+                          : 'bg-[#1f1f1f] text-[#A3A3A3] border-white/10 hover:border-[#a66bff]/50 hover:text-white'
                       }`}
                     >
                       {opt.label}
@@ -1778,8 +1778,8 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
                   onClick={() => setMemberCount((prev) => (prev >= 4 ? prev : 4))}
                   className={`py-2 px-2 rounded-xl text-[11px] font-bold border transition cursor-pointer ${
                     memberCount >= 4
-                      ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
-                      : 'bg-white dark:bg-zinc-900 text-slate-700 dark:text-slate-300 border-emerald-200/80 dark:border-zinc-700 hover:border-emerald-400'
+                      ? 'bg-[#fff21a] text-[#171717] border-[#fff21a] shadow-xs'
+                      : 'bg-[#1f1f1f] text-[#A3A3A3] border-white/10 hover:border-[#a66bff]/50 hover:text-white'
                   }`}
                 >
                   4+ Members
@@ -1787,8 +1787,8 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
               </div>
 
               {/* Interactive +/- Stepper for Custom Group Size */}
-              <div className="flex items-center justify-between gap-3 pt-1 px-3 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-emerald-200/70 dark:border-zinc-800">
-                <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+              <div className="flex items-center justify-between gap-3 pt-1 px-3 py-2 rounded-xl bg-[#1f1f1f] border border-white/10">
+                <span className="text-xs font-semibold text-[#A3A3A3]">
                   Custom Member Count:
                 </span>
                 <div className="flex items-center gap-2">
@@ -1796,18 +1796,18 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
                     type="button"
                     onClick={() => setMemberCount((prev) => Math.max(1, prev - 1))}
                     disabled={memberCount <= 1}
-                    className="w-7 h-7 rounded-lg bg-slate-100 dark:bg-zinc-800 hover:bg-emerald-100 dark:hover:bg-zinc-700 flex items-center justify-center text-slate-700 dark:text-slate-200 disabled:opacity-40 cursor-pointer transition"
+                    className="w-7 h-7 rounded-lg bg-[#242424] hover:bg-white/10 border border-white/10 flex items-center justify-center text-white disabled:opacity-40 cursor-pointer transition"
                     aria-label="Decrease member count"
                   >
                     <Minus className="w-3.5 h-3.5" />
                   </button>
-                  <span className="w-10 text-center text-sm font-black text-slate-900 dark:text-white tabular-nums">
+                  <span className="w-10 text-center text-sm font-black text-white tabular-nums">
                     {memberCount}
                   </span>
                   <button
                     type="button"
                     onClick={() => setMemberCount((prev) => Math.min(50, prev + 1))}
-                    className="w-7 h-7 rounded-lg bg-slate-100 dark:bg-zinc-800 hover:bg-emerald-100 dark:hover:bg-zinc-700 flex items-center justify-center text-slate-700 dark:text-slate-200 cursor-pointer transition"
+                    className="w-7 h-7 rounded-lg bg-[#242424] hover:bg-white/10 border border-white/10 flex items-center justify-center text-white cursor-pointer transition"
                     aria-label="Increase member count"
                   >
                     <Plus className="w-3.5 h-3.5" />
@@ -1818,26 +1818,26 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
 
             {/* Dual Total & Per-Person Budget Cards */}
             <div className="grid grid-cols-2 gap-3">
-              <div className="rounded-2xl bg-[#0d5236] text-white p-4 shadow-sm">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-200">
+              <div className="rounded-2xl bg-[#fff21a] text-[#171717] p-4 shadow-sm">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#171717]/75">
                   Total Trip Budget
                 </span>
                 <div className="text-xl sm:text-2xl font-black mt-1 tabular-nums">
                   {formatINR(budgetTotals.totalBudget)}
                 </div>
-                <p className="text-[11px] text-emerald-200/90 mt-1">
+                <p className="text-[11px] font-semibold text-[#171717]/80 mt-1">
                   For {getTravellerLabel(memberCount)} • {daysWithBudget.length}D
                 </p>
               </div>
 
-              <div className="rounded-2xl bg-[#F2FBF7] dark:bg-zinc-950 border border-emerald-200 dark:border-zinc-800 p-4">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <div className="rounded-2xl bg-[#242424] border border-[#a66bff]/30 p-4">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#A3A3A3]">
                   Per-Person Share
                 </span>
-                <div className="text-xl sm:text-2xl font-black text-emerald-800 dark:text-emerald-400 mt-1 tabular-nums">
+                <div className="text-xl sm:text-2xl font-black text-[#a66bff] mt-1 tabular-nums">
                   {formatINR(budgetTotals.perPersonBudget)}
                 </div>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 truncate">
+                <p className="text-[11px] text-[#A3A3A3] mt-1 truncate">
                   {tierObj.label} Tier • All-Inclusive
                 </p>
               </div>
@@ -1854,14 +1854,14 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
           <section className="space-y-4">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">
-                <div className="p-2 rounded-xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400">
+                <div className="p-2 rounded-xl bg-[#a66bff]/15 border border-[#a66bff]/30 text-[#a66bff]">
                   <Compass className="w-4 h-4" />
                 </div>
                 <div>
-                  <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+                  <h2 className="text-base sm:text-lg font-bold text-white">
                     Day-by-Day Area, Famous Places &amp; Local Food Plan
                   </h2>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                  <p className="text-xs text-[#A3A3A3]">
                     {activeDistrict}, {activeState}, {activeCountry} • {regionalTier.label} • Scaled for {getTravellerLabel(memberCount)} ({tierObj.label} Tier)
                   </p>
                 </div>
@@ -1873,12 +1873,12 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
               return (
                 <div
                   key={day.dayNumber}
-                  className="bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 rounded-2xl p-5 shadow-sm space-y-4"
+                  className="bg-[#1f1f1f] border border-white/10 rounded-2xl p-5 shadow-sm space-y-4"
                 >
                   {/* Day Header */}
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-zinc-800">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-white/10">
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <span className="px-3 py-1 rounded-xl bg-emerald-600 text-white text-xs font-black tracking-wide shrink-0">
+                      <span className="px-3 py-1 rounded-xl bg-[#fff21a] text-[#171717] text-xs font-black tracking-wide shrink-0">
                         DAY {day.dayNumber}
                       </span>
                       {isEditingThisDay ? (
@@ -1888,17 +1888,17 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
                           onChange={(e) =>
                             handleUpdateDayField(day.dayNumber, 'area', e.target.value)
                           }
-                          className="flex-1 min-w-0 px-2.5 py-1 rounded-lg bg-[#F2FBF7] dark:bg-zinc-950 border border-emerald-400 text-sm font-bold text-slate-900 dark:text-white focus:outline-none"
+                          className="flex-1 min-w-0 px-2.5 py-1 rounded-lg bg-[#242424] border border-[#a66bff] text-sm font-bold text-white focus:outline-none"
                         />
                       ) : (
-                        <h3 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white truncate">
+                        <h3 className="text-sm sm:text-base font-extrabold text-white truncate">
                           {day.area}
                         </h3>
                       )}
                     </div>
 
                     <div className="flex items-center gap-2 shrink-0">
-                      <span className="text-xs font-black px-2.5 py-1 rounded-lg bg-[#F2FBF7] dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 tabular-nums">
+                      <span className="text-xs font-black px-2.5 py-1 rounded-lg bg-[#242424] border border-white/10 text-[#fff21a] tabular-nums">
                         {formatINR(day.scaledGroup.total)} total
                       </span>
                       <button
@@ -1906,7 +1906,7 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
                         onClick={() =>
                           setEditingDayNumber(isEditingThisDay ? null : day.dayNumber)
                         }
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-zinc-800 hover:bg-emerald-100 dark:hover:bg-zinc-700 text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer transition"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#242424] hover:bg-white/10 border border-white/10 text-xs font-semibold text-white cursor-pointer transition"
                       >
                         <Pencil className="w-3 h-3" />
                         <span>{isEditingThisDay ? 'Done' : 'Edit Day'}</span>
@@ -1917,8 +1917,8 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
                   {/* Famous Places & Famous Food Grid */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {/* Famous Places */}
-                    <div className="rounded-xl bg-slate-50/70 dark:bg-zinc-950/60 border border-slate-200/70 dark:border-zinc-800 p-3.5 space-y-2.5">
-                      <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-400">
+                    <div className="rounded-xl bg-[#242424] border border-white/10 p-3.5 space-y-2.5">
+                      <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#fff21a]">
                         <Camera className="w-3.5 h-3.5" />
                         <span>Famous Places to Visit</span>
                       </div>
@@ -1926,18 +1926,18 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
                         {day.places.map((place, pIdx) => (
                           <div
                             key={pIdx}
-                            className="p-2.5 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200/70 dark:border-zinc-800 flex items-start justify-between gap-2"
+                            className="p-2.5 rounded-lg bg-[#1f1f1f] border border-white/10 flex items-start justify-between gap-2"
                           >
                             <div className="min-w-0">
-                              <p className="text-xs font-bold text-slate-900 dark:text-white leading-snug">
+                              <p className="text-xs font-bold text-white leading-snug">
                                 {place.name}
                               </p>
-                              <p className="text-[10px] text-slate-500 dark:text-slate-400 flex items-center gap-1 mt-0.5">
+                              <p className="text-[10px] text-[#A3A3A3] flex items-center gap-1 mt-0.5">
                                 <Clock className="w-2.5 h-2.5" />
                                 <span>{place.timing}</span>
                               </p>
                             </div>
-                            <span className="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#F2FBF7] dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800 tabular-nums">
+                            <span className="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#a66bff]/15 text-[#a66bff] border border-[#a66bff]/30 tabular-nums">
                               {place.cost > 0 ? formatINR(place.cost) : 'Free'}
                             </span>
                           </div>
@@ -1946,8 +1946,8 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
                     </div>
 
                     {/* Famous Local Food */}
-                    <div className="rounded-xl bg-[#F2FBF7]/60 dark:bg-zinc-950/60 border border-emerald-200/70 dark:border-zinc-800 p-3.5 space-y-2.5">
-                      <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">
+                    <div className="rounded-xl bg-[#242424] border border-white/10 p-3.5 space-y-2.5">
+                      <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#a66bff]">
                         <Utensils className="w-3.5 h-3.5" />
                         <span>Famous Local Food &amp; Spots</span>
                       </div>
@@ -1955,22 +1955,22 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
                         {day.food.map((item, fIdx) => (
                           <div
                             key={fIdx}
-                            className="p-2.5 rounded-lg bg-white dark:bg-zinc-900 border border-emerald-100 dark:border-zinc-800 flex items-start justify-between gap-2"
+                            className="p-2.5 rounded-lg bg-[#1f1f1f] border border-white/10 flex items-start justify-between gap-2"
                           >
                             <div className="min-w-0">
                               <div className="flex items-center gap-1.5">
-                                <span className="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300">
+                                <span className="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-[#fff21a]/15 text-[#fff21a] border border-[#fff21a]/30">
                                   {item.meal}
                                 </span>
-                                <p className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                                <p className="text-xs font-bold text-white truncate">
                                   {item.spot}
                                 </p>
                               </div>
-                              <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
+                              <p className="text-[11px] text-[#A3A3A3] mt-0.5 leading-snug">
                                 {item.dish}
                               </p>
                             </div>
-                            <span className="shrink-0 text-[10px] font-bold text-slate-700 dark:text-slate-300 tabular-nums">
+                            <span className="shrink-0 text-[10px] font-bold text-white tabular-nums">
                               ~{formatINR(item.cost)}/pp
                             </span>
                           </div>
@@ -1981,8 +1981,8 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
 
                   {/* Inline Day Custom Note Editor (when Edit Day is active or note exists) */}
                   {(isEditingThisDay || (day.customDayNote && day.customDayNote.trim())) && (
-                    <div className="rounded-xl bg-[#F2FBF7] dark:bg-zinc-950 border border-emerald-200/80 dark:border-zinc-800 p-3">
-                      <label className="block text-[10px] font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-400 mb-1">
+                    <div className="rounded-xl bg-[#242424] border border-white/10 p-3">
+                      <label className="block text-[10px] font-bold uppercase tracking-wider text-[#a66bff] mb-1">
                         Day {day.dayNumber} Custom Note (Included in Live Preview &amp; PDF)
                       </label>
                       {isEditingThisDay ? (
@@ -1993,10 +1993,10 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
                             handleUpdateDayField(day.dayNumber, 'customDayNote', e.target.value)
                           }
                           placeholder={`Add custom timings, hotel booking name, or reminders for Day ${day.dayNumber}...`}
-                          className="w-full rounded-lg bg-white dark:bg-zinc-900 border border-emerald-300 dark:border-zinc-700 px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none resize-none"
+                          className="w-full rounded-lg bg-[#171717] border border-[#a66bff]/50 px-3 py-2 text-xs text-white placeholder-[#737373] focus:outline-none focus:ring-2 focus:ring-[#a66bff] resize-none"
                         />
                       ) : (
-                        <p className="text-xs italic text-slate-700 dark:text-slate-300">
+                        <p className="text-xs italic text-[#A3A3A3]">
                           {day.customDayNote}
                         </p>
                       )}
@@ -2013,15 +2013,15 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
                     ].map((cat) => (
                       <div
                         key={cat.label}
-                        className="px-3 py-2 rounded-xl bg-slate-50 dark:bg-zinc-950/70 border border-slate-200/70 dark:border-zinc-800"
+                        className="px-3 py-2 rounded-xl bg-[#242424] border border-white/10"
                       >
-                        <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">
+                        <p className="text-[10px] font-semibold text-[#A3A3A3] uppercase tracking-wider">
                           {cat.label}
                         </p>
-                        <p className="text-xs font-black text-slate-900 dark:text-white tabular-nums mt-0.5">
+                        <p className="text-xs font-black text-white tabular-nums mt-0.5">
                           {formatINR(cat.groupVal)}
                         </p>
-                        <p className="text-[10px] text-emerald-700 dark:text-emerald-400 tabular-nums">
+                        <p className="text-[10px] text-[#a66bff] tabular-nums">
                           {formatINR(cat.ppVal)} / person
                         </p>
                       </div>
@@ -2033,17 +2033,17 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
           </section>
 
           {/* Built-In Custom Itinerary & Notes Text Editor */}
-          <section className="bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 rounded-2xl p-5 shadow-sm space-y-3.5">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-zinc-800">
+          <section className="bg-[#1f1f1f] border border-white/10 rounded-2xl p-5 shadow-sm space-y-3.5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-white/10">
               <div className="flex items-center gap-2.5">
-                <div className="p-2 rounded-xl bg-[#F2FBF7] dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400">
+                <div className="p-2 rounded-xl bg-[#a66bff]/15 text-[#a66bff]">
                   <ClipboardList className="w-4 h-4" />
                 </div>
                 <div>
-                  <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                  <h2 className="text-base font-bold text-white">
                     Custom Itinerary &amp; Notes Text Editor
                   </h2>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                  <p className="text-xs text-[#A3A3A3]">
                     Freely edit your trip notes, packing checklist, or Day-by-Day changes before downloading PDF
                   </p>
                 </div>
@@ -2052,7 +2052,7 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
               <button
                 type="button"
                 onClick={handleResetEditorToPlan}
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer transition self-start sm:self-auto"
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#242424] hover:bg-white/10 border border-white/10 text-xs font-semibold text-white cursor-pointer transition self-start sm:self-auto"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>Sync Current Plan</span>
@@ -2060,11 +2060,11 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
             </div>
 
             {/* Formatting Toolbar */}
-            <div className="flex flex-wrap items-center gap-1.5 p-2 rounded-xl bg-[#F2FBF7] dark:bg-zinc-950 border border-emerald-200/80 dark:border-zinc-800">
+            <div className="flex flex-wrap items-center gap-1.5 p-2 rounded-xl bg-[#242424] border border-white/10">
               <button
                 type="button"
                 onClick={() => applyEditorFormatting('bold')}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white dark:bg-zinc-900 hover:bg-emerald-100 dark:hover:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer transition"
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#1f1f1f] hover:bg-white/10 border border-white/10 text-xs font-bold text-white cursor-pointer transition"
                 title="Bold"
               >
                 <Bold className="w-3.5 h-3.5" />
@@ -2073,7 +2073,7 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
               <button
                 type="button"
                 onClick={() => applyEditorFormatting('italic')}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white dark:bg-zinc-900 hover:bg-emerald-100 dark:hover:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer transition"
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#1f1f1f] hover:bg-white/10 border border-white/10 text-xs font-semibold text-white cursor-pointer transition"
                 title="Italic"
               >
                 <Italic className="w-3.5 h-3.5" />
@@ -2082,7 +2082,7 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
               <button
                 type="button"
                 onClick={() => applyEditorFormatting('bullet')}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white dark:bg-zinc-900 hover:bg-emerald-100 dark:hover:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer transition"
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#1f1f1f] hover:bg-white/10 border border-white/10 text-xs font-semibold text-white cursor-pointer transition"
                 title="Bullet List"
               >
                 <List className="w-3.5 h-3.5" />
@@ -2091,7 +2091,7 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
               <button
                 type="button"
                 onClick={() => applyEditorFormatting('heading')}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white dark:bg-zinc-900 hover:bg-emerald-100 dark:hover:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer transition"
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#1f1f1f] hover:bg-white/10 border border-white/10 text-xs font-semibold text-white cursor-pointer transition"
                 title="Add Day Heading"
               >
                 <Heading className="w-3.5 h-3.5" />
@@ -2100,7 +2100,7 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
               <button
                 type="button"
                 onClick={() => applyEditorFormatting('budget')}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer transition ml-auto"
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#fff21a] hover:brightness-95 text-[#171717] text-xs font-bold cursor-pointer transition ml-auto"
                 title="Insert live budget summary"
               >
                 <IndianRupee className="w-3.5 h-3.5" />
@@ -2114,7 +2114,7 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
               value={customEditorText}
               onChange={(e) => setCustomEditorText(e.target.value)}
               placeholder="Write custom trip timings, hotel confirmations, packing checklist, or Day 1/Day 2 edits here..."
-              className="w-full rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 p-4 text-xs sm:text-sm font-mono text-slate-900 dark:text-slate-100 leading-relaxed focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+              className="w-full rounded-xl bg-[#171717] border border-white/10 p-4 text-xs sm:text-sm font-mono text-white placeholder-[#737373] leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#a66bff]"
             />
           </section>
         </div>
@@ -2123,15 +2123,15 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
         <div className="xl:col-span-5 xl:sticky xl:top-4 space-y-3">
           <div className="flex items-center justify-between px-1">
             <div className="flex items-center gap-2">
-              <FileText className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
-              <h2 className="text-sm font-black uppercase tracking-wider text-slate-700 dark:text-slate-200">
+              <FileText className="w-4 h-4 text-[#fff21a]" />
+              <h2 className="text-sm font-black uppercase tracking-wider text-white">
                 Live PDF Document Preview
               </h2>
             </div>
             <button
               type="button"
               onClick={handleDownloadPdf}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs cursor-pointer transition"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#fff21a] hover:brightness-95 text-[#171717] text-xs font-bold shadow-xs cursor-pointer transition"
             >
               <Download className="w-3.5 h-3.5" />
               <span>Download PDF</span>
@@ -2139,7 +2139,7 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
           </div>
 
           {/* Crisp A4-Styled White Preview Sheet */}
-          <div className="bg-white text-slate-900 border border-slate-200 dark:border-zinc-700 rounded-2xl shadow-lg overflow-hidden">
+          <div className="bg-white text-slate-900 border border-white/20 rounded-2xl shadow-lg overflow-hidden">
             {/* Document Emerald Header */}
             <div className="bg-[#0d5236] text-white px-5 py-4">
               <div className="flex items-center justify-between gap-2">

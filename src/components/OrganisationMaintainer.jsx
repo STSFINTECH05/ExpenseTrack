@@ -115,17 +115,17 @@ export default function OrganisationMaintainer() {
   return (
     <div className="space-y-6 animate-fadeIn pb-12">
       {/* 1. Header Banner */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-2 border-b border-slate-200 dark:border-slate-800">
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-2 border-b border-white/10">
         <div>
           <div className="flex items-center space-x-2.5">
-            <div className="p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+            <div className="p-2.5 rounded-xl bg-[#a66bff]/15 border border-[#a66bff]/30 text-[#a66bff] flex items-center justify-center">
               <Building2 className="w-5 h-5" />
             </div>
             <div>
-              <h1 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white">
+              <h1 className="text-2xl font-black tracking-tight text-white">
                 {t('org_title', 'Organisation Maintainer')}
               </h1>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              <p className="text-xs text-[#A3A3A3] mt-0.5">
                 {t('org_subtitle', 'Staff & employee directory, payroll structures, allowances, and departmental expenses')}
               </p>
             </div>
@@ -134,7 +134,7 @@ export default function OrganisationMaintainer() {
 
         <button
           onClick={() => setShowAddModal(true)}
-          className="inline-flex items-center space-x-2 px-4 py-2.5 rounded-xl bg-[#0d5236] hover:bg-[#093d28] text-white text-xs sm:text-sm font-semibold shadow-sm transition active:scale-95 cursor-pointer self-start md:self-auto"
+          className="inline-flex items-center space-x-2 px-4 py-2.5 rounded-xl bg-[#fff21a] hover:bg-[#fff21a]/90 text-[#171717] text-xs sm:text-sm font-bold shadow-sm transition active:scale-95 cursor-pointer self-start md:self-auto"
         >
           <Plus className="w-4 h-4 stroke-[2.5]" />
           <span>{t('add_staff', 'Add Staff / Employee')}</span>
@@ -144,53 +144,53 @@ export default function OrganisationMaintainer() {
       {/* 2. Top Financial Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Total Headcount */}
-        <div className="p-4 rounded-2xl bg-white dark:bg-[#0c1322] border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between">
+        <div className="p-4 rounded-2xl bg-[#1f1f1f] border border-white/10 shadow-sm flex items-center justify-between">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">{t('total_headcount', 'TOTAL HEADCOUNT')}</p>
-            <h3 className="text-2xl font-black text-slate-900 dark:text-white mt-1">
-              {metrics.totalHeadcount} <span className="text-xs font-normal text-slate-400">{t('members_count', 'Members')}</span>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#A3A3A3]">{t('total_headcount', 'TOTAL HEADCOUNT')}</p>
+            <h3 className="text-2xl font-black text-white mt-1">
+              {metrics.totalHeadcount} <span className="text-xs font-normal text-[#A3A3A3]">{t('members_count', 'Members')}</span>
             </h3>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center">
+          <div className="w-10 h-10 rounded-xl bg-[#242424] text-[#a66bff] flex items-center justify-center">
             <Users className="w-5 h-5" />
           </div>
         </div>
 
         {/* Base Monthly Payroll */}
-        <div className="p-4 rounded-2xl bg-white dark:bg-[#0c1322] border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between">
+        <div className="p-4 rounded-2xl bg-[#1f1f1f] border border-white/10 shadow-sm flex items-center justify-between">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">{t('base_payroll', 'BASE PAYROLL')}</p>
-            <h3 className="text-xl font-black font-mono text-slate-900 dark:text-white mt-1">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#A3A3A3]">{t('base_payroll', 'BASE PAYROLL')}</p>
+            <h3 className="text-xl font-black font-mono text-white mt-1">
               {formatINR(metrics.totalBase)}
             </h3>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+          <div className="w-10 h-10 rounded-xl bg-[#a66bff]/15 text-[#a66bff] flex items-center justify-center">
             <IndianRupee className="w-5 h-5" />
           </div>
         </div>
 
         {/* Additional Salary / Grants */}
-        <div className="p-4 rounded-2xl bg-white dark:bg-[#0c1322] border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between">
+        <div className="p-4 rounded-2xl bg-[#1f1f1f] border border-white/10 shadow-sm flex items-center justify-between">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">{t('allowances_extra', 'ALLOWANCES & EXTRA')}</p>
-            <h3 className="text-xl font-black font-mono text-emerald-600 dark:text-emerald-400 mt-1">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#A3A3A3]">{t('allowances_extra', 'ALLOWANCES & EXTRA')}</p>
+            <h3 className="text-xl font-black font-mono text-[#fff21a] mt-1">
               +{formatINR(metrics.totalAdditional)}
             </h3>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+          <div className="w-10 h-10 rounded-xl bg-[#a66bff]/15 text-[#a66bff] flex items-center justify-center">
             <TrendingUp className="w-5 h-5" />
           </div>
         </div>
 
         {/* Net Monthly Outflow */}
-        <div className="p-4 rounded-2xl bg-[#0c1322] border border-slate-800 text-white shadow-md flex items-center justify-between">
+        <div className="p-4 rounded-2xl bg-[#1f1f1f] border border-[#a66bff]/40 text-white shadow-md flex items-center justify-between">
           <div>
-            <p className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">{t('total_net_outflow', 'TOTAL NET OUTFLOW')}</p>
-            <h3 className="text-xl font-black font-mono text-emerald-400 mt-1">
+            <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#A3A3A3]">{t('total_net_outflow', 'TOTAL NET OUTFLOW')}</p>
+            <h3 className="text-xl font-black font-mono text-[#fff21a] mt-1">
               {formatINR(metrics.netPayout)}
             </h3>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-emerald-950 text-emerald-300 border border-emerald-500/30 flex items-center justify-center">
+          <div className="w-10 h-10 rounded-xl bg-[#a66bff]/15 text-[#a66bff] border border-[#a66bff]/30 flex items-center justify-center">
             <Receipt className="w-5 h-5" />
           </div>
         </div>
@@ -211,8 +211,8 @@ export default function OrganisationMaintainer() {
               key={cat}
               onClick={() => setCategoryFilter(cat)}
               className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer ${categoryFilter === cat
-                ? 'bg-[#0d5236] text-white shadow-xs font-bold'
-                : 'bg-white dark:bg-[#0c1322] text-slate-600 dark:text-slate-400 hover:text-slate-900 border border-slate-200 dark:border-slate-800'
+                ? 'bg-[#fff21a] text-[#171717] shadow-xs font-bold'
+                : 'bg-[#1f1f1f] text-[#A3A3A3] hover:text-white border border-white/10'
                 }`}
             >
               {label}
@@ -222,23 +222,23 @@ export default function OrganisationMaintainer() {
 
         {/* Search Bar */}
         <div className="relative w-full sm:w-64">
-          <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search className="w-3.5 h-3.5 text-[#A3A3A3] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search by name, phone, role..."
-            className="w-full pl-8 pr-3 py-2 bg-white dark:bg-[#0c1322] border border-slate-200 dark:border-slate-800 rounded-xl text-xs text-slate-800 dark:text-slate-200 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0d5236]/30 transition shadow-xs"
+            className="w-full pl-8 pr-3 py-2 bg-[#1f1f1f] border border-white/10 rounded-xl text-xs text-white placeholder-[#A3A3A3] focus:outline-none focus:ring-2 focus:ring-[#a66bff]/40 transition shadow-xs"
           />
         </div>
       </div>
 
       {/* 4. Table / Directory View */}
-      <div className="rounded-2xl bg-white dark:bg-[#0c1322] border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+      <div className="rounded-2xl bg-[#1f1f1f] border border-white/10 shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-semibold bg-slate-50/50 dark:bg-[#080d19]/40">
+              <tr className="border-b border-white/10 text-[#A3A3A3] font-semibold bg-[#242424]">
                 <th className="py-3.5 pl-4">{t('th_staff', 'Staff / Employee')}</th>
                 <th className="py-3.5">{t('th_category_role', 'Category & Role')}</th>
                 <th className="py-3.5">{t('th_base_salary', 'Base Salary')}</th>
@@ -248,10 +248,10 @@ export default function OrganisationMaintainer() {
                 <th className="py-3.5 text-right pr-4">{t('th_actions', 'Actions')}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800/70">
+            <tbody className="divide-y divide-white/10">
               {filteredMembers.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-12 text-center text-slate-400">
+                  <td colSpan={7} className="py-12 text-center text-[#A3A3A3]">
                     {t('no_staff_found', 'No staff or employee records found matching your filters.')}
                   </td>
                 </tr>
@@ -262,17 +262,17 @@ export default function OrganisationMaintainer() {
                   return (
                     <tr
                       key={member.id}
-                      className="hover:bg-slate-50/70 dark:hover:bg-slate-850/40 transition-colors"
+                      className="hover:bg-[#242424]/70 transition-colors"
                     >
                       {/* Name & Phone */}
                       <td className="py-3 pl-4">
                         <div className="flex items-center space-x-2.5">
-                          <div className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-[#0d5236] dark:text-emerald-400 flex items-center justify-center font-bold text-xs flex-shrink-0">
+                          <div className="w-8 h-8 rounded-lg bg-[#a66bff]/15 text-[#a66bff] flex items-center justify-center font-bold text-xs flex-shrink-0">
                             {member.name.slice(0, 2).toUpperCase()}
                           </div>
                           <div>
-                            <p className="font-bold text-slate-900 dark:text-slate-100">{member.name}</p>
-                            <p className="text-[11px] text-slate-400 flex items-center gap-1 mt-0.5">
+                            <p className="font-bold text-white">{member.name}</p>
+                            <p className="text-[11px] text-[#A3A3A3] flex items-center gap-1 mt-0.5">
                               <Phone className="w-3 h-3" />
                               <span>{member.phone}</span>
                             </p>
@@ -282,29 +282,29 @@ export default function OrganisationMaintainer() {
 
                       {/* Category & Role */}
                       <td className="py-3">
-                        <span className="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                        <span className="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-[#242424] text-[#A3A3A3] border border-white/10">
                           {member.category}
                         </span>
-                        <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">{member.role}</p>
+                        <p className="text-[11px] text-[#A3A3A3] mt-0.5">{member.role}</p>
                       </td>
 
                       {/* Base Salary */}
-                      <td className="py-3 font-mono font-semibold text-slate-800 dark:text-slate-200">
+                      <td className="py-3 font-mono font-semibold text-white">
                         {formatINR(member.baseSalary)}
                       </td>
 
                       {/* Additional Salary */}
-                      <td className="py-3 font-mono text-emerald-600 dark:text-emerald-400">
+                      <td className="py-3 font-mono text-[#fff21a]">
                         {member.additionalSalary > 0 ? `+${formatINR(member.additionalSalary)}` : '—'}
                       </td>
 
                       {/* Expenses / Reimbursements */}
-                      <td className="py-3 font-mono text-amber-600 dark:text-amber-400">
+                      <td className="py-3 font-mono text-[#a66bff]">
                         {member.expenses > 0 ? `+${formatINR(member.expenses)}` : '—'}
                       </td>
 
                       {/* Net Monthly Payout */}
-                      <td className="py-3 font-mono font-bold text-slate-900 dark:text-white">
+                      <td className="py-3 font-mono font-bold text-white">
                         {formatINR(net)}
                       </td>
 
@@ -313,7 +313,7 @@ export default function OrganisationMaintainer() {
                         <button
                           onClick={() => handleDeleteMember(member.id)}
                           title="Remove record"
-                          className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition cursor-pointer"
+                          className="p-1.5 rounded-lg text-[#A3A3A3] hover:text-rose-400 hover:bg-rose-500/15 transition cursor-pointer"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -329,24 +329,24 @@ export default function OrganisationMaintainer() {
 
       {/* 5. Add Employee / Staff Modal */}
       {showAddModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-fadeIn">
-          <div className="bg-white dark:bg-[#0c1322] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-lg mx-4 max-h-[90vh] overflow-y-auto p-6 sm:p-7 space-y-5 relative">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
+          <div className="bg-[#1f1f1f] rounded-3xl border border-white/10 shadow-2xl w-full max-w-lg mx-4 max-h-[90vh] overflow-y-auto p-6 sm:p-7 space-y-5 relative">
+            <div className="flex items-center justify-between pb-3 border-b border-white/10">
               <div className="flex items-center space-x-2">
-                <div className="p-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-[#0d5236] dark:text-emerald-400">
+                <div className="p-2 rounded-xl bg-[#a66bff]/15 text-[#a66bff]">
                   <UserCheck className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="text-base font-black text-slate-900 dark:text-white">
+                  <h3 className="text-base font-black text-white">
                     Add New Staff / Employee
                   </h3>
-                  <p className="text-xs text-slate-500">Record salary and compensation structures</p>
+                  <p className="text-xs text-[#A3A3A3]">Record salary and compensation structures</p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setShowAddModal(false)}
-                className="text-slate-400 hover:text-slate-600 p-1 rounded-lg"
+                className="text-[#A3A3A3] hover:text-white p-1 rounded-lg"
               >
                 ✕
               </button>
@@ -356,7 +356,7 @@ export default function OrganisationMaintainer() {
               {/* Name & Phone */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1">
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-[#A3A3A3] mb-1">
                     Employee / Staff Name *
                   </label>
                   <input
@@ -365,12 +365,12 @@ export default function OrganisationMaintainer() {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="e.g. Dr. Rajesh Kumar"
-                    className="w-full bg-slate-50 dark:bg-[#080d19] border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0d5236]/30"
+                    className="w-full bg-[#242424] border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-[#A3A3A3] focus:outline-none focus:ring-2 focus:ring-[#a66bff]/40"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1">
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-[#A3A3A3] mb-1">
                     Contact Number *
                   </label>
                   <input
@@ -379,7 +379,7 @@ export default function OrganisationMaintainer() {
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="e.g. +91 98401 23456"
-                    className="w-full bg-slate-50 dark:bg-[#080d19] border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0d5236]/30"
+                    className="w-full bg-[#242424] border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-[#A3A3A3] focus:outline-none focus:ring-2 focus:ring-[#a66bff]/40"
                   />
                 </div>
               </div>
@@ -387,13 +387,13 @@ export default function OrganisationMaintainer() {
               {/* Category & Role */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1">
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-[#A3A3A3] mb-1">
                     Category
                   </label>
                   <select
                     value={category}
                     onChange={(e) => setCategory(e.target.value)}
-                    className="w-full bg-slate-50 dark:bg-[#080d19] border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0d5236]/30"
+                    className="w-full bg-[#242424] border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-[#a66bff]/40"
                   >
                     <option value="Faculty">Faculty</option>
                     <option value="Administrative Staff">Administrative Staff</option>
@@ -403,7 +403,7 @@ export default function OrganisationMaintainer() {
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1">
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-[#A3A3A3] mb-1">
                     Role / Designation
                   </label>
                   <input
@@ -411,14 +411,14 @@ export default function OrganisationMaintainer() {
                     value={role}
                     onChange={(e) => setRole(e.target.value)}
                     placeholder="e.g. Lab In-Charge, Asst. Professor"
-                    className="w-full bg-slate-50 dark:bg-[#080d19] border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0d5236]/30"
+                    className="w-full bg-[#242424] border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-[#A3A3A3] focus:outline-none focus:ring-2 focus:ring-[#a66bff]/40"
                   />
                 </div>
               </div>
 
               {/* Base Salary */}
               <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1">
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-[#A3A3A3] mb-1">
                   Base Monthly Salary (₹) *
                 </label>
                 <input
@@ -429,14 +429,14 @@ export default function OrganisationMaintainer() {
                   value={baseSalary}
                   onChange={(e) => setBaseSalary(e.target.value)}
                   placeholder="e.g. 50000"
-                  className="w-full bg-slate-50 dark:bg-[#080d19] border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-xs font-mono text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0d5236]/30"
+                  className="w-full bg-[#242424] border border-white/10 rounded-xl px-3 py-2 text-xs font-mono text-white placeholder-[#A3A3A3] focus:outline-none focus:ring-2 focus:ring-[#a66bff]/40"
                 />
               </div>
 
               {/* Additional Salary & Expenses Row */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1">
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-[#A3A3A3] mb-1">
                     Additional Salary / Bonus (₹)
                   </label>
                   <input
@@ -446,13 +446,13 @@ export default function OrganisationMaintainer() {
                     value={additionalSalary}
                     onChange={(e) => setAdditionalSalary(e.target.value)}
                     placeholder="e.g. 5000"
-                    className="w-full bg-slate-50 dark:bg-[#080d19] border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-xs font-mono text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0d5236]/30"
+                    className="w-full bg-[#242424] border border-white/10 rounded-xl px-3 py-2 text-xs font-mono text-white placeholder-[#A3A3A3] focus:outline-none focus:ring-2 focus:ring-[#a66bff]/40"
                   />
-                  <p className="text-[10px] text-slate-400 mt-0.5">Overtime, research grant, bonus</p>
+                  <p className="text-[10px] text-[#A3A3A3] mt-0.5">Overtime, research grant, bonus</p>
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1">
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-[#A3A3A3] mb-1">
                     Additional Expenses / Claim (₹)
                   </label>
                   <input
@@ -462,16 +462,16 @@ export default function OrganisationMaintainer() {
                     value={expenses}
                     onChange={(e) => setExpenses(e.target.value)}
                     placeholder="e.g. 1500"
-                    className="w-full bg-slate-50 dark:bg-[#080d19] border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-xs font-mono text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0d5236]/30"
+                    className="w-full bg-[#242424] border border-white/10 rounded-xl px-3 py-2 text-xs font-mono text-white placeholder-[#A3A3A3] focus:outline-none focus:ring-2 focus:ring-[#a66bff]/40"
                   />
-                  <p className="text-[10px] text-slate-400 mt-0.5">Travel reimbursement, supplies</p>
+                  <p className="text-[10px] text-[#A3A3A3] mt-0.5">Travel reimbursement, supplies</p>
                 </div>
               </div>
 
               {/* Submit */}
               <button
                 type="submit"
-                className="w-full py-3 rounded-xl bg-[#0d5236] hover:bg-[#093d28] text-white font-bold text-xs shadow-md transition cursor-pointer active:scale-95"
+                className="w-full py-3 rounded-xl bg-[#fff21a] hover:bg-[#fff21a]/90 text-[#171717] font-bold text-xs shadow-md transition cursor-pointer active:scale-95"
               >
                 Save Record
               </button>

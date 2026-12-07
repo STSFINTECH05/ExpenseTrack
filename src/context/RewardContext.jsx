@@ -136,7 +136,7 @@ export const DEFAULT_ADMIN_GIFT_CARDS = [
     category: 'Shopping & Pay',
     valueLabel: '₹500 Voucher',
     pointsRequired: 7000,
-    accentClass: 'bg-amber-100 text-amber-800 border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800/60',
+    accentClass: 'bg-[#fff21a]/15 text-[#fff21a] border-[#fff21a]/30',
     description: 'Redeemable across Amazon.in purchases, utility bills, and Amazon Pay.',
   },
   {
@@ -147,7 +147,7 @@ export const DEFAULT_ADMIN_GIFT_CARDS = [
     category: 'E-Commerce',
     valueLabel: '₹500 Voucher',
     pointsRequired: 7000,
-    accentClass: 'bg-blue-100 text-blue-800 border-blue-200 dark:bg-blue-950/50 dark:text-blue-300 dark:border-blue-800/60',
+    accentClass: 'bg-[#a66bff]/15 text-[#a66bff] border-[#a66bff]/30',
     description: 'Applicable on electronics, groceries, fashion, and lifestyle on Flipkart.',
   },
   {
@@ -158,7 +158,7 @@ export const DEFAULT_ADMIN_GIFT_CARDS = [
     category: 'Food & Dining',
     valueLabel: '₹500 Voucher',
     pointsRequired: 7000,
-    accentClass: 'bg-orange-100 text-orange-800 border-orange-200 dark:bg-orange-950/50 dark:text-orange-300 dark:border-orange-800/60',
+    accentClass: 'bg-[#fff21a]/15 text-[#fff21a] border-[#fff21a]/30',
     description: 'Instant wallet credit for Swiggy food delivery and Instamart orders.',
   },
   {
@@ -169,7 +169,7 @@ export const DEFAULT_ADMIN_GIFT_CARDS = [
     category: 'Food & Dining',
     valueLabel: '₹500 Voucher',
     pointsRequired: 7000,
-    accentClass: 'bg-rose-100 text-rose-800 border-rose-200 dark:bg-rose-950/50 dark:text-rose-300 dark:border-rose-800/60',
+    accentClass: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
     description: 'Valid for online ordering and dining out payments across Zomato.',
   },
   {
@@ -180,7 +180,7 @@ export const DEFAULT_ADMIN_GIFT_CARDS = [
     category: 'Entertainment',
     valueLabel: '₹500 Voucher',
     pointsRequired: 7000,
-    accentClass: 'bg-purple-100 text-purple-800 border-purple-200 dark:bg-purple-950/50 dark:text-purple-300 dark:border-purple-800/60',
+    accentClass: 'bg-[#a66bff]/15 text-[#a66bff] border-[#a66bff]/30',
     description: 'Book movie tickets, concerts, and live events nationwide.',
   },
   {
@@ -191,7 +191,7 @@ export const DEFAULT_ADMIN_GIFT_CARDS = [
     category: 'Lifestyle',
     valueLabel: '₹500 Voucher',
     pointsRequired: 7000,
-    accentClass: 'bg-emerald-100 text-emerald-800 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800/60',
+    accentClass: 'bg-[#fff21a]/15 text-[#fff21a] border-[#fff21a]/30',
     description: 'Shop apparel, footwear, and accessories with admin-issued voucher code.',
   },
 ];
@@ -855,21 +855,21 @@ export function RewardProvider({ children }) {
           aria-live="polite"
           className="fixed bottom-5 right-5 z-[60] max-w-sm pointer-events-auto animate-fadeIn"
         >
-          <div className="flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-white dark:bg-zinc-900 border border-emerald-300 dark:border-emerald-700/70 shadow-lg text-slate-900 dark:text-slate-100">
-            <div className="w-7 h-7 rounded-lg bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-400 flex items-center justify-center shrink-0">
+          <div className="flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-[#1f1f1f] border border-[#fff21a]/30 shadow-lg text-white">
+            <div className="w-7 h-7 rounded-lg bg-[#fff21a]/15 text-[#fff21a] flex items-center justify-center shrink-0">
               {toast.type === 'claim' ? (
                 <CheckCircle2 className="w-4 h-4" />
               ) : (
                 <Sparkles className="w-4 h-4" />
               )}
             </div>
-            <span className="text-xs font-semibold text-slate-800 dark:text-slate-100">
+            <span className="text-xs font-semibold text-white">
               {toast.message}
             </span>
             <button
               type="button"
               onClick={() => setToast(null)}
-              className="ml-1 p-0.5 rounded-md text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition cursor-pointer"
+              className="ml-1 p-0.5 rounded-md text-[#A3A3A3] hover:text-white transition cursor-pointer"
               aria-label="Dismiss notification"
             >
               <X className="w-3.5 h-3.5" />

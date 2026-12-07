@@ -131,42 +131,42 @@ export default function FinancialSummaryCards({ summary, dateRange, comparisons,
   return (
     <section className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3 items-stretch">
       {/* CARD 1: TOTAL INFLOW / INCOME */}
-      <div className="rounded-2xl bg-white dark:bg-[#0c1322] border border-slate-200 dark:border-slate-800 p-4 shadow-xs relative overflow-hidden transition-all duration-200 hover:border-emerald-500/40 h-full flex flex-col justify-between">
+      <div className="rounded-2xl bg-[#1f1f1f] border border-white/10 p-4 shadow-xs relative overflow-hidden transition-all duration-200 hover:border-[#a66bff]/60 h-full flex flex-col justify-between">
         <div className="min-h-[28px] flex items-start justify-between gap-1.5">
-          <span className="text-[10px] font-semibold tracking-wider uppercase leading-tight text-slate-500 dark:text-slate-400">
+          <span className="text-[10px] font-semibold tracking-wider uppercase leading-tight text-[#A3A3A3]">
             TOTAL INFLOW / INCOME
           </span>
-          <div className="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 flex-shrink-0">
+          <div className="p-1.5 rounded-lg bg-[#a66bff]/15 text-[#a66bff] border border-[#a66bff]/30 flex-shrink-0">
             <TrendingUp className="w-3.5 h-3.5" />
           </div>
         </div>
 
         <div className="my-2 flex-1 flex flex-col justify-start">
-          <h3 className="text-lg xl:text-[19px] font-bold text-slate-900 dark:text-slate-100 tracking-tight tabular-nums whitespace-nowrap">
+          <h3 className="text-lg xl:text-[19px] font-bold text-white tracking-tight tabular-nums whitespace-nowrap">
             {formatINR(totalIncome)}
           </h3>
-          <p className="text-[11px] leading-snug text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+          <p className="text-[11px] leading-snug text-[#A3A3A3] mt-0.5 truncate">
             Gross Inflows Recorded
           </p>
-          <p className="text-[11px] leading-snug font-semibold text-slate-700 dark:text-slate-300 mt-0.5 tabular-nums truncate">
+          <p className="text-[11px] leading-snug font-semibold text-white/80 mt-0.5 tabular-nums truncate">
             Active Ledger Window
           </p>
-          <div className="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full mt-2.5 overflow-hidden">
+          <div className="w-full bg-[#171717] h-1.5 rounded-full mt-2.5 overflow-hidden">
             <div
-              className="h-full rounded-full bg-emerald-500 transition-all duration-500"
+              className="h-full rounded-full bg-[#fff21a] transition-all duration-500"
               style={{ width: totalIncome > 0 ? '100%' : '0%' }}
             />
           </div>
         </div>
 
-        <div className="mt-auto pt-2.5 border-t border-slate-100 dark:border-zinc-800/80 flex items-center justify-between gap-1 text-[11px]">
-          <span className="text-slate-500 dark:text-slate-400 truncate">
+        <div className="mt-auto pt-2.5 border-t border-white/10 flex items-center justify-between gap-1 text-[11px]">
+          <span className="text-[#A3A3A3] truncate">
             {incomeCount} {incomeCount === 1 ? 'credit entry' : 'credit entries'}
           </span>
           {incomeChangePct !== undefined && incomeChangePct !== null ? (
             <span
               className={`flex items-center font-bold flex-shrink-0 ${
-                incomeChangePct >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-500 dark:text-red-400'
+                incomeChangePct >= 0 ? 'text-[#fff21a]' : 'text-rose-400'
               }`}
             >
               {incomeChangePct >= 0 ? (
@@ -181,30 +181,30 @@ export default function FinancialSummaryCards({ summary, dateRange, comparisons,
       </div>
 
       {/* CARD 2: TOTAL OUTFLOW / EXPENSES */}
-      <div className="rounded-2xl bg-white dark:bg-[#0c1322] border border-slate-200 dark:border-slate-800 p-4 shadow-xs relative overflow-hidden transition-all duration-200 hover:border-rose-500/40 h-full flex flex-col justify-between">
+      <div className="rounded-2xl bg-[#1f1f1f] border border-white/10 p-4 shadow-xs relative overflow-hidden transition-all duration-200 hover:border-[#a66bff]/60 h-full flex flex-col justify-between">
         <div className="min-h-[28px] flex items-start justify-between gap-1.5">
-          <span className="text-[10px] font-semibold tracking-wider uppercase leading-tight text-slate-500 dark:text-slate-400">
+          <span className="text-[10px] font-semibold tracking-wider uppercase leading-tight text-[#A3A3A3]">
             TOTAL OUTFLOW / EXPENSES
           </span>
-          <div className="p-1.5 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20 flex-shrink-0">
+          <div className="p-1.5 rounded-lg bg-rose-500/15 text-rose-400 border border-rose-500/30 flex-shrink-0">
             <TrendingDown className="w-3.5 h-3.5" />
           </div>
         </div>
 
         <div className="my-2 flex-1 flex flex-col justify-start">
-          <h3 className="text-lg xl:text-[19px] font-bold text-slate-900 dark:text-slate-100 tracking-tight tabular-nums whitespace-nowrap">
+          <h3 className="text-lg xl:text-[19px] font-bold text-white tracking-tight tabular-nums whitespace-nowrap">
             {formatINR(totalExpenses)}
           </h3>
-          <p className="text-[11px] leading-snug text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+          <p className="text-[11px] leading-snug text-[#A3A3A3] mt-0.5 truncate">
             {expenseCount} {expenseCount === 1 ? 'debit entry' : 'debit entries'}
           </p>
-          <p className="text-[11px] leading-snug font-semibold text-slate-700 dark:text-slate-300 mt-0.5 tabular-nums truncate">
+          <p className="text-[11px] leading-snug font-semibold text-white/80 mt-0.5 tabular-nums truncate">
             Burn Rate: {totalIncome > 0 ? ((totalExpenses / totalIncome) * 100).toFixed(1) : 0}% of inflow
           </p>
-          <div className="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full mt-2.5 overflow-hidden">
+          <div className="w-full bg-[#171717] h-1.5 rounded-full mt-2.5 overflow-hidden">
             <div
               className={`h-full rounded-full transition-all duration-500 ${
-                totalExpenses > totalIncome ? 'bg-rose-500' : 'bg-amber-500'
+                totalExpenses > totalIncome ? 'bg-rose-500' : 'bg-[#a66bff]'
               }`}
               style={{
                 width: `${Math.min(100, Math.max(0, totalIncome > 0 ? (totalExpenses / totalIncome) * 100 : 0))}%`,
@@ -213,14 +213,14 @@ export default function FinancialSummaryCards({ summary, dateRange, comparisons,
           </div>
         </div>
 
-        <div className="mt-auto pt-2.5 border-t border-slate-100 dark:border-zinc-800/80 flex items-center justify-between gap-1 text-[11px]">
-          <span className="text-slate-500 dark:text-slate-400 truncate">
+        <div className="mt-auto pt-2.5 border-t border-white/10 flex items-center justify-between gap-1 text-[11px]">
+          <span className="text-[#A3A3A3] truncate">
             Avg: {formatINR(averageDailyExpense)}/day
           </span>
           {expenseChangePct !== undefined && expenseChangePct !== null ? (
             <span
               className={`flex items-center font-bold flex-shrink-0 ${
-                expenseChangePct <= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500 dark:text-rose-400'
+                expenseChangePct <= 0 ? 'text-[#fff21a]' : 'text-rose-400'
               }`}
             >
               {expenseChangePct <= 0 ? (
@@ -236,21 +236,21 @@ export default function FinancialSummaryCards({ summary, dateRange, comparisons,
 
       {/* CARD 3: NET SAVINGS */}
       <div
-        className={`rounded-2xl bg-white dark:bg-[#0c1322] border p-4 shadow-xs relative overflow-hidden transition-all duration-200 h-full flex flex-col justify-between ${
+        className={`rounded-2xl bg-[#1f1f1f] border p-4 shadow-xs relative overflow-hidden transition-all duration-200 h-full flex flex-col justify-between ${
           isDeficit
-            ? 'border-rose-300 dark:border-rose-900/60'
-            : 'border-slate-200 dark:border-slate-800 hover:border-emerald-500/40'
+            ? 'border-rose-500/40'
+            : 'border-white/10 hover:border-[#a66bff]/60'
         }`}
       >
         <div className="min-h-[28px] flex items-start justify-between gap-1.5">
-          <span className="text-[10px] font-semibold tracking-wider uppercase leading-tight text-slate-500 dark:text-slate-400">
+          <span className="text-[10px] font-semibold tracking-wider uppercase leading-tight text-[#A3A3A3]">
             NET SAVINGS
           </span>
           <div
             className={`p-1.5 rounded-lg border flex-shrink-0 ${
               isDeficit
-                ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20'
-                : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
+                ? 'bg-rose-500/15 text-rose-400 border-rose-500/30'
+                : 'bg-[#a66bff]/15 text-[#a66bff] border-[#a66bff]/30'
             }`}
           >
             {isDeficit ? <AlertTriangle className="w-3.5 h-3.5" /> : <PiggyBank className="w-3.5 h-3.5" />}
@@ -260,21 +260,21 @@ export default function FinancialSummaryCards({ summary, dateRange, comparisons,
         <div className="my-2 flex-1 flex flex-col justify-start">
           <h3
             className={`text-lg xl:text-[19px] font-bold tracking-tight tabular-nums whitespace-nowrap ${
-              isDeficit ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'
+              isDeficit ? 'text-rose-400' : 'text-[#fff21a]'
             }`}
           >
             {isDeficit ? `-${formatINR(Math.abs(totalSavings))}` : formatINR(totalSavings)}
           </h3>
-          <p className="text-[11px] leading-snug text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+          <p className="text-[11px] leading-snug text-[#A3A3A3] mt-0.5 truncate">
             {isDeficit ? 'Over-budget deficit' : 'Net retained surplus'}
           </p>
-          <p className="text-[11px] leading-snug font-semibold text-slate-700 dark:text-slate-300 mt-0.5 tabular-nums truncate">
+          <p className="text-[11px] leading-snug font-semibold text-white/80 mt-0.5 tabular-nums truncate">
             Margin: {totalIncome > 0 ? ((totalSavings / totalIncome) * 100).toFixed(1) : 0}% of inflow
           </p>
-          <div className="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full mt-2.5 overflow-hidden">
+          <div className="w-full bg-[#171717] h-1.5 rounded-full mt-2.5 overflow-hidden">
             <div
               className={`h-full rounded-full transition-all duration-500 ${
-                isDeficit ? 'bg-rose-500' : 'bg-emerald-500'
+                isDeficit ? 'bg-rose-500' : 'bg-[#fff21a]'
               }`}
               style={{
                 width: `${Math.min(100, Math.max(0, totalIncome > 0 ? Math.abs(totalSavings / totalIncome) * 100 : 0))}%`,
@@ -283,10 +283,10 @@ export default function FinancialSummaryCards({ summary, dateRange, comparisons,
           </div>
         </div>
 
-        <div className="mt-auto pt-2.5 border-t border-slate-100 dark:border-zinc-800/80 flex items-center justify-between gap-1 text-[11px]">
+        <div className="mt-auto pt-2.5 border-t border-white/10 flex items-center justify-between gap-1 text-[11px]">
           <span
             className={`font-semibold truncate ${
-              isDeficit ? 'text-rose-500 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'
+              isDeficit ? 'text-rose-400' : 'text-[#a66bff]'
             }`}
           >
             {isDeficit ? 'Operating Deficit' : 'Positive Surplus'}
@@ -294,7 +294,7 @@ export default function FinancialSummaryCards({ summary, dateRange, comparisons,
           {savingsChangePct !== undefined && savingsChangePct !== null ? (
             <span
               className={`font-bold flex-shrink-0 ${
-                savingsChangePct >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500 dark:text-rose-400'
+                savingsChangePct >= 0 ? 'text-[#fff21a]' : 'text-rose-400'
               }`}
             >
               {savingsChangePct >= 0 ? `+${savingsChangePct}%` : `${savingsChangePct}%`}
@@ -304,50 +304,50 @@ export default function FinancialSummaryCards({ summary, dateRange, comparisons,
       </div>
 
       {/* CARD 4: SAVINGS RATE */}
-      <div className="rounded-2xl bg-white dark:bg-[#0c1322] border border-slate-200 dark:border-slate-800 p-4 shadow-xs relative overflow-hidden transition-all duration-200 hover:border-emerald-500/40 h-full flex flex-col justify-between">
+      <div className="rounded-2xl bg-[#1f1f1f] border border-white/10 p-4 shadow-xs relative overflow-hidden transition-all duration-200 hover:border-[#a66bff]/60 h-full flex flex-col justify-between">
         <div className="min-h-[28px] flex items-start justify-between gap-1.5">
-          <span className="text-[10px] font-semibold tracking-wider uppercase leading-tight text-slate-500 dark:text-slate-400">
+          <span className="text-[10px] font-semibold tracking-wider uppercase leading-tight text-[#A3A3A3]">
             SAVINGS RATE
           </span>
-          <div className="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 flex-shrink-0">
+          <div className="p-1.5 rounded-lg bg-[#a66bff]/15 text-[#a66bff] border border-[#a66bff]/30 flex-shrink-0">
             <Percent className="w-3.5 h-3.5" />
           </div>
         </div>
 
         <div className="my-2 flex-1 flex flex-col justify-start">
           <div className="flex items-baseline space-x-1 flex-nowrap">
-            <h3 className="text-lg xl:text-[19px] font-bold text-slate-900 dark:text-slate-100 tracking-tight tabular-nums whitespace-nowrap">
+            <h3 className="text-lg xl:text-[19px] font-bold text-white tracking-tight tabular-nums whitespace-nowrap">
               {fixedIncomeTotal > 0 ? '15%' : `${savingsRate}%`}
             </h3>
             {fixedIncomeTotal > 0 ? (
-              <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 tabular-nums whitespace-nowrap">
+              <span className="text-[11px] font-semibold text-[#fff21a] tabular-nums whitespace-nowrap">
                 ({formatINR(fixedIncomeTotal * 0.15)})
               </span>
             ) : (
-              <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 whitespace-nowrap">
+              <span className="text-[11px] font-semibold text-[#A3A3A3] whitespace-nowrap">
                 of income
               </span>
             )}
           </div>
 
-          <p className="text-[11px] leading-snug font-medium text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+          <p className="text-[11px] leading-snug font-medium text-[#A3A3A3] mt-0.5 truncate">
             {fixedIncomeTotal > 0 ? `of Fixed Income (${formatINR(fixedIncomeTotal)})` : 'Benchmark rate target: 20%'}
           </p>
-          <p className="text-[11px] leading-snug font-semibold text-slate-700 dark:text-slate-300 mt-0.5 tabular-nums truncate">
+          <p className="text-[11px] leading-snug font-semibold text-white/80 mt-0.5 tabular-nums truncate">
             {fixedIncomeTotal > 0
               ? `Balance: ${formatINR(fixedIncomeTotal * 0.85)}`
               : `Status: ${savingsRate >= 20 ? 'Optimal' : savingsRate > 0 ? 'Sub-optimal' : 'No Savings'}`}
           </p>
 
-          <div className="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full mt-2.5 overflow-hidden">
+          <div className="w-full bg-[#171717] h-1.5 rounded-full mt-2.5 overflow-hidden">
             <div
               className={`h-full rounded-full transition-all duration-500 ${
                 fixedIncomeTotal > 0
-                  ? 'bg-emerald-500'
+                  ? 'bg-[#fff21a]'
                   : savingsRate >= 20
-                  ? 'bg-emerald-500'
+                  ? 'bg-[#fff21a]'
                   : savingsRate > 0
-                  ? 'bg-amber-500'
+                  ? 'bg-[#a66bff]'
                   : 'bg-rose-500'
               }`}
               style={{
@@ -357,19 +357,19 @@ export default function FinancialSummaryCards({ summary, dateRange, comparisons,
           </div>
         </div>
 
-        <div className="mt-auto pt-2.5 border-t border-slate-100 dark:border-zinc-800/80 flex items-center justify-between gap-1 text-[11px]">
-          <span className="text-slate-500 dark:text-slate-400 truncate">
+        <div className="mt-auto pt-2.5 border-t border-white/10 flex items-center justify-between gap-1 text-[11px]">
+          <span className="text-[#A3A3A3] truncate">
             {fixedIncomeTotal > 0 ? 'Target: 15%' : 'Benchmark: 20%'}
           </span>
           <span
             className={`font-bold flex-shrink-0 ${
               fixedIncomeTotal > 0
-                ? 'text-emerald-600 dark:text-emerald-400'
+                ? 'text-[#a66bff]'
                 : savingsRate >= 20
-                ? 'text-emerald-600 dark:text-emerald-400'
+                ? 'text-[#fff21a]'
                 : savingsRate > 0
-                ? 'text-amber-500'
-                : 'text-rose-500'
+                ? 'text-[#a66bff]'
+                : 'text-rose-400'
             }`}
           >
             {fixedIncomeTotal > 0
@@ -384,44 +384,44 @@ export default function FinancialSummaryCards({ summary, dateRange, comparisons,
       </div>
 
       {/* CARD 5: TOTAL SAVING RATE */}
-      <div className="rounded-2xl bg-white dark:bg-[#0c1322] border border-slate-200 dark:border-slate-800 p-4 shadow-xs relative overflow-hidden transition-all duration-200 hover:border-emerald-500/40 h-full flex flex-col justify-between">
+      <div className="rounded-2xl bg-[#1f1f1f] border border-white/10 p-4 shadow-xs relative overflow-hidden transition-all duration-200 hover:border-[#a66bff]/60 h-full flex flex-col justify-between">
         <div className="min-h-[28px] flex items-start justify-between gap-1.5">
-          <span className="text-[10px] font-semibold tracking-wider uppercase leading-tight text-slate-500 dark:text-slate-400">
+          <span className="text-[10px] font-semibold tracking-wider uppercase leading-tight text-[#A3A3A3]">
             TOTAL SAVING RATE
           </span>
-          <div className="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 flex-shrink-0">
+          <div className="p-1.5 rounded-lg bg-[#a66bff]/15 text-[#a66bff] border border-[#a66bff]/30 flex-shrink-0">
             <PiggyBank className="w-3.5 h-3.5" />
           </div>
         </div>
 
         <div className="my-2 flex-1 flex flex-col justify-start">
           <div className="flex items-baseline space-x-1 flex-nowrap">
-            <h3 className="text-lg xl:text-[19px] font-bold text-slate-900 dark:text-slate-100 tracking-tight tabular-nums whitespace-nowrap">
+            <h3 className="text-lg xl:text-[19px] font-bold text-white tracking-tight tabular-nums whitespace-nowrap">
               {netSavingRatePct}%
             </h3>
             <span
               className={`text-[11px] font-semibold tabular-nums whitespace-nowrap ${
-                adjustedNetSavings === 0 && isDeficit ? 'text-rose-500 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'
+                adjustedNetSavings === 0 && isDeficit ? 'text-rose-400' : 'text-[#fff21a]'
               }`}
             >
               ({formatINR(adjustedNetSavings)})
             </span>
           </div>
 
-          <p className="text-[11px] leading-snug font-medium text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+          <p className="text-[11px] leading-snug font-medium text-[#A3A3A3] mt-0.5 truncate">
             of Total Inflow ({formatINR(totalIncome)})
           </p>
-          <p className="text-[11px] leading-snug font-semibold text-slate-700 dark:text-slate-300 mt-0.5 tabular-nums truncate">
+          <p className="text-[11px] leading-snug font-semibold text-white/80 mt-0.5 tabular-nums truncate">
             Allocated: {formatINR(fifteenPercentAllocation)}
           </p>
 
-          <div className="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full mt-2.5 overflow-hidden">
+          <div className="w-full bg-[#171717] h-1.5 rounded-full mt-2.5 overflow-hidden">
             <div
               className={`h-full rounded-full transition-all duration-500 ${
                 Number(netSavingRatePct) >= 20
-                  ? 'bg-emerald-500'
+                  ? 'bg-[#fff21a]'
                   : Number(netSavingRatePct) > 0
-                  ? 'bg-amber-500'
+                  ? 'bg-[#a66bff]'
                   : 'bg-rose-500'
               }`}
               style={{
@@ -431,11 +431,11 @@ export default function FinancialSummaryCards({ summary, dateRange, comparisons,
           </div>
         </div>
 
-        <div className="mt-auto pt-2.5 border-t border-slate-100 dark:border-zinc-800/80 flex items-center justify-between gap-1 text-[11px]">
-          <span className="text-slate-500 dark:text-slate-400 truncate">Net Retention</span>
+        <div className="mt-auto pt-2.5 border-t border-white/10 flex items-center justify-between gap-1 text-[11px]">
+          <span className="text-[#A3A3A3] truncate">Net Retention</span>
           <span
             className={`font-bold flex-shrink-0 ${
-              Number(netSavingRatePct) > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500'
+              Number(netSavingRatePct) > 0 ? 'text-[#a66bff]' : 'text-rose-400'
             }`}
           >
             {Number(netSavingRatePct) > 0 ? 'Active' : 'No Retention'}
@@ -444,35 +444,35 @@ export default function FinancialSummaryCards({ summary, dateRange, comparisons,
       </div>
 
       {/* CARD 6: REMINDER BALANCE */}
-      <div className="rounded-2xl bg-white dark:bg-[#0c1322] border border-slate-200 dark:border-slate-800 p-4 shadow-xs relative overflow-hidden transition-all duration-200 hover:border-emerald-500/40 h-full flex flex-col justify-between">
+      <div className="rounded-2xl bg-[#1f1f1f] border border-white/10 p-4 shadow-xs relative overflow-hidden transition-all duration-200 hover:border-[#a66bff]/60 h-full flex flex-col justify-between">
         <div className="min-h-[28px] flex items-start justify-between gap-1.5">
-          <span className="text-[10px] font-semibold tracking-wider uppercase leading-tight text-slate-500 dark:text-slate-400">
+          <span className="text-[10px] font-semibold tracking-wider uppercase leading-tight text-[#A3A3A3]">
             REMINDER BALANCE
           </span>
-          <div className="p-1.5 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 flex-shrink-0">
+          <div className="p-1.5 rounded-lg bg-[#fff21a]/15 text-[#fff21a] border border-[#fff21a]/30 flex-shrink-0">
             <Bell className="w-3.5 h-3.5" />
           </div>
         </div>
 
         <div className="my-2 flex-1 flex flex-col justify-start">
-          <h3 className="text-lg xl:text-[19px] font-bold text-slate-900 dark:text-slate-100 tracking-tight tabular-nums whitespace-nowrap">
+          <h3 className="text-lg xl:text-[19px] font-bold text-white tracking-tight tabular-nums whitespace-nowrap">
             {formatINR(reminderBalance)}
           </h3>
 
-          <p className="text-[11px] leading-snug font-medium text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+          <p className="text-[11px] leading-snug font-medium text-[#A3A3A3] mt-0.5 truncate">
             {upcomingCount > 0 ? `${upcomingCount} pending reminders` : 'No upcoming dues'}
           </p>
-          <p className="text-[11px] leading-snug font-semibold text-slate-700 dark:text-slate-300 mt-0.5 tabular-nums truncate">
+          <p className="text-[11px] leading-snug font-semibold text-white/80 mt-0.5 tabular-nums truncate">
             After Dues: {formatINR(balanceAfterDues)}
           </p>
 
-          <div className="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full mt-2.5 overflow-hidden">
+          <div className="w-full bg-[#171717] h-1.5 rounded-full mt-2.5 overflow-hidden">
             <div
               className={`h-full rounded-full transition-all duration-500 ${
                 reminderBalance === 0
-                  ? 'bg-emerald-500'
+                  ? 'bg-[#fff21a]'
                   : balanceAfterDues > 0
-                  ? 'bg-amber-500'
+                  ? 'bg-[#a66bff]'
                   : 'bg-rose-500'
               }`}
               style={{
@@ -482,11 +482,11 @@ export default function FinancialSummaryCards({ summary, dateRange, comparisons,
           </div>
         </div>
 
-        <div className="mt-auto pt-2.5 border-t border-slate-100 dark:border-zinc-800/80 flex items-center justify-between gap-1 text-[11px]">
-          <span className="text-slate-500 dark:text-slate-400 truncate">Commitment</span>
+        <div className="mt-auto pt-2.5 border-t border-white/10 flex items-center justify-between gap-1 text-[11px]">
+          <span className="text-[#A3A3A3] truncate">Commitment</span>
           <span
             className={`font-bold flex-shrink-0 ${
-              reminderBalance === 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-500'
+              reminderBalance === 0 ? 'text-[#a66bff]' : 'text-[#fff21a]'
             }`}
           >
             {reminderBalance === 0 ? 'All Settled' : 'Due Scheduled'}

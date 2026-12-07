@@ -297,23 +297,23 @@ export default function RealEstateModal({ isOpen, onClose }) {
 
   return (
     <div
-      className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 backdrop-blur-xs p-4"
+      className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/75 backdrop-blur-xs p-4"
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-2xl mx-auto max-h-[92vh] overflow-y-auto bg-white dark:bg-[#0c1424] border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-7 shadow-2xl animate-fadeIn text-slate-900 dark:text-slate-100 flex flex-col"
+        className="relative w-full max-w-2xl mx-auto max-h-[92vh] overflow-y-auto bg-[#1f1f1f] border border-white/10 rounded-3xl p-5 sm:p-7 shadow-2xl animate-fadeIn text-white flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between pb-4 mb-4 border-b border-slate-200 dark:border-slate-800">
+        <div className="flex items-center justify-between pb-4 mb-4 border-b border-white/10">
           <div className="flex items-center space-x-3">
-            <div className="p-2.5 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+            <div className="p-2.5 rounded-2xl bg-[#a66bff]/15 text-[#a66bff] border border-[#a66bff]/30">
               <Building2 className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-base sm:text-lg font-black tracking-tight text-slate-900 dark:text-white">
+              <h3 className="text-base sm:text-lg font-black tracking-tight text-white">
                 Real Estate Land & Sq. Ft. Valuation
               </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-[#A3A3A3]">
                 Live land metrics, fair market rates, capital growth & rental yields
               </p>
             </div>
@@ -321,7 +321,7 @@ export default function RealEstateModal({ isOpen, onClose }) {
           <button
             type="button"
             onClick={onClose}
-            className="p-1 rounded-full text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer text-sm leading-none flex items-center justify-center w-8 h-8 font-bold"
+            className="p-1 rounded-full text-[#A3A3A3] hover:text-white hover:bg-[#242424] transition cursor-pointer text-sm leading-none flex items-center justify-center w-8 h-8 font-bold"
             title="Close"
             aria-label="Close"
           >
@@ -332,25 +332,25 @@ export default function RealEstateModal({ isOpen, onClose }) {
         <form onSubmit={handleAnalyze} className="mb-6 space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
-              <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-                Location / Area <span className="text-emerald-500">*</span>
+              <label className="block text-[11px] font-semibold text-[#A3A3A3] uppercase tracking-wider mb-1">
+                Location / Area <span className="text-[#fff21a]">*</span>
               </label>
               <div className="relative">
-                <MapPin className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <MapPin className="w-4 h-4 text-[#A3A3A3] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="text"
                   required
                   value={locality}
                   onChange={(e) => setLocality(e.target.value)}
                   placeholder="e.g., OMR, Velachery, Whitefield"
-                  className="w-full pl-9 pr-3.5 py-2 bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 rounded-xl text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+                  className="w-full pl-9 pr-3.5 py-2 bg-[#242424] border border-white/10 rounded-xl text-xs text-white placeholder-[#737373] focus:outline-none focus:ring-2 focus:ring-[#a66bff]/40 focus:border-[#a66bff]"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-                City <span className="text-emerald-500">*</span>
+              <label className="block text-[11px] font-semibold text-[#A3A3A3] uppercase tracking-wider mb-1">
+                City <span className="text-[#fff21a]">*</span>
               </label>
               <input
                 type="text"
@@ -358,12 +358,12 @@ export default function RealEstateModal({ isOpen, onClose }) {
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
                 placeholder="e.g., Chennai, Bengaluru, Mumbai"
-                className="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 rounded-xl text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+                className="w-full px-3.5 py-2 bg-[#242424] border border-white/10 rounded-xl text-xs text-white placeholder-[#737373] focus:outline-none focus:ring-2 focus:ring-[#a66bff]/40 focus:border-[#a66bff]"
               />
             </div>
 
             <div>
-              <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
+              <label className="block text-[11px] font-semibold text-[#A3A3A3] uppercase tracking-wider mb-1">
                 District / Zone
               </label>
               <input
@@ -371,18 +371,18 @@ export default function RealEstateModal({ isOpen, onClose }) {
                 value={district}
                 onChange={(e) => setDistrict(e.target.value)}
                 placeholder="e.g., Kanchipuram, Urban, Suburban"
-                className="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 rounded-xl text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+                className="w-full px-3.5 py-2 bg-[#242424] border border-white/10 rounded-xl text-xs text-white placeholder-[#737373] focus:outline-none focus:ring-2 focus:ring-[#a66bff]/40 focus:border-[#a66bff]"
               />
             </div>
 
             <div>
-              <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
+              <label className="block text-[11px] font-semibold text-[#A3A3A3] uppercase tracking-wider mb-1">
                 Property Asset Type
               </label>
               <select
                 value={propertyType}
                 onChange={(e) => setPropertyType(e.target.value)}
-                className="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 rounded-xl text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/40 cursor-pointer font-medium"
+                className="w-full px-3.5 py-2 bg-[#242424] border border-white/10 rounded-xl text-xs text-white focus:outline-none focus:ring-2 focus:ring-[#a66bff]/40 focus:border-[#a66bff] cursor-pointer font-medium"
               >
                 <option value="Apartment / High-Rise Flat">Apartment / High-Rise Flat</option>
                 <option value="Independent Villa / Residential Plot">Independent Villa / Residential Plot</option>
@@ -392,13 +392,13 @@ export default function RealEstateModal({ isOpen, onClose }) {
           </div>
 
           <div className="flex items-center space-x-1.5 overflow-x-auto pt-1 pb-1 text-[11px]">
-            <span className="text-slate-400 text-[10px] font-mono mr-1">Comps:</span>
+            <span className="text-[#A3A3A3] text-[10px] font-mono mr-1">Comps:</span>
             {LOCALITY_BENCHMARKS.slice(0, 4).map((p) => (
               <button
                 key={p.locality}
                 type="button"
                 onClick={() => handleQuickLocality(p)}
-                className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800/70 hover:bg-emerald-500/10 hover:text-emerald-600 dark:hover:text-emerald-400 border border-slate-200 dark:border-slate-700/60 text-slate-600 dark:text-slate-300 transition whitespace-nowrap cursor-pointer"
+                className="px-2.5 py-1 rounded-lg bg-[#242424] hover:bg-[#a66bff]/15 hover:text-[#a66bff] hover:border-[#a66bff]/50 border border-white/10 text-[#A3A3A3] transition whitespace-nowrap cursor-pointer"
               >
                 {p.locality} ({p.city})
               </button>
@@ -408,7 +408,7 @@ export default function RealEstateModal({ isOpen, onClose }) {
           <div className="flex justify-end pt-2">
             <button
               type="submit"
-              className="flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-md shadow-emerald-600/20 active:scale-95 transition cursor-pointer"
+              className="flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-[#fff21a] hover:brightness-95 text-[#171717] font-bold text-xs shadow-md shadow-[#fff21a]/15 active:scale-95 transition cursor-pointer"
             >
               <Search className="w-4 h-4" />
               <span>Find Sq. Ft. Rates</span>
@@ -417,94 +417,94 @@ export default function RealEstateModal({ isOpen, onClose }) {
         </form>
 
         {analyzedResult && (
-          <div className="p-4 sm:p-5 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800/80 space-y-4 animate-fadeIn">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800 gap-2">
+          <div className="p-4 sm:p-5 rounded-2xl bg-[#242424] border border-white/10 space-y-4 animate-fadeIn">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-white/10 gap-2">
               <div>
                 <div className="flex items-center space-x-2">
-                  <span className="text-xs font-black tracking-tight text-slate-900 dark:text-white uppercase font-mono">
+                  <span className="text-xs font-black tracking-tight text-white uppercase font-mono">
                     {analyzedResult.locality}, {analyzedResult.city}
                   </span>
-                  <span className="text-[10px] px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 font-semibold">
+                  <span className="text-[10px] px-2 py-0.5 rounded-md bg-[#a66bff]/15 text-[#a66bff] border border-[#a66bff]/30 font-semibold">
                     {analyzedResult.propertyType}
                   </span>
                 </div>
-                <p className="text-[11px] text-slate-400 mt-0.5">{analyzedResult.district}</p>
+                <p className="text-[11px] text-[#A3A3A3] mt-0.5">{analyzedResult.district}</p>
               </div>
 
-              <div className="text-[11px] font-mono text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-1 rounded-lg border border-emerald-500/20 self-start sm:self-auto">
+              <div className="text-[11px] font-mono text-[#fff21a] bg-[#fff21a]/10 px-2.5 py-1 rounded-lg border border-[#fff21a]/30 self-start sm:self-auto">
                 ✓ {analyzedResult.confidence}
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div className="p-3.5 rounded-xl bg-white dark:bg-[#070b14] border border-slate-200 dark:border-slate-800">
-                <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider flex items-center justify-between">
+              <div className="p-3.5 rounded-xl bg-[#171717] border border-white/10">
+                <span className="text-[10px] uppercase font-bold text-[#A3A3A3] tracking-wider flex items-center justify-between">
                   <span>Lowest Sq. Ft. Rate</span>
-                  <span className="text-rose-500 font-bold text-xs">↓</span>
+                  <span className="text-rose-400 font-bold text-xs">↓</span>
                 </span>
-                <h4 className="text-lg font-black text-slate-900 dark:text-white font-mono mt-1">
+                <h4 className="text-lg font-black text-white font-mono mt-1">
                   ₹{Number(analyzedResult.minSqFt || 0).toLocaleString('en-IN')}
-                  <span className="text-xs font-normal text-slate-400">/sq.ft</span>
+                  <span className="text-xs font-normal text-[#A3A3A3]">/sq.ft</span>
                 </h4>
-                <p className="text-[10px] text-slate-400 mt-1">Entry baseline / older comps</p>
+                <p className="text-[10px] text-[#A3A3A3] mt-1">Entry baseline / older comps</p>
               </div>
 
-              <div className="p-3.5 rounded-xl bg-emerald-50/50 dark:bg-emerald-950/20 border border-emerald-500/40">
-                <span className="text-[10px] uppercase font-bold text-emerald-600 dark:text-emerald-400 tracking-wider flex items-center justify-between">
+              <div className="p-3.5 rounded-xl bg-[#fff21a]/10 border border-[#fff21a]/40">
+                <span className="text-[10px] uppercase font-bold text-[#fff21a] tracking-wider flex items-center justify-between">
                   <span>Median Market Rate</span>
-                  <Sparkles className="w-3 h-3 text-emerald-500" />
+                  <Sparkles className="w-3 h-3 text-[#fff21a]" />
                 </span>
-                <h4 className="text-lg font-black text-emerald-600 dark:text-emerald-400 font-mono mt-1">
+                <h4 className="text-lg font-black text-[#fff21a] font-mono mt-1">
                   ₹{Number(analyzedResult.medianSqFt || 0).toLocaleString('en-IN')}
-                  <span className="text-xs font-normal text-emerald-500/70">/sq.ft</span>
+                  <span className="text-xs font-normal text-[#fff21a]/80">/sq.ft</span>
                 </h4>
-                <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-1">Weighted transaction average</p>
+                <p className="text-[10px] text-[#A3A3A3] mt-1">Weighted transaction average</p>
               </div>
 
-              <div className="p-3.5 rounded-xl bg-white dark:bg-[#070b14] border border-slate-200 dark:border-slate-800">
-                <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider flex items-center justify-between">
+              <div className="p-3.5 rounded-xl bg-[#171717] border border-white/10">
+                <span className="text-[10px] uppercase font-bold text-[#A3A3A3] tracking-wider flex items-center justify-between">
                   <span>Highest Sq. Ft. Rate</span>
-                  <span className="text-emerald-500 font-bold text-xs">↑</span>
+                  <span className="text-[#a66bff] font-bold text-xs">↑</span>
                 </span>
-                <h4 className="text-lg font-black text-slate-900 dark:text-white font-mono mt-1">
+                <h4 className="text-lg font-black text-white font-mono mt-1">
                   ₹{Number(analyzedResult.maxSqFt || 0).toLocaleString('en-IN')}
-                  <span className="text-xs font-normal text-slate-400">/sq.ft</span>
+                  <span className="text-xs font-normal text-[#A3A3A3]">/sq.ft</span>
                 </h4>
-                <p className="text-[10px] text-slate-400 mt-1">Grade-A luxury / prime frontage</p>
+                <p className="text-[10px] text-[#A3A3A3] mt-1">Grade-A luxury / prime frontage</p>
               </div>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-white dark:bg-[#070b14] border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="p-3.5 rounded-xl bg-[#171717] border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">
+                <span className="text-[10px] uppercase font-bold text-[#A3A3A3] tracking-wider">
                   Standard 1,000 Sq. Ft. Total Outlay
                 </span>
-                <p className="text-sm font-black text-slate-900 dark:text-white font-mono mt-0.5">
+                <p className="text-sm font-black text-white font-mono mt-0.5">
                   {formatINR(analyzedResult.unitInvestment1000Min)} – {formatINR(analyzedResult.unitInvestment1000Max)}
                 </p>
-                <p className="text-[10px] text-slate-400">
-                  Median Ticket Size: <span className="text-emerald-500 font-bold font-mono">{formatINR(analyzedResult.unitInvestment1000Median)}</span>
+                <p className="text-[10px] text-[#A3A3A3]">
+                  Median Ticket Size: <span className="text-[#fff21a] font-bold font-mono">{formatINR(analyzedResult.unitInvestment1000Median)}</span>
                 </p>
               </div>
 
               <div className="flex items-center space-x-3 text-xs self-start sm:self-auto">
                 <div className="text-right">
-                  <span className="text-[10px] text-slate-400 block uppercase font-bold">3-Yr Capital CAGR</span>
-                  <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400">{analyzedResult.growth3Yr}</span>
+                  <span className="text-[10px] text-[#A3A3A3] block uppercase font-bold">3-Yr Capital CAGR</span>
+                  <span className="font-mono font-bold text-[#fff21a]">{analyzedResult.growth3Yr}</span>
                 </div>
-                <div className="h-7 w-px bg-slate-200 dark:bg-slate-800" />
+                <div className="h-7 w-px bg-white/10" />
                 <div className="text-right">
-                  <span className="text-[10px] text-slate-400 block uppercase font-bold">Gross Rental Yield</span>
-                  <span className="font-mono font-bold text-sky-600 dark:text-sky-400">{analyzedResult.rentalYield}</span>
+                  <span className="text-[10px] text-[#A3A3A3] block uppercase font-bold">Gross Rental Yield</span>
+                  <span className="font-mono font-bold text-[#a66bff]">{analyzedResult.rentalYield}</span>
                 </div>
               </div>
             </div>
 
             {analyzedResult.notes && (
-              <div className="p-3 rounded-xl bg-slate-100/70 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700/60 text-xs text-slate-600 dark:text-slate-300 flex items-start space-x-2">
-                <Info className="w-4 h-4 text-emerald-500 flex-shrink-0 mt-0.5" />
+              <div className="p-3 rounded-xl bg-[#171717] border border-white/10 text-xs text-[#A3A3A3] flex items-start space-x-2">
+                <Info className="w-4 h-4 text-[#a66bff] flex-shrink-0 mt-0.5" />
                 <div>
-                  <span className="font-bold text-slate-900 dark:text-white">Locality Insight: </span>
+                  <span className="font-bold text-white">Locality Insight: </span>
                   <span>{analyzedResult.notes}</span>
                 </div>
               </div>

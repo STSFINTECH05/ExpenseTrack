@@ -127,22 +127,22 @@ export default function FinancialIntelligenceView() {
       {/* Top Header Banner */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-2">
         <div className="flex items-center space-x-3.5">
-          <div className="p-3 rounded-2xl bg-gradient-to-tr from-[#0d5236] to-emerald-600 text-white shadow-md border border-emerald-500/40 flex-shrink-0">
+          <div className="p-3 rounded-2xl bg-[#a66bff]/15 text-[#a66bff] shadow-md border border-[#a66bff]/40 flex-shrink-0">
             <Sparkles className="w-6 h-6" />
           </div>
           <div>
-            <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-slate-100 tracking-tight">
+            <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
               {t('financial_intelligence', 'Financial Intelligence')}
             </h1>
-            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+            <p className="text-xs sm:text-sm text-[#A3A3A3] mt-0.5">
               Deterministic mathematical analytics, expenditure segregation, and cashflow intelligence
             </p>
           </div>
         </div>
 
         <div className="flex items-center space-x-2 self-start md:self-auto">
-          <div className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-600 dark:text-slate-300">
-            <ShieldCheck className="w-4 h-4 text-emerald-500" />
+          <div className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-[#1f1f1f] border border-white/10 text-xs font-semibold text-[#A3A3A3]">
+            <ShieldCheck className="w-4 h-4 text-[#a66bff]" />
             <span>Strict User Isolated Engine</span>
           </div>
         </div>
@@ -150,7 +150,7 @@ export default function FinancialIntelligenceView() {
 
       {/* Error Alert Banner with Retry Button */}
       {errorMessage && (
-        <div className="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-400 flex items-center justify-between gap-3 text-xs font-semibold">
+        <div className="p-4 rounded-2xl bg-rose-500/15 border border-rose-500/30 text-rose-300 flex items-center justify-between gap-3 text-xs font-semibold">
           <div className="flex items-center space-x-2 min-w-0">
             <AlertCircle className="w-5 h-5 flex-shrink-0" />
             <span className="truncate">{errorMessage}</span>
@@ -158,7 +158,7 @@ export default function FinancialIntelligenceView() {
           <button
             type="button"
             onClick={handleRefresh}
-            className="px-3 py-1.5 rounded-lg bg-rose-600 text-white font-bold hover:bg-rose-700 transition flex-shrink-0"
+            className="px-3 py-1.5 rounded-lg bg-[#fff21a] text-[#171717] font-semibold hover:bg-[#e6da17] transition flex-shrink-0"
           >
             Retry
           </button>

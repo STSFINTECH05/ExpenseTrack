@@ -289,16 +289,16 @@ export default function CalculatorModal({ isOpen, onClose }) {
   return createPortal(
     /* 1. Fixed overlay container centered on screen with backdrop blur */
     <div
-      className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 backdrop-blur-xs p-4"
+      className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/75 backdrop-blur-xs p-4"
       onClick={onClose}
     >
       {/* 2. Centered Modal Card */}
       <div
-        className="relative w-full max-w-xs sm:max-w-sm mx-4 max-h-[90vh] overflow-y-auto bg-[#0c1424] border border-slate-800 rounded-3xl p-5 sm:p-6 shadow-2xl animate-fadeIn text-slate-100 flex flex-col select-none"
+        className="relative w-full max-w-xs sm:max-w-sm mx-4 max-h-[90vh] overflow-y-auto bg-[#1f1f1f] border border-white/10 rounded-3xl p-5 sm:p-6 shadow-2xl animate-fadeIn text-white flex flex-col select-none"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Title Bar with Exit (✕) Button */}
-        <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+        <div className="flex items-center justify-between pb-3 border-b border-white/10">
           <div className="flex items-center space-x-2">
             <span className="text-base select-none" role="img" aria-label="calculator">
               {activeMode === 'calc' ? '🧮' : '💱'}
@@ -312,7 +312,7 @@ export default function CalculatorModal({ isOpen, onClose }) {
           <button
             type="button"
             onClick={onClose}
-            className="p-1 rounded-full text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer text-sm leading-none flex items-center justify-center w-7 h-7"
+            className="p-1 rounded-full text-[#A3A3A3] hover:text-white hover:bg-[#242424] transition cursor-pointer text-sm leading-none flex items-center justify-center w-7 h-7"
             title="Close"
             aria-label="Close"
           >
@@ -321,14 +321,14 @@ export default function CalculatorModal({ isOpen, onClose }) {
         </div>
 
         {/* 1. Segmented Mode Switcher: [ Basic Calc ] | [ 💱 Currency (INR ⇄ Global) ] */}
-        <div className="grid grid-cols-2 p-1 bg-[#080d18] rounded-xl border border-slate-800/80 my-3.5">
+        <div className="grid grid-cols-2 p-1 bg-[#171717] rounded-xl border border-white/10 my-3.5">
           <button
             type="button"
             onClick={() => setActiveMode('calc')}
             className={`py-1.5 px-2.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
               activeMode === 'calc'
-                ? 'bg-[#131d31] text-emerald-400 shadow-sm border border-slate-700 font-bold'
-                : 'text-slate-400 hover:text-slate-200'
+                ? 'bg-[#fff21a] text-[#171717] shadow-sm font-bold'
+                : 'text-[#A3A3A3] hover:text-white'
             }`}
           >
             Basic Calc
@@ -338,8 +338,8 @@ export default function CalculatorModal({ isOpen, onClose }) {
             onClick={() => setActiveMode('currency')}
             className={`py-1.5 px-2.5 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1 cursor-pointer truncate ${
               activeMode === 'currency'
-                ? 'bg-[#131d31] text-emerald-400 shadow-sm border border-slate-700 font-bold'
-                : 'text-slate-400 hover:text-slate-200'
+                ? 'bg-[#fff21a] text-[#171717] shadow-sm font-bold'
+                : 'text-[#A3A3A3] hover:text-white'
             }`}
           >
             <span>💱</span>
@@ -351,9 +351,9 @@ export default function CalculatorModal({ isOpen, onClose }) {
         {/* MODE A: BASIC CALCULATOR DISPLAY                                         */}
         {/* ========================================================================= */}
         {activeMode === 'calc' && (
-          <div className="mb-4 p-3.5 rounded-2xl bg-[#080d18] border border-slate-800/90 shadow-inner">
+          <div className="mb-4 p-3.5 rounded-2xl bg-[#171717] border border-white/10 shadow-inner">
             {/* Live expression line */}
-            <div className="h-5 text-right text-xs font-mono text-slate-400 truncate tracking-wide">
+            <div className="h-5 text-right text-xs font-mono text-[#A3A3A3] truncate tracking-wide">
               {expression || ' '}
             </div>
 
@@ -362,16 +362,16 @@ export default function CalculatorModal({ isOpen, onClose }) {
               <button
                 type="button"
                 onClick={handleCopy}
-                className="p-1 rounded-lg text-slate-500 hover:text-emerald-400 hover:bg-slate-800/60 transition cursor-pointer"
+                className="p-1 rounded-lg text-[#A3A3A3] hover:text-[#fff21a] hover:bg-[#242424] transition cursor-pointer"
                 title="Copy result"
               >
                 {copied ? (
-                  <Check className="w-3.5 h-3.5 text-emerald-400" />
+                  <Check className="w-3.5 h-3.5 text-[#fff21a]" />
                 ) : (
                   <Copy className="w-3.5 h-3.5" />
                 )}
               </button>
-              <div className="text-right font-mono font-black text-2xl text-emerald-400 tracking-tight truncate max-w-[200px]">
+              <div className="text-right font-mono font-black text-2xl text-[#fff21a] tracking-tight truncate max-w-[200px]">
                 {result}
               </div>
             </div>
@@ -382,27 +382,27 @@ export default function CalculatorModal({ isOpen, onClose }) {
         {/* MODE B: UNIQUE TWO-ROW CURRENCY CONVERTER (INR ⇄ GLOBAL)                  */}
         {/* ========================================================================= */}
         {activeMode === 'currency' && (
-          <div className="mb-4 p-3.5 rounded-2xl bg-[#080d18] border border-slate-800/90 shadow-inner space-y-2.5">
+          <div className="mb-4 p-3.5 rounded-2xl bg-[#171717] border border-white/10 shadow-inner space-y-2.5">
             {/* 1. Source Currency Row */}
-            <div className="flex items-center justify-between gap-2 bg-[#0c1424] p-2.5 rounded-xl border border-slate-800/80">
+            <div className="flex items-center justify-between gap-2 bg-[#242424] p-2.5 rounded-xl border border-white/10">
               <div className="relative flex-shrink-0">
                 <select
                   value={fromCurrency}
                   onChange={(e) => setFromCurrency(e.target.value)}
-                  className="bg-[#121c32] text-slate-200 border border-slate-700/80 rounded-lg pl-2 pr-6 py-1 text-xs font-bold focus:outline-none focus:ring-1 focus:ring-emerald-500 cursor-pointer appearance-none"
+                  className="bg-[#1f1f1f] text-white border border-white/10 rounded-lg pl-2 pr-6 py-1 text-xs font-bold focus:outline-none focus:ring-1 focus:ring-[#a66bff] cursor-pointer appearance-none"
                 >
                   {CURRENCIES.map((c) => (
-                    <option key={c.code} value={c.code} className="bg-[#0d1322] text-white">
+                    <option key={c.code} value={c.code} className="bg-[#1f1f1f] text-white">
                       {c.flag} {c.code}
                     </option>
                   ))}
                 </select>
-                <ChevronDown className="w-3 h-3 text-slate-400 absolute right-1.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <ChevronDown className="w-3 h-3 text-[#A3A3A3] absolute right-1.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               </div>
 
               {/* Amount being typed */}
               <div className="flex items-center space-x-1 min-w-0 flex-1 justify-end">
-                <span className="text-xs font-mono font-bold text-slate-400 flex-shrink-0">
+                <span className="text-xs font-mono font-bold text-[#A3A3A3] flex-shrink-0">
                   {fromObj.symbol}
                 </span>
                 <input
@@ -425,7 +425,7 @@ export default function CalculatorModal({ isOpen, onClose }) {
             {/* Swap Button (⇅) + Live Rate Pill */}
             <div className="relative flex items-center justify-between px-1">
               {/* Live Rate Pill */}
-              <div className="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[10px] font-semibold font-mono">
+              <div className="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full bg-[#a66bff]/15 text-[#a66bff] border border-[#a66bff]/30 text-[10px] font-semibold font-mono">
                 <span>{liveRateText}</span>
               </div>
 
@@ -433,7 +433,7 @@ export default function CalculatorModal({ isOpen, onClose }) {
               <button
                 type="button"
                 onClick={handleSwapCurrencies}
-                className="p-1.5 rounded-full bg-slate-800 hover:bg-emerald-500/20 border border-slate-700 hover:border-emerald-500/50 text-slate-300 hover:text-emerald-400 transition cursor-pointer shadow-md active:scale-90 flex items-center justify-center"
+                className="p-1.5 rounded-full bg-[#242424] hover:bg-[#a66bff]/20 border border-white/10 hover:border-[#a66bff]/50 text-[#A3A3A3] hover:text-[#a66bff] transition cursor-pointer shadow-md active:scale-90 flex items-center justify-center"
                 title="Swap Currencies"
                 aria-label="Swap Currencies"
               >
@@ -442,38 +442,38 @@ export default function CalculatorModal({ isOpen, onClose }) {
             </div>
 
             {/* 2. Target Currency Row */}
-            <div className="flex items-center justify-between gap-2 bg-[#0c1424] p-2.5 rounded-xl border border-slate-800/80">
+            <div className="flex items-center justify-between gap-2 bg-[#242424] p-2.5 rounded-xl border border-white/10">
               <div className="relative flex-shrink-0">
                 <select
                   value={toCurrency}
                   onChange={(e) => setToCurrency(e.target.value)}
-                  className="bg-[#121c32] text-slate-200 border border-slate-700/80 rounded-lg pl-2 pr-6 py-1 text-xs font-bold focus:outline-none focus:ring-1 focus:ring-emerald-500 cursor-pointer appearance-none"
+                  className="bg-[#1f1f1f] text-white border border-white/10 rounded-lg pl-2 pr-6 py-1 text-xs font-bold focus:outline-none focus:ring-1 focus:ring-[#a66bff] cursor-pointer appearance-none"
                 >
                   {CURRENCIES.map((c) => (
-                    <option key={c.code} value={c.code} className="bg-[#0d1322] text-white">
+                    <option key={c.code} value={c.code} className="bg-[#1f1f1f] text-white">
                       {c.flag} {c.code}
                     </option>
                   ))}
                 </select>
-                <ChevronDown className="w-3 h-3 text-slate-400 absolute right-1.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <ChevronDown className="w-3 h-3 text-[#A3A3A3] absolute right-1.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               </div>
 
               {/* Converted Equivalent Result */}
               <div className="flex items-center space-x-1.5 min-w-0 flex-1 justify-end">
-                <span className="text-xs font-mono font-bold text-emerald-500 flex-shrink-0">
+                <span className="text-xs font-mono font-bold text-[#fff21a] flex-shrink-0">
                   {toObj.symbol}
                 </span>
-                <span className="text-base sm:text-lg font-mono font-black text-emerald-400 truncate text-right">
+                <span className="text-base sm:text-lg font-mono font-black text-[#fff21a] truncate text-right">
                   {convertedValue}
                 </span>
                 <button
                   type="button"
                   onClick={handleCopyCurrency}
-                  className="p-1 text-slate-500 hover:text-emerald-400 transition cursor-pointer ml-1 flex-shrink-0"
+                  className="p-1 text-[#A3A3A3] hover:text-[#fff21a] transition cursor-pointer ml-1 flex-shrink-0"
                   title="Copy converted amount"
                 >
                   {currencyCopied ? (
-                    <Check className="w-3.5 h-3.5 text-emerald-400" />
+                    <Check className="w-3.5 h-3.5 text-[#fff21a]" />
                   ) : (
                     <Copy className="w-3.5 h-3.5" />
                   )}
@@ -489,14 +489,14 @@ export default function CalculatorModal({ isOpen, onClose }) {
           <button
             type="button"
             onClick={handleClear}
-            className="py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 font-bold text-sm transition active:scale-95 cursor-pointer border border-rose-500/20"
+            className="py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 font-bold text-sm transition active:scale-95 cursor-pointer border border-rose-500/30"
           >
             C
           </button>
           <button
             type="button"
             onClick={handleDelete}
-            className="py-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 font-medium text-sm transition active:scale-95 cursor-pointer flex items-center justify-center border border-slate-700/60"
+            className="py-2.5 rounded-xl bg-[#242424] hover:border-[#a66bff]/50 text-[#A3A3A3] hover:text-white font-medium text-sm transition active:scale-95 cursor-pointer flex items-center justify-center border border-white/10"
             title="Delete"
           >
             <Delete className="w-4 h-4" />
@@ -504,14 +504,14 @@ export default function CalculatorModal({ isOpen, onClose }) {
           <button
             type="button"
             onClick={() => handleInput('%')}
-            className="py-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-emerald-400 font-bold text-sm transition active:scale-95 cursor-pointer border border-slate-700/60"
+            className="py-2.5 rounded-xl bg-[#242424] hover:border-[#a66bff]/50 text-[#a66bff] font-bold text-sm transition active:scale-95 cursor-pointer border border-white/10"
           >
             %
           </button>
           <button
             type="button"
             onClick={() => handleInput('÷')}
-            className="py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 font-bold text-base transition active:scale-95 cursor-pointer border border-emerald-500/20"
+            className="py-2.5 rounded-xl bg-[#a66bff]/15 hover:bg-[#a66bff]/25 text-[#a66bff] font-bold text-base transition active:scale-95 cursor-pointer border border-[#a66bff]/30"
           >
             ÷
           </button>
@@ -520,28 +520,28 @@ export default function CalculatorModal({ isOpen, onClose }) {
           <button
             type="button"
             onClick={() => handleInput('7')}
-            className="py-2.5 rounded-xl bg-slate-800/50 hover:bg-slate-700/70 text-white font-semibold text-sm transition active:scale-95 cursor-pointer border border-slate-700/40"
+            className="py-2.5 rounded-xl bg-[#242424] hover:border-[#a66bff]/50 text-white font-semibold text-sm transition active:scale-95 cursor-pointer border border-white/10"
           >
             7
           </button>
           <button
             type="button"
             onClick={() => handleInput('8')}
-            className="py-2.5 rounded-xl bg-slate-800/50 hover:bg-slate-700/70 text-white font-semibold text-sm transition active:scale-95 cursor-pointer border border-slate-700/40"
+            className="py-2.5 rounded-xl bg-[#242424] hover:border-[#a66bff]/50 text-white font-semibold text-sm transition active:scale-95 cursor-pointer border border-white/10"
           >
             8
           </button>
           <button
             type="button"
             onClick={() => handleInput('9')}
-            className="py-2.5 rounded-xl bg-slate-800/50 hover:bg-slate-700/70 text-white font-semibold text-sm transition active:scale-95 cursor-pointer border border-slate-700/40"
+            className="py-2.5 rounded-xl bg-[#242424] hover:border-[#a66bff]/50 text-white font-semibold text-sm transition active:scale-95 cursor-pointer border border-white/10"
           >
             9
           </button>
           <button
             type="button"
             onClick={() => handleInput('×')}
-            className="py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 font-bold text-base transition active:scale-95 cursor-pointer border border-emerald-500/20"
+            className="py-2.5 rounded-xl bg-[#a66bff]/15 hover:bg-[#a66bff]/25 text-[#a66bff] font-bold text-base transition active:scale-95 cursor-pointer border border-[#a66bff]/30"
           >
             ×
           </button>
@@ -550,28 +550,28 @@ export default function CalculatorModal({ isOpen, onClose }) {
           <button
             type="button"
             onClick={() => handleInput('4')}
-            className="py-2.5 rounded-xl bg-slate-800/50 hover:bg-slate-700/70 text-white font-semibold text-sm transition active:scale-95 cursor-pointer border border-slate-700/40"
+            className="py-2.5 rounded-xl bg-[#242424] hover:border-[#a66bff]/50 text-white font-semibold text-sm transition active:scale-95 cursor-pointer border border-white/10"
           >
             4
           </button>
           <button
             type="button"
             onClick={() => handleInput('5')}
-            className="py-2.5 rounded-xl bg-slate-800/50 hover:bg-slate-700/70 text-white font-semibold text-sm transition active:scale-95 cursor-pointer border border-slate-700/40"
+            className="py-2.5 rounded-xl bg-[#242424] hover:border-[#a66bff]/50 text-white font-semibold text-sm transition active:scale-95 cursor-pointer border border-white/10"
           >
             5
           </button>
           <button
             type="button"
             onClick={() => handleInput('6')}
-            className="py-2.5 rounded-xl bg-slate-800/50 hover:bg-slate-700/70 text-white font-semibold text-sm transition active:scale-95 cursor-pointer border border-slate-700/40"
+            className="py-2.5 rounded-xl bg-[#242424] hover:border-[#a66bff]/50 text-white font-semibold text-sm transition active:scale-95 cursor-pointer border border-white/10"
           >
             6
           </button>
           <button
             type="button"
             onClick={() => handleInput('-')}
-            className="py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 font-bold text-base transition active:scale-95 cursor-pointer border border-emerald-500/20"
+            className="py-2.5 rounded-xl bg-[#a66bff]/15 hover:bg-[#a66bff]/25 text-[#a66bff] font-bold text-base transition active:scale-95 cursor-pointer border border-[#a66bff]/30"
           >
             −
           </button>
@@ -580,28 +580,28 @@ export default function CalculatorModal({ isOpen, onClose }) {
           <button
             type="button"
             onClick={() => handleInput('1')}
-            className="py-2.5 rounded-xl bg-slate-800/50 hover:bg-slate-700/70 text-white font-semibold text-sm transition active:scale-95 cursor-pointer border border-slate-700/40"
+            className="py-2.5 rounded-xl bg-[#242424] hover:border-[#a66bff]/50 text-white font-semibold text-sm transition active:scale-95 cursor-pointer border border-white/10"
           >
             1
           </button>
           <button
             type="button"
             onClick={() => handleInput('2')}
-            className="py-2.5 rounded-xl bg-slate-800/50 hover:bg-slate-700/70 text-white font-semibold text-sm transition active:scale-95 cursor-pointer border border-slate-700/40"
+            className="py-2.5 rounded-xl bg-[#242424] hover:border-[#a66bff]/50 text-white font-semibold text-sm transition active:scale-95 cursor-pointer border border-white/10"
           >
             2
           </button>
           <button
             type="button"
             onClick={() => handleInput('3')}
-            className="py-2.5 rounded-xl bg-slate-800/50 hover:bg-slate-700/70 text-white font-semibold text-sm transition active:scale-95 cursor-pointer border border-slate-700/40"
+            className="py-2.5 rounded-xl bg-[#242424] hover:border-[#a66bff]/50 text-white font-semibold text-sm transition active:scale-95 cursor-pointer border border-white/10"
           >
             3
           </button>
           <button
             type="button"
             onClick={() => handleInput('+')}
-            className="py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 font-bold text-base transition active:scale-95 cursor-pointer border border-emerald-500/20"
+            className="py-2.5 rounded-xl bg-[#a66bff]/15 hover:bg-[#a66bff]/25 text-[#a66bff] font-bold text-base transition active:scale-95 cursor-pointer border border-[#a66bff]/30"
           >
             +
           </button>
@@ -610,21 +610,21 @@ export default function CalculatorModal({ isOpen, onClose }) {
           <button
             type="button"
             onClick={() => handleInput('0')}
-            className="col-span-2 py-2.5 rounded-xl bg-slate-800/50 hover:bg-slate-700/70 text-white font-semibold text-sm transition active:scale-95 cursor-pointer border border-slate-700/40"
+            className="col-span-2 py-2.5 rounded-xl bg-[#242424] hover:border-[#a66bff]/50 text-white font-semibold text-sm transition active:scale-95 cursor-pointer border border-white/10"
           >
             0
           </button>
           <button
             type="button"
             onClick={() => handleInput('.')}
-            className="py-2.5 rounded-xl bg-slate-800/50 hover:bg-slate-700/70 text-white font-bold text-sm transition active:scale-95 cursor-pointer border border-slate-700/40"
+            className="py-2.5 rounded-xl bg-[#242424] hover:border-[#a66bff]/50 text-white font-bold text-sm transition active:scale-95 cursor-pointer border border-white/10"
           >
             .
           </button>
           <button
             type="button"
             onClick={handleEvaluate}
-            className="py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-white font-black text-lg transition active:scale-95 cursor-pointer shadow-lg shadow-emerald-500/20"
+            className="py-2.5 rounded-xl bg-[#fff21a] hover:brightness-95 text-[#171717] font-black text-lg transition active:scale-95 cursor-pointer shadow-lg shadow-[#fff21a]/15"
           >
             =
           </button>

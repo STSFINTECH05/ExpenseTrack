@@ -428,21 +428,21 @@ export default function WhatsAppReminderModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55 backdrop-blur-xs animate-fadeIn">
-      <div className="bg-white dark:bg-[#0c1322] border border-emerald-200 dark:border-zinc-800 rounded-3xl shadow-2xl w-full max-w-xl max-h-[92vh] overflow-y-auto p-5 sm:p-6 space-y-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs animate-fadeIn">
+      <div className="bg-[#1f1f1f] border border-white/10 rounded-3xl shadow-2xl w-full max-w-xl max-h-[92vh] overflow-y-auto p-5 sm:p-6 space-y-4">
         {/* Modal Header */}
-        <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-zinc-800">
+        <div className="flex items-center justify-between pb-3 border-b border-white/10">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-emerald-500 text-white flex items-center justify-center shadow-xs shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-[#fff21a] text-[#171717] flex items-center justify-center shadow-xs shrink-0">
               <WhatsAppIcon className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white leading-tight">
+              <h3 className="text-base sm:text-lg font-black text-white leading-tight">
                 WhatsApp Payment QR &amp; Reminder
               </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Remind <span className="font-bold text-slate-700 dark:text-slate-200">{memberName}</span> to pay{' '}
-                <span className="font-bold text-emerald-700 dark:text-emerald-400">
+              <p className="text-xs text-[#A3A3A3]">
+                Remind <span className="font-bold text-white">{memberName}</span> to pay{' '}
+                <span className="font-bold text-[#fff21a]">
                   ₹{numericAmount.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
                 </span>
               </p>
@@ -452,7 +452,7 @@ export default function WhatsAppReminderModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-zinc-800 cursor-pointer transition"
+            className="p-1.5 rounded-xl text-[#A3A3A3] hover:text-white hover:bg-[#242424] cursor-pointer transition"
             aria-label="Close modal"
           >
             <X className="w-5 h-5" />
@@ -465,8 +465,8 @@ export default function WhatsAppReminderModal({
         {/* Two-column body: Live QR Preview + Editable UPI/Message */}
         <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-start">
           {/* Left: Branded QR Preview Card */}
-          <div className="sm:col-span-5 rounded-2xl bg-[#F2FBF7] dark:bg-[#080d19] border border-emerald-200/80 dark:border-zinc-800 p-3 flex flex-col items-center space-y-2">
-            <div className="w-full flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-400">
+          <div className="sm:col-span-5 rounded-2xl bg-[#242424] border border-white/10 p-3 flex flex-col items-center space-y-2">
+            <div className="w-full flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-[#a66bff]">
               <span className="flex items-center gap-1">
                 <QrCode className="w-3 h-3" />
                 <span>Live QR Card</span>
@@ -478,10 +478,10 @@ export default function WhatsAppReminderModal({
               <img
                 src={qrPreviewUrl}
                 alt={`UPI QR code to pay ${payeeName}`}
-                className="w-full max-w-[210px] rounded-xl border border-emerald-200 dark:border-zinc-700 shadow-sm bg-white"
+                className="w-full max-w-[210px] rounded-xl border border-white/10 shadow-sm bg-white"
               />
             ) : (
-              <div className="w-full h-56 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 flex items-center justify-center text-xs text-slate-400">
+              <div className="w-full h-56 rounded-xl bg-[#171717] border border-white/10 flex items-center justify-center text-xs text-[#A3A3A3]">
                 Generating QR...
               </div>
             )}
@@ -489,9 +489,9 @@ export default function WhatsAppReminderModal({
             <button
               type="button"
               onClick={handleDownloadQrPng}
-              className="w-full py-1.5 px-3 rounded-xl bg-white dark:bg-[#0c1322] hover:bg-emerald-50 dark:hover:bg-zinc-800 border border-emerald-200 dark:border-zinc-700 text-xs font-bold text-emerald-800 dark:text-emerald-300 flex items-center justify-center gap-1.5 cursor-pointer transition"
+              className="w-full py-1.5 px-3 rounded-xl bg-[#1f1f1f] hover:bg-[#a66bff]/15 border border-white/10 hover:border-[#a66bff]/50 text-xs font-bold text-white flex items-center justify-center gap-1.5 cursor-pointer transition"
             >
-              <Download className="w-3.5 h-3.5" />
+              <Download className="w-3.5 h-3.5 text-[#a66bff]" />
               <span>Download QR PNG</span>
             </button>
           </div>
@@ -501,15 +501,15 @@ export default function WhatsAppReminderModal({
             {/* Editable UPI ID */}
             <div>
               <div className="flex items-center justify-between mb-1">
-                <label className="text-xs font-bold text-slate-700 dark:text-slate-200">
+                <label className="text-xs font-bold text-white">
                   Your UPI ID (Scan &amp; Pay Target)
                 </label>
                 <button
                   type="button"
                   onClick={handleCopyUpiId}
-                  className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 hover:underline flex items-center gap-1 cursor-pointer"
+                  className="text-[11px] font-semibold text-[#a66bff] hover:underline flex items-center gap-1 cursor-pointer"
                 >
-                  {copiedUri ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                  {copiedUri ? <Check className="w-3 h-3 text-[#fff21a]" /> : <Copy className="w-3 h-3" />}
                   <span>{copiedUri ? 'Copied' : 'Copy UPI'}</span>
                 </button>
               </div>
@@ -526,15 +526,15 @@ export default function WhatsAppReminderModal({
                   } catch {}
                 }}
                 placeholder="gokul@upi"
-                className="w-full bg-[#F2FBF7] dark:bg-[#080d19] border border-emerald-200/80 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs font-mono font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+                className="w-full bg-[#242424] border border-white/10 rounded-xl px-3 py-2 text-xs font-mono font-semibold text-white focus:outline-none focus:ring-2 focus:ring-[#a66bff]/40"
               />
             </div>
 
             {/* Editable Custom Message */}
             <div>
               <div className="flex items-center justify-between mb-1">
-                <label className="text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1">
-                  <MessageSquare className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                <label className="text-xs font-bold text-white flex items-center gap-1">
+                  <MessageSquare className="w-3.5 h-3.5 text-[#a66bff]" />
                   <span>Custom WhatsApp Message</span>
                 </label>
                 {isMessageManuallyEdited && (
@@ -546,7 +546,7 @@ export default function WhatsAppReminderModal({
                         buildDefaultMessage(memberName, numericAmount, groupName, activeUpi)
                       );
                     }}
-                    className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 hover:text-emerald-600 flex items-center gap-1 cursor-pointer"
+                    className="text-[10px] font-semibold text-[#A3A3A3] hover:text-[#fff21a] flex items-center gap-1 cursor-pointer"
                   >
                     <RotateCcw className="w-2.5 h-2.5" />
                     <span>Reset</span>
@@ -560,9 +560,9 @@ export default function WhatsAppReminderModal({
                   setIsMessageManuallyEdited(true);
                   setCustomMessage(e.target.value);
                 }}
-                className="w-full bg-slate-50 dark:bg-[#080d19] border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-2.5 text-xs text-slate-900 dark:text-slate-100 leading-relaxed focus:outline-none focus:ring-2 focus:ring-emerald-500/40 resize-none"
+                className="w-full bg-[#242424] border border-white/10 rounded-xl px-3 py-2.5 text-xs text-white leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#a66bff]/40 resize-none"
               />
-              <p className="text-[10px] text-slate-400 dark:text-slate-500 mt-1">
+              <p className="text-[10px] text-[#A3A3A3] mt-1">
                 {cleanPhone
                   ? `Recipient WhatsApp: +${cleanPhone}`
                   : 'No phone saved — WhatsApp will let you pick the contact.'}
@@ -573,21 +573,21 @@ export default function WhatsAppReminderModal({
 
         {/* Toast Notification Banner */}
         {toastMessage && (
-          <div className="rounded-xl bg-emerald-50 dark:bg-emerald-950/70 border border-emerald-300 dark:border-emerald-700 px-3.5 py-2.5 text-xs font-semibold text-emerald-900 dark:text-emerald-200 flex items-center gap-2 animate-fadeIn">
-            <Sparkles className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+          <div className="rounded-xl bg-[#242424] border border-[#a66bff]/40 px-3.5 py-2.5 text-xs font-semibold text-white flex items-center gap-2 animate-fadeIn">
+            <Sparkles className="w-4 h-4 text-[#fff21a] shrink-0" />
             <span>{toastMessage}</span>
           </div>
         )}
 
         {/* Primary & Secondary Actions */}
-        <div className="pt-2 border-t border-slate-100 dark:border-zinc-800 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+        <div className="pt-2 border-t border-white/10 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
           <a
             href={waUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition cursor-pointer"
+            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#242424] hover:bg-white/10 border border-white/10 text-white text-xs font-bold transition cursor-pointer"
           >
-            <ExternalLink className="w-3.5 h-3.5" />
+            <ExternalLink className="w-3.5 h-3.5 text-[#a66bff]" />
             <span>Send Text Only</span>
           </a>
 
@@ -595,7 +595,7 @@ export default function WhatsAppReminderModal({
             type="button"
             disabled={isSharing}
             onClick={handleShareToWhatsApp}
-            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold shadow-sm transition active:scale-98 cursor-pointer disabled:opacity-60"
+            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#fff21a] hover:bg-[#fff21a]/90 text-[#171717] text-xs sm:text-sm font-bold shadow-sm transition active:scale-98 cursor-pointer disabled:opacity-60"
           >
             <Share2 className="w-4 h-4" />
             <span>

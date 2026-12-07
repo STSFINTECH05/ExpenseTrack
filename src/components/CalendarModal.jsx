@@ -302,23 +302,23 @@ export default function CalendarModal({ isOpen, onClose }) {
   return createPortal(
     /* 1. Fixed overlay container centered on screen with backdrop blur */
     <div
-      className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 backdrop-blur-xs p-4"
+      className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/75 backdrop-blur-xs p-4"
       onClick={onClose}
     >
       {/* 2. Centered Modal Card */}
       <div
-        className="relative w-full max-w-sm sm:max-w-md mx-4 max-h-[90vh] overflow-y-auto bg-[#0c1424] border border-slate-800 rounded-3xl p-5 sm:p-6 shadow-2xl animate-fadeIn text-slate-100 flex flex-col"
+        className="relative w-full max-w-sm sm:max-w-md mx-4 max-h-[90vh] overflow-y-auto bg-[#1f1f1f] border border-white/10 rounded-3xl p-5 sm:p-6 shadow-2xl animate-fadeIn text-white flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header with Exit (✕) Button */}
-        <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-800">
+        <div className="flex items-center justify-between pb-3 mb-3 border-b border-white/10">
           <span className="text-sm font-bold text-white flex items-center gap-2 select-none">
             <span>📅</span> {monthNames[month]} {year}
           </span>
           <button
             type="button"
             onClick={onClose}
-            className="p-1 rounded-full text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer text-sm leading-none flex items-center justify-center w-7 h-7"
+            className="p-1 rounded-full text-[#A3A3A3] hover:text-white hover:bg-[#242424] transition cursor-pointer text-sm leading-none flex items-center justify-center w-7 h-7"
             title="Close"
             aria-label="Close"
           >
@@ -327,12 +327,12 @@ export default function CalendarModal({ isOpen, onClose }) {
         </div>
 
         {/* Month Navigation & Stats Bar */}
-        <div className="pb-3 flex items-center justify-between border-b border-slate-800/60">
+        <div className="pb-3 flex items-center justify-between border-b border-white/10">
           <div className="flex items-center space-x-1.5">
             <button
               type="button"
               onClick={handlePrevMonth}
-              className="p-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition cursor-pointer"
+              className="p-1 rounded-lg bg-[#242424] border border-white/10 hover:border-[#a66bff]/50 text-[#A3A3A3] hover:text-white transition cursor-pointer"
               title="Previous Month"
             >
               <ChevronLeft className="w-4 h-4" />
@@ -340,7 +340,7 @@ export default function CalendarModal({ isOpen, onClose }) {
             <button
               type="button"
               onClick={handleNextMonth}
-              className="p-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition cursor-pointer"
+              className="p-1 rounded-lg bg-[#242424] border border-white/10 hover:border-[#a66bff]/50 text-[#A3A3A3] hover:text-white transition cursor-pointer"
               title="Next Month"
             >
               <ChevronRight className="w-4 h-4" />
@@ -348,7 +348,7 @@ export default function CalendarModal({ isOpen, onClose }) {
             <button
               type="button"
               onClick={handleNov2026}
-              className="px-2 py-0.5 rounded-lg text-[10px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/25 transition cursor-pointer"
+              className="px-2 py-0.5 rounded-lg text-[10px] font-semibold bg-[#fff21a]/15 text-[#fff21a] border border-[#fff21a]/30 hover:bg-[#fff21a]/25 transition cursor-pointer"
             >
               Nov 2026
             </button>
@@ -358,7 +358,7 @@ export default function CalendarModal({ isOpen, onClose }) {
             <span className="text-xs font-semibold text-rose-400">
               {monthlyBillsCount} {monthlyBillsCount === 1 ? 'bill' : 'bills'}
             </span>
-            <span className="text-xs text-slate-300 font-mono ml-1 font-bold">
+            <span className="text-xs text-white font-mono ml-1 font-bold">
               ({formatINR(monthlyBillsTotal)})
             </span>
           </div>
@@ -372,7 +372,7 @@ export default function CalendarModal({ isOpen, onClose }) {
               <div
                 key={dayName}
                 className={`text-[10px] font-bold uppercase tracking-wider py-0.5 ${
-                  idx === 0 || idx === 6 ? 'text-slate-500' : 'text-slate-400'
+                  idx === 0 || idx === 6 ? 'text-[#737373]' : 'text-[#A3A3A3]'
                 }`}
               >
                 {dayName}
@@ -407,14 +407,14 @@ export default function CalendarModal({ isOpen, onClose }) {
                   }}
                   className={`relative min-h-[46px] rounded-xl p-1 flex flex-col items-center justify-between transition cursor-pointer select-none ${
                     !cell.isCurrentMonth
-                      ? 'text-slate-600 bg-slate-900/20 border border-transparent'
+                      ? 'text-[#737373] bg-[#171717]/40 border border-transparent'
                       : hasBills
                       ? 'bg-rose-500/20 text-rose-400 font-bold border border-rose-500 shadow-sm shadow-rose-500/10'
                       : cell.isToday
-                      ? 'bg-emerald-500/10 text-emerald-400 font-bold border border-emerald-500/40'
+                      ? 'bg-[#fff21a]/15 text-[#fff21a] font-bold border border-[#fff21a]/40'
                       : isSelected
-                      ? 'bg-slate-800 text-white border border-slate-600'
-                      : 'bg-slate-800/40 text-slate-300 hover:bg-slate-800/80 border border-slate-800/60'
+                      ? 'bg-[#242424] text-white border border-[#a66bff]/50'
+                      : 'bg-[#242424] text-white hover:border-[#a66bff]/50 border border-white/10'
                   }`}
                 >
                   {/* Day Number */}
@@ -424,7 +424,7 @@ export default function CalendarModal({ isOpen, onClose }) {
                         ? 'font-black text-rose-400'
                         : cell.isCurrentMonth
                         ? 'font-medium'
-                        : 'text-slate-600'
+                        : 'text-[#737373]'
                     }`}
                   >
                     {cell.day}
@@ -444,7 +444,7 @@ export default function CalendarModal({ isOpen, onClose }) {
 
                   {/* Tooltip on Hover revealing Title & Amount (e.g., "Slice bill: ₹600") */}
                   {hasBills && isHovered && (
-                    <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-max max-w-[200px] z-30 p-2.5 rounded-xl bg-slate-950/95 border border-rose-500/80 shadow-2xl text-left pointer-events-none animate-fadeIn backdrop-blur-md">
+                    <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-max max-w-[200px] z-30 p-2.5 rounded-xl bg-[#171717]/95 border border-rose-500/80 shadow-2xl text-left pointer-events-none animate-fadeIn backdrop-blur-md">
                       <div className="flex items-center space-x-1 text-rose-400 mb-1">
                         <Bell className="w-3 h-3" />
                         <span className="text-[9px] font-bold uppercase tracking-wider">
@@ -460,11 +460,11 @@ export default function CalendarModal({ isOpen, onClose }) {
                             </span>
                           </p>
                           {b.category && (
-                            <p className="text-[9px] text-slate-400 mt-0.5">{b.category}</p>
+                            <p className="text-[9px] text-[#A3A3A3] mt-0.5">{b.category}</p>
                           )}
                         </div>
                       ))}
-                      <div className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-slate-950" />
+                      <div className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-[#171717]" />
                     </div>
                   )}
                 </div>
@@ -475,7 +475,7 @@ export default function CalendarModal({ isOpen, onClose }) {
 
         {/* Selected Day Bill Details Card Drawer */}
         {selectedDayBills ? (
-          <div className="mt-3 p-3 rounded-2xl bg-[#080d18] border border-slate-800 animate-fadeIn">
+          <div className="mt-3 p-3 rounded-2xl bg-[#171717] border border-white/10 animate-fadeIn">
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center space-x-1.5">
                 <Receipt className="w-3.5 h-3.5 text-rose-400" />
@@ -486,7 +486,7 @@ export default function CalendarModal({ isOpen, onClose }) {
               <button
                 type="button"
                 onClick={() => setSelectedDayBills(null)}
-                className="text-[10px] text-slate-400 hover:text-slate-200 transition cursor-pointer"
+                className="text-[10px] text-[#A3A3A3] hover:text-white transition cursor-pointer"
               >
                 Dismiss
               </button>
@@ -496,11 +496,11 @@ export default function CalendarModal({ isOpen, onClose }) {
               {selectedDayBills.bills.map((bill, bIdx) => (
                 <div
                   key={bIdx}
-                  className="p-2 rounded-xl bg-[#0c1424] border border-rose-500/30 flex items-center justify-between"
+                  className="p-2 rounded-xl bg-[#242424] border border-rose-500/30 flex items-center justify-between"
                 >
                   <div>
                     <p className="text-xs font-bold text-white">{bill.name || bill.title}</p>
-                    <p className="text-[9px] text-slate-400">
+                    <p className="text-[9px] text-[#A3A3A3]">
                       {bill.category || 'Recurring Payment'} • {bill.schedule || 'Scheduled'}
                     </p>
                   </div>
@@ -517,12 +517,12 @@ export default function CalendarModal({ isOpen, onClose }) {
             </div>
           </div>
         ) : (
-          <div className="mt-3 pt-2.5 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
+          <div className="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-between text-[11px] text-[#A3A3A3]">
             <div className="flex items-center space-x-1.5">
               <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
               <span>Red highlights indicate scheduled bill dues</span>
             </div>
-            <span className="text-[10px] text-slate-500">Hover date for info</span>
+            <span className="text-[10px] text-[#737373]">Hover date for info</span>
           </div>
         )}
       </div>

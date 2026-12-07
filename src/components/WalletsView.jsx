@@ -342,8 +342,8 @@ export default function WalletsView({ currentUser }) {
     <div className="space-y-7 animate-fadeIn pb-16">
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 p-4 rounded-xl bg-emerald-950/90 border border-emerald-500/40 text-emerald-200 text-xs shadow-2xl flex items-center space-x-3 backdrop-blur-md animate-fadeIn">
-          <CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0" />
+        <div className="fixed bottom-6 right-6 z-50 p-4 rounded-xl bg-[#1f1f1f] border border-[#a66bff]/40 text-white text-xs shadow-2xl flex items-center space-x-3 backdrop-blur-md animate-fadeIn">
+          <CheckCircle2 className="w-4 h-4 text-[#fff21a] flex-shrink-0" />
           <span className="font-semibold">{toastMessage}</span>
         </div>
       )}
@@ -351,10 +351,10 @@ export default function WalletsView({ currentUser }) {
       {/* Clean Header Area matching Dashboard Style */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+          <h1 className="text-2xl font-bold tracking-tight text-white">
             {t('wallets', 'Wallets')}
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="text-xs sm:text-sm text-[#A3A3A3] mt-0.5">
             Manage your verified banking rails, primary settlement ledger, and account IFSC routing.
           </p>
         </div>
@@ -362,52 +362,52 @@ export default function WalletsView({ currentUser }) {
         <button
           type="button"
           onClick={handleOpenAddModal}
-          className="inline-flex items-center space-x-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-500 hover:to-emerald-600 text-white font-bold text-xs sm:text-sm shadow-md shadow-emerald-950/20 active:scale-95 transition cursor-pointer"
+          className="inline-flex items-center space-x-2 px-4 py-2.5 rounded-xl bg-[#fff21a] hover:bg-[#fff21a]/90 text-[#171717] font-bold text-xs sm:text-sm shadow-md shadow-[#fff21a]/10 active:scale-95 transition cursor-pointer"
         >
           <Plus className="w-4 h-4" />
           <span>Add Bank Account</span>
         </button>
       </div>
 
-      {/* Metric Summary Bar (Red and Green Theme) */}
+      {/* Metric Summary Bar */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="p-4 rounded-2xl bg-white dark:bg-[#0c1322] border border-slate-200 dark:border-slate-800 shadow-sm flex items-center space-x-3.5 hover:border-emerald-500/30 transition">
-          <div className="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
+        <div className="p-4 rounded-2xl bg-[#1f1f1f] border border-white/10 shadow-sm flex items-center space-x-3.5 hover:border-[#a66bff]/40 transition">
+          <div className="p-2.5 rounded-xl bg-[#a66bff]/15 text-[#a66bff] border border-[#a66bff]/30">
             <Building2 className="w-5 h-5" />
           </div>
           <div>
-            <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+            <p className="text-[11px] font-semibold text-[#A3A3A3] uppercase tracking-wider">
               Connected Accounts
             </p>
-            <p className="text-xl font-black text-slate-900 dark:text-slate-100">
+            <p className="text-xl font-black text-white">
               {accounts.length} Bank {accounts.length === 1 ? 'Rail' : 'Rails'}
             </p>
           </div>
         </div>
 
-        <div className="p-4 rounded-2xl bg-white dark:bg-[#0c1322] border border-slate-200 dark:border-slate-800 shadow-sm flex items-center space-x-3.5 hover:border-emerald-500/30 transition">
-          <div className="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
-            <Star className="w-5 h-5 fill-emerald-500/20" />
+        <div className="p-4 rounded-2xl bg-[#1f1f1f] border border-white/10 shadow-sm flex items-center space-x-3.5 hover:border-[#a66bff]/40 transition">
+          <div className="p-2.5 rounded-xl bg-[#fff21a]/15 text-[#fff21a] border border-[#fff21a]/30">
+            <Star className="w-5 h-5 fill-[#fff21a]/20" />
           </div>
           <div className="min-w-0">
-            <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+            <p className="text-[11px] font-semibold text-[#A3A3A3] uppercase tracking-wider">
               Primary Settlement
             </p>
-            <p className="text-xl font-black text-slate-900 dark:text-slate-100 truncate">
+            <p className="text-xl font-black text-white truncate">
               {primaryAccount ? primaryAccount.bankName : 'Not Designated'}
             </p>
           </div>
         </div>
 
-        <div className="p-4 rounded-2xl bg-white dark:bg-[#0c1322] border border-slate-200 dark:border-slate-800 shadow-sm flex items-center space-x-3.5 hover:border-red-500/30 transition">
-          <div className="p-2.5 rounded-xl bg-red-500/10 text-red-500 border border-red-500/20">
+        <div className="p-4 rounded-2xl bg-[#1f1f1f] border border-white/10 shadow-sm flex items-center space-x-3.5 hover:border-[#a66bff]/40 transition">
+          <div className="p-2.5 rounded-xl bg-[#a66bff]/15 text-[#a66bff] border border-[#a66bff]/30">
             <ShieldCheck className="w-5 h-5" />
           </div>
           <div>
-            <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+            <p className="text-[11px] font-semibold text-[#A3A3A3] uppercase tracking-wider">
               Bank-Grade Security
             </p>
-            <p className="text-xs font-bold text-slate-700 dark:text-slate-300">
+            <p className="text-xs font-bold text-white">
               256-Bit Masked Encrypted Vault
             </p>
           </div>
@@ -418,16 +418,16 @@ export default function WalletsView({ currentUser }) {
       {accounts.length > 0 && (
         <div className="flex items-center justify-between gap-4">
           <div className="relative flex-1 max-w-md">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-[#A3A3A3] absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               placeholder="Search by bank name, IFSC, or account number..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 rounded-xl text-xs bg-white dark:bg-[#0c1322] border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:border-emerald-500 transition"
+              className="w-full pl-10 pr-4 py-2 rounded-xl text-xs bg-[#1f1f1f] border border-white/10 text-white placeholder-[#A3A3A3] focus:outline-none focus:border-[#a66bff] transition"
             />
           </div>
-          <div className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+          <div className="text-xs text-[#A3A3A3] font-medium">
             Showing {filteredAccounts.length} of {accounts.length} accounts
           </div>
         </div>
@@ -435,14 +435,14 @@ export default function WalletsView({ currentUser }) {
 
       {/* Stored Accounts Grid: Rendered as Fintech Debit-Card Surfaces */}
       {filteredAccounts.length === 0 ? (
-        <div className="rounded-2xl border-2 border-dashed border-slate-200 dark:border-slate-800 p-12 text-center bg-white/40 dark:bg-[#0c1322]/40">
-          <div className="p-4 rounded-full bg-emerald-500/10 text-emerald-500 inline-flex mb-3">
+        <div className="rounded-2xl border-2 border-dashed border-white/10 p-12 text-center bg-[#1f1f1f]">
+          <div className="p-4 rounded-full bg-[#a66bff]/15 text-[#a66bff] inline-flex mb-3">
             <Wallet className="w-8 h-8" />
           </div>
-          <h3 className="text-base font-bold text-slate-800 dark:text-slate-200">
+          <h3 className="text-base font-bold text-white">
             {searchQuery ? 'No matching bank accounts found' : 'No bank accounts linked yet'}
           </h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-sm mx-auto">
+          <p className="text-xs text-[#A3A3A3] mt-1 max-w-sm mx-auto">
             {searchQuery
               ? 'Try modifying your search query or reset filters.'
               : 'Add your primary settlement account to enable automated payouts and ledger balancing.'}
@@ -450,7 +450,7 @@ export default function WalletsView({ currentUser }) {
           {!searchQuery && (
             <button
               onClick={handleOpenAddModal}
-              className="mt-5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-sm transition active:scale-95"
+              className="mt-5 px-4 py-2 rounded-xl bg-[#fff21a] hover:bg-[#fff21a]/90 text-[#171717] font-bold text-xs shadow-sm transition active:scale-95"
             >
               + Link First Account
             </button>
@@ -464,17 +464,17 @@ export default function WalletsView({ currentUser }) {
             return (
               <div
                 key={acc.id}
-                className="group relative rounded-2xl p-6 sm:p-7 flex flex-col justify-between shadow-xl transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl overflow-hidden border border-slate-700/60"
+                className="group relative rounded-2xl p-6 sm:p-7 flex flex-col justify-between shadow-xl transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl overflow-hidden border border-white/10 hover:border-[#a66bff]/50"
                 style={{
                   background:
-                    'linear-gradient(135deg, rgba(14, 23, 42, 0.95) 0%, rgba(15, 23, 42, 0.98) 50%, rgba(2, 6, 23, 1) 100%)',
+                    'linear-gradient(135deg, #1f1f1f 0%, #242424 50%, #171717 100%)',
                   minHeight: '235px',
                 }}
               >
                 {/* Holographic metallic background glow */}
                 <div
                   className="absolute -top-16 -right-16 w-44 h-44 rounded-full blur-3xl opacity-20 pointer-events-none transition-opacity group-hover:opacity-35"
-                  style={{ backgroundColor: acc.accentColor || '#10b981' }}
+                  style={{ backgroundColor: acc.accentColor || '#a66bff' }}
                 />
                 <div className="absolute top-0 right-0 w-full h-full bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-white/[0.04] via-transparent to-transparent pointer-events-none" />
 
@@ -482,19 +482,19 @@ export default function WalletsView({ currentUser }) {
                 <div className="relative z-10 flex items-start justify-between gap-3">
                   <div className="flex items-center space-x-3">
                     <div className="p-2.5 rounded-xl bg-white/10 backdrop-blur-md border border-white/10 text-white flex-shrink-0 shadow-inner">
-                      <Building2 className="w-5 h-5 text-emerald-400" />
+                      <Building2 className="w-5 h-5 text-[#fff21a]" />
                     </div>
                     <div>
                       <h4 className="text-base font-black text-white tracking-tight leading-tight">
                         {acc.bankName}
                       </h4>
                       <div className="flex items-center space-x-2 mt-1">
-                        <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-white/10 text-slate-300 border border-white/10">
+                        <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-white/10 text-[#A3A3A3] border border-white/10">
                           {acc.accountType}
                         </span>
                         {acc.isPrimary && (
-                          <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 animate-pulse">
-                            <Star className="w-3 h-3 fill-emerald-400" />
+                          <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-[#fff21a]/15 text-[#fff21a] border border-[#fff21a]/40 animate-pulse">
+                            <Star className="w-3 h-3 fill-[#fff21a]" />
                             <span>PRIMARY</span>
                           </span>
                         )}
@@ -510,7 +510,7 @@ export default function WalletsView({ currentUser }) {
                         e.stopPropagation();
                         setActiveMenuId(isMenuOpen ? null : acc.id);
                       }}
-                      className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition cursor-pointer"
+                      className="p-1.5 rounded-lg text-[#A3A3A3] hover:text-white hover:bg-white/10 transition cursor-pointer"
                       title="Account Options"
                     >
                       <MoreVertical className="w-4 h-4" />
@@ -519,30 +519,30 @@ export default function WalletsView({ currentUser }) {
                     {isMenuOpen && (
                       <div
                         onClick={(e) => e.stopPropagation()}
-                        className="absolute right-0 mt-1 w-44 rounded-xl bg-[#0d1322] border border-slate-700/80 shadow-2xl py-1 z-30 animate-fadeIn text-xs"
+                        className="absolute right-0 mt-1 w-44 rounded-xl bg-[#242424] border border-white/10 shadow-2xl py-1 z-30 animate-fadeIn text-xs"
                       >
                         {!acc.isPrimary && (
                           <button
                             type="button"
                             onClick={(e) => handleSetPrimary(acc.id, e)}
-                            className="w-full text-left px-3.5 py-2 text-slate-300 hover:text-white hover:bg-slate-800 flex items-center space-x-2 transition"
+                            className="w-full text-left px-3.5 py-2 text-white hover:bg-[#1f1f1f] flex items-center space-x-2 transition"
                           >
-                            <Star className="w-3.5 h-3.5 text-emerald-400" />
+                            <Star className="w-3.5 h-3.5 text-[#fff21a]" />
                             <span>Set as Primary</span>
                           </button>
                         )}
                         <button
                           type="button"
                           onClick={(e) => handleOpenEditModal(acc, e)}
-                          className="w-full text-left px-3.5 py-2 text-slate-300 hover:text-white hover:bg-slate-800 flex items-center space-x-2 transition"
+                          className="w-full text-left px-3.5 py-2 text-white hover:bg-[#1f1f1f] flex items-center space-x-2 transition"
                         >
-                          <Pencil className="w-3.5 h-3.5 text-emerald-400" />
+                          <Pencil className="w-3.5 h-3.5 text-[#a66bff]" />
                           <span>Edit Account</span>
                         </button>
                         <button
                           type="button"
                           onClick={(e) => handleDelete(acc.id, e)}
-                          className="w-full text-left px-3.5 py-2 text-rose-400 hover:text-rose-300 hover:bg-rose-950/40 flex items-center space-x-2 transition"
+                          className="w-full text-left px-3.5 py-2 text-rose-400 hover:text-rose-300 hover:bg-rose-500/15 flex items-center space-x-2 transition"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                           <span>Delete Account</span>
@@ -556,14 +556,14 @@ export default function WalletsView({ currentUser }) {
                 <div className="relative z-10 my-4 space-y-3">
                   <div className="flex items-center space-x-3">
                     {/* Metallic EMV Chip Illustration */}
-                    <div className="w-10 h-7 rounded-md bg-gradient-to-tr from-amber-300 via-amber-200 to-amber-400 border border-amber-500/40 relative overflow-hidden shadow-inner flex items-center justify-center">
+                    <div className="w-10 h-7 rounded-md bg-gradient-to-tr from-[#fff21a] via-amber-200 to-amber-400 border border-[#fff21a]/40 relative overflow-hidden shadow-inner flex items-center justify-center">
                       <div className="w-full h-[1px] bg-amber-700/40" />
                       <div className="h-full w-[1px] bg-amber-700/40 absolute" />
                       <div className="w-4 h-4 rounded-sm border border-amber-700/40 absolute" />
                     </div>
                     {/* Contactless wave icon */}
                     <svg
-                      className="w-5 h-5 text-slate-400 rotate-90"
+                      className="w-5 h-5 text-[#A3A3A3] rotate-90"
                       viewBox="0 0 24 24"
                       fill="none"
                       stroke="currentColor"
@@ -577,20 +577,20 @@ export default function WalletsView({ currentUser }) {
                   </div>
 
                   {/* Masked Account Number with Copy Button */}
-                  <div className="flex items-center justify-between bg-black/30 backdrop-blur-md px-3.5 py-2 rounded-xl border border-white/5">
+                  <div className="flex items-center justify-between bg-black/30 backdrop-blur-md px-3.5 py-2 rounded-xl border border-white/10">
                     <span className="font-mono text-sm sm:text-base font-bold tracking-widest text-white">
                       {formatMaskedAccount(acc.accountNumber)}
                     </span>
                     <button
                       type="button"
                       onClick={(e) => handleCopy(acc, e)}
-                      className="p-1.5 rounded-lg text-slate-400 hover:text-emerald-400 hover:bg-white/10 transition active:scale-95 cursor-pointer flex items-center space-x-1"
+                      className="p-1.5 rounded-lg text-[#A3A3A3] hover:text-[#fff21a] hover:bg-white/10 transition active:scale-95 cursor-pointer flex items-center space-x-1"
                       title="Copy Account Number"
                     >
                       {copiedId === acc.id ? (
                         <>
-                          <Check className="w-3.5 h-3.5 text-emerald-400" />
-                          <span className="text-[10px] text-emerald-400 font-bold">Copied</span>
+                          <Check className="w-3.5 h-3.5 text-[#fff21a]" />
+                          <span className="text-[10px] text-[#fff21a] font-bold">Copied</span>
                         </>
                       ) : (
                         <Copy className="w-3.5 h-3.5" />
@@ -599,22 +599,22 @@ export default function WalletsView({ currentUser }) {
                   </div>
                 </div>
 
-                {/* Card Bottom Row: Holder Name, IFSC Code & RuPay/Visa Badge */}
+                {/* Card Bottom Row: Holder Name, IFSC Code */}
                 <div className="relative z-10 pt-2 border-t border-white/10 flex items-end justify-between text-xs">
                   <div>
-                    <span className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold block">
+                    <span className="text-[10px] uppercase tracking-wider text-[#A3A3A3] font-semibold block">
                       Account Holder
                     </span>
-                    <span className="font-bold text-slate-100 tracking-wide uppercase truncate block max-w-[150px]">
+                    <span className="font-bold text-white tracking-wide uppercase truncate block max-w-[150px]">
                       {acc.accountHolder}
                     </span>
                   </div>
 
                   <div className="text-right">
-                    <span className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold block">
+                    <span className="text-[10px] uppercase tracking-wider text-[#A3A3A3] font-semibold block">
                       IFSC Routing
                     </span>
-                    <span className="font-mono font-bold text-emerald-400 uppercase tracking-wider">
+                    <span className="font-mono font-bold text-[#a66bff] uppercase tracking-wider">
                       {acc.ifsc}
                     </span>
                   </div>
@@ -637,18 +637,18 @@ export default function WalletsView({ currentUser }) {
           />
 
           {/* Modal Container */}
-          <div className="relative w-full max-w-lg mx-4 rounded-2xl bg-white dark:bg-[#0d1322] border border-slate-200 dark:border-slate-800 shadow-2xl p-6 sm:p-7 z-10 max-h-[90vh] overflow-y-auto animate-fadeIn">
+          <div className="relative w-full max-w-lg mx-4 rounded-2xl bg-[#1f1f1f] border border-white/10 shadow-2xl p-6 sm:p-7 z-10 max-h-[90vh] overflow-y-auto animate-fadeIn">
             {/* Modal Header */}
-            <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
+            <div className="flex items-center justify-between pb-4 border-b border-white/10">
               <div className="flex items-center space-x-3">
-                <div className="p-2.5 rounded-xl bg-emerald-500/15 text-emerald-500 border border-emerald-500/30">
+                <div className="p-2.5 rounded-xl bg-[#a66bff]/15 text-[#a66bff] border border-[#a66bff]/30">
                   <CreditCard className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-black text-slate-900 dark:text-slate-100">
+                  <h3 className="text-lg font-black text-white">
                     {editingId ? 'Edit Bank Account' : 'Link New Bank Account'}
                   </h3>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                  <p className="text-xs text-[#A3A3A3]">
                     Enter valid banking credentials for direct settlement
                   </p>
                 </div>
@@ -656,7 +656,7 @@ export default function WalletsView({ currentUser }) {
               <button
                 type="button"
                 onClick={() => setIsModalOpen(false)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+                className="p-1.5 rounded-lg text-[#A3A3A3] hover:text-white hover:bg-[#242424] transition"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -666,13 +666,13 @@ export default function WalletsView({ currentUser }) {
             <form onSubmit={handleFormSubmit} className="space-y-4 mt-5">
               {/* Field 1: Bank Name */}
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
-                  Bank Name <span className="text-rose-500">*</span>
+                <label className="block text-xs font-bold text-[#A3A3A3] uppercase tracking-wider mb-1.5">
+                  Bank Name <span className="text-rose-400">*</span>
                 </label>
                 <select
                   value={formData.bankName}
                   onChange={(e) => setFormData({ ...formData, bankName: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:border-emerald-500 transition"
+                  className="w-full px-3.5 py-2.5 rounded-xl text-xs bg-[#242424] border border-white/10 text-white focus:outline-none focus:border-[#a66bff] transition"
                 >
                   {POPULAR_BANKS.map((b) => (
                     <option key={b} value={b}>
@@ -688,41 +688,41 @@ export default function WalletsView({ currentUser }) {
                     placeholder="Enter Custom Bank Name"
                     value={formData.customBankName}
                     onChange={(e) => setFormData({ ...formData, customBankName: e.target.value })}
-                    className="w-full mt-2 px-3.5 py-2.5 rounded-xl text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:border-emerald-500 transition"
+                    className="w-full mt-2 px-3.5 py-2.5 rounded-xl text-xs bg-[#242424] border border-white/10 text-white placeholder-[#A3A3A3] focus:outline-none focus:border-[#a66bff] transition"
                   />
                 )}
                 {formErrors.bankName && (
-                  <p className="text-[11px] text-rose-500 mt-1">{formErrors.bankName}</p>
+                  <p className="text-[11px] text-rose-400 mt-1">{formErrors.bankName}</p>
                 )}
               </div>
 
               {/* Field 2: Account Holder Name */}
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
-                  Account Holder Name <span className="text-rose-500">*</span>
+                <label className="block text-xs font-bold text-[#A3A3A3] uppercase tracking-wider mb-1.5">
+                  Account Holder Name <span className="text-rose-400">*</span>
                 </label>
                 <input
                   type="text"
                   placeholder="e.g. Santhosh"
                   value={formData.accountHolder}
                   onChange={(e) => setFormData({ ...formData, accountHolder: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:border-emerald-500 transition"
+                  className="w-full px-3.5 py-2.5 rounded-xl text-xs bg-[#242424] border border-white/10 text-white placeholder-[#A3A3A3] focus:outline-none focus:border-[#a66bff] transition"
                 />
                 {formErrors.accountHolder && (
-                  <p className="text-[11px] text-rose-500 mt-1">{formErrors.accountHolder}</p>
+                  <p className="text-[11px] text-rose-400 mt-1">{formErrors.accountHolder}</p>
                 )}
               </div>
 
               {/* Field 3: Account Number */}
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <label className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-                    Account Number <span className="text-rose-500">*</span>
+                  <label className="text-xs font-bold text-[#A3A3A3] uppercase tracking-wider">
+                    Account Number <span className="text-rose-400">*</span>
                   </label>
                   <button
                     type="button"
                     onClick={() => setShowAccountNum(!showAccountNum)}
-                    className="text-[11px] font-semibold text-slate-400 hover:text-emerald-500 flex items-center space-x-1"
+                    className="text-[11px] font-semibold text-[#A3A3A3] hover:text-[#fff21a] flex items-center space-x-1"
                   >
                     {showAccountNum ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                     <span>{showAccountNum ? 'Hide' : 'Show'}</span>
@@ -735,17 +735,17 @@ export default function WalletsView({ currentUser }) {
                   onChange={(e) =>
                     setFormData({ ...formData, accountNumber: e.target.value.replace(/\D/g, '') })
                   }
-                  className="w-full font-mono px-3.5 py-2.5 rounded-xl text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:border-emerald-500 transition"
+                  className="w-full font-mono px-3.5 py-2.5 rounded-xl text-xs bg-[#242424] border border-white/10 text-white placeholder-[#A3A3A3] focus:outline-none focus:border-[#a66bff] transition"
                 />
                 {formErrors.accountNumber && (
-                  <p className="text-[11px] text-rose-500 mt-1">{formErrors.accountNumber}</p>
+                  <p className="text-[11px] text-rose-400 mt-1">{formErrors.accountNumber}</p>
                 )}
               </div>
 
               {/* Field 4: Confirm Account Number */}
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
-                  Confirm Account Number <span className="text-rose-500">*</span>
+                <label className="block text-xs font-bold text-[#A3A3A3] uppercase tracking-wider mb-1.5">
+                  Confirm Account Number <span className="text-rose-400">*</span>
                 </label>
                 <input
                   type="text"
@@ -757,17 +757,17 @@ export default function WalletsView({ currentUser }) {
                       confirmAccountNumber: e.target.value.replace(/\D/g, ''),
                     })
                   }
-                  className="w-full font-mono px-3.5 py-2.5 rounded-xl text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:border-emerald-500 transition"
+                  className="w-full font-mono px-3.5 py-2.5 rounded-xl text-xs bg-[#242424] border border-white/10 text-white placeholder-[#A3A3A3] focus:outline-none focus:border-[#a66bff] transition"
                 />
                 {formErrors.confirmAccountNumber && (
-                  <p className="text-[11px] text-rose-500 mt-1">{formErrors.confirmAccountNumber}</p>
+                  <p className="text-[11px] text-rose-400 mt-1">{formErrors.confirmAccountNumber}</p>
                 )}
               </div>
 
               {/* Field 5: IFSC Code with automatic detection */}
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
-                  IFSC Code <span className="text-rose-500">*</span>
+                <label className="block text-xs font-bold text-[#A3A3A3] uppercase tracking-wider mb-1.5">
+                  IFSC Code <span className="text-rose-400">*</span>
                 </label>
                 <input
                   type="text"
@@ -777,24 +777,24 @@ export default function WalletsView({ currentUser }) {
                   onChange={(e) =>
                     setFormData({ ...formData, ifsc: e.target.value.toUpperCase() })
                   }
-                  className="w-full font-mono uppercase px-3.5 py-2.5 rounded-xl text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:border-emerald-500 transition"
+                  className="w-full font-mono uppercase px-3.5 py-2.5 rounded-xl text-xs bg-[#242424] border border-white/10 text-white placeholder-[#A3A3A3] focus:outline-none focus:border-[#a66bff] transition"
                 />
 
                 {/* Automatic Branch/Bank detection feedback */}
                 {detectedIfscBank && (
-                  <div className="mt-1.5 p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400 text-[11px] flex items-center space-x-1.5">
+                  <div className="mt-1.5 p-2 rounded-lg bg-[#a66bff]/15 border border-[#a66bff]/30 text-[#a66bff] text-[11px] flex items-center space-x-1.5">
                     <CheckCircle2 className="w-3.5 h-3.5 flex-shrink-0" />
                     <span>{detectedIfscBank}</span>
                   </div>
                 )}
                 {formErrors.ifsc && (
-                  <p className="text-[11px] text-rose-500 mt-1">{formErrors.ifsc}</p>
+                  <p className="text-[11px] text-rose-400 mt-1">{formErrors.ifsc}</p>
                 )}
               </div>
 
               {/* Field 6: Account Type Segmented Selector */}
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-bold text-[#A3A3A3] uppercase tracking-wider mb-1.5">
                   Account Type
                 </label>
                 <div className="grid grid-cols-3 gap-2">
@@ -807,8 +807,8 @@ export default function WalletsView({ currentUser }) {
                         onClick={() => setFormData({ ...formData, accountType: type })}
                         className={`py-2 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center space-x-1.5 cursor-pointer ${
                           isSelected
-                            ? 'bg-emerald-600 text-white shadow-sm'
-                            : 'bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800'
+                            ? 'bg-[#fff21a] text-[#171717] shadow-sm'
+                            : 'bg-[#242424] text-[#A3A3A3] hover:text-white border border-white/10'
                         }`}
                       >
                         <span>{type}</span>
@@ -819,12 +819,12 @@ export default function WalletsView({ currentUser }) {
               </div>
 
               {/* Field 7: Primary Account Flag Toggle */}
-              <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 flex items-center justify-between">
+              <div className="p-3.5 rounded-xl bg-[#242424] border border-white/10 flex items-center justify-between">
                 <div>
-                  <p className="text-xs font-bold text-slate-800 dark:text-slate-200">
+                  <p className="text-xs font-bold text-white">
                     Primary Settlement Account
                   </p>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                  <p className="text-[11px] text-[#A3A3A3]">
                     Designate as the default ledger settlement account
                   </p>
                 </div>
@@ -832,22 +832,22 @@ export default function WalletsView({ currentUser }) {
                   type="checkbox"
                   checked={formData.isPrimary}
                   onChange={(e) => setFormData({ ...formData, isPrimary: e.target.checked })}
-                  className="w-4 h-4 accent-emerald-500 rounded cursor-pointer"
+                  className="w-4 h-4 accent-[#fff21a] rounded cursor-pointer"
                 />
               </div>
 
               {/* Modal Actions */}
-              <div className="flex items-center justify-end space-x-3 pt-4 border-t border-slate-100 dark:border-slate-800">
+              <div className="flex items-center justify-end space-x-3 pt-4 border-t border-white/10">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+                  className="px-4 py-2.5 rounded-xl text-xs font-semibold text-[#A3A3A3] hover:text-white hover:bg-[#242424] transition"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-500 hover:to-emerald-600 text-white font-bold text-xs shadow-md transition active:scale-95 cursor-pointer"
+                  className="px-5 py-2.5 rounded-xl bg-[#fff21a] hover:bg-[#fff21a]/90 text-[#171717] font-bold text-xs shadow-md transition active:scale-95 cursor-pointer"
                 >
                   {editingId ? 'Save Changes' : 'Save Bank Account'}
                 </button>

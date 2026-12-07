@@ -132,26 +132,26 @@ export default function AddIncomeModal({ isOpen, onClose, defaultType, onSuccess
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-fadeIn">
       <div
-        className="relative w-full max-w-lg mx-4 max-h-[90vh] overflow-y-auto rounded-2xl bg-[#0f172a] border border-slate-700/80 shadow-2xl p-5 sm:p-7 text-slate-100"
+        className="relative w-full max-w-lg mx-4 max-h-[90vh] overflow-y-auto rounded-2xl bg-[#1f1f1f] border border-white/10 shadow-2xl p-5 sm:p-7 text-white"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Glow Accent */}
         <div
           className={`absolute top-0 right-0 w-48 h-48 rounded-full blur-3xl pointer-events-none -z-10 ${
-            isIncome ? 'bg-emerald-500/15' : 'bg-rose-500/10'
+            isIncome ? 'bg-[#fff21a]/10' : 'bg-[#a66bff]/10'
           }`}
         />
 
         {/* Modal Header */}
-        <div className="flex items-center justify-between pb-4 border-b border-slate-800">
+        <div className="flex items-center justify-between pb-4 border-b border-white/10">
           <div className="flex items-center space-x-3">
             <div
               className={`p-2.5 rounded-xl border ${
                 isIncome
-                  ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400'
-                  : 'bg-rose-500/15 border-rose-500/30 text-rose-400'
+                  ? 'bg-[#fff21a]/15 border-[#fff21a]/30 text-[#fff21a]'
+                  : 'bg-[#a66bff]/15 border-[#a66bff]/30 text-[#a66bff]'
               }`}
             >
               <IndianRupee className="w-5 h-5" />
@@ -160,12 +160,12 @@ export default function AddIncomeModal({ isOpen, onClose, defaultType, onSuccess
               <h3 className="text-lg font-bold text-white flex items-center space-x-2">
                 <span>{modalTitle}</span>
               </h3>
-              <p className="text-xs text-slate-400">STS FINTECH • Segregation Record Entry</p>
+              <p className="text-xs text-[#A3A3A3]">STS FINTECH • Segregation Record Entry</p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition"
+            className="p-2 rounded-lg text-[#A3A3A3] hover:text-white hover:bg-[#242424] transition"
           >
             <X className="w-5 h-5" />
           </button>
@@ -173,7 +173,7 @@ export default function AddIncomeModal({ isOpen, onClose, defaultType, onSuccess
 
         {/* Error notification */}
         {error && (
-          <div className="mt-4 p-3 rounded-xl bg-rose-950/60 border border-rose-500/40 text-rose-300 text-xs flex items-center space-x-2">
+          <div className="mt-4 p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs flex items-center space-x-2">
             <AlertCircle className="w-4 h-4 flex-shrink-0 text-rose-400" />
             <span>{error}</span>
           </div>
@@ -183,7 +183,7 @@ export default function AddIncomeModal({ isOpen, onClose, defaultType, onSuccess
         <form onSubmit={handleSubmit} className="mt-5 space-y-4">
           {/* Record Name */}
           <div>
-            <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-semibold text-[#A3A3A3] uppercase tracking-wider mb-1.5">
               {isIncome ? 'Income Source Name' : 'Expense / Payment Name'} *
             </label>
             <input
@@ -192,13 +192,13 @@ export default function AddIncomeModal({ isOpen, onClose, defaultType, onSuccess
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder={isIncome ? 'e.g. Enterprise Client SLA, Advisory' : 'e.g. AWS Cloud GPU, Office Maintenance'}
-              className="w-full bg-[#090d16] border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition"
+              className="w-full bg-[#242424] border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-[#737373] focus:outline-none focus:ring-2 focus:ring-[#a66bff]/50 focus:border-[#a66bff] transition"
             />
           </div>
 
           {/* Description */}
           <div>
-            <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-semibold text-[#A3A3A3] uppercase tracking-wider mb-1.5">
               Description / Notes
             </label>
             <textarea
@@ -206,33 +206,33 @@ export default function AddIncomeModal({ isOpen, onClose, defaultType, onSuccess
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Provide context, invoice reference, or ledger remarks..."
-              className="w-full bg-[#090d16] border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition resize-none"
+              className="w-full bg-[#242424] border border-white/10 rounded-xl px-3.5 py-2 text-xs text-white placeholder-[#737373] focus:outline-none focus:ring-2 focus:ring-[#a66bff]/50 focus:border-[#a66bff] transition resize-none"
             />
           </div>
 
           {/* Date and Time Row */}
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5 flex items-center">
-                <Calendar className="w-3.5 h-3.5 mr-1 text-slate-400" /> Date
+              <label className="block text-xs font-semibold text-[#A3A3A3] uppercase tracking-wider mb-1.5 flex items-center">
+                <Calendar className="w-3.5 h-3.5 mr-1 text-[#A3A3A3]" /> Date
               </label>
               <input
                 type="date"
                 required
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                className="w-full bg-[#090d16] border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition"
+                className="w-full bg-[#242424] border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-[#a66bff]/50 focus:border-[#a66bff] transition"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5 flex items-center">
-                <Clock className="w-3.5 h-3.5 mr-1 text-slate-400" /> Time
+              <label className="block text-xs font-semibold text-[#A3A3A3] uppercase tracking-wider mb-1.5 flex items-center">
+                <Clock className="w-3.5 h-3.5 mr-1 text-[#A3A3A3]" /> Time
               </label>
               <input
                 type="time"
                 value={time}
                 onChange={(e) => setTime(e.target.value)}
-                className="w-full bg-[#090d16] border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition"
+                className="w-full bg-[#242424] border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-[#a66bff]/50 focus:border-[#a66bff] transition"
               />
             </div>
           </div>
@@ -240,13 +240,13 @@ export default function AddIncomeModal({ isOpen, onClose, defaultType, onSuccess
           {/* Category & Associated Wallet Row */}
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5 flex items-center">
-                <Tag className="w-3.5 h-3.5 mr-1 text-slate-400" /> Category
+              <label className="block text-xs font-semibold text-[#A3A3A3] uppercase tracking-wider mb-1.5 flex items-center">
+                <Tag className="w-3.5 h-3.5 mr-1 text-[#A3A3A3]" /> Category
               </label>
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="w-full bg-[#090d16] border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition"
+                className="w-full bg-[#242424] border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-[#a66bff]/50 focus:border-[#a66bff] transition"
               >
                 {CATEGORY_OPTIONS.map((cat) => (
                   <option key={cat} value={cat}>
@@ -256,13 +256,13 @@ export default function AddIncomeModal({ isOpen, onClose, defaultType, onSuccess
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5 flex items-center">
-                <Wallet className="w-3.5 h-3.5 mr-1 text-slate-400" /> Associated Wallet
+              <label className="block text-xs font-semibold text-[#A3A3A3] uppercase tracking-wider mb-1.5 flex items-center">
+                <Wallet className="w-3.5 h-3.5 mr-1 text-[#A3A3A3]" /> Associated Wallet
               </label>
               <select
                 value={associatedWallet}
                 onChange={(e) => setAssociatedWallet(e.target.value)}
-                className="w-full bg-[#090d16] border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition"
+                className="w-full bg-[#242424] border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-[#a66bff]/50 focus:border-[#a66bff] transition"
               >
                 {WALLET_OPTIONS.map((w) => (
                   <option key={w} value={w}>
@@ -276,11 +276,11 @@ export default function AddIncomeModal({ isOpen, onClose, defaultType, onSuccess
           {/* Amount & Schedule */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5 flex items-center">
-                <IndianRupee className="w-3.5 h-3.5 mr-1 text-slate-400" /> Amount in INR (₹) *
+              <label className="block text-xs font-semibold text-[#A3A3A3] uppercase tracking-wider mb-1.5 flex items-center">
+                <IndianRupee className="w-3.5 h-3.5 mr-1 text-[#A3A3A3]" /> Amount in INR (₹) *
               </label>
               <div className="relative">
-                <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 text-sm font-bold">
+                <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-[#A3A3A3] text-sm font-bold">
                   ₹
                 </span>
                 <input
@@ -291,19 +291,19 @@ export default function AddIncomeModal({ isOpen, onClose, defaultType, onSuccess
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
                   placeholder="0.00"
-                  className="w-full bg-[#090d16] border border-slate-700 rounded-xl pl-8 pr-3 py-2 text-sm font-semibold font-mono text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition"
+                  className="w-full bg-[#242424] border border-white/10 rounded-xl pl-8 pr-3 py-2 text-sm font-semibold font-mono text-white placeholder-[#737373] focus:outline-none focus:ring-2 focus:ring-[#a66bff]/50 focus:border-[#a66bff] transition"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5 flex items-center">
-                <Clock className="w-3.5 h-3.5 mr-1 text-slate-400" /> Schedule / Frequency
+              <label className="block text-xs font-semibold text-[#A3A3A3] uppercase tracking-wider mb-1.5 flex items-center">
+                <Clock className="w-3.5 h-3.5 mr-1 text-[#A3A3A3]" /> Schedule / Frequency
               </label>
               <select
                 value={schedule}
                 onChange={(e) => setSchedule(e.target.value)}
-                className="w-full bg-[#090d16] border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition"
+                className="w-full bg-[#242424] border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-[#a66bff]/50 focus:border-[#a66bff] transition"
               >
                 {SCHEDULE_OPTIONS.map((s) => (
                   <option key={s} value={s}>
@@ -315,11 +315,11 @@ export default function AddIncomeModal({ isOpen, onClose, defaultType, onSuccess
           </div>
 
           {/* Submit Actions */}
-          <div className="flex items-center justify-end space-x-3 pt-4 border-t border-slate-800">
+          <div className="flex items-center justify-end space-x-3 pt-4 border-t border-white/10">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2.5 rounded-xl border border-slate-700 text-slate-300 hover:text-white hover:bg-slate-800 text-xs font-medium transition"
+              className="px-4 py-2.5 rounded-xl border border-white/10 bg-[#242424] text-[#A3A3A3] hover:text-white hover:border-[#a66bff]/50 text-xs font-medium transition"
             >
               Cancel
             </button>
@@ -328,8 +328,8 @@ export default function AddIncomeModal({ isOpen, onClose, defaultType, onSuccess
               disabled={loading}
               className={`px-5 py-2.5 rounded-xl text-xs font-bold transition shadow-lg flex items-center space-x-2 ${
                 isIncome
-                  ? 'bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-white shadow-emerald-500/20'
-                  : 'bg-gradient-to-r from-rose-500 to-red-500 hover:from-rose-400 hover:to-red-400 text-white shadow-rose-500/20'
+                  ? 'bg-[#fff21a] hover:brightness-95 text-[#171717] shadow-[#fff21a]/15'
+                  : 'bg-[#fff21a] hover:brightness-95 text-[#171717] shadow-[#fff21a]/15'
               } disabled:opacity-50`}
             >
               <CheckCircle2 className="w-4 h-4" />

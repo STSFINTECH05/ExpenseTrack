@@ -76,43 +76,43 @@ export default function FinancialTrendSection({
       {/* ========================================================================= */}
       {/* 1. Inflow vs Outflow Comparison Meter                                     */}
       {/* ========================================================================= */}
-      <div className="bg-white dark:bg-[#0c1322] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-xs">
+      <div className="bg-[#1f1f1f] border border-white/10 rounded-2xl p-5 shadow-xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
           <div className="flex items-center space-x-2">
-            <Activity className="w-4 h-4 text-emerald-500" />
-            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+            <Activity className="w-4 h-4 text-[#a66bff]" />
+            <h4 className="text-xs font-bold uppercase tracking-wider text-white">
               Cashflow Balance: Income vs Expense Proportion
             </h4>
           </div>
           <div className="flex items-center space-x-4 text-xs font-semibold">
-            <span className="flex items-center text-emerald-600 dark:text-emerald-400">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 mr-1.5" />
+            <span className="flex items-center text-[#fff21a]">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#fff21a] mr-1.5" />
               Inflow: {incomePct}%
             </span>
-            <span className="flex items-center text-rose-500 dark:text-rose-400">
-              <span className="w-2.5 h-2.5 rounded-full bg-rose-500 mr-1.5" />
+            <span className="flex items-center text-[#a66bff]">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#a66bff] mr-1.5" />
               Outflow: {expensePct}%
             </span>
           </div>
         </div>
 
         {/* Dual Colored Proportional Bar */}
-        <div className="w-full h-4 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden flex shadow-inner">
+        <div className="w-full h-4 bg-[#171717] rounded-full overflow-hidden flex shadow-inner">
           <div
-            className="h-full bg-emerald-500 transition-all duration-500"
+            className="h-full bg-[#fff21a] transition-all duration-500"
             style={{ width: `${incomePct}%` }}
             title={`Income: ${formatINR(totalIncome)} (${incomePct}%)`}
           />
           <div
-            className="h-full bg-rose-500 transition-all duration-500"
+            className="h-full bg-[#a66bff] transition-all duration-500"
             style={{ width: `${expensePct}%` }}
             title={`Expenses: ${formatINR(totalExpenses)} (${expensePct}%)`}
           />
         </div>
 
-        <div className="flex items-center justify-between text-xs mt-3 pt-2 text-slate-500 dark:text-slate-400">
+        <div className="flex items-center justify-between text-xs mt-3 pt-2 text-[#A3A3A3]">
           <span>Inflow: {formatINR(totalIncome)}</span>
-          <span className="font-bold text-slate-700 dark:text-slate-300">
+          <span className="font-bold text-white">
             Net Surplus: {totalSavings >= 0 ? `+${formatINR(totalSavings)}` : `-${formatINR(Math.abs(totalSavings))}`}
           </span>
           <span>Outflow: {formatINR(totalExpenses)}</span>
@@ -122,22 +122,22 @@ export default function FinancialTrendSection({
       {/* ========================================================================= */}
       {/* 2. Daily Spending Activity Chart                                          */}
       {/* ========================================================================= */}
-      <div className="bg-white dark:bg-[#0c1322] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-xs">
+      <div className="bg-[#1f1f1f] border border-white/10 rounded-2xl p-5 shadow-xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
           <div className="flex items-center space-x-2">
-            <BarChart3 className="w-4 h-4 text-emerald-500" />
+            <BarChart3 className="w-4 h-4 text-[#a66bff]" />
             <div>
-              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-white">
                 Daily Spending Progression
               </h4>
-              <p className="text-[11px] text-slate-500">
+              <p className="text-[11px] text-[#A3A3A3]">
                 Outflow recorded per calendar day in active window
               </p>
             </div>
           </div>
 
           {highestSpendingDay && highestSpendingDay.amount > 0 && (
-            <div className="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-500 text-xs font-semibold">
+            <div className="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-400 text-xs font-semibold">
               <Flame className="w-3.5 h-3.5" />
               <span>
                 Peak: {formatINR(highestSpendingDay.amount)} on {highestSpendingDay.date}
@@ -147,9 +147,9 @@ export default function FinancialTrendSection({
         </div>
 
         {dailyBreakdown.length === 0 ? (
-          <div className="p-8 text-center text-slate-400">
-            <Inbox className="w-8 h-8 mx-auto mb-2 text-slate-400" />
-            <p className="text-xs font-semibold">No daily expense transactions found for this period.</p>
+          <div className="p-8 text-center text-[#A3A3A3]">
+            <Inbox className="w-8 h-8 mx-auto mb-2 text-[#a66bff]/60" />
+            <p className="text-xs font-semibold text-white">No daily expense transactions found for this period.</p>
           </div>
         ) : (
           <div className="space-y-2">
@@ -161,9 +161,9 @@ export default function FinancialTrendSection({
                 preserveAspectRatio="none"
               >
                 {/* Horizontal Guide Lines */}
-                <line x1="0" y1="130" x2="100%" y2="130" stroke="#334155" strokeWidth="0.5" strokeDasharray="3 3" />
-                <line x1="0" y1="75" x2="100%" y2="75" stroke="#334155" strokeWidth="0.5" strokeDasharray="3 3" />
-                <line x1="0" y1="20" x2="100%" y2="20" stroke="#334155" strokeWidth="0.5" strokeDasharray="3 3" />
+                <line x1="0" y1="130" x2="100%" y2="130" stroke="#333333" strokeWidth="0.5" strokeDasharray="3 3" />
+                <line x1="0" y1="75" x2="100%" y2="75" stroke="#333333" strokeWidth="0.5" strokeDasharray="3 3" />
+                <line x1="0" y1="20" x2="100%" y2="20" stroke="#333333" strokeWidth="0.5" strokeDasharray="3 3" />
 
                 {dailyBreakdown.map((day, idx) => {
                   const barWidth = 18;
@@ -188,7 +188,7 @@ export default function FinancialTrendSection({
                         width={barWidth}
                         height={height}
                         rx="4"
-                        fill={isPeak ? '#f43f5e' : isHovered ? '#10b981' : '#0d5236'}
+                        fill={isPeak ? '#fff21a' : isHovered ? '#fff21a' : '#a66bff'}
                         className="transition-colors duration-200"
                       />
 
@@ -198,7 +198,7 @@ export default function FinancialTrendSection({
                         y="146"
                         textAnchor="middle"
                         fontSize="9"
-                        fill="#94a3b8"
+                        fill="#A3A3A3"
                         fontWeight={isHovered ? 'bold' : 'normal'}
                       >
                         {formatDateLabel(day.date)}
@@ -211,19 +211,19 @@ export default function FinancialTrendSection({
               {/* Dynamic Interactive Tooltip */}
               {hoveredDailyIndex !== null && dailyBreakdown[hoveredDailyIndex] && (
                 <div
-                  className="absolute top-0 right-4 bg-slate-900 text-white text-xs px-3 py-1.5 rounded-lg border border-slate-700 shadow-lg pointer-events-none z-10"
+                  className="absolute top-0 right-4 bg-[#242424] text-white text-xs px-3 py-1.5 rounded-lg border border-[#a66bff]/40 shadow-lg pointer-events-none z-10"
                 >
-                  <div className="font-bold text-emerald-400">
+                  <div className="font-bold text-[#fff21a]">
                     {formatINR(dailyBreakdown[hoveredDailyIndex].amount)}
                   </div>
-                  <div className="text-[10px] text-slate-300">
+                  <div className="text-[10px] text-[#A3A3A3]">
                     {dailyBreakdown[hoveredDailyIndex].date} ({dailyBreakdown[hoveredDailyIndex].count} txns)
                   </div>
                 </div>
               )}
             </div>
 
-            <div className="flex items-center justify-between text-[11px] text-slate-400 px-1">
+            <div className="flex items-center justify-between text-[11px] text-[#A3A3A3] px-1">
               <span>0% baseline</span>
               <span>Daily Max Outflow: {formatINR(maxDailyAmount)}</span>
             </div>
@@ -235,31 +235,31 @@ export default function FinancialTrendSection({
       {/* 3. Monthly Financial History & Income vs Savings Progression (12 Months)  */}
       {/* ========================================================================= */}
       {monthlyHistory.length > 0 && (
-        <div className="bg-white dark:bg-[#0c1322] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-xs">
+        <div className="bg-[#1f1f1f] border border-white/10 rounded-2xl p-5 shadow-xs">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
             <div className="flex items-center space-x-2">
-              <Calendar className="w-4 h-4 text-emerald-500" />
+              <Calendar className="w-4 h-4 text-[#a66bff]" />
               <div>
-                <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-white">
                   Monthly Financial Trend & History (12-Month Progression)
                 </h4>
-                <p className="text-[11px] text-slate-500">
+                <p className="text-[11px] text-[#A3A3A3]">
                   Month-by-month Inflow vs Outflow vs Net Savings
                 </p>
               </div>
             </div>
 
             <div className="flex items-center space-x-3 text-xs">
-              <span className="flex items-center text-emerald-500 font-semibold">
-                <span className="w-2.5 h-2.5 rounded-sm bg-emerald-500 mr-1.5" />
+              <span className="flex items-center text-[#fff21a] font-semibold">
+                <span className="w-2.5 h-2.5 rounded-sm bg-[#fff21a] mr-1.5" />
                 Income
               </span>
-              <span className="flex items-center text-rose-500 font-semibold">
+              <span className="flex items-center text-rose-400 font-semibold">
                 <span className="w-2.5 h-2.5 rounded-sm bg-rose-500 mr-1.5" />
                 Expense
               </span>
-              <span className="flex items-center text-cyan-400 font-semibold">
-                <span className="w-2.5 h-2.5 rounded-sm bg-cyan-400 mr-1.5" />
+              <span className="flex items-center text-[#a66bff] font-semibold">
+                <span className="w-2.5 h-2.5 rounded-sm bg-[#a66bff] mr-1.5" />
                 Savings
               </span>
             </div>
@@ -272,9 +272,9 @@ export default function FinancialTrendSection({
               preserveAspectRatio="none"
             >
               {/* Horizontal Guides */}
-              <line x1="0" y1="135" x2="100%" y2="135" stroke="#334155" strokeWidth="0.5" strokeDasharray="3 3" />
-              <line x1="0" y1="75" x2="100%" y2="75" stroke="#334155" strokeWidth="0.5" strokeDasharray="3 3" />
-              <line x1="0" y1="20" x2="100%" y2="20" stroke="#334155" strokeWidth="0.5" strokeDasharray="3 3" />
+              <line x1="0" y1="135" x2="100%" y2="135" stroke="#333333" strokeWidth="0.5" strokeDasharray="3 3" />
+              <line x1="0" y1="75" x2="100%" y2="75" stroke="#333333" strokeWidth="0.5" strokeDasharray="3 3" />
+              <line x1="0" y1="20" x2="100%" y2="20" stroke="#333333" strokeWidth="0.5" strokeDasharray="3 3" />
 
               {monthlyHistory.map((m, idx) => {
                 const groupWidth = 40;
@@ -298,14 +298,14 @@ export default function FinancialTrendSection({
                     onMouseEnter={() => setHoveredMonthlyIndex(idx)}
                     onMouseLeave={() => setHoveredMonthlyIndex(null)}
                   >
-                    {/* Income Bar (Green) */}
+                    {/* Income Bar (Electric Yellow) */}
                     <rect
                       x={x}
                       y={135 - incomeHeight}
                       width={subWidth}
                       height={incomeHeight}
                       rx="3"
-                      fill="#10b981"
+                      fill="#fff21a"
                       opacity={isHovered ? 1 : 0.85}
                     />
 
@@ -320,14 +320,14 @@ export default function FinancialTrendSection({
                       opacity={isHovered ? 1 : 0.85}
                     />
 
-                    {/* Savings Bar (Cyan) */}
+                    {/* Savings Bar (Vivid Violet) */}
                     <rect
                       x={x + (subWidth + 2) * 2}
                       y={135 - savingsHeight}
                       width={subWidth}
                       height={savingsHeight}
                       rx="3"
-                      fill="#06b6d4"
+                      fill="#a66bff"
                       opacity={isHovered ? 1 : 0.85}
                     />
 
@@ -337,7 +337,7 @@ export default function FinancialTrendSection({
                       y="152"
                       textAnchor="middle"
                       fontSize="9"
-                      fill="#94a3b8"
+                      fill="#A3A3A3"
                       fontWeight={isHovered ? 'bold' : 'normal'}
                     >
                       {formatMonthLabel(m.month)}
@@ -349,17 +349,17 @@ export default function FinancialTrendSection({
 
             {/* Hover Tooltip for Monthly View */}
             {hoveredMonthlyIndex !== null && monthlyHistory[hoveredMonthlyIndex] && (
-              <div className="absolute top-0 right-4 bg-slate-900 text-white text-xs p-3 rounded-xl border border-slate-700 shadow-xl pointer-events-none z-10 space-y-1">
-                <div className="font-bold text-slate-300">
+              <div className="absolute top-0 right-4 bg-[#242424] text-white text-xs p-3 rounded-xl border border-[#a66bff]/40 shadow-xl pointer-events-none z-10 space-y-1">
+                <div className="font-bold text-white">
                   {formatMonthLabel(monthlyHistory[hoveredMonthlyIndex].month)}
                 </div>
-                <div className="text-emerald-400">
+                <div className="text-[#fff21a]">
                   Income: {formatINR(monthlyHistory[hoveredMonthlyIndex].income)}
                 </div>
                 <div className="text-rose-400">
                   Expense: {formatINR(monthlyHistory[hoveredMonthlyIndex].expense)}
                 </div>
-                <div className="text-cyan-400 font-semibold">
+                <div className="text-[#a66bff] font-semibold">
                   Savings: {formatINR(monthlyHistory[hoveredMonthlyIndex].savings)} ({monthlyHistory[hoveredMonthlyIndex].savingsRate}%)
                 </div>
               </div>

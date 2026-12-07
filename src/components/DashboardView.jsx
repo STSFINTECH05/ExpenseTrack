@@ -351,43 +351,43 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
     return computed[0] || null;
   }, [goalsList]);
 
-  // Quick Action Modules definition (Red & Green Visual Identity)
+  // Quick Action Modules definition (#171717 / #fff21a / #a66bff Visual Identity)
   const quickModules = [
     {
       id: 'segregation',
       title: 'Segregation',
       subtitle: 'Income & Expense',
       icon: Layers,
-      accentBg: 'bg-emerald-500/15',
-      accentColor: 'text-emerald-500 dark:text-emerald-400',
-      borderHover: 'hover:border-emerald-500/50',
+      accentBg: 'bg-[#a66bff]/15',
+      accentColor: 'text-[#a66bff]',
+      borderHover: 'hover:border-[#a66bff]/60',
     },
     {
       id: 'goal-target',
       title: 'Goal Target',
       subtitle: 'Savings & Ceilings',
       icon: Target,
-      accentBg: 'bg-emerald-500/15',
-      accentColor: 'text-emerald-600 dark:text-emerald-400',
-      borderHover: 'hover:border-emerald-500/50',
+      accentBg: 'bg-[#fff21a]/15',
+      accentColor: 'text-[#fff21a]',
+      borderHover: 'hover:border-[#a66bff]/60',
     },
     {
       id: 'bill-reminder',
       title: 'Bill & Reminder',
       subtitle: 'Recurring Dues',
       icon: Bell,
-      accentBg: 'bg-red-500/15',
-      accentColor: 'text-red-600 dark:text-red-400',
-      borderHover: 'hover:border-red-500/50',
+      accentBg: 'bg-[#a66bff]/15',
+      accentColor: 'text-[#a66bff]',
+      borderHover: 'hover:border-[#a66bff]/60',
     },
     {
       id: 'split-collect',
       title: 'Split & Collect',
       subtitle: 'Shared Balances',
       icon: Users,
-      accentBg: 'bg-red-500/15',
-      accentColor: 'text-red-600 dark:text-red-400',
-      borderHover: 'hover:border-red-500/50',
+      accentBg: 'bg-[#fff21a]/15',
+      accentColor: 'text-[#fff21a]',
+      borderHover: 'hover:border-[#a66bff]/60',
     },
   ];
 
@@ -395,7 +395,7 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
     <div className="space-y-8 animate-fadeIn pb-12">
       {/* Header bar */}
       <div className="mb-6">
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+        <h1 className="text-2xl font-bold tracking-tight text-white">
           {t('dashboard', 'Dashboard')}
         </h1>
       </div>
@@ -405,21 +405,21 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
         {/* ========================================================================= */}
         {/* CARD 1: Upload Last 12 Months Bank Statement                              */}
         {/* ========================================================================= */}
-        <div className="rounded-2xl bg-white dark:bg-[#0c1322] border border-slate-200 dark:border-slate-800 p-6 sm:p-7 shadow-sm flex flex-col justify-between hover:border-slate-300 dark:hover:border-slate-700/80 transition-all duration-200 relative overflow-hidden group">
-          <div className="absolute top-0 right-0 w-32 h-32 bg-emerald-500/5 rounded-full blur-2xl pointer-events-none" />
+        <div className="rounded-2xl bg-[#1f1f1f] border border-white/10 p-6 sm:p-7 shadow-sm flex flex-col justify-between hover:border-[#a66bff]/60 transition-all duration-200 relative overflow-hidden group">
+          <div className="absolute top-0 right-0 w-32 h-32 bg-[#a66bff]/10 rounded-full blur-2xl pointer-events-none" />
 
           <div>
             {/* Card Header */}
-            <div className="flex items-start justify-between gap-4 pb-5 border-b border-slate-100 dark:border-slate-800/80">
+            <div className="flex items-start justify-between gap-4 pb-5 border-b border-white/10">
               <div className="flex items-center space-x-3.5">
-                <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/60 flex-shrink-0">
+                <div className="p-3 rounded-xl bg-[#a66bff]/15 text-[#a66bff] border border-[#a66bff]/30 flex-shrink-0">
                   <UploadCloud className="w-6 h-6" />
                 </div>
                 <div>
-                  <h3 className="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100 tracking-tight">
+                  <h3 className="text-lg sm:text-xl font-black text-white tracking-tight">
                     Upload Last 12 Months Bank Statement
                   </h3>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  <p className="text-xs text-[#A3A3A3] mt-0.5">
                     Automated transaction extraction for all recognized banks
                   </p>
                 </div>
@@ -428,14 +428,14 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
 
             {/* Supported Badges */}
             <div className="flex flex-wrap items-center gap-2 mt-4 text-xs">
-              <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+              <span className="text-[11px] font-semibold text-[#A3A3A3] uppercase tracking-wider">
                 Supported formats:
               </span>
-              <span className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-md bg-rose-500/10 text-rose-600 dark:text-rose-400 font-bold border border-rose-500/20 text-[11px]">
+              <span className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-md bg-rose-500/15 text-rose-400 font-bold border border-rose-500/30 text-[11px]">
                 <FileText className="w-3.5 h-3.5" />
                 <span>PDF</span>
               </span>
-              <span className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold border border-emerald-500/20 text-[11px]">
+              <span className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-md bg-[#a66bff]/15 text-[#a66bff] font-bold border border-[#a66bff]/30 text-[11px]">
                 <FileSpreadsheet className="w-3.5 h-3.5" />
                 <span>CSV</span>
               </span>
@@ -461,35 +461,35 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
                   onClick={() => fileInputRef.current?.click()}
                   className={`relative cursor-pointer rounded-2xl border-2 border-dashed p-7 sm:p-9 text-center transition-all duration-200 flex flex-col items-center justify-center ${
                     dragActive
-                      ? 'border-emerald-500 bg-emerald-500/10 scale-[1.01] shadow-md shadow-emerald-500/10'
-                      : 'border-slate-300 dark:border-slate-700/80 bg-slate-50/50 dark:bg-slate-900/40 hover:border-emerald-500/60 hover:bg-slate-100/60 dark:hover:bg-slate-800/40'
+                      ? 'border-[#fff21a] bg-[#fff21a]/10 scale-[1.01] shadow-md'
+                      : 'border-white/15 bg-[#242424] hover:border-[#a66bff]/60 hover:bg-[#242424]/80'
                   }`}
                 >
-                  <div className="p-3.5 rounded-full bg-emerald-50 dark:bg-emerald-950/70 text-emerald-600 dark:text-emerald-400 mb-3 border border-emerald-200 dark:border-emerald-800/50">
+                  <div className="p-3.5 rounded-full bg-[#a66bff]/15 text-[#a66bff] mb-3 border border-[#a66bff]/30">
                     <UploadCloud className="w-7 h-7 animate-pulse" />
                   </div>
 
-                  <p className="text-sm font-bold text-slate-800 dark:text-slate-200">
-                    <span className="text-emerald-600 dark:text-emerald-400 underline underline-offset-2">
+                  <p className="text-sm font-bold text-white">
+                    <span className="text-[#fff21a] underline underline-offset-2">
                       Click to browse
                     </span>{' '}
                     or drag & drop your statement here
                   </p>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                  <p className="text-xs text-[#A3A3A3] mt-1">
                     Upload your 12-month PDF or CSV statement (up to 25MB)
                   </p>
 
-                  <div className="mt-4 flex items-center space-x-2 text-[11px] text-slate-400 bg-white/70 dark:bg-slate-800/60 px-3 py-1.5 rounded-lg border border-slate-200/60 dark:border-slate-700/60">
-                    <Lock className="w-3.5 h-3.5 text-emerald-500" />
+                  <div className="mt-4 flex items-center space-x-2 text-[11px] text-[#A3A3A3] bg-[#171717] px-3 py-1.5 rounded-lg border border-white/10">
+                    <Lock className="w-3.5 h-3.5 text-[#a66bff]" />
                     <span>Password-protected bank statements are supported</span>
                   </div>
                 </div>
               ) : (
                 /* Selected File Card State */
-                <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-900/60 p-5 space-y-4">
+                <div className="rounded-2xl border border-white/10 bg-[#242424] p-5 space-y-4">
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center space-x-3 overflow-hidden">
-                      <div className="p-2.5 rounded-xl bg-emerald-500/15 text-emerald-500 border border-emerald-500/30 flex-shrink-0">
+                      <div className="p-2.5 rounded-xl bg-[#a66bff]/15 text-[#a66bff] border border-[#a66bff]/30 flex-shrink-0">
                         {selectedFile.name.endsWith('.csv') ? (
                           <FileSpreadsheet className="w-6 h-6" />
                         ) : (
@@ -497,10 +497,10 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
                         )}
                       </div>
                       <div className="min-w-0">
-                        <p className="text-sm font-bold text-slate-900 dark:text-slate-100 truncate" title={selectedFile.name}>
+                        <p className="text-sm font-bold text-white truncate" title={selectedFile.name}>
                           {selectedFile.name}
                         </p>
-                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                        <p className="text-xs text-[#A3A3A3] mt-0.5">
                           {formatFileSize(selectedFile.size)} • Statement Ready
                         </p>
                       </div>
@@ -509,7 +509,7 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
                     <button
                       type="button"
                       onClick={removeFile}
-                      className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition cursor-pointer"
+                      className="p-1.5 rounded-lg text-[#A3A3A3] hover:text-rose-400 hover:bg-rose-500/15 transition cursor-pointer"
                       title="Remove file"
                     >
                       <Trash2 className="w-4 h-4" />
@@ -519,13 +519,13 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
                   {/* Progress Bar / Success */}
                   {uploadStatus === 'uploading' && (
                     <div className="space-y-1.5">
-                      <div className="flex justify-between text-xs text-slate-500 dark:text-slate-400">
+                      <div className="flex justify-between text-xs text-[#A3A3A3]">
                         <span>Parsing bank statements...</span>
-                        <span className="font-mono font-bold text-emerald-500">{uploadProgress}%</span>
+                        <span className="font-mono font-bold text-[#fff21a]">{uploadProgress}%</span>
                       </div>
-                      <div className="w-full bg-slate-200 dark:bg-slate-800 rounded-full h-2 overflow-hidden">
+                      <div className="w-full bg-[#171717] rounded-full h-2 overflow-hidden">
                         <div
-                          className="bg-emerald-500 h-2 rounded-full transition-all duration-300"
+                          className="bg-[#fff21a] h-2 rounded-full transition-all duration-300"
                           style={{ width: `${uploadProgress}%` }}
                         />
                       </div>
@@ -533,9 +533,9 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
                   )}
 
                   {uploadStatus === 'success' && (
-                    <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 text-xs flex items-center space-x-2">
+                    <div className="p-3 rounded-xl bg-[#a66bff]/15 border border-[#a66bff]/30 text-[#a66bff] text-xs flex items-center space-x-2">
                       <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
-                      <span className="font-medium">
+                      <span className="font-medium text-white">
                         Statement parsed successfully! Ready for ledger synchronization.
                       </span>
                     </div>
@@ -546,7 +546,7 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
-                      className="text-xs font-semibold text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 underline cursor-pointer"
+                      className="text-xs font-semibold text-[#a66bff] hover:text-white underline cursor-pointer"
                     >
                       Choose different file
                     </button>
@@ -554,7 +554,7 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
                     <button
                       type="button"
                       onClick={() => handleNavigate('segregation')}
-                      className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition shadow-sm active:scale-95 cursor-pointer"
+                      className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-[#fff21a] hover:bg-[#e6da17] text-[#171717] text-xs font-semibold transition shadow-sm active:scale-95 cursor-pointer"
                     >
                       <span>View Extracted Ledger</span>
                       <ArrowRight className="w-3.5 h-3.5" />
@@ -564,7 +564,7 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
               )}
 
               {errorMessage && (
-                <div className="mt-3 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs flex items-center space-x-2">
+                <div className="mt-3 p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs flex items-center space-x-2">
                   <AlertCircle className="w-4 h-4 flex-shrink-0" />
                   <span>{errorMessage}</span>
                 </div>
@@ -573,33 +573,33 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
           </div>
 
           {/* Card Footer Security Guarantee */}
-          <div className="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
+          <div className="mt-6 pt-4 border-t border-white/10 flex items-center justify-between text-xs text-[#A3A3A3]">
             <div className="flex items-center space-x-1.5">
-              <ShieldCheck className="w-4 h-4 text-emerald-500" />
+              <ShieldCheck className="w-4 h-4 text-[#a66bff]" />
               <span>256-Bit Bank-Grade Encryption</span>
             </div>
-            <span className="text-[11px] text-slate-500">100% Confidential</span>
+            <span className="text-[11px] text-[#A3A3A3]">100% Confidential</span>
           </div>
         </div>
 
         {/* ========================================================================= */}
         {/* CARD 2: I Will Enter Manually (Enhanced with Live Widgets & 4-Button Grid)*/}
         {/* ========================================================================= */}
-        <div className="rounded-2xl bg-white dark:bg-[#0c1322] border border-slate-200 dark:border-slate-800 p-6 sm:p-7 shadow-sm flex flex-col justify-between hover:border-slate-300 dark:hover:border-slate-700/80 transition-all duration-200 relative overflow-hidden group">
-          <div className="absolute top-0 right-0 w-32 h-32 bg-red-500/5 rounded-full blur-2xl pointer-events-none" />
+        <div className="rounded-2xl bg-[#1f1f1f] border border-white/10 p-6 sm:p-7 shadow-sm flex flex-col justify-between hover:border-[#a66bff]/60 transition-all duration-200 relative overflow-hidden group">
+          <div className="absolute top-0 right-0 w-32 h-32 bg-[#fff21a]/10 rounded-full blur-2xl pointer-events-none" />
 
           <div className="space-y-5">
             {/* Card Header */}
-            <div className="flex items-start justify-between gap-4 pb-4 border-b border-slate-100 dark:border-slate-800/80">
+            <div className="flex items-start justify-between gap-4 pb-4 border-b border-white/10">
               <div className="flex items-center space-x-3.5">
-                <div className="p-3 rounded-xl bg-red-50 dark:bg-red-950/60 text-red-600 dark:text-red-400 border border-red-200 dark:border-red-800/60 flex-shrink-0">
+                <div className="p-3 rounded-xl bg-[#a66bff]/15 text-[#a66bff] border border-[#a66bff]/30 flex-shrink-0">
                   <Layers className="w-6 h-6" />
                 </div>
                 <div>
-                  <h3 className="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-100 tracking-tight">
+                  <h3 className="text-lg sm:text-xl font-black text-white tracking-tight">
                     I Will Enter Manually
                   </h3>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  <p className="text-xs text-[#A3A3A3] mt-0.5">
                     Real-time financial widgets & instant module shortcuts
                   </p>
                 </div>
@@ -616,7 +616,7 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
                 role="button"
                 tabIndex={0}
                 onKeyDown={(e) => e.key === 'Enter' && handleNavigate('bill-reminder')}
-                className="p-3 sm:p-3.5 rounded-xl bg-rose-500/10 dark:bg-rose-950/30 border border-rose-500/30 hover:border-rose-500/60 hover:bg-rose-500/15 transition-all duration-200 cursor-pointer flex items-center justify-between group shadow-sm"
+                className="p-3 sm:p-3.5 rounded-xl bg-[#242424] border border-rose-500/30 hover:border-[#a66bff]/60 transition-all duration-200 cursor-pointer flex items-center justify-between group shadow-sm"
                 title="Click to view Bill & Reminder"
               >
                 <div className="flex items-center space-x-2.5 min-w-0 pr-2">
@@ -624,10 +624,10 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
                     {earliestBill && (
                       <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
                     )}
-                    <span className={`relative inline-flex rounded-full h-2.5 w-2.5 ${earliestBill ? 'bg-rose-500' : 'bg-slate-400'}`}></span>
+                    <span className={`relative inline-flex rounded-full h-2.5 w-2.5 ${earliestBill ? 'bg-rose-500' : 'bg-[#A3A3A3]'}`}></span>
                   </span>
-                  <p className="text-xs font-semibold text-rose-800 dark:text-rose-200 truncate">
-                    <span className="font-black text-rose-700 dark:text-rose-300">Earliest Due:</span>{' '}
+                  <p className="text-xs font-semibold text-white truncate">
+                    <span className="font-black text-rose-400">Earliest Due:</span>{' '}
                     {earliestBill ? (
                       `${earliestBill.name} (${formatINR(earliestBill.amount)}) • Due ${earliestBill.dateStr}`
                     ) : (
@@ -636,7 +636,7 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
                   </p>
                 </div>
                 {earliestBill && (
-                  <div className="flex items-center space-x-1 flex-shrink-0 text-[10px] font-bold uppercase tracking-wider text-rose-700 dark:text-rose-300 bg-rose-500/15 group-hover:bg-rose-500/25 px-2 py-0.5 rounded transition">
+                  <div className="flex items-center space-x-1 flex-shrink-0 text-[10px] font-semibold uppercase tracking-wider text-[#171717] bg-[#fff21a] hover:bg-[#e6da17] px-2 py-0.5 rounded transition">
                     <span>Pay</span>
                     <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
                   </div>
@@ -649,27 +649,27 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
                 role="button"
                 tabIndex={0}
                 onKeyDown={(e) => e.key === 'Enter' && handleNavigate('split-collect')}
-                className="p-3 sm:p-3.5 rounded-xl bg-slate-50/90 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800/90 hover:border-emerald-500/40 hover:bg-slate-100/70 dark:hover:bg-slate-850 transition-all duration-200 cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shadow-sm group"
+                className="p-3 sm:p-3.5 rounded-xl bg-[#242424] border border-white/10 hover:border-[#a66bff]/60 transition-all duration-200 cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shadow-sm group"
                 title="Click to view Split & Collect"
               >
                 <div className="flex items-center space-x-2">
-                  <div className="p-1 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                  <div className="p-1 rounded bg-[#a66bff]/15 text-[#a66bff]">
                     <Users className="w-3.5 h-3.5" />
                   </div>
-                  <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
+                  <span className="text-xs font-bold text-white">
                     Settlement Balances:
                   </span>
                 </div>
 
                 <div className="flex items-center space-x-2 flex-wrap gap-y-1.5">
-                  {/* Vibrant Green Pill: Owed to you */}
-                  <span className="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 group-hover:border-emerald-500/50 transition">
-                    <span className="w-2 h-2 rounded-full bg-emerald-500 flex-shrink-0 animate-pulse" />
+                  {/* Vivid Violet Pill: Owed to you */}
+                  <span className="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-[#a66bff]/15 text-[#a66bff] border border-[#a66bff]/30 group-hover:border-[#a66bff]/60 transition">
+                    <span className="w-2 h-2 rounded-full bg-[#a66bff] flex-shrink-0 animate-pulse" />
                     <span>Owed to you: {formatINR(settlementBalances.owedToYou)}</span>
                   </span>
 
-                  {/* Amber/Red Pill: You owe */}
-                  <span className="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-rose-500/10 text-rose-700 dark:text-rose-400 border border-rose-500/30 group-hover:border-rose-500/50 transition">
+                  {/* Rose Pill: You owe */}
+                  <span className="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-rose-500/15 text-rose-400 border border-rose-500/30 group-hover:border-rose-500/50 transition">
                     <span className="w-2 h-2 rounded-full bg-rose-500 flex-shrink-0" />
                     <span>You owe: {formatINR(settlementBalances.youOwe)}</span>
                   </span>
@@ -682,30 +682,30 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
                 role="button"
                 tabIndex={0}
                 onKeyDown={(e) => e.key === 'Enter' && handleNavigate('goal-target')}
-                className="p-3.5 rounded-xl bg-slate-50/90 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800/90 hover:border-emerald-500/40 hover:bg-slate-100/70 dark:hover:bg-slate-850 transition-all duration-200 cursor-pointer space-y-2 shadow-sm group"
+                className="p-3.5 rounded-xl bg-[#242424] border border-white/10 hover:border-[#a66bff]/60 transition-all duration-200 cursor-pointer space-y-2 shadow-sm group"
                 title="Click to view Goal Target"
               >
                 <div className="flex items-center justify-between text-xs">
                   <div className="flex items-center space-x-2 min-w-0">
                     <span className="text-sm">🏆</span>
-                    <span className="font-bold text-slate-900 dark:text-slate-100 truncate">
+                    <span className="font-bold text-white truncate">
                       Leading Goal: {highestProgressGoal ? highestProgressGoal.name : 'No active goals'}
                     </span>
                   </div>
-                  <span className="text-[11px] font-mono font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/25 flex-shrink-0">
+                  <span className="text-[11px] font-mono font-bold text-[#a66bff] bg-[#a66bff]/15 px-2 py-0.5 rounded border border-[#a66bff]/30 flex-shrink-0">
                     {highestProgressGoal ? highestProgressGoal.percentage : 0}% completed
                   </span>
                 </div>
 
                 {/* Progress bar */}
-                <div className="w-full bg-slate-200 dark:bg-slate-800/80 rounded-full h-2 overflow-hidden">
+                <div className="w-full bg-[#171717] rounded-full h-2 overflow-hidden">
                   <div
-                    className="bg-gradient-to-r from-emerald-500 to-green-600 h-2 rounded-full transition-all duration-500 group-hover:brightness-110"
+                    className="bg-[#fff21a] h-2 rounded-full transition-all duration-500 group-hover:brightness-110"
                     style={{ width: `${Math.min(100, Math.max(0, highestProgressGoal ? highestProgressGoal.percentage : 0))}%` }}
                   />
                 </div>
 
-                <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 font-mono">
+                <div className="flex items-center justify-between text-[11px] text-[#A3A3A3] font-mono">
                   <span>Saved: {formatINR(highestProgressGoal ? highestProgressGoal.saved : 0)}</span>
                   <span>Target: {formatINR(highestProgressGoal ? highestProgressGoal.target : 0)}</span>
                 </div>
@@ -716,8 +716,8 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
           {/* =================================================================== */}
           {/* MODULE QUICK-ACTION BUTTONS (Structured 4-Button Grid)             */}
           {/* =================================================================== */}
-          <div className="mt-6 pt-5 border-t border-slate-100 dark:border-slate-800/80">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-3">
+          <div className="mt-6 pt-5 border-t border-white/10">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#A3A3A3] mb-3">
               Quick Launch Modules
             </p>
 
@@ -729,7 +729,7 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
                     key={mod.id}
                     type="button"
                     onClick={() => handleNavigate(mod.id)}
-                    className={`p-3 sm:p-3.5 rounded-xl text-left bg-slate-50/90 dark:bg-[#0b101c] border border-slate-200/90 dark:border-slate-800/90 ${mod.borderHover} hover:bg-white dark:hover:bg-slate-850 hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 cursor-pointer flex flex-col justify-between group`}
+                    className={`p-3 sm:p-3.5 rounded-xl text-left bg-[#242424] border border-white/10 ${mod.borderHover} hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 cursor-pointer flex flex-col justify-between group`}
                   >
                     <div className="flex items-center justify-between w-full mb-2">
                       <div
@@ -737,13 +737,13 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
                       >
                         <Icon className="w-4 h-4" />
                       </div>
-                      <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-emerald-500 group-hover:translate-x-0.5 transition-all" />
+                      <ArrowRight className="w-3.5 h-3.5 text-[#A3A3A3] group-hover:text-[#fff21a] group-hover:translate-x-0.5 transition-all" />
                     </div>
                     <div>
-                      <span className="block text-xs font-bold text-slate-900 dark:text-slate-100 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+                      <span className="block text-xs font-bold text-white group-hover:text-[#fff21a] transition-colors">
                         {mod.title}
                       </span>
-                      <span className="block text-[10px] text-slate-500 dark:text-slate-400 truncate mt-0.5 font-medium">
+                      <span className="block text-[10px] text-[#A3A3A3] truncate mt-0.5 font-medium">
                         {mod.subtitle}
                       </span>
                     </div>

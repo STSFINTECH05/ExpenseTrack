@@ -46,17 +46,17 @@ const buildProductPlaceholderImage = (title = 'Product', category = 'General') =
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 280" width="480" height="280">
     <defs>
       <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#065f46"/>
-        <stop offset="55%" stop-color="#0d5236"/>
-        <stop offset="100%" stop-color="#0f172a"/>
+        <stop offset="0%" stop-color="#171717"/>
+        <stop offset="55%" stop-color="#1f1f1f"/>
+        <stop offset="100%" stop-color="#242424"/>
       </linearGradient>
     </defs>
     <rect width="480" height="280" fill="url(#bg)"/>
-    <circle cx="420" cy="40" r="85" fill="#10b981" fill-opacity="0.16"/>
-    <circle cx="60" cy="240" r="70" fill="#34d399" fill-opacity="0.12"/>
-    <text x="28" y="96" fill="#6ee7b7" font-family="Inter, sans-serif" font-size="14" font-weight="700" letter-spacing="2">${safeCategory}</text>
+    <circle cx="420" cy="40" r="85" fill="#fff21a" fill-opacity="0.14"/>
+    <circle cx="60" cy="240" r="70" fill="#a66bff" fill-opacity="0.16"/>
+    <text x="28" y="96" fill="#fff21a" font-family="Inter, sans-serif" font-size="14" font-weight="700" letter-spacing="2">${safeCategory}</text>
     <text x="28" y="144" fill="#ffffff" font-family="Inter, sans-serif" font-size="26" font-weight="800">${safeTitle}</text>
-    <text x="28" y="180" fill="#cbd5e1" font-family="Inter, sans-serif" font-size="13" font-weight="500">STS Business Inventory</text>
+    <text x="28" y="180" fill="#A3A3A3" font-family="Inter, sans-serif" font-size="13" font-weight="500">STS Business Inventory</text>
   </svg>`;
   return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
 };
@@ -900,21 +900,21 @@ export default function BusinessPlan() {
   return (
     <div className="space-y-6 animate-fadeIn pb-12">
       {/* Page Header */}
-      <div className="rounded-3xl bg-[#F2FBF7] dark:bg-[#0c1322] border border-emerald-200/80 dark:border-zinc-800 p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="rounded-3xl bg-[#1f1f1f] border border-white/10 p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-start sm:items-center gap-3.5">
-          <div className="w-11 h-11 rounded-2xl bg-emerald-100 dark:bg-emerald-950/70 border border-emerald-300/80 dark:border-emerald-700/60 text-[#0d5236] dark:text-emerald-400 flex items-center justify-center shrink-0 shadow-xs">
+          <div className="w-11 h-11 rounded-2xl bg-[#a66bff]/15 border border-[#a66bff]/30 text-[#a66bff] flex items-center justify-center shrink-0 shadow-xs">
             <Package className="w-5 h-5 stroke-[2.2]" />
           </div>
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+              <h1 className="text-xl sm:text-2xl font-black text-white tracking-tight">
                 {t('business_plan', 'Business Plan')}
               </h1>
-              <span className="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 border border-emerald-300/70 dark:border-emerald-800">
+              <span className="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#a66bff]/15 text-[#a66bff] border border-[#a66bff]/30">
                 Inventory & POS
               </span>
             </div>
-            <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
+            <p className="text-xs text-[#A3A3A3] mt-1">
               {t(
                 'business_plan_subtitle',
                 'Manage product inventory, buying/selling rates, VIP customer pricing, and live POS billing'
@@ -926,7 +926,7 @@ export default function BusinessPlan() {
         <button
           type="button"
           onClick={openAddProductModal}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#0d5236] hover:bg-[#093d28] dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold shadow-sm transition active:scale-95 cursor-pointer shrink-0"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#fff21a] hover:brightness-95 text-[#171717] text-xs sm:text-sm font-bold shadow-sm transition active:scale-95 cursor-pointer shrink-0"
         >
           <Plus className="w-4 h-4 stroke-[2.5]" />
           <span>+ {t('bp_add_product', 'Add Product')}</span>
@@ -936,97 +936,97 @@ export default function BusinessPlan() {
       {/* Top KPI Summary Row (4 Equal-Height Cards) */}
       <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 items-stretch">
         {/* KPI 1: TOTAL PRODUCTS */}
-        <div className="h-full flex flex-col justify-between rounded-2xl bg-white dark:bg-[#0c1322] border border-emerald-200/70 dark:border-zinc-800 p-4 shadow-xs">
+        <div className="h-full flex flex-col justify-between rounded-2xl bg-[#1f1f1f] border border-white/10 p-4 shadow-xs">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#A3A3A3]">
               {t('bp_total_products', 'TOTAL PRODUCTS')}
             </span>
-            <div className="w-8 h-8 rounded-xl bg-[#F2FBF7] dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 flex items-center justify-center border border-emerald-200/80 dark:border-emerald-800/60">
+            <div className="w-8 h-8 rounded-xl bg-[#242424] text-[#fff21a] flex items-center justify-center border border-white/10">
               <Package className="w-4 h-4" />
             </div>
           </div>
           <div className="mt-3">
-            <p className="text-2xl font-black text-slate-900 dark:text-white tabular-nums">
+            <p className="text-2xl font-black text-white tabular-nums">
               {kpiStats.totalProducts}
             </p>
           </div>
-          <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-zinc-800/80 flex items-center justify-between gap-2 text-[11px]">
+          <div className="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-between gap-2 text-[11px]">
             {kpiStats.lowStockCount > 0 ? (
-              <span className="inline-flex items-center gap-1 font-bold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 px-2 py-0.5 rounded-full border border-amber-200 dark:border-amber-800">
+              <span className="inline-flex items-center gap-1 font-bold text-amber-300 bg-amber-500/15 px-2 py-0.5 rounded-full border border-amber-500/30">
                 <AlertTriangle className="w-3 h-3" />
                 {kpiStats.lowStockCount} Low Stock (≤5)
               </span>
             ) : (
-              <span className="font-semibold text-emerald-700 dark:text-emerald-400">
+              <span className="font-semibold text-[#fff21a]">
                 ✓ All stock healthy
               </span>
             )}
-            <span className="text-slate-400 dark:text-slate-500 font-medium">
+            <span className="text-[#737373] font-medium">
               {kpiStats.outOfStockCount} out
             </span>
           </div>
         </div>
 
         {/* KPI 2: INVENTORY VALUE (BUY COST) */}
-        <div className="h-full flex flex-col justify-between rounded-2xl bg-white dark:bg-[#0c1322] border border-emerald-200/70 dark:border-zinc-800 p-4 shadow-xs">
+        <div className="h-full flex flex-col justify-between rounded-2xl bg-[#1f1f1f] border border-white/10 p-4 shadow-xs">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#A3A3A3]">
               {t('bp_inventory_value', 'INVENTORY VALUE (BUY COST)')}
             </span>
-            <div className="w-8 h-8 rounded-xl bg-[#F2FBF7] dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 flex items-center justify-center border border-emerald-200/80 dark:border-emerald-800/60">
+            <div className="w-8 h-8 rounded-xl bg-[#242424] text-[#a66bff] flex items-center justify-center border border-white/10">
               <Wallet className="w-4 h-4" />
             </div>
           </div>
           <div className="mt-3">
-            <p className="text-2xl font-black text-slate-900 dark:text-white tabular-nums">
+            <p className="text-2xl font-black text-white tabular-nums">
               {formatINR(kpiStats.inventoryBuyCost)}
             </p>
           </div>
-          <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-zinc-800/80 flex items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+          <div className="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-between gap-2 text-[11px] text-[#A3A3A3]">
             <span>Buying rate × stock</span>
-            <span className="font-semibold text-emerald-700 dark:text-emerald-400">Live Valuation</span>
+            <span className="font-semibold text-[#a66bff]">Live Valuation</span>
           </div>
         </div>
 
         {/* KPI 3: TODAY'S BILLING REVENUE */}
-        <div className="h-full flex flex-col justify-between rounded-2xl bg-white dark:bg-[#0c1322] border border-emerald-200/70 dark:border-zinc-800 p-4 shadow-xs">
+        <div className="h-full flex flex-col justify-between rounded-2xl bg-[#1f1f1f] border border-white/10 p-4 shadow-xs">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#A3A3A3]">
               {t('bp_todays_revenue', "TODAY'S BILLING REVENUE")}
             </span>
-            <div className="w-8 h-8 rounded-xl bg-[#F2FBF7] dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 flex items-center justify-center border border-emerald-200/80 dark:border-emerald-800/60">
+            <div className="w-8 h-8 rounded-xl bg-[#242424] text-[#fff21a] flex items-center justify-center border border-white/10">
               <IndianRupee className="w-4 h-4" />
             </div>
           </div>
           <div className="mt-3">
-            <p className="text-2xl font-black text-slate-900 dark:text-white tabular-nums">
+            <p className="text-2xl font-black text-white tabular-nums">
               {formatINR(kpiStats.todaysRevenue)}
             </p>
           </div>
-          <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-zinc-800/80 flex items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+          <div className="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-between gap-2 text-[11px] text-[#A3A3A3]">
             <span>{kpiStats.todaysBillsCount} bill(s) today</span>
-            <span className="font-semibold text-emerald-700 dark:text-emerald-400">POS Sales</span>
+            <span className="font-semibold text-[#fff21a]">POS Sales</span>
           </div>
         </div>
 
         {/* KPI 4: NET PROFIT EARNED */}
-        <div className="h-full flex flex-col justify-between rounded-2xl bg-white dark:bg-[#0c1322] border border-emerald-200/70 dark:border-zinc-800 p-4 shadow-xs">
+        <div className="h-full flex flex-col justify-between rounded-2xl bg-[#1f1f1f] border border-white/10 p-4 shadow-xs">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#A3A3A3]">
               {t('bp_net_profit', 'NET PROFIT EARNED')}
             </span>
-            <div className="w-8 h-8 rounded-xl bg-[#F2FBF7] dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 flex items-center justify-center border border-emerald-200/80 dark:border-emerald-800/60">
+            <div className="w-8 h-8 rounded-xl bg-[#242424] text-[#fff21a] flex items-center justify-center border border-white/10">
               <TrendingUp className="w-4 h-4" />
             </div>
           </div>
           <div className="mt-3">
-            <p className="text-2xl font-black text-emerald-700 dark:text-emerald-400 tabular-nums">
+            <p className="text-2xl font-black text-[#fff21a] tabular-nums">
               {formatINR(kpiStats.totalNetProfit)}
             </p>
           </div>
-          <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-zinc-800/80 flex items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+          <div className="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-between gap-2 text-[11px] text-[#A3A3A3]">
             <span>Across {kpiStats.totalBillsCount} completed bill(s)</span>
-            <span className="font-semibold text-emerald-700 dark:text-emerald-400">Net Margin</span>
+            <span className="font-semibold text-[#a66bff]">Net Margin</span>
           </div>
         </div>
       </section>
@@ -1034,24 +1034,24 @@ export default function BusinessPlan() {
       {/* Main Two Integrated Panels: Left (Product Catalog) + Right (POS Billing Cart) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* LEFT PANEL: Product Creation & Inventory Management */}
-        <section className="lg:col-span-7 rounded-3xl bg-white dark:bg-[#0c1322] border border-emerald-200/70 dark:border-zinc-800 p-5 sm:p-6 shadow-xs space-y-5">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100 dark:border-zinc-800">
+        <section className="lg:col-span-7 rounded-3xl bg-[#1f1f1f] border border-white/10 p-5 sm:p-6 shadow-xs space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-white/10">
             <div>
-              <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
+              <h2 className="text-base font-extrabold text-white">
                 Product Inventory Catalog
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-[#A3A3A3]">
                 Add items, manage stock, and tap + Add to Bill for instant checkout
               </p>
             </div>
             <div className="relative w-full sm:w-56">
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-3.5 h-3.5 text-[#737373] absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={productSearch}
                 onChange={(e) => setProductSearch(e.target.value)}
                 placeholder="Search products..."
-                className="w-full bg-[#F2FBF7] dark:bg-[#080d19] border border-emerald-200/80 dark:border-zinc-700 rounded-xl pl-8 pr-3 py-1.5 text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
+                className="w-full bg-[#242424] border border-white/10 rounded-xl pl-8 pr-3 py-1.5 text-xs text-white placeholder-[#737373] focus:outline-none focus:ring-2 focus:ring-[#a66bff]/40"
               />
             </div>
           </div>
@@ -1067,8 +1067,8 @@ export default function BusinessPlan() {
                   onClick={() => setCategoryFilter(cat)}
                   className={`px-3 py-1 rounded-full text-xs font-semibold border transition cursor-pointer ${
                     isActive
-                      ? 'bg-[#0d5236] dark:bg-emerald-600 text-white border-[#0d5236] dark:border-emerald-500 shadow-xs'
-                      : 'bg-[#F2FBF7] dark:bg-[#080d19] hover:bg-emerald-100/70 dark:hover:bg-zinc-800 text-emerald-900 dark:text-slate-300 border-emerald-200/80 dark:border-zinc-700'
+                      ? 'bg-[#fff21a] text-[#171717] border-[#fff21a] font-bold shadow-xs'
+                      : 'bg-[#242424] hover:bg-white/10 text-[#A3A3A3] hover:text-white border-white/10'
                   }`}
                 >
                   {cat}
@@ -1079,20 +1079,20 @@ export default function BusinessPlan() {
 
           {/* Product Cards Grid */}
           {filteredProducts.length === 0 ? (
-            <div className="rounded-2xl bg-[#F2FBF7] dark:bg-[#080d19] border border-dashed border-emerald-300 dark:border-zinc-700 p-8 text-center space-y-3">
-              <Package className="w-8 h-8 text-emerald-600 dark:text-emerald-400 mx-auto" />
+            <div className="rounded-2xl bg-[#242424] border border-dashed border-white/15 p-8 text-center space-y-3">
+              <Package className="w-8 h-8 text-[#fff21a] mx-auto" />
               <div>
-                <p className="text-sm font-bold text-slate-800 dark:text-slate-200">
+                <p className="text-sm font-bold text-white">
                   No products found
                 </p>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                <p className="text-xs text-[#A3A3A3] mt-0.5">
                   Try clearing your filters or add a new product to inventory.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={openAddProductModal}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0d5236] hover:bg-[#093d28] text-white text-xs font-bold cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#fff21a] hover:brightness-95 text-[#171717] text-xs font-bold cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>+ Add Product</span>
@@ -1112,11 +1112,11 @@ export default function BusinessPlan() {
                 return (
                   <div
                     key={product.id}
-                    className="rounded-2xl bg-[#F2FBF7]/65 dark:bg-[#080d19] border border-emerald-200/80 dark:border-zinc-800 overflow-hidden flex flex-col justify-between hover:border-emerald-500/50 transition shadow-xs"
+                    className="rounded-2xl bg-[#242424] border border-white/10 overflow-hidden flex flex-col justify-between hover:border-[#a66bff]/50 transition shadow-xs"
                   >
                     <div>
                       {/* Product Photo */}
-                      <div className="relative h-32 w-full bg-slate-100 dark:bg-zinc-900 overflow-hidden">
+                      <div className="relative h-32 w-full bg-[#171717] overflow-hidden">
                         <img
                           src={product.image || fallbackImg}
                           alt={product.title}
@@ -1128,7 +1128,7 @@ export default function BusinessPlan() {
                           className="h-32 w-full object-cover"
                         />
                         {/* Category Pill */}
-                        <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-white/95 dark:bg-zinc-900/90 text-emerald-900 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 shadow-xs">
+                        <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#171717]/90 text-[#a66bff] border border-[#a66bff]/30 shadow-xs">
                           {product.category || 'General'}
                         </span>
 
@@ -1138,7 +1138,7 @@ export default function BusinessPlan() {
                             type="button"
                             onClick={() => openEditProductModal(product)}
                             title="Edit Product"
-                            className="p-1.5 rounded-lg bg-white/95 dark:bg-zinc-900/90 text-slate-700 dark:text-slate-200 hover:text-emerald-700 dark:hover:text-emerald-400 border border-slate-200/80 dark:border-zinc-700 shadow-xs cursor-pointer transition"
+                            className="p-1.5 rounded-lg bg-[#171717]/90 text-[#A3A3A3] hover:text-[#fff21a] border border-white/10 shadow-xs cursor-pointer transition"
                           >
                             <Pencil className="w-3.5 h-3.5" />
                           </button>
@@ -1146,7 +1146,7 @@ export default function BusinessPlan() {
                             type="button"
                             onClick={() => handleDeleteProduct(product.id)}
                             title="Delete Product"
-                            className="p-1.5 rounded-lg bg-white/95 dark:bg-zinc-900/90 text-slate-700 dark:text-slate-200 hover:text-rose-600 dark:hover:text-rose-400 border border-slate-200/80 dark:border-zinc-700 shadow-xs cursor-pointer transition"
+                            className="p-1.5 rounded-lg bg-[#171717]/90 text-[#A3A3A3] hover:text-rose-400 border border-white/10 shadow-xs cursor-pointer transition"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -1156,19 +1156,19 @@ export default function BusinessPlan() {
                       {/* Product Details */}
                       <div className="p-3.5 space-y-2.5">
                         <div className="flex items-start justify-between gap-2">
-                          <h3 className="text-sm font-bold text-slate-900 dark:text-white leading-snug line-clamp-2">
+                          <h3 className="text-sm font-bold text-white leading-snug line-clamp-2">
                             {product.title}
                           </h3>
                           {isOutOfStock ? (
-                            <span className="shrink-0 text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800">
+                            <span className="shrink-0 text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30">
                               Out of Stock
                             </span>
                           ) : (
                             <span
                               className={`shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full border ${
                                 isLowStock
-                                  ? 'bg-amber-50 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800'
-                                  : 'bg-emerald-50 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
+                                  ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+                                  : 'bg-[#fff21a]/15 text-[#fff21a] border-[#fff21a]/30'
                               }`}
                             >
                               Stock: {stockCount} left
@@ -1178,27 +1178,27 @@ export default function BusinessPlan() {
 
                         {/* Rate Breakdown */}
                         <div className="grid grid-cols-3 gap-1.5 text-[11px] pt-1">
-                          <div className="rounded-lg bg-white dark:bg-[#0c1322] border border-slate-200/80 dark:border-zinc-800 px-2 py-1.5">
-                            <span className="block text-[9px] uppercase font-bold text-slate-400 dark:text-slate-500">
+                          <div className="rounded-lg bg-[#171717] border border-white/10 px-2 py-1.5">
+                            <span className="block text-[9px] uppercase font-bold text-[#737373]">
                               Buy
                             </span>
-                            <span className="font-bold text-slate-700 dark:text-slate-200 tabular-nums">
+                            <span className="font-bold text-[#A3A3A3] tabular-nums">
                               ₹{Number(product.buyingRate || 0).toLocaleString('en-IN')}
                             </span>
                           </div>
-                          <div className="rounded-lg bg-white dark:bg-[#0c1322] border border-slate-200/80 dark:border-zinc-800 px-2 py-1.5">
-                            <span className="block text-[9px] uppercase font-bold text-slate-400 dark:text-slate-500">
+                          <div className="rounded-lg bg-[#171717] border border-white/10 px-2 py-1.5">
+                            <span className="block text-[9px] uppercase font-bold text-[#737373]">
                               Sell
                             </span>
-                            <span className="font-bold text-slate-900 dark:text-white tabular-nums">
+                            <span className="font-bold text-white tabular-nums">
                               ₹{Number(product.sellingRate || 0).toLocaleString('en-IN')}
                             </span>
                           </div>
-                          <div className="rounded-lg bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-300/80 dark:border-emerald-700/70 px-2 py-1.5">
-                            <span className="block text-[9px] uppercase font-extrabold text-amber-600 dark:text-amber-400">
+                          <div className="rounded-lg bg-[#a66bff]/15 border border-[#a66bff]/30 px-2 py-1.5">
+                            <span className="block text-[9px] uppercase font-extrabold text-[#fff21a]">
                               Fav Price
                             </span>
-                            <span className="font-extrabold text-emerald-800 dark:text-emerald-300 tabular-nums">
+                            <span className="font-extrabold text-[#a66bff] tabular-nums">
                               ₹
                               {Number(
                                 product.favouriteRate ?? product.sellingRate ?? 0
@@ -1217,10 +1217,10 @@ export default function BusinessPlan() {
                         onClick={() => handleAddToBill(product)}
                         className={`w-full py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition ${
                           isOutOfStock
-                            ? 'bg-slate-200 dark:bg-zinc-800 text-slate-400 dark:text-zinc-500 cursor-not-allowed'
+                            ? 'bg-[#171717] text-[#737373] border border-white/10 cursor-not-allowed'
                             : reachedMaxStock
-                            ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 cursor-not-allowed border border-emerald-300 dark:border-emerald-800'
-                            : 'bg-[#0d5236] hover:bg-[#093d28] dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white shadow-xs cursor-pointer active:scale-98'
+                            ? 'bg-[#fff21a]/15 text-[#fff21a] cursor-not-allowed border border-[#fff21a]/30'
+                            : 'bg-[#fff21a] hover:brightness-95 text-[#171717] shadow-xs cursor-pointer active:scale-98'
                         }`}
                       >
                         <ShoppingCart className="w-3.5 h-3.5" />
@@ -1243,17 +1243,17 @@ export default function BusinessPlan() {
         </section>
 
         {/* RIGHT PANEL: Interactive POS Billing & Favourite Customer Toggle */}
-        <section className="lg:col-span-5 rounded-3xl bg-white dark:bg-[#0c1322] border border-emerald-200/70 dark:border-zinc-800 p-5 sm:p-6 shadow-xs space-y-4 lg:sticky lg:top-4">
-          <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-zinc-800">
+        <section className="lg:col-span-5 rounded-3xl bg-[#1f1f1f] border border-white/10 p-5 sm:p-6 shadow-xs space-y-4 lg:sticky lg:top-4">
+          <div className="flex items-center justify-between pb-3 border-b border-white/10">
             <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-[#F2FBF7] dark:bg-emerald-950/70 text-[#0d5236] dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 flex items-center justify-center">
+              <div className="w-9 h-9 rounded-xl bg-[#fff21a]/15 text-[#fff21a] border border-[#fff21a]/30 flex items-center justify-center">
                 <Receipt className="w-4 h-4" />
               </div>
               <div>
-                <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
+                <h2 className="text-base font-extrabold text-white">
                   Live POS Billing
                 </h2>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                <p className="text-[11px] text-[#A3A3A3]">
                   Instant rate switching & stock deduction
                 </p>
               </div>
@@ -1263,7 +1263,7 @@ export default function BusinessPlan() {
               <button
                 type="button"
                 onClick={() => setCart([])}
-                className="text-[11px] font-semibold text-rose-600 dark:text-rose-400 hover:underline cursor-pointer"
+                className="text-[11px] font-semibold text-rose-400 hover:underline cursor-pointer"
               >
                 Clear Cart
               </button>
@@ -1271,14 +1271,14 @@ export default function BusinessPlan() {
           </div>
 
           {/* Prominent Customer Type Pill Toggle */}
-          <div className="p-1 rounded-2xl bg-[#F2FBF7] dark:bg-[#080d19] border border-emerald-200/80 dark:border-zinc-800 grid grid-cols-2 gap-1.5">
+          <div className="p-1 rounded-2xl bg-[#242424] border border-white/10 grid grid-cols-2 gap-1.5">
             <button
               type="button"
               onClick={() => setCustomerType('regular')}
               className={`py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer ${
                 customerType === 'regular'
-                  ? 'bg-[#0d5236] dark:bg-emerald-600 text-white shadow-sm'
-                  : 'text-slate-600 dark:text-slate-300 hover:bg-emerald-100/60 dark:hover:bg-zinc-800'
+                  ? 'bg-[#fff21a] text-[#171717] shadow-sm'
+                  : 'text-[#A3A3A3] hover:text-white hover:bg-white/5'
               }`}
             >
               <UserCheck className="w-3.5 h-3.5" />
@@ -1290,20 +1290,20 @@ export default function BusinessPlan() {
               onClick={() => setCustomerType('favourite')}
               className={`py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer ${
                 customerType === 'favourite'
-                  ? 'bg-emerald-600 dark:bg-emerald-500 text-white shadow-sm'
-                  : 'text-slate-600 dark:text-slate-300 hover:bg-emerald-100/60 dark:hover:bg-zinc-800'
+                  ? 'bg-[#a66bff] text-white shadow-sm'
+                  : 'text-[#A3A3A3] hover:text-white hover:bg-white/5'
               }`}
             >
-              <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+              <Star className="w-3.5 h-3.5 fill-[#fff21a] text-[#fff21a]" />
               <span>⭐ {t('bp_favourite_customer', 'Favourite Customer')}</span>
             </button>
           </div>
 
           {/* Favourite Customer Applied Banner */}
           {customerType === 'favourite' && (
-            <div className="rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-700/70 px-3 py-2 flex items-center justify-between gap-2 text-xs">
-              <span className="font-bold text-emerald-800 dark:text-emerald-300 flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+            <div className="rounded-xl bg-[#a66bff]/15 border border-[#a66bff]/30 px-3 py-2 flex items-center justify-between gap-2 text-xs">
+              <span className="font-bold text-[#a66bff] flex items-center gap-1.5">
+                <Sparkles className="w-3.5 h-3.5 text-[#fff21a] shrink-0" />
                 <span>
                   Favourite Customer Price Applied (Saved{' '}
                   {formatINR(cartSummary.discountSaved)})
@@ -1313,7 +1313,7 @@ export default function BusinessPlan() {
           )}
 
           {billingFeedback && (
-            <div className="rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-800 px-3 py-2 text-xs font-semibold text-emerald-800 dark:text-emerald-300 flex items-center justify-between gap-2">
+            <div className="rounded-xl bg-[#fff21a]/15 border border-[#fff21a]/30 px-3 py-2 text-xs font-semibold text-[#fff21a] flex items-center justify-between gap-2">
               <span className="flex items-center gap-1.5">
                 <CheckCircle2 className="w-4 h-4 shrink-0" />
                 <span>{billingFeedback}</span>
@@ -1321,7 +1321,7 @@ export default function BusinessPlan() {
               <button
                 type="button"
                 onClick={() => setBillingFeedback(null)}
-                className="text-emerald-700 dark:text-emerald-400 cursor-pointer"
+                className="text-[#fff21a] cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -1329,26 +1329,26 @@ export default function BusinessPlan() {
           )}
 
           {/* Optional Customer Name & Phone + Saved Favourite Quick-Pick */}
-          <div className="space-y-2.5 rounded-2xl bg-[#F2FBF7]/60 dark:bg-[#080d19] border border-emerald-200/70 dark:border-zinc-800 p-3">
+          <div className="space-y-2.5 rounded-2xl bg-[#242424] border border-white/10 p-3">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <div className="relative">
-                <User className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+                <User className="w-3.5 h-3.5 text-[#737373] absolute left-2.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={customerName}
                   onChange={(e) => setCustomerName(e.target.value)}
                   placeholder="Customer Name (Optional)"
-                  className="w-full bg-white dark:bg-[#0c1322] border border-slate-200 dark:border-zinc-700 rounded-xl pl-8 pr-2.5 py-1.5 text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                  className="w-full bg-[#171717] border border-white/10 rounded-xl pl-8 pr-2.5 py-1.5 text-xs text-white placeholder-[#737373] focus:outline-none focus:ring-1 focus:ring-[#a66bff]"
                 />
               </div>
               <div className="relative">
-                <Phone className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+                <Phone className="w-3.5 h-3.5 text-[#737373] absolute left-2.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="tel"
                   value={customerPhone}
                   onChange={(e) => setCustomerPhone(e.target.value)}
                   placeholder="Phone / WhatsApp"
-                  className="w-full bg-white dark:bg-[#0c1322] border border-slate-200 dark:border-zinc-700 rounded-xl pl-8 pr-2.5 py-1.5 text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                  className="w-full bg-[#171717] border border-white/10 rounded-xl pl-8 pr-2.5 py-1.5 text-xs text-white placeholder-[#737373] focus:outline-none focus:ring-1 focus:ring-[#a66bff]"
                 />
               </div>
             </div>
@@ -1358,9 +1358,9 @@ export default function BusinessPlan() {
                 <button
                   type="button"
                   onClick={handleSaveCurrentAsFavouriteCustomer}
-                  className="text-[11px] font-bold text-emerald-700 dark:text-emerald-400 hover:underline flex items-center gap-1 cursor-pointer"
+                  className="text-[11px] font-bold text-[#fff21a] hover:underline flex items-center gap-1 cursor-pointer"
                 >
-                  <Star className="w-3 h-3 text-amber-500" />
+                  <Star className="w-3 h-3 text-[#fff21a]" />
                   <span>Save to Favourite Customers</span>
                 </button>
               </div>
@@ -1369,7 +1369,7 @@ export default function BusinessPlan() {
             {/* Quick-Pick Saved Favourite Customers */}
             {favouriteCustomers.length > 0 && (
               <div className="space-y-1">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#A3A3A3]">
                   Quick-Pick Favourite Customers:
                 </span>
                 <div className="flex flex-wrap gap-1.5">
@@ -1384,11 +1384,11 @@ export default function BusinessPlan() {
                         onClick={() => handleSelectFavouriteCustomer(fav)}
                         className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border flex items-center gap-1 transition cursor-pointer ${
                           isSelected
-                            ? 'bg-emerald-600 text-white border-emerald-600'
-                            : 'bg-white dark:bg-[#0c1322] text-slate-700 dark:text-slate-300 border-emerald-200 dark:border-zinc-700 hover:border-emerald-400'
+                            ? 'bg-[#a66bff] text-white border-[#a66bff]'
+                            : 'bg-[#171717] text-[#A3A3A3] border-white/10 hover:border-[#a66bff]/50 hover:text-white'
                         }`}
                       >
-                        <Star className="w-2.5 h-2.5 fill-amber-400 text-amber-400" />
+                        <Star className="w-2.5 h-2.5 fill-[#fff21a] text-[#fff21a]" />
                         <span>{fav.name}</span>
                       </button>
                     );
@@ -1401,26 +1401,26 @@ export default function BusinessPlan() {
           {/* Quick Custom Item Entry Box */}
           <form
             onSubmit={handleQuickAddItem}
-            className="bg-emerald-50/40 dark:bg-slate-800/60 border border-emerald-200/70 dark:border-slate-700 rounded-xl p-3 space-y-2"
+            className="bg-[#242424] border border-white/10 rounded-xl p-3 space-y-2"
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#0d5236] dark:text-emerald-400">
+              <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#fff21a]">
                 Quick Item Entry
               </span>
-              <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+              <span className="text-[10px] font-semibold text-[#A3A3A3]">
                 Direct POS Item
               </span>
             </div>
 
             {quickItemError && (
-              <div className="rounded-lg bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 px-2.5 py-1.5 text-[11px] font-semibold text-rose-700 dark:text-rose-300">
+              <div className="rounded-lg bg-rose-500/15 border border-rose-500/30 px-2.5 py-1.5 text-[11px] font-semibold text-rose-300">
                 {quickItemError}
               </div>
             )}
 
             {/* Input 1: Title */}
             <div>
-              <label className="block text-[10px] font-bold text-slate-600 dark:text-slate-300 mb-1">
+              <label className="block text-[10px] font-bold text-[#A3A3A3] mb-1">
                 Title
               </label>
               <input
@@ -1432,14 +1432,14 @@ export default function BusinessPlan() {
                   if (quickItemError) setQuickItemError('');
                 }}
                 placeholder="Enter item title (e.g., Chicken Rice)"
-                className="w-full bg-white dark:bg-[#0c1322] border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-1.5 text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                className="w-full bg-[#171717] border border-white/10 rounded-xl px-3 py-1.5 text-xs text-white placeholder-[#737373] focus:outline-none focus:ring-1 focus:ring-[#a66bff]"
               />
             </div>
 
             {/* Inputs 2 & 3: Rate & Qty / Stock */}
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="block text-[10px] font-bold text-slate-600 dark:text-slate-300 mb-1">
+                <label className="block text-[10px] font-bold text-[#A3A3A3] mb-1">
                   Rate (₹)
                 </label>
                 <input
@@ -1453,12 +1453,12 @@ export default function BusinessPlan() {
                     if (quickItemError) setQuickItemError('');
                   }}
                   placeholder="Rate ₹"
-                  className="w-full bg-white dark:bg-[#0c1322] border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-1.5 text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-emerald-500 tabular-nums"
+                  className="w-full bg-[#171717] border border-white/10 rounded-xl px-3 py-1.5 text-xs text-white placeholder-[#737373] focus:outline-none focus:ring-1 focus:ring-[#a66bff] tabular-nums"
                 />
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold text-slate-600 dark:text-slate-300 mb-1">
+                <label className="block text-[10px] font-bold text-[#A3A3A3] mb-1">
                   Qty / Stock
                 </label>
                 <input
@@ -1471,7 +1471,7 @@ export default function BusinessPlan() {
                     if (quickItemError) setQuickItemError('');
                   }}
                   placeholder="Qty"
-                  className="w-full bg-white dark:bg-[#0c1322] border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-1.5 text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-emerald-500 tabular-nums"
+                  className="w-full bg-[#171717] border border-white/10 rounded-xl px-3 py-1.5 text-xs text-white placeholder-[#737373] focus:outline-none focus:ring-1 focus:ring-[#a66bff] tabular-nums"
                 />
               </div>
             </div>
@@ -1480,7 +1480,7 @@ export default function BusinessPlan() {
             <div className="grid grid-cols-2 gap-2 pt-0.5">
               <button
                 type="submit"
-                className="py-2 px-3 rounded-xl bg-white dark:bg-[#0c1322] hover:bg-emerald-50 dark:hover:bg-emerald-950/60 text-[#0d5236] dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700 text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer"
+                className="py-2 px-3 rounded-xl bg-[#171717] hover:bg-white/10 text-[#a66bff] border border-[#a66bff]/40 text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer"
               >
                 <span>+ Add Item</span>
               </button>
@@ -1488,7 +1488,7 @@ export default function BusinessPlan() {
               <button
                 type="button"
                 onClick={handleQuickSubmitAndGenerateBill}
-                className="py-2 px-3 rounded-xl bg-[#0d5236] hover:bg-[#093d28] dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition cursor-pointer"
+                className="py-2 px-3 rounded-xl bg-[#fff21a] hover:brightness-95 text-[#171717] text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition cursor-pointer"
               >
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 <span>Submit &amp; Generate Bill</span>
@@ -1497,20 +1497,20 @@ export default function BusinessPlan() {
           </form>
 
           {/* Live Bill Line Items Table */}
-          <div className="rounded-2xl border border-slate-200 dark:border-zinc-800 overflow-hidden">
+          <div className="rounded-2xl border border-white/10 overflow-hidden">
             {cartSummary.items.length === 0 ? (
-              <div className="p-6 text-center bg-slate-50/70 dark:bg-[#080d19] space-y-1.5">
-                <ShoppingCart className="w-6 h-6 text-slate-400 mx-auto" />
-                <p className="text-xs font-bold text-slate-600 dark:text-slate-300">
+              <div className="p-6 text-center bg-[#242424] space-y-1.5">
+                <ShoppingCart className="w-6 h-6 text-[#737373] mx-auto" />
+                <p className="text-xs font-bold text-white">
                   Your bill cart is empty
                 </p>
-                <p className="text-[11px] text-slate-400 dark:text-slate-500">
+                <p className="text-[11px] text-[#A3A3A3]">
                   Click &quot;+ Add to Bill&quot; on any product card to start billing.
                 </p>
               </div>
             ) : (
-              <div className="max-h-72 overflow-y-auto divide-y divide-slate-100 dark:divide-zinc-800">
-                <div className="grid grid-cols-12 gap-2 px-3 py-2 bg-[#F2FBF7] dark:bg-[#080d19] text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <div className="max-h-72 overflow-y-auto divide-y divide-white/10">
+                <div className="grid grid-cols-12 gap-2 px-3 py-2 bg-[#242424] text-[10px] font-extrabold uppercase tracking-wider text-[#A3A3A3]">
                   <div className="col-span-5">Item</div>
                   <div className="col-span-2 text-right">Rate</div>
                   <div className="col-span-3 text-center">Qty</div>
@@ -1524,22 +1524,22 @@ export default function BusinessPlan() {
                   return (
                     <div
                       key={item.productId}
-                      className="grid grid-cols-12 gap-2 px-3 py-2.5 items-center text-xs bg-white dark:bg-[#0c1322]"
+                      className="grid grid-cols-12 gap-2 px-3 py-2.5 items-center text-xs bg-[#1f1f1f]"
                     >
                       <div className="col-span-5 min-w-0">
-                        <p className="font-bold text-slate-900 dark:text-white truncate">
+                        <p className="font-bold text-white truncate">
                           {item.title}
                         </p>
                         <div className="flex items-center gap-1.5">
                           <button
                             type="button"
                             onClick={() => handleRemoveFromCart(item.productId)}
-                            className="text-[10px] text-rose-500 hover:underline cursor-pointer"
+                            className="text-[10px] text-rose-400 hover:underline cursor-pointer"
                           >
                             Remove
                           </button>
                           {item.isCustom && (
-                            <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300">
+                            <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-[#a66bff]/20 text-[#a66bff]">
                               Custom
                             </span>
                           )}
@@ -1550,14 +1550,14 @@ export default function BusinessPlan() {
                         <span
                           className={`font-bold block ${
                             !item.isCustom && customerType === 'favourite'
-                              ? 'text-emerald-700 dark:text-emerald-400'
-                              : 'text-slate-800 dark:text-slate-200'
+                              ? 'text-[#a66bff]'
+                              : 'text-white'
                           }`}
                         >
                           ₹{item.appliedUnitPrice}
                         </span>
                         {hasFavDiscount && (
-                          <span className="text-[10px] line-through text-slate-400">
+                          <span className="text-[10px] line-through text-[#737373]">
                             ₹{item.sellingRate}
                           </span>
                         )}
@@ -1567,24 +1567,24 @@ export default function BusinessPlan() {
                         <button
                           type="button"
                           onClick={() => handleUpdateCartQty(item.productId, -1)}
-                          className="w-6 h-6 rounded-lg bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 text-slate-700 dark:text-slate-200 flex items-center justify-center cursor-pointer"
+                          className="w-6 h-6 rounded-lg bg-[#242424] hover:bg-white/10 text-white border border-white/10 flex items-center justify-center cursor-pointer"
                         >
                           <Minus className="w-3 h-3" />
                         </button>
-                        <span className="w-6 text-center font-bold text-slate-900 dark:text-white tabular-nums">
+                        <span className="w-6 text-center font-bold text-white tabular-nums">
                           {item.qty}
                         </span>
                         <button
                           type="button"
                           disabled={!item.isCustom && item.qty >= item.stock}
                           onClick={() => handleUpdateCartQty(item.productId, 1)}
-                          className="w-6 h-6 rounded-lg bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 text-slate-700 dark:text-slate-200 flex items-center justify-center cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                          className="w-6 h-6 rounded-lg bg-[#242424] hover:bg-white/10 text-white border border-white/10 flex items-center justify-center cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                         >
                           <Plus className="w-3 h-3" />
                         </button>
                       </div>
 
-                      <div className="col-span-2 text-right font-extrabold text-slate-900 dark:text-white tabular-nums">
+                      <div className="col-span-2 text-right font-extrabold text-white tabular-nums">
                         ₹{item.lineTotal.toLocaleString('en-IN')}
                       </div>
                     </div>
@@ -1595,24 +1595,24 @@ export default function BusinessPlan() {
           </div>
 
           {/* Bill Summary & Complete Sale */}
-          <div className="rounded-2xl bg-[#F2FBF7] dark:bg-[#080d19] border border-emerald-200/80 dark:border-zinc-800 p-4 space-y-2.5">
-            <div className="flex items-center justify-between text-xs text-slate-600 dark:text-slate-300">
+          <div className="rounded-2xl bg-[#242424] border border-white/10 p-4 space-y-2.5">
+            <div className="flex items-center justify-between text-xs text-[#A3A3A3]">
               <span>Subtotal</span>
-              <span className="font-bold tabular-nums">{formatINR(cartSummary.subtotal)}</span>
+              <span className="font-bold tabular-nums text-white">{formatINR(cartSummary.subtotal)}</span>
             </div>
 
             {customerType === 'favourite' && (
-              <div className="flex items-center justify-between text-xs text-emerald-700 dark:text-emerald-400 font-semibold">
+              <div className="flex items-center justify-between text-xs text-[#a66bff] font-semibold">
                 <span>Favourite Discount Saved</span>
                 <span className="tabular-nums">-{formatINR(cartSummary.discountSaved)}</span>
               </div>
             )}
 
-            <div className="pt-2 border-t border-emerald-200/80 dark:border-zinc-800 flex items-center justify-between">
-              <span className="text-sm font-extrabold text-slate-900 dark:text-white">
+            <div className="pt-2 border-t border-white/10 flex items-center justify-between">
+              <span className="text-sm font-extrabold text-white">
                 Grand Total (₹)
               </span>
-              <span className="text-xl font-black text-[#0d5236] dark:text-emerald-400 tabular-nums">
+              <span className="text-xl font-black text-[#fff21a] tabular-nums">
                 {formatINR(cartSummary.grandTotal)}
               </span>
             </div>
@@ -1621,7 +1621,7 @@ export default function BusinessPlan() {
               type="button"
               disabled={cartSummary.items.length === 0}
               onClick={handleCompleteSale}
-              className="w-full mt-1 py-3 px-4 rounded-xl bg-[#0d5236] hover:bg-[#093d28] dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed active:scale-98"
+              className="w-full mt-1 py-3 px-4 rounded-xl bg-[#fff21a] hover:brightness-95 text-[#171717] text-xs sm:text-sm font-bold shadow-sm transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed active:scale-98"
             >
               <CheckCircle2 className="w-4 h-4" />
               <span>{t('bp_complete_bill', 'Complete & Generate Bill')}</span>
@@ -1631,35 +1631,35 @@ export default function BusinessPlan() {
       </div>
 
       {/* Recent Bills / Sales History */}
-      <section className="rounded-3xl bg-white dark:bg-[#0c1322] border border-emerald-200/70 dark:border-zinc-800 p-5 sm:p-6 shadow-xs space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-zinc-800">
+      <section className="rounded-3xl bg-[#1f1f1f] border border-white/10 p-5 sm:p-6 shadow-xs space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-white/10">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-[#F2FBF7] dark:bg-emerald-950/60 text-[#0d5236] dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-[#a66bff]/15 text-[#a66bff] border border-[#a66bff]/30 flex items-center justify-center">
               <FileText className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
+              <h2 className="text-base font-extrabold text-white">
                 {t('bp_recent_bills', 'Recent Bills & Sales History')}
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-[#A3A3A3]">
                 Completed POS invoices with customer rate type, profit, and printable receipts
               </p>
             </div>
           </div>
-          <span className="text-xs font-bold text-emerald-700 dark:text-emerald-400">
+          <span className="text-xs font-bold text-[#fff21a]">
             {bills.length} Invoice(s)
           </span>
         </div>
 
         {bills.length === 0 ? (
-          <div className="p-6 rounded-2xl bg-[#F2FBF7]/60 dark:bg-[#080d19] border border-dashed border-emerald-200 dark:border-zinc-800 text-center text-xs text-slate-500 dark:text-slate-400">
+          <div className="p-6 rounded-2xl bg-[#242424] border border-dashed border-white/15 text-center text-xs text-[#A3A3A3]">
             No bills generated yet. Add items to the POS bill cart on the right and click &quot;Complete &amp; Generate Bill&quot;.
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-slate-200 dark:border-zinc-800 text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                <tr className="border-b border-white/10 text-[10px] font-extrabold uppercase tracking-wider text-[#A3A3A3]">
                   <th className="py-2.5 px-3">Invoice</th>
                   <th className="py-2.5 px-3">Customer</th>
                   <th className="py-2.5 px-3">Type</th>
@@ -1669,58 +1669,58 @@ export default function BusinessPlan() {
                   <th className="py-2.5 px-3 text-right">Receipt</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-zinc-800/80">
+              <tbody className="divide-y divide-white/10">
                 {bills.map((bill) => (
                   <tr
                     key={bill.id}
-                    className="hover:bg-[#F2FBF7]/60 dark:hover:bg-zinc-900/40 transition"
+                    className="hover:bg-[#242424] transition"
                   >
                     <td className="py-3 px-3">
-                      <span className="font-extrabold text-slate-900 dark:text-white">
+                      <span className="font-extrabold text-white">
                         {bill.invoiceId}
                       </span>
-                      <span className="block text-[10px] text-slate-400 dark:text-slate-500">
+                      <span className="block text-[10px] text-[#737373]">
                         {formatDateTime(bill.createdAt)}
                       </span>
                     </td>
                     <td className="py-3 px-3">
-                      <span className="font-semibold text-slate-800 dark:text-slate-200">
+                      <span className="font-semibold text-white">
                         {bill.customerName}
                       </span>
                       {bill.customerPhone && (
-                        <span className="block text-[10px] text-slate-400">
+                        <span className="block text-[10px] text-[#737373]">
                           {bill.customerPhone}
                         </span>
                       )}
                     </td>
                     <td className="py-3 px-3">
                       {bill.customerType === 'favourite' ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#a66bff]/15 text-[#a66bff] border border-[#a66bff]/30">
                           ⭐ Favourite
                         </span>
                       ) : (
-                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-slate-300">
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#242424] text-[#A3A3A3] border border-white/10">
                           Regular
                         </span>
                       )}
                     </td>
-                    <td className="py-3 px-3 text-slate-600 dark:text-slate-300">
+                    <td className="py-3 px-3 text-[#A3A3A3]">
                       {Array.isArray(bill.items)
                         ? bill.items.reduce((s, i) => s + (i.qty || 0), 0)
                         : 0}{' '}
                       unit(s)
                     </td>
-                    <td className="py-3 px-3 text-right font-extrabold text-slate-900 dark:text-white tabular-nums">
+                    <td className="py-3 px-3 text-right font-extrabold text-white tabular-nums">
                       {formatINR(bill.grandTotal)}
                     </td>
-                    <td className="py-3 px-3 text-right font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
+                    <td className="py-3 px-3 text-right font-bold text-[#fff21a] tabular-nums">
                       +{formatINR(bill.profitEarned)}
                     </td>
                     <td className="py-3 px-3 text-right">
                       <button
                         type="button"
                         onClick={() => setActiveReceipt(bill)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#F2FBF7] dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900 text-[#0d5236] dark:text-emerald-300 font-bold border border-emerald-200 dark:border-emerald-800 cursor-pointer transition"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#242424] hover:bg-white/10 text-[#fff21a] font-bold border border-white/10 cursor-pointer transition"
                       >
                         <Receipt className="w-3 h-3" />
                         <span>View</span>
@@ -1736,40 +1736,40 @@ export default function BusinessPlan() {
 
       {/* Modal: Add / Edit Product */}
       {showProductModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-fadeIn">
-          <div className="bg-white dark:bg-[#0c1322] border border-emerald-200 dark:border-zinc-800 rounded-3xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-zinc-800">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs animate-fadeIn">
+          <div className="bg-[#1f1f1f] border border-white/10 rounded-3xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-white/10">
               <div>
-                <h3 className="text-lg font-black text-slate-900 dark:text-white">
+                <h3 className="text-lg font-black text-white">
                   {editingProductId ? 'Edit Product' : 'Add New Product'}
                 </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
+                <p className="text-xs text-[#A3A3A3]">
                   Configure product photo, stock, buying rate, selling rate &amp; VIP rate
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setShowProductModal(false)}
-                className="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-zinc-800 cursor-pointer"
+                className="p-1.5 rounded-xl text-[#A3A3A3] hover:text-white hover:bg-white/10 cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             {formError && (
-              <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-300 dark:border-rose-800 text-rose-800 dark:text-rose-200 text-xs font-semibold">
+              <div className="p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-semibold">
                 {formError}
               </div>
             )}
 
             <form onSubmit={handleSaveProduct} className="space-y-4">
               {/* Product Photo Upload + URL Fallback */}
-              <div className="rounded-2xl bg-[#F2FBF7] dark:bg-[#080d19] border border-emerald-200/80 dark:border-zinc-800 p-3.5 space-y-2.5">
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-200">
+              <div className="rounded-2xl bg-[#242424] border border-white/10 p-3.5 space-y-2.5">
+                <label className="block text-xs font-bold text-[#A3A3A3]">
                   Product Photo
                 </label>
                 <div className="flex items-center gap-3">
-                  <div className="w-20 h-16 rounded-xl overflow-hidden bg-white dark:bg-zinc-900 border border-emerald-200 dark:border-zinc-700 flex items-center justify-center shrink-0">
+                  <div className="w-20 h-16 rounded-xl overflow-hidden bg-[#171717] border border-white/10 flex items-center justify-center shrink-0">
                     {formImage || formImageUrl ? (
                       <img
                         src={formImage || formImageUrl}
@@ -1777,11 +1777,11 @@ export default function BusinessPlan() {
                         className="w-full h-full object-cover"
                       />
                     ) : (
-                      <ImageIcon className="w-6 h-6 text-slate-400" />
+                      <ImageIcon className="w-6 h-6 text-[#737373]" />
                     )}
                   </div>
                   <div className="flex-1 space-y-1.5">
-                    <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-zinc-900 hover:bg-emerald-50 dark:hover:bg-zinc-800 border border-emerald-300 dark:border-zinc-700 text-xs font-bold text-emerald-800 dark:text-emerald-300 cursor-pointer transition">
+                    <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#171717] hover:bg-white/10 border border-white/10 text-xs font-bold text-[#a66bff] cursor-pointer transition">
                       <Upload className="w-3.5 h-3.5" />
                       <span>
                         {isProcessingImage ? 'Compressing...' : 'Upload Photo'}
@@ -1801,7 +1801,7 @@ export default function BusinessPlan() {
                         setFormImage(e.target.value);
                       }}
                       placeholder="Or paste optional image URL..."
-                      className="w-full bg-white dark:bg-[#0c1322] border border-slate-200 dark:border-zinc-700 rounded-lg px-2.5 py-1 text-[11px] text-slate-800 dark:text-slate-200 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                      className="w-full bg-[#171717] border border-white/10 rounded-lg px-2.5 py-1 text-[11px] text-white placeholder-[#737373] focus:outline-none focus:ring-1 focus:ring-[#a66bff]"
                     />
                   </div>
                 </div>
@@ -1809,7 +1809,7 @@ export default function BusinessPlan() {
 
               {/* Title */}
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">
+                <label className="block text-xs font-bold text-[#A3A3A3] mb-1">
                   Product Title *
                 </label>
                 <input
@@ -1818,20 +1818,20 @@ export default function BusinessPlan() {
                   value={formTitle}
                   onChange={(e) => setFormTitle(e.target.value)}
                   placeholder="e.g. Wireless Optical Mouse"
-                  className="w-full bg-slate-50 dark:bg-[#080d19] border border-slate-200 dark:border-zinc-700 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+                  className="w-full bg-[#171717] border border-white/10 rounded-xl px-3.5 py-2 text-xs text-white placeholder-[#737373] focus:outline-none focus:ring-2 focus:ring-[#a66bff]/50"
                 />
               </div>
 
               {/* Category & Stock */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">
+                  <label className="block text-xs font-bold text-[#A3A3A3] mb-1">
                     Category
                   </label>
                   <select
                     value={formCategory}
                     onChange={(e) => setFormCategory(e.target.value)}
-                    className="w-full bg-slate-50 dark:bg-[#080d19] border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+                    className="w-full bg-[#171717] border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-[#a66bff]/50"
                   >
                     {DEFAULT_CATEGORIES.map((cat) => (
                       <option key={cat} value={cat}>
@@ -1846,13 +1846,13 @@ export default function BusinessPlan() {
                       value={formCustomCategory}
                       onChange={(e) => setFormCustomCategory(e.target.value)}
                       placeholder="Enter category name"
-                      className="mt-1.5 w-full bg-slate-50 dark:bg-[#080d19] border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+                      className="mt-1.5 w-full bg-[#171717] border border-white/10 rounded-xl px-3 py-1.5 text-xs text-white focus:outline-none focus:ring-2 focus:ring-[#a66bff]/50"
                     />
                   )}
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">
+                  <label className="block text-xs font-bold text-[#A3A3A3] mb-1">
                     Stock Quantity *
                   </label>
                   <input
@@ -1862,7 +1862,7 @@ export default function BusinessPlan() {
                     required
                     value={formStock}
                     onChange={(e) => setFormStock(e.target.value)}
-                    className="w-full bg-slate-50 dark:bg-[#080d19] border border-slate-200 dark:border-zinc-700 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+                    className="w-full bg-[#171717] border border-white/10 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-[#a66bff]/50"
                   />
                 </div>
               </div>
@@ -1870,7 +1870,7 @@ export default function BusinessPlan() {
               {/* Rates Row */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">
+                  <label className="block text-xs font-bold text-[#A3A3A3] mb-1">
                     Buying Rate (₹) *
                   </label>
                   <input
@@ -1881,12 +1881,12 @@ export default function BusinessPlan() {
                     value={formBuyingRate}
                     onChange={(e) => setFormBuyingRate(e.target.value)}
                     placeholder="0.00"
-                    className="w-full bg-slate-50 dark:bg-[#080d19] border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+                    className="w-full bg-[#171717] border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-[#737373] focus:outline-none focus:ring-2 focus:ring-[#a66bff]/50"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">
+                  <label className="block text-xs font-bold text-[#A3A3A3] mb-1">
                     Selling Rate (₹) *
                   </label>
                   <input
@@ -1897,12 +1897,12 @@ export default function BusinessPlan() {
                     value={formSellingRate}
                     onChange={(e) => setFormSellingRate(e.target.value)}
                     placeholder="0.00"
-                    className="w-full bg-slate-50 dark:bg-[#080d19] border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+                    className="w-full bg-[#171717] border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-[#737373] focus:outline-none focus:ring-2 focus:ring-[#a66bff]/50"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-emerald-700 dark:text-emerald-400 mb-1">
+                  <label className="block text-xs font-bold text-[#a66bff] mb-1">
                     Favourite Rate (₹)
                   </label>
                   <input
@@ -1912,7 +1912,7 @@ export default function BusinessPlan() {
                     value={formFavouriteRate}
                     onChange={(e) => setFormFavouriteRate(e.target.value)}
                     placeholder="Defaults to Sell"
-                    className="w-full bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-300 dark:border-emerald-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+                    className="w-full bg-[#a66bff]/10 border border-[#a66bff]/35 rounded-xl px-3 py-2 text-xs text-white placeholder-[#A3A3A3] focus:outline-none focus:ring-2 focus:ring-[#a66bff]/50"
                   />
                 </div>
               </div>
@@ -1921,13 +1921,13 @@ export default function BusinessPlan() {
                 <button
                   type="button"
                   onClick={() => setShowProductModal(false)}
-                  className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 text-slate-700 dark:text-slate-200 text-xs font-bold cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-[#242424] hover:bg-white/10 text-white text-xs font-bold cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl bg-[#0d5236] hover:bg-[#093d28] dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white text-xs font-bold shadow-sm cursor-pointer"
+                  className="px-5 py-2 rounded-xl bg-[#fff21a] hover:brightness-95 text-[#171717] text-xs font-bold shadow-sm cursor-pointer"
                 >
                   {editingProductId ? 'Save Changes' : 'Save Product'}
                 </button>
@@ -1939,16 +1939,16 @@ export default function BusinessPlan() {
 
       {/* Modal: View / Print Invoice Receipt */}
       {activeReceipt && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-fadeIn">
-          <div className="bg-white dark:bg-[#0c1322] border border-emerald-200 dark:border-zinc-800 rounded-3xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto p-6 space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-zinc-800">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs animate-fadeIn">
+          <div className="bg-[#1f1f1f] border border-white/10 rounded-3xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto p-6 space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-white/10">
               <div className="flex items-center gap-2">
-                <Receipt className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+                <Receipt className="w-5 h-5 text-[#fff21a]" />
                 <div>
-                  <h3 className="text-base font-black text-slate-900 dark:text-white">
+                  <h3 className="text-base font-black text-white">
                     Invoice {activeReceipt.invoiceId}
                   </h3>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1">
+                  <p className="text-[11px] text-[#A3A3A3] flex items-center gap-1">
                     <Clock className="w-3 h-3" />
                     <span>{formatDateTime(activeReceipt.createdAt)}</span>
                   </p>
@@ -1957,30 +1957,30 @@ export default function BusinessPlan() {
               <button
                 type="button"
                 onClick={() => setActiveReceipt(null)}
-                className="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-zinc-800 cursor-pointer"
+                className="p-1.5 rounded-xl text-[#A3A3A3] hover:text-white hover:bg-white/10 cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <div className="rounded-2xl bg-[#F2FBF7] dark:bg-[#080d19] border border-emerald-200/80 dark:border-zinc-800 p-3.5 text-xs space-y-1">
+            <div className="rounded-2xl bg-[#242424] border border-white/10 p-3.5 text-xs space-y-1">
               <div className="flex items-center justify-between">
-                <span className="text-slate-500 dark:text-slate-400">Customer</span>
-                <span className="font-bold text-slate-900 dark:text-white">
+                <span className="text-[#A3A3A3]">Customer</span>
+                <span className="font-bold text-white">
                   {activeReceipt.customerName}
                 </span>
               </div>
               {activeReceipt.customerPhone && (
                 <div className="flex items-center justify-between">
-                  <span className="text-slate-500 dark:text-slate-400">Phone</span>
-                  <span className="font-semibold text-slate-700 dark:text-slate-300">
+                  <span className="text-[#A3A3A3]">Phone</span>
+                  <span className="font-semibold text-[#A3A3A3]">
                     {activeReceipt.customerPhone}
                   </span>
                 </div>
               )}
               <div className="flex items-center justify-between">
-                <span className="text-slate-500 dark:text-slate-400">Rate Tier</span>
-                <span className="font-bold text-emerald-700 dark:text-emerald-400">
+                <span className="text-[#A3A3A3]">Rate Tier</span>
+                <span className="font-bold text-[#a66bff]">
                   {activeReceipt.customerType === 'favourite'
                     ? '⭐ Favourite Customer Price'
                     : 'Regular Customer Price'}
@@ -1988,44 +1988,44 @@ export default function BusinessPlan() {
               </div>
             </div>
 
-            <div className="divide-y divide-slate-100 dark:divide-zinc-800 text-xs">
+            <div className="divide-y divide-white/10 text-xs">
               {(activeReceipt.items || []).map((item, idx) => (
                 <div key={idx} className="py-2 flex items-center justify-between gap-2">
                   <div>
-                    <p className="font-bold text-slate-900 dark:text-white">{item.title}</p>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                    <p className="font-bold text-white">{item.title}</p>
+                    <p className="text-[11px] text-[#A3A3A3]">
                       {item.qty} × {formatINR(item.appliedUnitPrice)}
                     </p>
                   </div>
-                  <span className="font-extrabold text-slate-900 dark:text-white tabular-nums">
+                  <span className="font-extrabold text-white tabular-nums">
                     {formatINR(item.lineTotal)}
                   </span>
                 </div>
               ))}
             </div>
 
-            <div className="pt-3 border-t border-slate-200 dark:border-zinc-800 space-y-1.5 text-xs">
-              <div className="flex items-center justify-between text-slate-600 dark:text-slate-300">
+            <div className="pt-3 border-t border-white/10 space-y-1.5 text-xs">
+              <div className="flex items-center justify-between text-[#A3A3A3]">
                 <span>Subtotal</span>
-                <span className="font-bold tabular-nums">
+                <span className="font-bold tabular-nums text-white">
                   {formatINR(activeReceipt.subtotal)}
                 </span>
               </div>
               {activeReceipt.discountSaved > 0 && (
-                <div className="flex items-center justify-between text-emerald-700 dark:text-emerald-400 font-bold">
+                <div className="flex items-center justify-between text-[#a66bff] font-bold">
                   <span>Favourite Savings</span>
                   <span className="tabular-nums">
                     -{formatINR(activeReceipt.discountSaved)}
                   </span>
                 </div>
               )}
-              <div className="flex items-center justify-between text-base font-black text-slate-900 dark:text-white pt-1">
+              <div className="flex items-center justify-between text-base font-black text-white pt-1">
                 <span>Grand Total</span>
-                <span className="text-[#0d5236] dark:text-emerald-400 tabular-nums">
+                <span className="text-[#fff21a] tabular-nums">
                   {formatINR(activeReceipt.grandTotal)}
                 </span>
               </div>
-              <div className="flex items-center justify-between text-[11px] text-emerald-700 dark:text-emerald-400 font-semibold">
+              <div className="flex items-center justify-between text-[11px] text-[#fff21a] font-semibold">
                 <span>Net Profit Earned</span>
                 <span className="tabular-nums">+{formatINR(activeReceipt.profitEarned)}</span>
               </div>
@@ -2035,7 +2035,7 @@ export default function BusinessPlan() {
               <button
                 type="button"
                 onClick={handlePrintReceipt}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0d5236] hover:bg-[#093d28] dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#fff21a] hover:brightness-95 text-[#171717] text-xs font-bold cursor-pointer"
               >
                 <Printer className="w-3.5 h-3.5" />
                 <span>Print Receipt</span>
@@ -2043,7 +2043,7 @@ export default function BusinessPlan() {
               <button
                 type="button"
                 onClick={() => setActiveReceipt(null)}
-                className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 text-slate-700 dark:text-slate-200 text-xs font-bold cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-[#242424] hover:bg-white/10 text-white text-xs font-bold cursor-pointer"
               >
                 Close
               </button>
