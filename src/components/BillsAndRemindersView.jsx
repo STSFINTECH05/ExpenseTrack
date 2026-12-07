@@ -18,6 +18,7 @@ import AddIncomeModal from './AddIncomeModal';
 import apiClient, { API_BASE_URL } from '../apiClient';
 import { useLanguage } from '../context/LanguageContext';
 import { isBillRecord } from '../utils/flowTotals';
+import { SHARED_CATEGORIES, normalizeCategoryValue } from '../utils/categories';
 
 // Currency Formatter for Indian Rupees (₹)
 const formatINR = (value) => {
@@ -353,7 +354,7 @@ function EditBillModal({ isOpen, onClose, bill, onSuccess }) {
       setAmount(bill.amount !== undefined ? String(bill.amount) : '');
       setDueDate(bill.date || bill.dueDate || new Date().toISOString().split('T')[0]);
       setSchedule(bill.schedule || bill.frequency || 'Monthly (1st)');
-      setCategory(bill.category || 'Utilities & Bills');
+      setCategory(normalizeCategoryValue(bill.category || 'Utilities & Bills', 'Utilities & Bills'));
       setNotes(bill.description || bill.notes || '');
       setError(null);
     }
@@ -539,15 +540,14 @@ function EditBillModal({ isOpen, onClose, bill, onSuccess }) {
               onChange={(e) => setCategory(e.target.value)}
               className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 focus:bg-white dark:focus:bg-slate-900 text-xs font-medium text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition cursor-pointer"
             >
-              <option value="Utilities & Bills">Utilities & Bills</option>
-              <option value="Office Rent">Office Rent</option>
-              <option value="Software Subscription">Software Subscription</option>
-              <option value="Infrastructure & Cloud">Infrastructure & Cloud</option>
-              <option value="Credit Card">Credit Card</option>
-              <option value="Card Settlement">Card Settlement</option>
-              <option value="Operations & Travel">Operations & Travel</option>
-              <option value="Legal & Compliance">Legal & Compliance</option>
-              <option value="General">General</option>
+              {category && !SHARED_CATEGORIES.includes(category) && (
+                <option value={category}>{category}</option>
+              )}
+              {SHARED_CATEGORIES.map((cat) => (
+                <option key={cat} value={cat}>
+                  {cat}
+                </option>
+              ))}
             </select>
           </div>
 

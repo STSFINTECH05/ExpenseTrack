@@ -32,6 +32,7 @@ import {
   isImageFilename,
   getFileExtension,
 } from '../utils/statementUploadConfig';
+import { REVIEW_CATEGORIES } from '../utils/categories';
 
 function formatBytes(bytes) {
   const b = Number(bytes) || 0;
@@ -98,21 +99,7 @@ const FLOW_TYPE_OPTIONS = [
   { value: 'cc_bill_payment', label: 'CC Bill Payment (Neutral • Excluded)' },
 ];
 
-const DEFAULT_CATEGORIES = [
-  'Payroll & Salaries',
-  'Consulting',
-  'Retainer',
-  'Software Subscription',
-  'Investment & Yield',
-  'Infrastructure & Cloud',
-  'Office Rent',
-  'Utilities & Bills',
-  'Operations & Travel',
-  'Legal & Compliance',
-  'Cash Withdrawal',
-  'General',
-  'Uncategorised',
-];
+const DEFAULT_CATEGORIES = REVIEW_CATEGORIES;
 
 function formatFlowAndNatureBadge(row) {
   const st = row.suggestedType;
@@ -204,6 +191,7 @@ export default function BankStatementUploadCard({ onNavigate }) {
   const [rowSaveBusy, setRowSaveBusy] = useState(false);
   const [rowSaveError, setRowSaveError] = useState('');
   const [seriesBusyId, setSeriesBusyId] = useState(null);
+  const [ccCardBusyKey, setCcCardBusyKey] = useState(null);
 
   const loadBankAccountsAndStatements = async () => {
     try {
@@ -642,6 +630,36 @@ export default function BankStatementUploadCard({ onNavigate }) {
       setUploadError(`Network error while updating recurring series.`);
     } finally {
       setSeriesBusyId(null);
+    }
+  };
+
+  const handleToggleCreditCardStatements = async (card) => {
+    if (!activePreview?.statement?.id || !card?.cardKey) return;
+    setCcCardBusyKey(card.cardKey);
+    setUploadError('');
+    try {
+      const res = await apiClient.patch(
+        `/api/statements/${activePreview.statement.id}/credit-cards/${encodeURIComponent(card.cardKey)}`,
+        {
+          statementsUploaded: !card.statementsUploaded,
+          cardLabel: card.cardLabel,
+        }
+      );
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setUploadError(json.message || 'Could not update credit card treatment.');
+        return;
+      }
+      if (json.preview) {
+        setActivePreview(json.preview);
+      }
+      if (json.message) {
+        setUploadBanner(json.message);
+      }
+    } catch {
+      setUploadError('Network error while updating credit card treatment.');
+    } finally {
+      setCcCardBusyKey(null);
     }
   };
 
@@ -1308,6 +1326,81 @@ export default function BankStatementUploadCard({ onNavigate }) {
                 <p>{activePreview.fixedIncomeStatus?.message}</p>
               </div>
             )}
+
+            {/* Credit Card Bill Payments Per-Card Toggle */}
+            {activePreview.classificationAvailable &&
+              Array.isArray(activePreview.creditCards) &&
+              activePreview.creditCards.length > 0 && (
+                <div className="p-3 rounded-xl bg-white dark:bg-[#0b101c] border border-slate-200 dark:border-slate-800 space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h5 className="text-xs font-black text-slate-900 dark:text-slate-100">
+                        Credit Card Bill Payments ({activePreview.creditCards.length} card
+                        {activePreview.creditCards.length > 1 ? 's' : ''})
+                      </h5>
+                      <p className="text-[10px] text-slate-500 dark:text-slate-400">
+                        Counted as Expense by default so spending is captured. Toggle ON for any card whose statements you also upload to avoid double counting.
+                      </p>
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    {activePreview.creditCards.map((card) => (
+                      <div
+                        key={card.cardKey}
+                        className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-lg bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 text-[11px]"
+                      >
+                        <div>
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span className="font-bold text-slate-900 dark:text-slate-100">
+                              {card.cardLabel}
+                            </span>
+                            <span
+                              className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
+                                card.statementsUploaded
+                                  ? 'bg-slate-500/15 text-slate-700 dark:text-slate-300'
+                                  : 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
+                              }`}
+                            >
+                              {card.statementsUploaded
+                                ? 'Neutral (CC Bill Payment)'
+                                : 'Expense (Credit Card Bill)'}
+                            </span>
+                          </div>
+                          <p className="text-[10px] text-slate-500 dark:text-slate-400">
+                            {card.rowCount} payment{card.rowCount > 1 ? 's' : ''} •{' '}
+                            {formatInrString(card.totalAmount)}
+                          </p>
+                        </div>
+
+                        <label className="inline-flex items-center space-x-2 cursor-pointer select-none">
+                          <span className="text-[10px] font-semibold text-slate-600 dark:text-slate-300">
+                            Card statements also uploaded?
+                          </span>
+                          <button
+                            type="button"
+                            role="switch"
+                            aria-checked={card.statementsUploaded}
+                            aria-label={`Toggle statements uploaded for ${card.cardLabel}`}
+                            disabled={ccCardBusyKey === card.cardKey}
+                            onClick={() => handleToggleCreditCardStatements(card)}
+                            className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors cursor-pointer disabled:opacity-50 ${
+                              card.statementsUploaded
+                                ? 'bg-emerald-600'
+                                : 'bg-slate-300 dark:bg-slate-700'
+                            }`}
+                          >
+                            <span
+                              className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${
+                                card.statementsUploaded ? 'translate-x-4' : 'translate-x-1'
+                              }`}
+                            />
+                          </button>
+                        </label>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
 
             {/* Fixed Income & Fixed Expenses Cards with Confirm / Reject */}
             {activePreview.classificationAvailable && (

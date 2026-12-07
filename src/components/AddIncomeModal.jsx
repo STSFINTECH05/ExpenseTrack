@@ -2,21 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { X, IndianRupee, Calendar, Clock, Tag, Wallet, FileText, CheckCircle2, AlertCircle, Sparkles } from 'lucide-react';
 import apiClient, { API_BASE_URL } from '../apiClient';
 import { getFlowDisplayLabel, NEUTRAL_FLOW_TYPES } from '../utils/flowTotals';
+import { SHARED_CATEGORIES } from '../utils/categories';
 
-const CATEGORY_OPTIONS = [
-  'Consulting',
-  'Retainer',
-  'Software Subscription',
-  'Investment & Yield',
-  'Infrastructure & Cloud',
-  'Office Rent',
-  'Payroll & Salaries',
-  'Utilities & Bills',
-  'Operations & Travel',
-  'Legal & Compliance',
-  'Cash Withdrawal',
-  'General',
-];
+const CATEGORY_OPTIONS = SHARED_CATEGORIES;
 
 const WALLET_OPTIONS = [
   'HDFC Corporate Account',
@@ -61,6 +49,15 @@ export default function AddIncomeModal({ isOpen, onClose, defaultType, onSuccess
         setSchedule('Monthly (1st)');
       } else {
         setSchedule('One-time');
+      }
+      if (defaultType === 'bill') {
+        setCategory('Utilities & Bills');
+      } else if (defaultType === 'cc_bill_payment') {
+        setCategory('Credit Card Bill');
+      } else if (defaultType === 'investment') {
+        setCategory('Investment & Yield');
+      } else {
+        setCategory('General');
       }
     }
     setError(null);

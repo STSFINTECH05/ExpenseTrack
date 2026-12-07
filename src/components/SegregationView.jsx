@@ -34,6 +34,7 @@ import {
   getFlowDisplayLabel,
   groupSegregationRecords,
 } from '../utils/flowTotals';
+import { SHARED_CATEGORIES, normalizeCategoryValue } from '../utils/categories';
 
 const formatINR = (value) => {
   const num = Number(value) || 0;
@@ -89,7 +90,7 @@ export default function SegregationView() {
   const [parsedAmount, setParsedAmount] = useState('');
   const [parsedMerchant, setParsedMerchant] = useState('');
   const [parsedDate, setParsedDate] = useState(() => new Date().toISOString().split('T')[0]);
-  const [parsedCategory, setParsedCategory] = useState('🍔 Food & Dining');
+  const [parsedCategory, setParsedCategory] = useState('Food & Dining');
   const [sourceType, setSourceType] = useState('Additional Source');
   const [entryType, setEntryType] = useState('Expense');
   const [parsedDescription, setParsedDescription] = useState('');
@@ -133,7 +134,7 @@ export default function SegregationView() {
       setParsedAmount('');
       setParsedMerchant('');
       setParsedDate(new Date().toISOString().split('T')[0]);
-      setParsedCategory('🍔 Food & Dining');
+      setParsedCategory('Food & Dining');
       setSourceType('Additional Source');
       setEntryType('Expense');
       setParsedDescription('');
@@ -146,7 +147,7 @@ export default function SegregationView() {
     let detectedAmount = '';
     let detectedMerchant = '';
     let detectedDate = '';
-    let detectedCategory = 'Miscellaneous';
+    let detectedCategory = 'General';
 
     // 1. Amount matching: (?:INR|₹|Rs\.?)\s*([\d,]+\.?\d*) or (?:debit|credit)(?:ed)?\s*(?:INR|₹|Rs\.?)?\s*([\d,]+\.?\d*)
     const amtRegex1 = /(?:INR|₹|Rs\.?)\s*([\d,]+\.?\d*)/i;
@@ -200,10 +201,12 @@ export default function SegregationView() {
       lowerText.includes('cafe') ||
       lowerText.includes('food') ||
       lowerText.includes('dining') ||
+      lowerText.includes('blinkit') ||
+      lowerText.includes('zepto') ||
       lowerMerchant.includes('zomato') ||
       lowerMerchant.includes('swiggy')
     ) {
-      detectedCategory = '🍔 Food & Dining';
+      detectedCategory = 'Food & Dining';
     } else if (
       lowerText.includes('uber') ||
       lowerText.includes('ola') ||
@@ -216,7 +219,7 @@ export default function SegregationView() {
       lowerMerchant.includes('uber') ||
       lowerMerchant.includes('ola')
     ) {
-      detectedCategory = '🚗 Travel';
+      detectedCategory = 'Operations & Travel';
     } else if (
       lowerText.includes('amazon') ||
       lowerText.includes('flipkart') ||
@@ -227,7 +230,7 @@ export default function SegregationView() {
       lowerMerchant.includes('amazon') ||
       lowerMerchant.includes('flipkart')
     ) {
-      detectedCategory = '🛍️ Shopping';
+      detectedCategory = 'Shopping';
     } else if (
       lowerText.includes('atm') ||
       lowerText.includes('cash withdrawal') ||
@@ -235,9 +238,19 @@ export default function SegregationView() {
       lowerText.includes('cash dispense') ||
       (lowerText.includes('withdrawn') && !lowerText.includes('refund'))
     ) {
-      detectedCategory = '💵 Cash Withdrawal';
+      detectedCategory = 'Cash Withdrawal';
+    } else if (lowerText.includes('office rent') || lowerText.includes('commercial rent') || lowerText.includes('cowork') || lowerText.includes('wework')) {
+      detectedCategory = 'Office Rent';
+    } else if (lowerText.includes('house rent') || lowerText.includes('flat rent') || lowerText.includes('landlord') || lowerText.includes('rent')) {
+      detectedCategory = 'House Rent';
+    } else if (lowerText.includes('emi') || lowerText.includes('loan')) {
+      detectedCategory = 'Loans & EMI';
+    } else if (lowerText.includes('insurance') || lowerText.includes('lic')) {
+      detectedCategory = 'Insurance';
+    } else if (lowerText.includes('credit card') || lowerText.includes('card payment') || lowerText.includes('cred')) {
+      detectedCategory = 'Credit Card Bill';
     } else {
-      detectedCategory = 'Miscellaneous';
+      detectedCategory = 'General';
     }
 
     // 5. Entry Type detection: credited/received -> Income, debited/spent/paid -> Expense (default: Expense)
@@ -308,7 +321,7 @@ export default function SegregationView() {
     setParsedAmount('');
     setParsedMerchant('');
     setParsedDate(now.toISOString().split('T')[0]);
-    setParsedCategory('🍔 Food & Dining');
+    setParsedCategory('Food & Dining');
     setSourceType('Additional Source');
     setEntryType('Expense');
     setParsedDescription('');
@@ -346,7 +359,7 @@ export default function SegregationView() {
       targetType = entryType === 'Income' ? 'additional_income' : 'additional_expense';
     }
 
-    const cleanCategory = (parsedCategory || 'Miscellaneous').replace(/^[^\w\s]+\s*/, '');
+    const cleanCategory = normalizeCategoryValue(parsedCategory || 'General');
 
     const payload = {
       type: targetType,
@@ -672,11 +685,14 @@ export default function SegregationView() {
               onChange={(e) => setParsedCategory(e.target.value)}
               className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-sm font-semibold text-slate-900 dark:text-slate-100 text-right focus:outline-none focus:ring-1 focus:ring-emerald-500 cursor-pointer"
             >
-              <option value="🍔 Food & Dining">🍔 Food & Dining</option>
-              <option value="🚗 Travel">🚗 Travel</option>
-              <option value="🛍️ Shopping">🛍️ Shopping</option>
-              <option value="💵 Cash Withdrawal">💵 Cash Withdrawal</option>
-              <option value="Miscellaneous">Miscellaneous</option>
+              {parsedCategory && !SHARED_CATEGORIES.includes(parsedCategory) && (
+                <option value={parsedCategory}>{parsedCategory}</option>
+              )}
+              {SHARED_CATEGORIES.map((cat) => (
+                <option key={cat} value={cat}>
+                  {cat}
+                </option>
+              ))}
             </select>
           </div>
         </div>

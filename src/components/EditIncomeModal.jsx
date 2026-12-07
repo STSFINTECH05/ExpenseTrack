@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { X, IndianRupee, Calendar, Clock, Tag, Wallet, FileText, CheckCircle2, AlertCircle, Sparkles, Repeat } from 'lucide-react';
 import apiClient, { API_BASE_URL } from '../apiClient';
 import { getFlowDisplayLabel, isNeutralFlowRecord } from '../utils/flowTotals';
+import { SHARED_CATEGORIES, normalizeCategoryValue } from '../utils/categories';
 
 const SCHEDULE_OPTIONS = [
   'One-time',
@@ -33,7 +34,7 @@ export default function EditIncomeModal({ isOpen, onClose, entry, onSuccess }) {
       setTime(entry.time || '12:00');
       setSchedule(entry.schedule || (entry.type?.startsWith('fixed_') ? 'Monthly (1st)' : 'One-time'));
       setAmount(entry.amount !== undefined ? String(entry.amount) : '');
-      setCategory(entry.category || 'General');
+      setCategory(normalizeCategoryValue(entry.category || 'General'));
       setAssociatedWallet(entry.associated_wallet || 'Primary Account');
     }
     setError(null);
@@ -234,6 +235,27 @@ export default function EditIncomeModal({ isOpen, onClose, entry, onSuccess }) {
                 />
               </div>
             </div>
+          </div>
+
+          {/* Category */}
+          <div>
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+              Category
+            </label>
+            <select
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition"
+            >
+              {category && !SHARED_CATEGORIES.includes(category) && (
+                <option value={category}>{category}</option>
+              )}
+              {SHARED_CATEGORIES.map((cat) => (
+                <option key={cat} value={cat}>
+                  {cat}
+                </option>
+              ))}
+            </select>
           </div>
 
           {/* Schedule (Select dropdown for Fixed Source tables or recurring items) */}
