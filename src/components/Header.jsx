@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
+import stsLogo from '../assets/Gemini_Generated_Image_uvgvrruvgvrruvgv.png';
 import {
   Search,
   Bell,
@@ -465,7 +466,7 @@ export default function Header({
         }}
       >
         {/* ========================================================= */}
-        {/* LEFT SECTION: Mobile Menu Toggle & Left Spacer            */}
+        {/* LEFT SECTION: Mobile Menu Toggle & Company Logo           */}
         {/* ========================================================= */}
         <div className="flex items-center space-x-1.5 sm:space-x-3 min-w-0 flex-shrink-0 md:flex-shrink md:w-[180px] lg:w-[210px]">
           {/* Mobile Menu Toggle Button */}
@@ -477,6 +478,22 @@ export default function Header({
             title="Open Menu"
           >
             {isMobileMenuOpen ? <X className="w-5 h-5 text-slate-900 dark:text-[#fff21a]" /> : <Menu className="w-5 h-5" />}
+          </button>
+
+          {/* Clickable Logo that toggles the sidebar */}
+          <button
+            type="button"
+            onClick={onToggleSidebar}
+            className="flex items-center text-left focus:outline-none group cursor-pointer select-none py-1"
+            title="Toggle Sidebar"
+          >
+            <div className="h-9 w-9 sm:h-11 sm:w-11 md:h-12 md:w-12 rounded-full overflow-hidden border border-amber-300/70 dark:border-[#fff21a]/40 bg-white shadow-xs group-hover:scale-105 transition-transform flex-shrink-0">
+              <img
+                src={stsLogo}
+                alt="STS FINTECH PVT LTD"
+                className="h-full w-full object-cover scale-110"
+              />
+            </div>
           </button>
         </div>
 
