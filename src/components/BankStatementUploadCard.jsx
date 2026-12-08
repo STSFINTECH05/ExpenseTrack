@@ -187,11 +187,15 @@ export default function BankStatementUploadCard({ onNavigate }) {
   const [activePreview, setActivePreview] = useState(null);
   const [previewFilter, setPreviewFilter] = useState('all');
 
-  // Phase 4A inline edit & confirmed rule creation state
+  // Phase 4A/4C inline edit, grouped uncategorised & learned rules state
   const [editingRowId, setEditingRowId] = useState(null);
   const [editFlowType, setEditFlowType] = useState('additional_expense');
   const [editCategory, setEditCategory] = useState('General');
-  const [pendingRuleConfirmation, setPendingRuleConfirmation] = useState(false);
+  const [rememberPayee, setRememberPayee] = useState(false);
+  const [groupEdits, setGroupEdits] = useState({});
+  const [groupBusyKey, setGroupBusyKey] = useState(null);
+  const [categoryRules, setCategoryRules] = useState([]);
+  const [ruleDeleteBusyId, setRuleDeleteBusyId] = useState(null);
   const [rowSaveBusy, setRowSaveBusy] = useState(false);
   const [rowSaveError, setRowSaveError] = useState('');
   const [seriesBusyId, setSeriesBusyId] = useState(null);
@@ -207,9 +211,10 @@ export default function BankStatementUploadCard({ onNavigate }) {
 
   const loadBankAccountsAndStatements = async () => {
     try {
-      const [acctRes, stmtRes] = await Promise.all([
+      const [acctRes, stmtRes, rulesRes] = await Promise.all([
         apiClient.get('/api/bank-accounts'),
         apiClient.get('/api/statements'),
+        apiClient.get('/api/statements/rules'),
       ]);
       if (acctRes.ok) {
         const json = await acctRes.json();
@@ -222,6 +227,10 @@ export default function BankStatementUploadCard({ onNavigate }) {
       if (stmtRes.ok) {
         const json = await stmtRes.json();
         setStatements(Array.isArray(json.data) ? json.data : []);
+      }
+      if (rulesRes.ok) {
+        const json = await rulesRes.json();
+        setCategoryRules(Array.isArray(json.data) ? json.data : []);
       }
     } catch {
       // Non-blocking background refresh
@@ -699,16 +708,14 @@ export default function BankStatementUploadCard({ onNavigate }) {
     setEditingRowId(row.id);
     setEditFlowType(row.suggestedType || (row.direction === 'credit' ? 'additional_income' : 'additional_expense'));
     setEditCategory(row.suggestedCategory || 'General');
-    setPendingRuleConfirmation(false);
+    setRememberPayee(false);
     setRowSaveError('');
   };
 
-  const handleSaveRowEdit = async (row, { applyToSimilar = false, confirmSaveRule = false } = {}) => {
+  const handleSaveRowEdit = async (row) => {
     if (!activePreview?.statement?.id) return;
-    if (applyToSimilar && !confirmSaveRule) {
-      setPendingRuleConfirmation(true);
-      return;
-    }
+    const applyToSimilar = Boolean(rememberPayee);
+    const confirmSaveRule = Boolean(rememberPayee);
 
     setRowSaveBusy(true);
     setRowSaveError('');
@@ -729,18 +736,110 @@ export default function BankStatementUploadCard({ onNavigate }) {
       }
       if (json.preview) {
         setActivePreview(json.preview);
+        if (Array.isArray(json.preview.categoryRules)) {
+          setCategoryRules(json.preview.categoryRules);
+        }
       }
       if (json.savedRule) {
         setUploadBanner(
-          `Saved category rule "${json.savedRule.patternValue}" -> ${json.savedRule.assignedCategory} and applied to ${json.updatedSimilarCount} similar row(s).`
+          `Remembered "${json.savedRule.displayLabel || json.savedRule.patternValue}" → ${json.savedRule.assignedCategory} (applied to ${json.updatedSimilarCount} additional row(s) across statements).`
         );
       }
       setEditingRowId(null);
-      setPendingRuleConfirmation(false);
+      setRememberPayee(false);
     } catch {
       setRowSaveError('Network error while saving row edit.');
     } finally {
       setRowSaveBusy(false);
+    }
+  };
+
+  const handleApplyUncategorisedGroup = async (group) => {
+    if (!activePreview?.statement?.id || !group?.sampleRowId) return;
+    const defaultType = group.direction === 'credit' ? 'additional_income' : 'additional_expense';
+    const current = groupEdits[group.groupKey] || {};
+    const suggestedType = current.suggestedType || defaultType;
+    const suggestedCategory = current.suggestedCategory || 'General';
+    const remember = Boolean(current.rememberPayee);
+
+    setGroupBusyKey(group.groupKey);
+    setRowSaveError('');
+    try {
+      const payload = remember
+        ? {
+            suggestedType,
+            suggestedCategory,
+            applyToSimilar: true,
+            confirmSaveRule: true,
+          }
+        : {
+            suggestedType,
+            suggestedCategory,
+            applyToRowIds: group.rowIds,
+            applyToSimilar: false,
+          };
+
+      const res = await apiClient.patch(
+        `/api/statements/${activePreview.statement.id}/rows/${group.sampleRowId}`,
+        payload
+      );
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setRowSaveError(json.message || 'Could not update payee group.');
+        return;
+      }
+      if (json.preview) {
+        setActivePreview(json.preview);
+        if (Array.isArray(json.preview.categoryRules)) {
+          setCategoryRules(json.preview.categoryRules);
+        }
+      }
+      setUploadBanner(
+        json.savedRule
+          ? `Remembered "${json.savedRule.displayLabel}" → ${suggestedCategory} across statements.`
+          : `Updated ${group.rowCount} row(s) for ${group.displayName} → ${suggestedCategory}.`
+      );
+      setGroupEdits((prev) => {
+        const next = { ...prev };
+        delete next[group.groupKey];
+        return next;
+      });
+    } catch {
+      setRowSaveError('Network error while updating payee group.');
+    } finally {
+      setGroupBusyKey(null);
+    }
+  };
+
+  const handleDeleteCategoryRule = async (rule) => {
+    if (!rule?.id) return;
+    setRuleDeleteBusyId(rule.id);
+    setRowSaveError('');
+    try {
+      const res = await apiClient.delete(`/api/statements/rules/${rule.id}`);
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setRowSaveError(json.message || 'Could not delete rule.');
+        return;
+      }
+      setCategoryRules((prev) => prev.filter((r) => r.id !== rule.id));
+      if (activePreview?.statement?.id) {
+        const prevRes = await apiClient.get(`/api/statements/${activePreview.statement.id}/preview`);
+        const prevJson = await prevRes.json().catch(() => ({}));
+        if (prevRes.ok && prevJson.data) {
+          setActivePreview(prevJson.data);
+          if (Array.isArray(prevJson.data.categoryRules)) {
+            setCategoryRules(prevJson.data.categoryRules);
+          }
+        }
+      }
+      setUploadBanner(
+        json.message || `Rule deleted (${json.data?.revertedRowCount || 0} row(s) returned to Uncategorised).`
+      );
+    } catch {
+      setRowSaveError('Network error while deleting rule.');
+    } finally {
+      setRuleDeleteBusyId(null);
     }
   };
 
@@ -1989,6 +2088,168 @@ export default function BankStatementUploadCard({ onNavigate }) {
               </div>
             )}
 
+            {/* Grouped Uncategorised Payees (sorted by total amount desc) */}
+            {activePreview.classificationAvailable &&
+              Array.isArray(activePreview.uncategorisedGroups) &&
+              activePreview.uncategorisedGroups.length > 0 && (
+                <div className="p-3 rounded-xl bg-white dark:bg-[#0b101c] border border-amber-500/30 space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h5 className="text-xs font-black text-slate-900 dark:text-slate-100">
+                        Uncategorised Payees ({activePreview.uncategorisedGroups.length} group
+                        {activePreview.uncategorisedGroups.length > 1 ? 's' : ''})
+                      </h5>
+                      <p className="text-[10px] text-slate-500 dark:text-slate-400">
+                        Grouped by payee and sorted by total spend. One choice updates every matching row.
+                      </p>
+                    </div>
+                  </div>
+                  <div className="space-y-2 max-h-64 overflow-y-auto">
+                    {activePreview.uncategorisedGroups.map((group) => {
+                      const defaultType =
+                        group.direction === 'credit' ? 'additional_income' : 'additional_expense';
+                      const gState = groupEdits[group.groupKey] || {
+                        suggestedType: defaultType,
+                        suggestedCategory: 'General',
+                        rememberPayee: false,
+                      };
+                      const isBusy = groupBusyKey === group.groupKey;
+
+                      return (
+                        <div
+                          key={group.groupKey}
+                          className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-[11px]"
+                        >
+                          <div className="min-w-0">
+                            <div className="font-bold text-slate-900 dark:text-slate-100 truncate">
+                              {group.displayName} - {group.rowCount} row{group.rowCount > 1 ? 's' : ''} -{' '}
+                              {formatInrString(group.totalAmount)}
+                            </div>
+                            {group.vpaHandle && (
+                              <div className="text-[10px] text-slate-400 font-mono truncate">
+                                {group.vpaHandle}
+                              </div>
+                            )}
+                          </div>
+
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <select
+                              value={gState.suggestedType}
+                              onChange={(e) =>
+                                setGroupEdits((prev) => ({
+                                  ...prev,
+                                  [group.groupKey]: { ...gState, suggestedType: e.target.value },
+                                }))
+                              }
+                              aria-label={`Flow type for ${group.displayName}`}
+                              className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0b101c] px-2 py-1 text-[10px]"
+                            >
+                              {FLOW_TYPE_OPTIONS.map((opt) => (
+                                <option key={opt.value} value={opt.value}>
+                                  {opt.label}
+                                </option>
+                              ))}
+                            </select>
+
+                            <select
+                              value={gState.suggestedCategory}
+                              onChange={(e) =>
+                                setGroupEdits((prev) => ({
+                                  ...prev,
+                                  [group.groupKey]: { ...gState, suggestedCategory: e.target.value },
+                                }))
+                              }
+                              aria-label={`Category for ${group.displayName}`}
+                              className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0b101c] px-2 py-1 text-[10px]"
+                            >
+                              {categoryOptions.map((cat) => (
+                                <option key={cat} value={cat}>
+                                  {cat}
+                                </option>
+                              ))}
+                            </select>
+
+                            <label className="inline-flex items-center space-x-1 text-[10px] font-semibold text-slate-700 dark:text-slate-300 cursor-pointer select-none px-1">
+                              <input
+                                type="checkbox"
+                                checked={Boolean(gState.rememberPayee)}
+                                onChange={(e) =>
+                                  setGroupEdits((prev) => ({
+                                    ...prev,
+                                    [group.groupKey]: { ...gState, rememberPayee: e.target.checked },
+                                  }))
+                                }
+                                className="rounded border-slate-300"
+                              />
+                              <span>Remember this payee</span>
+                            </label>
+
+                            <button
+                              type="button"
+                              disabled={isBusy}
+                              onClick={() => handleApplyUncategorisedGroup(group)}
+                              className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold cursor-pointer disabled:opacity-50"
+                            >
+                              {isBusy ? 'Saving...' : 'Apply'}
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+            {/* My Rules (User-Confirmed Learn-From-Me Payee Rules) */}
+            {(activePreview.categoryRules?.length > 0 || categoryRules.length > 0) && (
+              <div className="p-3 rounded-xl bg-white dark:bg-[#0b101c] border border-slate-200 dark:border-slate-800 space-y-2">
+                <div className="flex items-center justify-between">
+                  <h5 className="text-xs font-black text-slate-900 dark:text-slate-100">
+                    My rules ({(activePreview.categoryRules || categoryRules).length})
+                  </h5>
+                  <span className="text-[10px] text-slate-400">
+                    Applied across statements &amp; future uploads
+                  </span>
+                </div>
+                <div className="space-y-1.5 max-h-40 overflow-y-auto">
+                  {(activePreview.categoryRules || categoryRules).map((rule) => (
+                    <div
+                      key={rule.id}
+                      className="flex flex-wrap items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 text-[11px]"
+                    >
+                      <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+                        <span className="font-bold text-slate-900 dark:text-slate-100 truncate">
+                          {rule.displayLabel}
+                        </span>
+                        <span className="text-slate-400">→</span>
+                        <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">
+                          {rule.assignedCategory}
+                        </span>
+                        <span className="text-[10px] text-slate-500">
+                          ({rule.assignedType})
+                        </span>
+                        {typeof rule.appliedRowCount === 'number' && (
+                          <span className="text-[10px] text-slate-400">
+                            • {rule.appliedRowCount} row{rule.appliedRowCount === 1 ? '' : 's'}
+                          </span>
+                        )}
+                      </div>
+                      <button
+                        type="button"
+                        disabled={ruleDeleteBusyId === rule.id}
+                        onClick={() => handleDeleteCategoryRule(rule)}
+                        className="inline-flex items-center space-x-1 px-2 py-0.5 rounded bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 text-[10px] font-bold cursor-pointer disabled:opacity-50"
+                        title="Delete rule and return rule-assigned rows to Uncategorised"
+                      >
+                        <Trash2 className="w-3 h-3" />
+                        <span>{ruleDeleteBusyId === rule.id ? 'Deleting...' : 'Delete'}</span>
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
             {/* Row Filter & Table */}
             <div className="space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
@@ -2062,11 +2323,18 @@ export default function BankStatementUploadCard({ onNavigate }) {
                             </td>
                             <td className="py-1.5 px-2.5 text-slate-800 dark:text-slate-200 max-w-[190px]">
                               <div className="truncate font-semibold">
-                                {row.normalizedCounterparty || row.cleanMerchant}
+                                {row.counterpartyDisplay || row.normalizedCounterparty || row.cleanMerchant}
                               </div>
-                              <div className="truncate text-[10px] text-slate-400">
-                                {row.cleanMerchant}
-                              </div>
+                              {(row.vpaHandle ||
+                                (row.cleanMerchant &&
+                                  row.cleanMerchant.toLowerCase() !==
+                                    String(
+                                      row.counterpartyDisplay || row.normalizedCounterparty || ''
+                                    ).toLowerCase())) && (
+                                <div className="truncate text-[10px] text-slate-400">
+                                  {row.vpaHandle || row.cleanMerchant}
+                                </div>
+                              )}
                             </td>
                             <td
                               className={`py-1.5 px-2.5 text-right font-mono whitespace-nowrap font-bold ${
@@ -2233,56 +2501,25 @@ export default function BankStatementUploadCard({ onNavigate }) {
                                     ))}
                                   </select>
 
+                                  <label className="inline-flex items-center space-x-1.5 text-[11px] font-semibold text-slate-700 dark:text-slate-200 cursor-pointer select-none px-1">
+                                    <input
+                                      type="checkbox"
+                                      checked={rememberPayee}
+                                      onChange={(e) => setRememberPayee(e.target.checked)}
+                                      className="rounded border-slate-300"
+                                    />
+                                    <span>Remember this payee</span>
+                                  </label>
+
                                   <button
                                     type="button"
                                     disabled={rowSaveBusy}
-                                    onClick={() => handleSaveRowEdit(row, { applyToSimilar: false })}
+                                    onClick={() => handleSaveRowEdit(row)}
                                     className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold cursor-pointer disabled:opacity-50"
                                   >
-                                    Save Row
-                                  </button>
-
-                                  <button
-                                    type="button"
-                                    disabled={rowSaveBusy}
-                                    onClick={() => setPendingRuleConfirmation(true)}
-                                    className="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold cursor-pointer disabled:opacity-50"
-                                  >
-                                    Apply to similar rows
+                                    {rowSaveBusy ? 'Saving...' : 'Save'}
                                   </button>
                                 </div>
-
-                                {pendingRuleConfirmation && (
-                                  <div className="p-2 rounded-lg bg-amber-500/10 border border-amber-500/30 flex flex-wrap items-center justify-between gap-2 text-[11px] text-amber-900 dark:text-amber-200">
-                                    <span>
-                                      Confirm saving a rule for{' '}
-                                      <strong>{row.normalizedCounterparty || row.cleanMerchant}</strong> →{' '}
-                                      <strong>{editCategory}</strong> ({editFlowType}) and applying to similar unposted rows?
-                                    </span>
-                                    <div className="flex items-center gap-1.5">
-                                      <button
-                                        type="button"
-                                        disabled={rowSaveBusy}
-                                        onClick={() =>
-                                          handleSaveRowEdit(row, {
-                                            applyToSimilar: true,
-                                            confirmSaveRule: true,
-                                          })
-                                        }
-                                        className="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold cursor-pointer disabled:opacity-50"
-                                      >
-                                        Confirm &amp; Save Rule
-                                      </button>
-                                      <button
-                                        type="button"
-                                        onClick={() => setPendingRuleConfirmation(false)}
-                                        className="px-2 py-1 rounded bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-[10px] font-bold cursor-pointer"
-                                      >
-                                        Cancel
-                                      </button>
-                                    </div>
-                                  </div>
-                                )}
                               </td>
                             </tr>
                           )}
