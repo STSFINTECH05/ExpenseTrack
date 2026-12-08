@@ -62,10 +62,10 @@ export default function LanguageDropdown({ variant = 'dark', className = '' }) {
         onClick={() => setIsOpen((prev) => !prev)}
         className={`flex items-center space-x-1.5 rounded-xl transition-all font-semibold select-none cursor-pointer ${
           isHeader
-            ? 'px-2.5 sm:px-3 py-1.5 bg-[#1f1f1f] hover:bg-[#242424] border border-white/10 hover:border-[#a66bff]/60 text-white shadow-xs text-xs'
+            ? 'px-2.5 sm:px-3 py-1.5 bg-white dark:bg-[#1f1f1f] hover:bg-emerald-50 dark:hover:bg-[#242424] border border-emerald-200/80 dark:border-white/10 hover:border-emerald-300 dark:hover:border-[#a66bff]/60 text-slate-800 dark:text-white shadow-xs text-xs'
             : isDark
             ? 'px-2.5 sm:px-3 py-1.5 bg-[#1f1f1f] border border-white/10 text-white hover:border-[#a66bff]/60 shadow-inner text-xs'
-            : 'px-3 py-2 bg-[#1f1f1f] hover:bg-[#242424] border border-white/10 text-white shadow-sm text-xs sm:text-sm'
+            : 'px-3 py-2 bg-white dark:bg-[#1f1f1f] hover:bg-emerald-50 dark:hover:bg-[#242424] border border-slate-200 dark:border-white/10 text-slate-800 dark:text-white shadow-sm text-xs sm:text-sm'
         }`}
         aria-label="Select Language"
         aria-expanded={isOpen}
@@ -73,10 +73,10 @@ export default function LanguageDropdown({ variant = 'dark', className = '' }) {
         <Globe
           className={`flex-shrink-0 ${
             isHeader
-              ? 'w-3.5 h-3.5 text-[#a66bff]'
+              ? 'w-3.5 h-3.5 text-emerald-600 dark:text-[#a66bff]'
               : isDark
               ? 'w-3.5 h-3.5 text-[#a66bff]'
-              : 'w-4 h-4 text-[#a66bff]'
+              : 'w-4 h-4 text-emerald-600 dark:text-[#a66bff]'
           }`}
         />
         <span className="whitespace-nowrap font-bold tracking-tight">
@@ -85,29 +85,29 @@ export default function LanguageDropdown({ variant = 'dark', className = '' }) {
         <ChevronDown
           className={`transition-transform duration-200 ${
             isHeader
-              ? 'w-3 h-3 text-[#A3A3A3]'
+              ? 'w-3 h-3 text-slate-500 dark:text-[#A3A3A3]'
               : isDark
               ? 'w-3 h-3 text-[#A3A3A3]'
-              : 'w-3.5 h-3.5 text-[#A3A3A3]'
-          } ${isOpen ? 'rotate-180 text-[#fff21a]' : ''}`}
+              : 'w-3.5 h-3.5 text-slate-500 dark:text-[#A3A3A3]'
+          } ${isOpen ? 'rotate-180 text-emerald-700 dark:text-[#fff21a]' : ''}`}
         />
       </button>
 
       {/* Floating Dropdown Card with Upward Arrow */}
       {isOpen && (
-        <div className="absolute right-0 mt-2.5 w-72 sm:w-80 rounded-2xl bg-[#1f1f1f] border border-white/10 shadow-2xl z-50 animate-fadeIn">
+        <div className="absolute right-0 mt-2.5 w-72 sm:w-80 rounded-2xl bg-white dark:bg-[#1f1f1f] border border-slate-200 dark:border-white/10 shadow-2xl z-50 animate-fadeIn">
           {/* Arrow pointing up */}
-          <div className="absolute -top-1.5 right-6 w-3 h-3 bg-[#1f1f1f] border-t border-l border-white/10 rotate-45" />
+          <div className="absolute -top-1.5 right-6 w-3 h-3 bg-white dark:bg-[#1f1f1f] border-t border-l border-slate-200 dark:border-white/10 rotate-45" />
 
           {/* Card Header */}
-          <div className="relative z-10 px-4 pt-3.5 pb-2.5 border-b border-white/10 flex items-center justify-between">
+          <div className="relative z-10 px-4 pt-3.5 pb-2.5 border-b border-slate-200 dark:border-white/10 flex items-center justify-between">
             <div className="flex items-center space-x-2">
-              <Globe className="w-3.5 h-3.5 text-[#a66bff]" />
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#A3A3A3]">
+              <Globe className="w-3.5 h-3.5 text-emerald-600 dark:text-[#a66bff]" />
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-[#A3A3A3]">
                 Select Language
               </span>
             </div>
-            <span className="text-[10px] font-semibold text-[#a66bff] bg-[#a66bff]/15 px-2 py-0.5 rounded-full border border-[#a66bff]/30">
+            <span className="text-[10px] font-semibold text-emerald-700 dark:text-[#a66bff] bg-emerald-50 dark:bg-[#a66bff]/15 px-2 py-0.5 rounded-full border border-emerald-200 dark:border-[#a66bff]/30">
               Active: {currentLangObj.short || currentLangObj.label}
             </span>
           </div>
@@ -124,7 +124,7 @@ export default function LanguageDropdown({ variant = 'dark', className = '' }) {
                   className={`flex items-center justify-between text-left py-2 px-2.5 rounded-xl transition text-xs font-medium cursor-pointer ${
                     isSelected
                       ? 'bg-[#fff21a] text-[#171717] font-semibold border border-[#fff21a] shadow-xs'
-                      : 'text-[#A3A3A3] hover:text-white hover:bg-[#242424] border border-transparent hover:border-[#a66bff]/40'
+                      : 'text-slate-700 dark:text-[#A3A3A3] hover:text-slate-900 dark:hover:text-white hover:bg-emerald-50 dark:hover:bg-[#242424] border border-transparent hover:border-emerald-200 dark:hover:border-[#a66bff]/40'
                   }`}
                 >
                   <span className="truncate pr-1">{lang.display}</span>

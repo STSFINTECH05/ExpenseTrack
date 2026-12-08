@@ -756,10 +756,10 @@ export default function App() {
   if (!currentUser) {
     if (isSessionChecking) {
       return (
-        <div className="h-screen w-full flex items-center justify-center bg-[#171717] text-[#A3A3A3]">
+        <div className="h-screen w-full flex items-center justify-center bg-white dark:bg-[#171717] text-slate-600 dark:text-[#A3A3A3]">
           <div className="flex flex-col items-center space-y-3">
-            <RefreshCw className="w-6 h-6 animate-spin text-[#fff21a]" />
-            <span className="text-xs font-semibold text-white">Verifying secure session...</span>
+            <RefreshCw className="w-6 h-6 animate-spin text-emerald-600 dark:text-[#fff21a]" />
+            <span className="text-xs font-semibold text-slate-900 dark:text-white">Verifying secure session...</span>
           </div>
         </div>
       );
@@ -775,7 +775,7 @@ export default function App() {
 
   return (
     <div
-      className="h-screen overflow-hidden overflow-x-hidden max-w-full w-full bg-[#171717] text-white flex flex-col font-sans selection:bg-[#fff21a] selection:text-[#171717] relative transition-colors duration-200"
+      className="h-screen overflow-hidden overflow-x-hidden max-w-full w-full bg-white dark:bg-[#171717] text-slate-900 dark:text-white flex flex-col font-sans selection:bg-[#fff21a] selection:text-[#171717] relative transition-colors duration-200"
       style={{ height: '100vh', overflow: 'hidden' }}
     >
       {/* Top Navbar Header Component */}
@@ -841,7 +841,7 @@ export default function App() {
               className="fixed inset-0 bg-black/70 backdrop-blur-sm transition-opacity"
               onClick={() => setIsMobileMenuOpen(false)}
             />
-            <div className="relative z-10 w-64 max-w-[80vw] bg-[#171717] h-full shadow-2xl overflow-y-auto transform transition-transform duration-300 ease-in-out">
+            <div className="relative z-10 w-64 max-w-[80vw] bg-[#F2FBF7] dark:bg-[#171717] h-full shadow-2xl overflow-y-auto transform transition-transform duration-300 ease-in-out">
               <Sidebar
                 activeTab={activeTab}
                 setActiveTab={(tab) => {
@@ -866,7 +866,7 @@ export default function App() {
         <main
           className={`flex-1 overflow-y-auto h-full w-full min-w-0 overflow-x-hidden max-w-full px-3 sm:px-4 md:px-6 py-4 md:py-6 ${
             isSidebarOpen ? 'max-w-7xl' : 'w-full max-w-full'
-          } mx-auto bg-[#171717] text-white transition-all duration-300 ${
+          } mx-auto bg-white dark:bg-[#171717] text-slate-900 dark:text-white transition-all duration-300 ${
             activeUtilityTab
               ? 'md:mr-[416px]'
               : isUtilityDockOpen

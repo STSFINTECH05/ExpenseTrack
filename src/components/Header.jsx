@@ -1,5 +1,4 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
-import stsLogo from '../assets/sts-fintech-logofinal-removebg-preview.png';
 import {
   Search,
   Bell,
@@ -448,7 +447,7 @@ export default function Header({
 
   return (
     <header
-      className="sticky top-0 z-40 bg-[#171717] backdrop-blur-xl border-b border-white/10 shadow-xs w-full max-w-full transition-colors duration-200"
+      className="sticky top-0 z-40 bg-[#F2FBF7] dark:bg-[#171717] backdrop-blur-xl border-b border-emerald-100 dark:border-white/10 shadow-xs w-full max-w-full transition-colors duration-200"
       style={{
         width: '100%',
         maxWidth: '100%',
@@ -466,32 +465,18 @@ export default function Header({
         }}
       >
         {/* ========================================================= */}
-        {/* LEFT SECTION: Company Logo & Branding                     */}
+        {/* LEFT SECTION: Mobile Menu Toggle & Left Spacer            */}
         {/* ========================================================= */}
-        <div className="flex items-center space-x-1.5 sm:space-x-3 min-w-0 flex-shrink-0">
+        <div className="flex items-center space-x-1.5 sm:space-x-3 min-w-0 flex-shrink-0 md:flex-shrink md:w-[180px] lg:w-[210px]">
           {/* Mobile Menu Toggle Button */}
           <button
             type="button"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="md:hidden p-1.5 sm:p-2 rounded-xl text-[#A3A3A3] hover:text-white bg-[#1f1f1f] hover:bg-[#242424] border border-white/10 hover:border-[#a66bff]/60 transition cursor-pointer flex-shrink-0"
+            className="md:hidden p-1.5 sm:p-2 rounded-xl text-slate-700 dark:text-[#A3A3A3] hover:text-slate-900 dark:hover:text-white bg-white dark:bg-[#1f1f1f] hover:bg-emerald-50 dark:hover:bg-[#242424] border border-emerald-200/80 dark:border-white/10 hover:border-emerald-300 dark:hover:border-[#a66bff]/60 transition cursor-pointer flex-shrink-0"
             aria-label="Toggle Navigation Menu"
             title="Open Menu"
           >
-            {isMobileMenuOpen ? <X className="w-5 h-5 text-[#fff21a]" /> : <Menu className="w-5 h-5" />}
-          </button>
-
-          {/* Clickable Logo & Branding that toggles the sidebar */}
-          <button
-            type="button"
-            onClick={onToggleSidebar}
-            className="flex items-center text-left focus:outline-none group cursor-pointer select-none overflow-visible py-1"
-            title="Toggle Sidebar"
-          >
-            <img
-              src={stsLogo}
-              alt="STS FINTECH PVT LTD"
-              className="h-7 sm:h-12 md:h-14 lg:h-16 w-auto max-w-[120px] sm:max-w-[180px] md:max-w-[210px] object-contain scale-100 md:scale-105 origin-left group-hover:scale-105 md:group-hover:scale-110 transition-all drop-shadow-xs shrink-0"
-            />
+            {isMobileMenuOpen ? <X className="w-5 h-5 text-slate-900 dark:text-[#fff21a]" /> : <Menu className="w-5 h-5" />}
           </button>
         </div>
 
@@ -500,7 +485,7 @@ export default function Header({
         {/* ========================================================= */}
         <div className="flex items-center justify-center mx-1 sm:mx-2 md:mx-4">
           <nav
-            className="flex items-center space-x-0.5 sm:space-x-1 bg-[#1f1f1f] p-0.5 sm:p-1 rounded-xl border border-white/10 shadow-inner"
+            className="flex items-center space-x-0.5 sm:space-x-1 bg-white/90 dark:bg-[#1f1f1f] p-0.5 sm:p-1 rounded-xl border border-emerald-200/70 dark:border-white/10 shadow-xs"
             aria-label="Primary Navigation"
           >
             {/* Expense Tab */}
@@ -509,8 +494,8 @@ export default function Header({
               onClick={() => setActiveMainTab && setActiveMainTab('Expense')}
               className={`px-2 sm:px-3 md:px-4 py-1 sm:py-1.5 rounded-lg text-xs transition-all duration-200 cursor-pointer ${
                 activeMainTab === 'Expense'
-                  ? 'bg-[#fff21a] text-[#171717] shadow-xs font-semibold ring-1 ring-[#fff21a]/60'
-                  : 'font-semibold text-[#A3A3A3] hover:text-white hover:bg-[#242424]'
+                  ? 'bg-[#fff21a] text-[#171717] shadow-xs font-bold ring-1 ring-[#fff21a]/80'
+                  : 'font-semibold text-slate-700 dark:text-[#A3A3A3] hover:text-slate-900 dark:hover:text-white hover:bg-emerald-50 dark:hover:bg-[#242424]'
               }`}
             >
               {t('expense_tab', 'Expense')}
@@ -522,8 +507,8 @@ export default function Header({
               onClick={() => setActiveMainTab && setActiveMainTab('Wallet')}
               className={`px-2 sm:px-3 md:px-4 py-1 sm:py-1.5 rounded-lg text-xs transition-all duration-200 cursor-pointer ${
                 activeMainTab === 'Wallet'
-                  ? 'bg-[#fff21a] text-[#171717] shadow-xs font-semibold ring-1 ring-[#fff21a]/60'
-                  : 'font-semibold text-[#A3A3A3] hover:text-white hover:bg-[#242424]'
+                  ? 'bg-[#fff21a] text-[#171717] shadow-xs font-bold ring-1 ring-[#fff21a]/80'
+                  : 'font-semibold text-slate-700 dark:text-[#A3A3A3] hover:text-slate-900 dark:hover:text-white hover:bg-emerald-50 dark:hover:bg-[#242424]'
               }`}
             >
               {t('wallet_tab', 'Wallet')}
@@ -535,8 +520,8 @@ export default function Header({
               onClick={() => setActiveMainTab && setActiveMainTab('Social')}
               className={`px-2 sm:px-3 md:px-4 py-1 sm:py-1.5 rounded-lg text-xs transition-all duration-200 cursor-pointer ${
                 activeMainTab === 'Social'
-                  ? 'bg-[#fff21a] text-[#171717] shadow-xs font-semibold ring-1 ring-[#fff21a]/60'
-                  : 'font-semibold text-[#A3A3A3] hover:text-white hover:bg-[#242424]'
+                  ? 'bg-[#fff21a] text-[#171717] shadow-xs font-bold ring-1 ring-[#fff21a]/80'
+                  : 'font-semibold text-slate-700 dark:text-[#A3A3A3] hover:text-slate-900 dark:hover:text-white hover:bg-emerald-50 dark:hover:bg-[#242424]'
               }`}
             >
               {t('social_tab', 'Social')}
@@ -557,16 +542,16 @@ export default function Header({
                   setIsSearchOpen(true);
                   setIsDropdownDismissed(false);
                 }}
-                className="w-8 h-8 rounded-full bg-[#1f1f1f] hover:bg-[#242424] border border-white/10 hover:border-[#a66bff]/60 flex items-center justify-center text-[#A3A3A3] hover:text-white transition shadow-xs cursor-pointer group"
+                className="w-8 h-8 rounded-full bg-white dark:bg-[#1f1f1f] hover:bg-emerald-50 dark:hover:bg-[#242424] border border-emerald-200/80 dark:border-white/10 hover:border-emerald-300 dark:hover:border-[#a66bff]/60 flex items-center justify-center text-slate-700 dark:text-[#A3A3A3] hover:text-slate-900 dark:hover:text-white transition shadow-xs cursor-pointer group"
                 title="Search transactions"
                 aria-label="Open search"
               >
-                <Search className="w-4 h-4 text-[#A3A3A3] group-hover:text-[#fff21a] transition-colors" />
+                <Search className="w-4 h-4 text-slate-700 dark:text-[#A3A3A3] group-hover:text-emerald-700 dark:group-hover:text-[#fff21a] transition-colors" />
               </button>
             ) : (
               /* Desktop inline search or Mobile full-width overlay bar */
-              <div className="fixed md:relative inset-x-2 top-2 md:inset-auto md:top-auto z-50 md:z-auto flex items-center animate-fadeIn bg-[#1f1f1f] md:bg-transparent p-1.5 md:p-0 rounded-2xl md:rounded-none border border-white/10 md:border-transparent shadow-2xl md:shadow-none">
-                <Search className="w-3.5 h-3.5 text-[#a66bff] absolute left-4 md:left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <div className="fixed md:relative inset-x-2 top-2 md:inset-auto md:top-auto z-50 md:z-auto flex items-center animate-fadeIn bg-white dark:bg-[#1f1f1f] md:bg-transparent md:dark:bg-transparent p-1.5 md:p-0 rounded-2xl md:rounded-none border border-emerald-200 dark:border-white/10 md:border-transparent shadow-2xl md:shadow-none">
+                <Search className="w-3.5 h-3.5 text-emerald-600 dark:text-[#a66bff] absolute left-4 md:left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   ref={searchInputRef}
                   type="text"
@@ -580,7 +565,7 @@ export default function Header({
                   }}
                   onKeyDown={handleSearchKeyDown}
                   placeholder={t('search_placeholder', 'Search transactions...')}
-                  className="w-full md:w-44 md:sm:w-56 md:lg:w-64 bg-[#242424] border border-white/10 rounded-xl pl-9 md:pl-8 pr-8 py-2 md:py-1.5 text-xs text-white placeholder-[#A3A3A3] focus:outline-none focus:ring-2 focus:ring-[#a66bff]/50 focus:border-[#a66bff] transition-all shadow-inner"
+                  className="w-full md:w-44 md:sm:w-56 md:lg:w-64 bg-white dark:bg-[#242424] border border-emerald-200 dark:border-white/10 rounded-xl pl-9 md:pl-8 pr-8 py-2 md:py-1.5 text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-[#A3A3A3] focus:outline-none focus:ring-2 focus:ring-emerald-400/50 dark:focus:ring-[#a66bff]/50 focus:border-emerald-400 dark:focus:border-[#a66bff] transition-all shadow-xs"
                 />
                 <button
                   type="button"
@@ -590,7 +575,7 @@ export default function Header({
                     setIsSearchOpen(false);
                     setIsDropdownDismissed(false);
                   }}
-                  className="absolute right-3.5 md:right-2 top-1/2 -translate-y-1/2 text-[#A3A3A3] hover:text-white p-1 md:p-0.5 rounded-md hover:bg-[#1f1f1f] transition cursor-pointer flex items-center justify-center"
+                  className="absolute right-3.5 md:right-2 top-1/2 -translate-y-1/2 text-slate-500 dark:text-[#A3A3A3] hover:text-slate-900 dark:hover:text-white p-1 md:p-0.5 rounded-md hover:bg-slate-100 dark:hover:bg-[#1f1f1f] transition cursor-pointer flex items-center justify-center"
                   title="Close search"
                   aria-label="Close search"
                 >
@@ -601,12 +586,12 @@ export default function Header({
 
             {/* Search Results Dropdown Popover */}
             {isSearchOpen && !isDropdownDismissed && searchQuery && searchQuery.trim() && (
-              <div className="fixed md:absolute inset-x-2 md:inset-x-auto right-0 sm:left-0 sm:right-auto top-16 md:top-auto md:mt-2 w-auto md:w-80 max-w-[95vw] md:max-w-[90vw] rounded-2xl bg-[#1f1f1f] border border-white/10 shadow-2xl py-3 px-3 z-50 animate-fadeIn divide-y divide-white/10">
+              <div className="fixed md:absolute inset-x-2 md:inset-x-auto right-0 sm:left-0 sm:right-auto top-16 md:top-auto md:mt-2 w-auto md:w-80 max-w-[95vw] md:max-w-[90vw] rounded-2xl bg-white dark:bg-[#1f1f1f] border border-slate-200 dark:border-white/10 shadow-2xl py-3 px-3 z-50 animate-fadeIn divide-y divide-slate-200 dark:divide-white/10">
                 {/* Navigation Modules Section */}
                 {searchResults.modules.length > 0 && (
                   <div className="pb-2.5">
-                    <div className="flex items-center space-x-1.5 px-2 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-[#A3A3A3]">
-                      <Compass className="w-3 h-3 text-[#a66bff]" />
+                    <div className="flex items-center space-x-1.5 px-2 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-[#A3A3A3]">
+                      <Compass className="w-3 h-3 text-emerald-600 dark:text-[#a66bff]" />
                       <span>Navigation Modules</span>
                     </div>
                     <div className="space-y-1">
@@ -615,12 +600,12 @@ export default function Header({
                           key={m.id}
                           type="button"
                           onClick={() => handleNavigateToModule(m.id)}
-                          className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-[#242424] text-white transition flex items-center justify-between group cursor-pointer"
+                          className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-emerald-50 dark:hover:bg-[#242424] text-slate-800 dark:text-white transition flex items-center justify-between group cursor-pointer"
                         >
-                          <span className="text-xs font-semibold group-hover:text-[#fff21a] transition-colors">
+                          <span className="text-xs font-semibold group-hover:text-emerald-700 dark:group-hover:text-[#fff21a] transition-colors">
                             {m.label}
                           </span>
-                          <ArrowRight className="w-3 h-3 text-[#A3A3A3] group-hover:text-[#fff21a] transition-colors" />
+                          <ArrowRight className="w-3 h-3 text-slate-400 dark:text-[#A3A3A3] group-hover:text-emerald-700 dark:group-hover:text-[#fff21a] transition-colors" />
                         </button>
                       ))}
                     </div>
@@ -630,9 +615,9 @@ export default function Header({
                 {/* Transactions Section */}
                 {searchResults.transactions.length > 0 && (
                   <div className={searchResults.modules.length > 0 ? 'pt-2.5 pb-1' : 'pb-1'}>
-                    <div className="flex items-center justify-between px-2 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-[#A3A3A3]">
+                    <div className="flex items-center justify-between px-2 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-[#A3A3A3]">
                       <span>Matching Transactions</span>
-                      <span className="text-[9px] text-[#A3A3A3] font-normal">
+                      <span className="text-[9px] text-slate-500 dark:text-[#A3A3A3] font-normal">
                         {searchResults.transactions.length} found
                       </span>
                     </div>
@@ -642,13 +627,13 @@ export default function Header({
                           key={item.id}
                           type="button"
                           onClick={() => handleSelectTransaction(item)}
-                          className="w-full text-left p-2 rounded-lg hover:bg-[#242424] transition flex items-center justify-between group cursor-pointer border border-transparent hover:border-[#a66bff]/40"
+                          className="w-full text-left p-2 rounded-lg hover:bg-emerald-50 dark:hover:bg-[#242424] transition flex items-center justify-between group cursor-pointer border border-transparent hover:border-emerald-200 dark:hover:border-[#a66bff]/40"
                         >
                           <div className="min-w-0 pr-2">
-                            <p className="text-xs font-bold text-white group-hover:text-[#fff21a] transition-colors truncate">
+                            <p className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-emerald-700 dark:group-hover:text-[#fff21a] transition-colors truncate">
                               {item.title}
                             </p>
-                            <div className="flex items-center space-x-2 text-[10px] text-[#A3A3A3] mt-0.5">
+                            <div className="flex items-center space-x-2 text-[10px] text-slate-500 dark:text-[#A3A3A3] mt-0.5">
                               <span className="capitalize">{item.category}</span>
                               {item.date && <span>• {item.date}</span>}
                             </div>
@@ -656,7 +641,7 @@ export default function Header({
                           <div className="text-right flex-shrink-0">
                             <span
                               className={`text-xs font-mono font-bold ${
-                                item.type === 'income' ? 'text-[#fff21a]' : 'text-white'
+                                item.type === 'income' ? 'text-emerald-700 dark:text-[#fff21a]' : 'text-slate-900 dark:text-white'
                               }`}
                             >
                               ₹{Number(item.amount).toLocaleString('en-IN', {
@@ -673,9 +658,9 @@ export default function Header({
 
                 {/* Empty State */}
                 {searchResults.modules.length === 0 && searchResults.transactions.length === 0 && (
-                  <div className="py-4 text-center text-xs text-[#A3A3A3]">
-                    <p className="font-semibold text-white">No matching transactions found</p>
-                    <p className="text-[11px] text-[#A3A3A3] mt-1">
+                  <div className="py-4 text-center text-xs text-slate-500 dark:text-[#A3A3A3]">
+                    <p className="font-semibold text-slate-800 dark:text-white">No matching transactions found</p>
+                    <p className="text-[11px] text-slate-500 dark:text-[#A3A3A3] mt-1">
                       Try searching with a title, category, or module name
                     </p>
                   </div>
@@ -694,33 +679,33 @@ export default function Header({
             <button
               type="button"
               onClick={() => setShowNotifications(!showNotifications)}
-              className="relative p-1.5 sm:p-2 rounded-xl text-[#A3A3A3] hover:text-white bg-[#1f1f1f] hover:bg-[#242424] border border-white/10 hover:border-[#a66bff]/60 transition shadow-xs cursor-pointer"
+              className="relative p-1.5 sm:p-2 rounded-xl text-slate-700 dark:text-[#A3A3A3] hover:text-slate-900 dark:hover:text-white bg-white dark:bg-[#1f1f1f] hover:bg-emerald-50 dark:hover:bg-[#242424] border border-emerald-200/80 dark:border-white/10 hover:border-emerald-300 dark:hover:border-[#a66bff]/60 transition shadow-xs cursor-pointer"
               title="Notifications"
               aria-label="View notifications"
             >
-              <Bell className="w-4 h-4 text-white" />
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#fff21a] shadow-xs animate-pulse" />
+              <Bell className="w-4 h-4 text-slate-800 dark:text-white" />
+              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-500 dark:bg-[#fff21a] shadow-xs animate-pulse" />
             </button>
 
             {/* Notification Popover */}
             {showNotifications && (
-              <div className="absolute right-0 mt-2 w-72 rounded-2xl bg-[#1f1f1f] border border-white/10 shadow-2xl py-3 px-4 z-50 animate-fadeIn">
-                <div className="flex items-center justify-between pb-2 border-b border-white/10">
-                  <span className="text-xs font-bold text-white">Notifications</span>
-                  <span className="text-[10px] text-[#a66bff] font-semibold bg-[#a66bff]/15 border border-[#a66bff]/30 px-1.5 py-0.5 rounded">
+              <div className="absolute right-0 mt-2 w-72 rounded-2xl bg-white dark:bg-[#1f1f1f] border border-slate-200 dark:border-white/10 shadow-2xl py-3 px-4 z-50 animate-fadeIn">
+                <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-white/10">
+                  <span className="text-xs font-bold text-slate-900 dark:text-white">Notifications</span>
+                  <span className="text-[10px] text-emerald-700 dark:text-[#a66bff] font-semibold bg-emerald-50 dark:bg-[#a66bff]/15 border border-emerald-200 dark:border-[#a66bff]/30 px-1.5 py-0.5 rounded">
                     Alert
                   </span>
                 </div>
                 <div className="mt-2.5 space-y-2">
-                  <div className="p-2 rounded-lg bg-[#242424] border border-white/10 text-[11px]">
-                    <p className="font-semibold text-white">System Ledger Online</p>
-                    <p className="text-[10px] text-[#A3A3A3] mt-0.5">
+                  <div className="p-2 rounded-lg bg-slate-50 dark:bg-[#242424] border border-slate-200/80 dark:border-white/10 text-[11px]">
+                    <p className="font-semibold text-slate-900 dark:text-white">System Ledger Online</p>
+                    <p className="text-[10px] text-slate-600 dark:text-[#A3A3A3] mt-0.5">
                       STS FINTECH database sync connected successfully.
                     </p>
                   </div>
-                  <div className="p-2 rounded-lg bg-[#242424] border border-white/10 text-[11px]">
-                    <p className="font-semibold text-white">Payment Audit</p>
-                    <p className="text-[10px] text-[#A3A3A3] mt-0.5">
+                  <div className="p-2 rounded-lg bg-slate-50 dark:bg-[#242424] border border-slate-200/80 dark:border-white/10 text-[11px]">
+                    <p className="font-semibold text-slate-900 dark:text-white">Payment Audit</p>
+                    <p className="text-[10px] text-slate-600 dark:text-[#A3A3A3] mt-0.5">
                       Segregation ledger auto-balanced for current cycle.
                     </p>
                   </div>
@@ -731,41 +716,41 @@ export default function Header({
 
 
           {/* 3. Login Details / User Profile with Floating Dropdown Menu */}
-          <div className="relative pl-1 sm:pl-2 border-l border-white/10" ref={profileMenuRef}>
+          <div className="relative pl-1 sm:pl-2 border-l border-emerald-200/80 dark:border-white/10" ref={profileMenuRef}>
             <button
               type="button"
               onClick={() => setShowProfileMenu((prev) => !prev)}
-              className="flex items-center space-x-2.5 p-1 rounded-xl hover:bg-[#242424] transition group cursor-pointer text-left"
+              className="flex items-center space-x-2.5 p-1 rounded-xl hover:bg-white/80 dark:hover:bg-[#242424] transition group cursor-pointer text-left"
               aria-label="User account menu"
             >
               {userAvatar ? (
                 <img
                   src={userAvatar}
                   alt={userName}
-                  className="w-8 h-8 rounded-full object-cover border border-[#a66bff]/60 shadow-sm flex-shrink-0"
+                  className="w-8 h-8 rounded-full object-cover border border-emerald-300 dark:border-[#a66bff]/60 shadow-sm flex-shrink-0"
                 />
               ) : (
-                <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-[#fff21a] via-[#a66bff] to-[#a66bff] p-[1.5px] shadow-sm flex-shrink-0">
-                  <div className="w-full h-full rounded-full bg-[#1f1f1f] flex items-center justify-center font-bold text-[11px] text-[#fff21a]">
+                <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-emerald-500 via-[#fff21a] to-[#a66bff] p-[1.5px] shadow-sm flex-shrink-0">
+                  <div className="w-full h-full rounded-full bg-white dark:bg-[#1f1f1f] flex items-center justify-center font-bold text-[11px] text-slate-900 dark:text-[#fff21a]">
                     {userInitials}
                   </div>
                 </div>
               )}
               <div className="hidden xl:block text-left">
-                <p className="text-xs font-semibold text-white leading-tight" title={userEmail}>
+                <p className="text-xs font-semibold text-slate-800 dark:text-white leading-tight" title={userEmail}>
                   {displayEmail}
                 </p>
               </div>
               <ChevronDown
-                className={`w-3.5 h-3.5 text-[#A3A3A3] transition-transform hidden sm:block ${
-                  showProfileMenu ? 'rotate-180 text-[#fff21a]' : 'group-hover:text-white'
+                className={`w-3.5 h-3.5 text-slate-600 dark:text-[#A3A3A3] transition-transform hidden sm:block ${
+                  showProfileMenu ? 'rotate-180 text-emerald-700 dark:text-[#fff21a]' : 'group-hover:text-slate-900 dark:group-hover:text-white'
                 }`}
               />
             </button>
 
             {/* Floating Profile Dropdown Menu Popup */}
             {showProfileMenu && (
-              <div className="absolute right-0 mt-2 w-64 rounded-2xl bg-[#1f1f1f] border border-white/10 shadow-2xl p-2 z-50 animate-fadeIn divide-y divide-white/10">
+              <div className="absolute right-0 mt-2 w-64 rounded-2xl bg-white dark:bg-[#1f1f1f] border border-slate-200 dark:border-white/10 shadow-2xl p-2 z-50 animate-fadeIn divide-y divide-slate-200 dark:divide-white/10">
                 {/* Account Details Header */}
                 <div className="p-3">
                   <div className="flex items-center space-x-3">
@@ -773,23 +758,23 @@ export default function Header({
                       <img
                         src={userAvatar}
                         alt={userName}
-                        className="w-12 h-12 rounded-full object-cover border-2 border-[#a66bff]/60 shadow-md flex-shrink-0"
+                        className="w-12 h-12 rounded-full object-cover border-2 border-emerald-300 dark:border-[#a66bff]/60 shadow-md flex-shrink-0"
                       />
                     ) : (
-                      <div className="w-12 h-12 rounded-full bg-gradient-to-tr from-[#fff21a] to-[#a66bff] p-[1.5px] shadow-md flex-shrink-0">
-                        <div className="w-full h-full rounded-full bg-[#171717] flex items-center justify-center font-bold text-sm text-[#fff21a]">
+                      <div className="w-12 h-12 rounded-full bg-gradient-to-tr from-emerald-500 to-[#a66bff] p-[1.5px] shadow-md flex-shrink-0">
+                        <div className="w-full h-full rounded-full bg-[#F2FBF7] dark:bg-[#171717] flex items-center justify-center font-bold text-sm text-slate-900 dark:text-[#fff21a]">
                           {userInitials}
                         </div>
                       </div>
                     )}
                     <div className="min-w-0 flex-1">
-                      <p className="text-xs font-bold text-white truncate">{userName}</p>
-                      <p className="text-[11px] text-[#A3A3A3] truncate" title={userEmail}>
+                      <p className="text-xs font-bold text-slate-900 dark:text-white truncate">{userName}</p>
+                      <p className="text-[11px] text-slate-600 dark:text-[#A3A3A3] truncate" title={userEmail}>
                         {userEmail}
                       </p>
                       <div className="mt-1 flex items-center space-x-1">
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#fff21a] animate-pulse" />
-                        <span className="text-[9px] font-semibold uppercase tracking-wider text-[#a66bff]">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-[#fff21a] animate-pulse" />
+                        <span className="text-[9px] font-semibold uppercase tracking-wider text-emerald-700 dark:text-[#a66bff]">
                           Active Session
                         </span>
                       </div>
@@ -805,16 +790,16 @@ export default function Header({
                       setShowProfileMenu(false);
                       if (onOpenSettings) onOpenSettings();
                     }}
-                    className="w-full px-3 py-2.5 rounded-xl text-left text-xs text-white hover:bg-[#242424] flex items-center space-x-2.5 transition group cursor-pointer"
+                    className="w-full px-3 py-2.5 rounded-xl text-left text-xs text-slate-800 dark:text-white hover:bg-emerald-50 dark:hover:bg-[#242424] flex items-center space-x-2.5 transition group cursor-pointer"
                   >
-                    <div className="p-1.5 rounded-lg bg-[#a66bff]/15 text-[#a66bff] group-hover:bg-[#a66bff]/25 transition">
+                    <div className="p-1.5 rounded-lg bg-emerald-100 dark:bg-[#a66bff]/15 text-emerald-700 dark:text-[#a66bff] group-hover:bg-emerald-200/70 dark:group-hover:bg-[#a66bff]/25 transition">
                       <SettingsIcon className="w-4 h-4" />
                     </div>
                     <div>
-                      <p className="font-semibold text-white">
+                      <p className="font-semibold text-slate-900 dark:text-white">
                         {t('manage_account', 'Manage Account')}
                       </p>
-                      <p className="text-[10px] text-[#A3A3A3]">Profile, password & theme</p>
+                      <p className="text-[10px] text-slate-500 dark:text-[#A3A3A3]">Profile, password & theme</p>
                     </div>
                   </button>
                 </div>
@@ -827,16 +812,16 @@ export default function Header({
                       setShowProfileMenu(false);
                       if (onSignOut) onSignOut();
                     }}
-                    className="w-full px-3 py-2.5 rounded-xl text-left text-xs text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 flex items-center space-x-2.5 transition group cursor-pointer"
+                    className="w-full px-3 py-2.5 rounded-xl text-left text-xs text-rose-600 dark:text-rose-400 hover:text-rose-700 dark:hover:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-500/10 flex items-center space-x-2.5 transition group cursor-pointer"
                   >
-                    <div className="p-1.5 rounded-lg bg-rose-500/15 text-rose-400 group-hover:bg-rose-500/25 transition">
+                    <div className="p-1.5 rounded-lg bg-rose-100 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 group-hover:bg-rose-200/70 dark:group-hover:bg-rose-500/25 transition">
                       <LogOut className="w-4 h-4" />
                     </div>
                     <div>
-                      <p className="font-semibold text-rose-400 group-hover:text-rose-300">
+                      <p className="font-semibold text-rose-600 dark:text-rose-400 group-hover:text-rose-700 dark:group-hover:text-rose-300">
                         {t('sign_out', 'Sign Out')}
                       </p>
-                      <p className="text-[10px] text-rose-400/70">Clear session & log out</p>
+                      <p className="text-[10px] text-rose-500/80 dark:text-rose-400/70">Clear session & log out</p>
                     </div>
                   </button>
                 </div>
@@ -858,7 +843,7 @@ export default function Header({
               className={`p-2 rounded-xl transition shadow-xs cursor-pointer ${
                 isUtilityDockOpen
                   ? 'bg-[#fff21a] text-[#171717] border border-[#fff21a]'
-                  : 'text-[#A3A3A3] hover:text-white bg-[#1f1f1f] hover:bg-[#242424] border border-white/10 hover:border-[#a66bff]/60'
+                  : 'text-slate-700 dark:text-[#A3A3A3] hover:text-slate-900 dark:hover:text-white bg-white dark:bg-[#1f1f1f] hover:bg-emerald-50 dark:hover:bg-[#242424] border border-emerald-200/80 dark:border-white/10 hover:border-emerald-300 dark:hover:border-[#a66bff]/60'
               }`}
               title="Toggle Utility Sidebar (⋮)"
               aria-label="Toggle Utility Sidebar"
