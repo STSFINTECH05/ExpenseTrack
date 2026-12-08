@@ -327,7 +327,7 @@ export default function GoalTargetView() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-2 border-b border-white/10">
         <div>
           <div className="flex items-center space-x-2.5">
-            <h2 className="text-xl sm:text-2xl font-black tracking-wider uppercase bg-gradient-to-r from-[#fff21a] via-white to-[#a66bff] bg-clip-text text-transparent">
+            <h2 className="text-xl sm:text-2xl font-black tracking-wider uppercase bg-gradient-to-r from-[#FEF08A] via-white to-[#a66bff] bg-clip-text text-transparent">
               SET YOUR TARGET FOR YOUR FUTURE
             </h2>
             <button
@@ -338,7 +338,7 @@ export default function GoalTargetView() {
               <Search className="w-5 h-5" />
             </button>
             {refreshing && (
-              <RefreshCw className="w-4 h-4 text-[#fff21a] animate-spin" />
+              <RefreshCw className="w-4 h-4 text-[#FEF08A] animate-spin" />
             )}
           </div>
           <p className="text-xs text-[#A3A3A3] mt-1 font-medium">
@@ -350,7 +350,7 @@ export default function GoalTargetView() {
         <div className="flex items-center space-x-3">
           <button
             onClick={() => setIsSetupModalOpen(true)}
-            className="flex items-center space-x-2 px-4 py-2.5 rounded-xl bg-[#fff21a] hover:bg-[#fff21a]/90 text-[#171717] font-bold text-xs shadow-sm transition active:scale-95 cursor-pointer"
+            className="flex items-center space-x-2 px-4 py-2.5 rounded-xl bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] text-[#1E293B] font-bold text-xs shadow-sm transition active:scale-95 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>Setup Purpose Wallet</span>
@@ -385,7 +385,7 @@ export default function GoalTargetView() {
       {successNotification && (
         <div className="p-3.5 rounded-xl bg-[#1f1f1f] border border-[#a66bff]/40 text-white text-xs flex items-center justify-between shadow-sm animate-fadeIn">
           <div className="flex items-center space-x-2.5">
-            <CheckCircle2 className="w-4 h-4 text-[#fff21a] flex-shrink-0" />
+            <CheckCircle2 className="w-4 h-4 text-[#FEF08A] flex-shrink-0" />
             <span className="font-semibold">{successNotification}</span>
           </div>
           <button
@@ -420,11 +420,11 @@ export default function GoalTargetView() {
             <span className="text-xs font-semibold uppercase tracking-wider text-[#A3A3A3]">
               Total Isolated Funds
             </span>
-            <div className="p-2 rounded-xl bg-[#fff21a]/15 text-[#fff21a]">
+            <div className="p-2 rounded-xl bg-[#FEF08A]/15 text-[#FEF08A]">
               <IndianRupee className="w-4 h-4" />
             </div>
           </div>
-          <div className="text-2xl font-black text-[#fff21a] mt-1">{formatINR(totalSaved)}</div>
+          <div className="text-2xl font-black text-[#FEF08A] mt-1">{formatINR(totalSaved)}</div>
           <p className="text-[11px] text-[#A3A3A3] mt-2 font-medium">Secured in segregated reserve</p>
         </div>
 
@@ -465,14 +465,14 @@ export default function GoalTargetView() {
           onClick={() => setActiveFilter('all')}
           className={`px-4 py-2 rounded-xl text-xs font-semibold transition flex items-center space-x-1.5 cursor-pointer whitespace-nowrap ${
             activeFilter === 'all'
-              ? 'bg-[#fff21a] text-[#171717] shadow-sm font-bold'
+              ? 'bg-[#FEF08A] text-[#1E293B] border border-[#FDE047] shadow-sm font-bold'
               : 'bg-[#1f1f1f] text-[#A3A3A3] hover:bg-[#242424] hover:text-white border border-white/10'
           }`}
         >
           <span>All Containers</span>
           <span
             className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
-              activeFilter === 'all' ? 'bg-[#171717]/15 text-[#171717]' : 'bg-[#242424] text-[#A3A3A3]'
+              activeFilter === 'all' ? 'bg-[#1E293B]/15 text-[#1E293B]' : 'bg-[#242424] text-[#A3A3A3]'
             }`}
           >
             {counts.all}
@@ -483,14 +483,14 @@ export default function GoalTargetView() {
           onClick={() => setActiveFilter('in_progress')}
           className={`px-4 py-2 rounded-xl text-xs font-semibold transition flex items-center space-x-1.5 cursor-pointer whitespace-nowrap ${
             activeFilter === 'in_progress'
-              ? 'bg-[#fff21a] text-[#171717] shadow-sm font-bold'
+              ? 'bg-[#FEF08A] text-[#1E293B] border border-[#FDE047] shadow-sm font-bold'
               : 'bg-[#1f1f1f] text-[#A3A3A3] hover:bg-[#242424] hover:text-white border border-white/10'
           }`}
         >
           <span>In Progress</span>
           <span
             className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
-              activeFilter === 'in_progress' ? 'bg-[#171717]/15 text-[#171717]' : 'bg-[#242424] text-[#A3A3A3]'
+              activeFilter === 'in_progress' ? 'bg-[#1E293B]/15 text-[#1E293B]' : 'bg-[#242424] text-[#A3A3A3]'
             }`}
           >
             {counts.in_progress}
@@ -501,14 +501,14 @@ export default function GoalTargetView() {
           onClick={() => setActiveFilter('target_met')}
           className={`px-4 py-2 rounded-xl text-xs font-semibold transition flex items-center space-x-1.5 cursor-pointer whitespace-nowrap ${
             activeFilter === 'target_met'
-              ? 'bg-[#fff21a] text-[#171717] shadow-sm font-bold'
+              ? 'bg-[#FEF08A] text-[#1E293B] border border-[#FDE047] shadow-sm font-bold'
               : 'bg-[#1f1f1f] text-[#A3A3A3] hover:bg-[#242424] hover:text-white border border-white/10'
           }`}
         >
           <span>Target Met</span>
           <span
             className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
-              activeFilter === 'target_met' ? 'bg-[#171717]/15 text-[#171717]' : 'bg-[#242424] text-[#A3A3A3]'
+              activeFilter === 'target_met' ? 'bg-[#1E293B]/15 text-[#1E293B]' : 'bg-[#242424] text-[#A3A3A3]'
             }`}
           >
             {counts.target_met}
@@ -519,14 +519,14 @@ export default function GoalTargetView() {
           onClick={() => setActiveFilter('claimed')}
           className={`px-4 py-2 rounded-xl text-xs font-semibold transition flex items-center space-x-1.5 cursor-pointer whitespace-nowrap ${
             activeFilter === 'claimed'
-              ? 'bg-[#fff21a] text-[#171717] shadow-sm font-bold'
+              ? 'bg-[#FEF08A] text-[#1E293B] border border-[#FDE047] shadow-sm font-bold'
               : 'bg-[#1f1f1f] text-[#A3A3A3] hover:bg-[#242424] hover:text-white border border-white/10'
           }`}
         >
           <span>Claimed</span>
           <span
             className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
-              activeFilter === 'claimed' ? 'bg-[#171717]/15 text-[#171717]' : 'bg-[#242424] text-[#A3A3A3]'
+              activeFilter === 'claimed' ? 'bg-[#1E293B]/15 text-[#1E293B]' : 'bg-[#242424] text-[#A3A3A3]'
             }`}
           >
             {counts.claimed}
@@ -539,7 +539,7 @@ export default function GoalTargetView() {
       {/* ========================================================= */}
       {loading ? (
         <div className="py-20 text-center">
-          <RefreshCw className="w-8 h-8 text-[#fff21a] animate-spin mx-auto mb-3" />
+          <RefreshCw className="w-8 h-8 text-[#FEF08A] animate-spin mx-auto mb-3" />
           <p className="text-xs text-[#A3A3A3] font-medium">Loading segregated wallets from database...</p>
         </div>
       ) : filteredWallets.length === 0 ? (
@@ -554,7 +554,7 @@ export default function GoalTargetView() {
           </p>
           <button
             onClick={() => setIsSetupModalOpen(true)}
-            className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-[#fff21a] hover:bg-[#fff21a]/90 text-[#171717] font-bold text-xs shadow-sm transition active:scale-95 cursor-pointer"
+            className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] text-[#1E293B] font-bold text-xs shadow-sm transition active:scale-95 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>Setup Purpose Wallet</span>
@@ -582,7 +582,7 @@ export default function GoalTargetView() {
                         {wallet.name}
                       </h4>
                       {isTargetMet ? (
-                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#fff21a]/15 text-[#fff21a] border border-[#fff21a]/40 uppercase tracking-wider shadow-2xs">
+                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#FEF08A]/15 text-[#FEF08A] border border-[#FDE047]/40 uppercase tracking-wider shadow-2xs">
                           TARGET MET
                         </span>
                       ) : (
@@ -633,7 +633,7 @@ export default function GoalTargetView() {
                               }}
                               className="w-full text-left px-3 py-1.5 text-xs text-white hover:bg-[#1f1f1f] flex items-center space-x-2"
                             >
-                              <Plus className="w-3.5 h-3.5 text-[#fff21a]" />
+                              <Plus className="w-3.5 h-3.5 text-[#FEF08A]" />
                               <span>Add Cash</span>
                             </button>
                             <button
@@ -678,11 +678,11 @@ export default function GoalTargetView() {
                   <div className="space-y-1.5 mb-5">
                     <div className="flex items-center justify-between text-xs">
                       <span className="text-[11px] font-semibold text-[#A3A3A3]">Goal Status</span>
-                      <span className="text-xs font-bold text-[#fff21a] font-mono">{percentage}%</span>
+                      <span className="text-xs font-bold text-[#FEF08A] font-mono">{percentage}%</span>
                     </div>
                     <div className="h-2 w-full bg-[#242424] rounded-full overflow-hidden">
                       <div
-                        className="h-full bg-[#fff21a] rounded-full transition-all duration-500"
+                        className="h-full bg-[#FEF08A] rounded-full transition-all duration-500"
                         style={{ width: `${percentage}%` }}
                       />
                     </div>
@@ -699,7 +699,7 @@ export default function GoalTargetView() {
                       setAddCashError(null);
                       setIsAddCashModalOpen(true);
                     }}
-                    className="py-2 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center space-x-1 cursor-pointer bg-[#fff21a] text-[#171717] hover:bg-[#fff21a]/90 active:scale-95"
+                    className="py-2 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center space-x-1 cursor-pointer bg-[#FEF08A] text-[#1E293B] hover:bg-[#FDE047] border border-[#FDE047] active:scale-95"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Add Cash</span>
@@ -803,7 +803,7 @@ export default function GoalTargetView() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full py-3 rounded-xl bg-[#fff21a] hover:bg-[#fff21a]/90 text-[#171717] font-bold text-xs uppercase tracking-wider shadow-md transition active:scale-95 disabled:opacity-50 cursor-pointer mt-2"
+                className="w-full py-3 rounded-xl bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] text-[#1E293B] font-bold text-xs uppercase tracking-wider shadow-md transition active:scale-95 disabled:opacity-50 cursor-pointer mt-2"
               >
                 {isSubmitting ? 'Activating Container...' : 'Activate Isolated Container'}
               </button>
@@ -833,7 +833,7 @@ export default function GoalTargetView() {
                   <p className="text-xs text-[#A3A3A3] mt-1">
                     Saved: <span className="font-semibold text-white">{formatINR(selectedSaved)}</span> of{' '}
                     <span className="font-semibold text-white">{formatINR(selectedTarget)}</span> • Remaining:{' '}
-                    <span className="text-[#fff21a] font-black font-mono">
+                    <span className="text-[#FEF08A] font-black font-mono">
                       {formatINR(selectedRemaining)}
                     </span>
                   </p>
@@ -872,7 +872,7 @@ export default function GoalTargetView() {
                       : 'border-white/10 focus-within:ring-2 focus-within:ring-[#a66bff] focus-within:border-[#a66bff]'
                   }`}
                 >
-                  <span className="px-3.5 py-2.5 bg-[#171717] border-r border-white/10 text-xs font-bold text-[#fff21a] select-none flex items-center whitespace-nowrap">
+                  <span className="px-3.5 py-2.5 bg-[#171717] border-r border-white/10 text-xs font-bold text-[#FEF08A] select-none flex items-center whitespace-nowrap">
                     ₹ INR
                   </span>
                   <input
@@ -924,7 +924,7 @@ export default function GoalTargetView() {
                       type="button"
                       onClick={() => handleQuickAdd(amt)}
                       disabled={selectedRemaining <= 0}
-                      className="px-2.5 py-1.5 rounded-lg border border-white/10 bg-[#242424] text-[#fff21a] hover:border-[#fff21a]/50 text-xs font-bold transition disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap cursor-pointer active:scale-95"
+                      className="px-2.5 py-1.5 rounded-lg border border-white/10 bg-[#242424] text-[#FEF08A] hover:border-[#FDE047]/60 text-xs font-bold transition disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap cursor-pointer active:scale-95"
                     >
                       +₹{amt.toLocaleString('en-IN')}
                     </button>
@@ -937,7 +937,7 @@ export default function GoalTargetView() {
                 <span className="text-xs font-medium text-[#A3A3A3]">
                   Projected Balance After Deposit:
                 </span>
-                <span className="text-sm font-black font-mono text-[#fff21a]">
+                <span className="text-sm font-black font-mono text-[#FEF08A]">
                   {formatINR(projectedBalance)}
                 </span>
               </div>
@@ -964,7 +964,7 @@ export default function GoalTargetView() {
                   disabled={!isDepositValid || isAddingCash || selectedRemaining <= 0}
                   className={`px-5 py-2.5 rounded-xl text-xs font-bold transition flex items-center space-x-1.5 shadow ${
                     isDepositValid && selectedRemaining > 0 && !isAddingCash
-                      ? 'bg-[#fff21a] hover:bg-[#fff21a]/90 text-[#171717] active:scale-95 cursor-pointer shadow-[#fff21a]/10'
+                      ? 'bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] text-[#1E293B] active:scale-95 cursor-pointer shadow-[#FEF08A]/10'
                       : 'bg-[#242424] text-[#A3A3A3] cursor-not-allowed opacity-60 shadow-none'
                   }`}
                 >

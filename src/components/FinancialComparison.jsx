@@ -81,7 +81,7 @@ export default function FinancialComparison({ activeComparison = 'monthly' }) {
             onClick={() => setViewMode('monthly')}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
               viewMode === 'monthly'
-                ? 'bg-[#fff21a] text-[#171717] shadow-xs'
+                ? 'bg-[#FEF08A] hover:bg-[#FDE047] text-[#1E293B] shadow-xs'
                 : 'text-[#A3A3A3] hover:text-white'
             }`}
           >
@@ -92,7 +92,7 @@ export default function FinancialComparison({ activeComparison = 'monthly' }) {
             onClick={() => setViewMode('yearly')}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
               viewMode === 'yearly'
-                ? 'bg-[#fff21a] text-[#171717] shadow-xs'
+                ? 'bg-[#FEF08A] hover:bg-[#FDE047] text-[#1E293B] shadow-xs'
                 : 'text-[#A3A3A3] hover:text-white'
             }`}
           >
@@ -103,7 +103,7 @@ export default function FinancialComparison({ activeComparison = 'monthly' }) {
 
       {isLoading ? (
         <div className="py-12 flex flex-col items-center justify-center space-y-3 text-[#A3A3A3]">
-          <RefreshCw className="w-6 h-6 animate-spin text-[#fff21a]" />
+          <RefreshCw className="w-6 h-6 animate-spin text-[#FEF08A]" />
           <span className="text-xs font-semibold">Comparing period ledgers...</span>
         </div>
       ) : errorMessage ? (
@@ -133,7 +133,7 @@ export default function FinancialComparison({ activeComparison = 'monthly' }) {
                 <span
                   className={`inline-flex items-center text-xs font-black px-2 py-0.5 rounded-full ${
                     comparison?.incomeChangePct >= 0
-                      ? 'bg-[#fff21a]/15 text-[#fff21a]'
+                      ? 'bg-[#FEF08A]/15 text-[#FEF08A]'
                       : 'bg-rose-500/15 text-rose-400'
                   }`}
                 >
@@ -202,7 +202,7 @@ export default function FinancialComparison({ activeComparison = 'monthly' }) {
                   <span
                     className={`inline-flex items-center text-xs font-black px-2 py-0.5 rounded-full ${
                       comparison.savingsChangePct >= 0
-                        ? 'bg-[#fff21a]/15 text-[#fff21a]'
+                        ? 'bg-[#FEF08A]/15 text-[#FEF08A]'
                         : 'bg-rose-500/15 text-rose-400'
                     }`}
                   >
@@ -230,7 +230,7 @@ export default function FinancialComparison({ activeComparison = 'monthly' }) {
                 <tr>
                   <th className="py-3 px-4">Financial Metric</th>
                   <th className="py-3 px-4 text-right">{previousLabel}</th>
-                  <th className="py-3 px-4 text-right font-bold text-[#fff21a]">
+                  <th className="py-3 px-4 text-right font-bold text-[#FEF08A]">
                     {currentLabel}
                   </th>
                   <th className="py-3 px-4 text-right">Variance</th>
@@ -251,7 +251,7 @@ export default function FinancialComparison({ activeComparison = 'monthly' }) {
                     <span
                       className={
                         (comparison?.incomeDifference || 0) >= 0
-                          ? 'text-[#fff21a]'
+                          ? 'text-[#FEF08A]'
                           : 'text-rose-400'
                       }
                     >
@@ -299,7 +299,7 @@ export default function FinancialComparison({ activeComparison = 'monthly' }) {
                     <span
                       className={
                         ((current?.totalSavings || 0) - (previous?.totalSavings || 0)) >= 0
-                          ? 'text-[#fff21a]'
+                          ? 'text-[#FEF08A]'
                           : 'text-rose-400'
                       }
                     >
@@ -323,7 +323,7 @@ export default function FinancialComparison({ activeComparison = 'monthly' }) {
                     <span
                       className={
                         (current?.savingsRate || 0) >= (previous?.savingsRate || 0)
-                          ? 'text-[#fff21a]'
+                          ? 'text-[#FEF08A]'
                           : 'text-rose-400'
                       }
                     >

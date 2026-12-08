@@ -348,7 +348,7 @@ export default function CalendarModal({ isOpen, onClose }) {
             <button
               type="button"
               onClick={handleNov2026}
-              className="px-2 py-0.5 rounded-lg text-[10px] font-semibold bg-[#fff21a]/15 text-[#fff21a] border border-[#fff21a]/30 hover:bg-[#fff21a]/25 transition cursor-pointer"
+              className="px-2 py-0.5 rounded-lg text-[10px] font-semibold bg-[#FEF08A]/15 text-[#FEF08A] border border-[#FDE047]/30 hover:bg-[#FEF08A]/25 transition cursor-pointer"
             >
               Nov 2026
             </button>
@@ -411,7 +411,7 @@ export default function CalendarModal({ isOpen, onClose }) {
                       : hasBills
                       ? 'bg-rose-500/20 text-rose-400 font-bold border border-rose-500 shadow-sm shadow-rose-500/10'
                       : cell.isToday
-                      ? 'bg-[#fff21a]/15 text-[#fff21a] font-bold border border-[#fff21a]/40'
+                      ? 'bg-[#FEF08A]/15 text-[#FEF08A] font-bold border border-[#FDE047]/40'
                       : isSelected
                       ? 'bg-[#242424] text-white border border-[#a66bff]/50'
                       : 'bg-[#242424] text-white hover:border-[#a66bff]/50 border border-white/10'

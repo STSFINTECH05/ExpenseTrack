@@ -117,7 +117,7 @@ export default function EditIncomeModal({ isOpen, onClose, entry, onSuccess }) {
             <div
               className={`w-9 h-9 rounded-xl flex items-center justify-center font-bold text-sm border ${
                 isIncome
-                  ? 'bg-[#fff21a]/15 text-[#fff21a] border-[#fff21a]/30'
+                  ? 'bg-[#FEF08A]/15 text-[#FEF08A] border-[#FDE047]/30'
                   : 'bg-[#a66bff]/15 text-[#a66bff] border-[#a66bff]/30'
               }`}
             >
@@ -153,7 +153,7 @@ export default function EditIncomeModal({ isOpen, onClose, entry, onSuccess }) {
           {/* Name */}
           <div>
             <label className="block text-xs font-bold uppercase tracking-wider text-[#A3A3A3] mb-1.5">
-              Entry Name <span className="text-[#fff21a]">*</span>
+              Entry Name <span className="text-[#FEF08A]">*</span>
             </label>
             <input
               type="text"
@@ -168,7 +168,7 @@ export default function EditIncomeModal({ isOpen, onClose, entry, onSuccess }) {
           {/* Amount */}
           <div>
             <label className="block text-xs font-bold uppercase tracking-wider text-[#A3A3A3] mb-1.5">
-              Amount (₹ INR) <span className="text-[#fff21a]">*</span>
+              Amount (₹ INR) <span className="text-[#FEF08A]">*</span>
             </label>
             <div className="relative">
               <span className="absolute left-3.5 top-1/2 -translate-y-1/2 font-bold text-[#A3A3A3] text-xs">
@@ -263,9 +263,9 @@ export default function EditIncomeModal({ isOpen, onClose, entry, onSuccess }) {
             <button
               type="submit"
               disabled={loading}
-              className="px-5 py-2.5 rounded-xl bg-[#fff21a] hover:brightness-95 text-[#171717] text-xs font-bold transition shadow-sm active:scale-95 cursor-pointer disabled:opacity-50 flex items-center space-x-1.5"
+              className="px-5 py-2.5 rounded-xl bg-[#FEF08A] hover:bg-[#FDE047] text-[#1E293B] border border-[#FDE047] text-xs font-bold transition shadow-sm active:scale-95 cursor-pointer disabled:opacity-50 flex items-center space-x-1.5"
             >
-              {loading && <div className="w-3.5 h-3.5 border-2 border-[#171717]/30 border-t-[#171717] rounded-full animate-spin mr-1" />}
+              {loading && <div className="w-3.5 h-3.5 border-2 border-[#1E293B]/30 border-t-[#1E293B] rounded-full animate-spin mr-1" />}
               <span>Save Changes</span>
             </button>
           </div>

@@ -351,7 +351,7 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
     return computed[0] || null;
   }, [goalsList]);
 
-  // Quick Action Modules definition (#171717 / #fff21a / #a66bff Visual Identity)
+  // Quick Action Modules definition (#171717 / #FEF08A / #a66bff Visual Identity)
   const quickModules = [
     {
       id: 'segregation',
@@ -367,8 +367,8 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
       title: 'Goal Target',
       subtitle: 'Savings & Ceilings',
       icon: Target,
-      accentBg: 'bg-[#fff21a]/15',
-      accentColor: 'text-[#fff21a]',
+      accentBg: 'bg-[#FEF08A]/15',
+      accentColor: 'text-[#FEF08A]',
       borderHover: 'hover:border-[#a66bff]/60',
     },
     {
@@ -385,8 +385,8 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
       title: 'Split & Collect',
       subtitle: 'Shared Balances',
       icon: Users,
-      accentBg: 'bg-[#fff21a]/15',
-      accentColor: 'text-[#fff21a]',
+      accentBg: 'bg-[#FEF08A]/15',
+      accentColor: 'text-[#FEF08A]',
       borderHover: 'hover:border-[#a66bff]/60',
     },
   ];
@@ -461,7 +461,7 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
                   onClick={() => fileInputRef.current?.click()}
                   className={`relative cursor-pointer rounded-2xl border-2 border-dashed p-7 sm:p-9 text-center transition-all duration-200 flex flex-col items-center justify-center ${
                     dragActive
-                      ? 'border-[#fff21a] bg-[#fff21a]/10 scale-[1.01] shadow-md'
+                      ? 'border-[#FDE047] bg-[#FEF08A]/10 scale-[1.01] shadow-md'
                       : 'border-white/15 bg-[#242424] hover:border-[#a66bff]/60 hover:bg-[#242424]/80'
                   }`}
                 >
@@ -470,7 +470,7 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
                   </div>
 
                   <p className="text-sm font-bold text-white">
-                    <span className="text-[#fff21a] underline underline-offset-2">
+                    <span className="text-[#FEF08A] underline underline-offset-2">
                       Click to browse
                     </span>{' '}
                     or drag & drop your statement here
@@ -521,11 +521,11 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
                     <div className="space-y-1.5">
                       <div className="flex justify-between text-xs text-[#A3A3A3]">
                         <span>Parsing bank statements...</span>
-                        <span className="font-mono font-bold text-[#fff21a]">{uploadProgress}%</span>
+                        <span className="font-mono font-bold text-[#FEF08A]">{uploadProgress}%</span>
                       </div>
                       <div className="w-full bg-[#171717] rounded-full h-2 overflow-hidden">
                         <div
-                          className="bg-[#fff21a] h-2 rounded-full transition-all duration-300"
+                          className="bg-[#FEF08A] h-2 rounded-full transition-all duration-300"
                           style={{ width: `${uploadProgress}%` }}
                         />
                       </div>
@@ -554,7 +554,7 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
                     <button
                       type="button"
                       onClick={() => handleNavigate('segregation')}
-                      className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-[#fff21a] hover:bg-[#e6da17] text-[#171717] text-xs font-semibold transition shadow-sm active:scale-95 cursor-pointer"
+                      className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] text-[#1E293B] text-xs font-semibold transition shadow-sm active:scale-95 cursor-pointer"
                     >
                       <span>View Extracted Ledger</span>
                       <ArrowRight className="w-3.5 h-3.5" />
@@ -586,7 +586,7 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
         {/* CARD 2: I Will Enter Manually (Enhanced with Live Widgets & 4-Button Grid)*/}
         {/* ========================================================================= */}
         <div className="rounded-2xl bg-[#1f1f1f] border border-white/10 p-6 sm:p-7 shadow-sm flex flex-col justify-between hover:border-[#a66bff]/60 transition-all duration-200 relative overflow-hidden group">
-          <div className="absolute top-0 right-0 w-32 h-32 bg-[#fff21a]/10 rounded-full blur-2xl pointer-events-none" />
+          <div className="absolute top-0 right-0 w-32 h-32 bg-[#FEF08A]/10 rounded-full blur-2xl pointer-events-none" />
 
           <div className="space-y-5">
             {/* Card Header */}
@@ -636,7 +636,7 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
                   </p>
                 </div>
                 {earliestBill && (
-                  <div className="flex items-center space-x-1 flex-shrink-0 text-[10px] font-semibold uppercase tracking-wider text-[#171717] bg-[#fff21a] hover:bg-[#e6da17] px-2 py-0.5 rounded transition">
+                  <div className="flex items-center space-x-1 flex-shrink-0 text-[10px] font-semibold uppercase tracking-wider text-[#1E293B] bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] px-2 py-0.5 rounded transition">
                     <span>Pay</span>
                     <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
                   </div>
@@ -700,7 +700,7 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
                 {/* Progress bar */}
                 <div className="w-full bg-[#171717] rounded-full h-2 overflow-hidden">
                   <div
-                    className="bg-[#fff21a] h-2 rounded-full transition-all duration-500 group-hover:brightness-110"
+                    className="bg-[#FEF08A] h-2 rounded-full transition-all duration-500"
                     style={{ width: `${Math.min(100, Math.max(0, highestProgressGoal ? highestProgressGoal.percentage : 0))}%` }}
                   />
                 </div>
@@ -737,10 +737,10 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
                       >
                         <Icon className="w-4 h-4" />
                       </div>
-                      <ArrowRight className="w-3.5 h-3.5 text-[#A3A3A3] group-hover:text-[#fff21a] group-hover:translate-x-0.5 transition-all" />
+                      <ArrowRight className="w-3.5 h-3.5 text-[#A3A3A3] group-hover:text-[#FEF08A] group-hover:translate-x-0.5 transition-all" />
                     </div>
                     <div>
-                      <span className="block text-xs font-bold text-white group-hover:text-[#fff21a] transition-colors">
+                      <span className="block text-xs font-bold text-white group-hover:text-[#FEF08A] transition-colors">
                         {mod.title}
                       </span>
                       <span className="block text-[10px] text-[#A3A3A3] truncate mt-0.5 font-medium">

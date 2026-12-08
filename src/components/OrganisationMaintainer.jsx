@@ -134,7 +134,7 @@ export default function OrganisationMaintainer() {
 
         <button
           onClick={() => setShowAddModal(true)}
-          className="inline-flex items-center space-x-2 px-4 py-2.5 rounded-xl bg-[#fff21a] hover:bg-[#fff21a]/90 text-[#171717] text-xs sm:text-sm font-bold shadow-sm transition active:scale-95 cursor-pointer self-start md:self-auto"
+          className="inline-flex items-center space-x-2 px-4 py-2.5 rounded-xl bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] text-[#1E293B] text-xs sm:text-sm font-bold shadow-sm transition active:scale-95 cursor-pointer self-start md:self-auto"
         >
           <Plus className="w-4 h-4 stroke-[2.5]" />
           <span>{t('add_staff', 'Add Staff / Employee')}</span>
@@ -173,7 +173,7 @@ export default function OrganisationMaintainer() {
         <div className="p-4 rounded-2xl bg-[#1f1f1f] border border-white/10 shadow-sm flex items-center justify-between">
           <div>
             <p className="text-[11px] font-bold uppercase tracking-wider text-[#A3A3A3]">{t('allowances_extra', 'ALLOWANCES & EXTRA')}</p>
-            <h3 className="text-xl font-black font-mono text-[#fff21a] mt-1">
+            <h3 className="text-xl font-black font-mono text-[#FEF08A] mt-1">
               +{formatINR(metrics.totalAdditional)}
             </h3>
           </div>
@@ -186,7 +186,7 @@ export default function OrganisationMaintainer() {
         <div className="p-4 rounded-2xl bg-[#1f1f1f] border border-[#a66bff]/40 text-white shadow-md flex items-center justify-between">
           <div>
             <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#A3A3A3]">{t('total_net_outflow', 'TOTAL NET OUTFLOW')}</p>
-            <h3 className="text-xl font-black font-mono text-[#fff21a] mt-1">
+            <h3 className="text-xl font-black font-mono text-[#FEF08A] mt-1">
               {formatINR(metrics.netPayout)}
             </h3>
           </div>
@@ -211,7 +211,7 @@ export default function OrganisationMaintainer() {
               key={cat}
               onClick={() => setCategoryFilter(cat)}
               className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer ${categoryFilter === cat
-                ? 'bg-[#fff21a] text-[#171717] shadow-xs font-bold'
+                ? 'bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] text-[#1E293B] shadow-xs font-bold'
                 : 'bg-[#1f1f1f] text-[#A3A3A3] hover:text-white border border-white/10'
                 }`}
             >
@@ -294,7 +294,7 @@ export default function OrganisationMaintainer() {
                       </td>
 
                       {/* Additional Salary */}
-                      <td className="py-3 font-mono text-[#fff21a]">
+                      <td className="py-3 font-mono text-[#FEF08A]">
                         {member.additionalSalary > 0 ? `+${formatINR(member.additionalSalary)}` : '—'}
                       </td>
 
@@ -471,7 +471,7 @@ export default function OrganisationMaintainer() {
               {/* Submit */}
               <button
                 type="submit"
-                className="w-full py-3 rounded-xl bg-[#fff21a] hover:bg-[#fff21a]/90 text-[#171717] font-bold text-xs shadow-md transition cursor-pointer active:scale-95"
+                className="w-full py-3 rounded-xl bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] text-[#1E293B] font-bold text-xs shadow-md transition cursor-pointer active:scale-95"
               >
                 Save Record
               </button>

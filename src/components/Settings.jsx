@@ -499,7 +499,7 @@ export default function Settings({ currentUser, setCurrentUser }) {
     <div className="flex-1 p-6 sm:p-8 overflow-y-auto bg-[#171717] space-y-8 animate-fadeIn pb-12 text-white">
       {/* Page Header: Logo Icon + SETTING */}
       <div className="flex items-center gap-2 mb-6">
-        <SettingsIcon className="w-6 h-6 text-[#fff21a]" />
+        <SettingsIcon className="w-6 h-6 text-[#FEF08A]" />
         <h1 className="text-2xl font-bold tracking-tight text-white">
           SETTING
         </h1>
@@ -528,7 +528,7 @@ export default function Settings({ currentUser, setCurrentUser }) {
             <button
               type="button"
               onClick={() => setIsEditingProfile(true)}
-              className="inline-flex items-center space-x-2 px-4 py-2 rounded-xl bg-[#fff21a] hover:brightness-95 text-[#171717] font-bold text-xs transition shadow-sm shadow-[#fff21a]/15 active:scale-95 cursor-pointer"
+              className="inline-flex items-center space-x-2 px-4 py-2 rounded-xl bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] text-[#1E293B] font-bold text-xs transition shadow-sm shadow-[#FEF08A]/15 active:scale-95 cursor-pointer"
             >
               <Edit3 className="w-3.5 h-3.5" />
               <span>{t('edit_profile', 'Edit Profile')}</span>
@@ -538,8 +538,8 @@ export default function Settings({ currentUser, setCurrentUser }) {
 
         {/* Success Alert */}
         {profileSuccessMsg && (
-          <div className="mb-5 p-3.5 rounded-xl bg-[#fff21a]/10 border border-[#fff21a]/30 text-[#fff21a] text-xs flex items-center space-x-2.5 animate-fadeIn">
-            <CheckCircle2 className="w-4 h-4 text-[#fff21a] flex-shrink-0" />
+          <div className="mb-5 p-3.5 rounded-xl bg-[#FEF08A]/10 border border-[#FDE047]/30 text-[#FEF08A] text-xs flex items-center space-x-2.5 animate-fadeIn">
+            <CheckCircle2 className="w-4 h-4 text-[#FEF08A] flex-shrink-0" />
             <span>{profileSuccessMsg}</span>
           </div>
         )}
@@ -561,17 +561,17 @@ export default function Settings({ currentUser, setCurrentUser }) {
                 <img
                   src={userAvatar}
                   alt={profileFormData.name || 'User Avatar'}
-                  className="w-16 h-16 rounded-full object-cover border-2 border-[#fff21a] shadow-md"
+                  className="w-16 h-16 rounded-full object-cover border-2 border-[#FDE047] shadow-md"
                 />
               ) : (
-                <div className="w-16 h-16 rounded-full bg-gradient-to-tr from-[#fff21a] to-[#a66bff] p-[2px] shadow-md flex-shrink-0">
-                  <div className="w-full h-full rounded-full bg-[#171717] flex items-center justify-center font-black text-lg text-[#fff21a]">
+                <div className="w-16 h-16 rounded-full bg-gradient-to-tr from-[#FEF08A] to-[#a66bff] p-[2px] shadow-md flex-shrink-0">
+                  <div className="w-full h-full rounded-full bg-[#171717] flex items-center justify-center font-black text-lg text-[#FEF08A]">
                     {userInitials}
                   </div>
                 </div>
               )}
               {userAvatar && (
-                <span className="absolute bottom-0 right-0 w-4 h-4 rounded-full bg-[#fff21a] border-2 border-[#1f1f1f]" />
+                <span className="absolute bottom-0 right-0 w-4 h-4 rounded-full bg-[#FEF08A] border-2 border-[#1f1f1f]" />
               )}
             </div>
 
@@ -609,7 +609,7 @@ export default function Settings({ currentUser, setCurrentUser }) {
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-xl bg-[#fff21a] hover:brightness-95 text-[#171717] font-bold text-xs transition shadow-sm shadow-[#fff21a]/15 active:scale-95 cursor-pointer"
+              className="inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-xl bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] text-[#1E293B] font-bold text-xs transition shadow-sm shadow-[#FEF08A]/15 active:scale-95 cursor-pointer"
               title="Upload or change profile photo"
             >
               <Camera className="w-3.5 h-3.5" />
@@ -741,7 +741,7 @@ export default function Settings({ currentUser, setCurrentUser }) {
               </button>
               <button
                 type="submit"
-                className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-[#fff21a] hover:brightness-95 text-[#171717] font-bold text-xs transition shadow-md shadow-[#fff21a]/15 active:scale-95 cursor-pointer"
+                className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] text-[#1E293B] font-bold text-xs transition shadow-md shadow-[#FEF08A]/15 active:scale-95 cursor-pointer"
               >
                 <Save className="w-4 h-4" />
                 <span>{t('save_changes', 'Save Changes')}</span>
@@ -754,7 +754,7 @@ export default function Settings({ currentUser, setCurrentUser }) {
             {/* 1. Name */}
             <div className="p-4 rounded-xl bg-[#242424] border border-white/10">
               <p className="text-[10px] font-bold uppercase tracking-wider text-[#A3A3A3] mb-1 flex items-center space-x-1.5">
-                <User className="w-3.5 h-3.5 text-[#fff21a]" />
+                <User className="w-3.5 h-3.5 text-[#FEF08A]" />
                 <span>{t('full_name', 'Full Name')}</span>
               </p>
               <div className="flex items-center space-x-2.5 mt-1">
@@ -762,10 +762,10 @@ export default function Settings({ currentUser, setCurrentUser }) {
                   <img
                     src={userAvatar}
                     alt={profileFormData.name}
-                    className="w-8 h-8 rounded-full object-cover border border-[#fff21a]/40 flex-shrink-0"
+                    className="w-8 h-8 rounded-full object-cover border border-[#FDE047]/40 flex-shrink-0"
                   />
                 ) : (
-                  <div className="w-8 h-8 rounded-full bg-[#fff21a]/15 border border-[#fff21a]/30 text-[#fff21a] flex items-center justify-center font-bold text-xs flex-shrink-0">
+                  <div className="w-8 h-8 rounded-full bg-[#FEF08A]/15 border border-[#FDE047]/30 text-[#FEF08A] flex items-center justify-center font-bold text-xs flex-shrink-0">
                     {userInitials}
                   </div>
                 )}
@@ -795,13 +795,13 @@ export default function Settings({ currentUser, setCurrentUser }) {
             {/* 3. Email */}
             <div className="p-4 rounded-xl bg-[#242424] border border-white/10 hover:border-[#a66bff]/50 transition">
               <p className="text-[10px] font-bold uppercase tracking-wider text-[#A3A3A3] mb-1 flex items-center space-x-1.5">
-                <Mail className="w-3.5 h-3.5 text-[#fff21a]" />
+                <Mail className="w-3.5 h-3.5 text-[#FEF08A]" />
                 <span>{t('email', 'Gmail / Email')}</span>
               </p>
               <p className="text-sm font-bold text-white truncate" title={profileFormData.email}>
                 {profileFormData.email}
               </p>
-              <span className="inline-block mt-2 text-[10px] font-bold text-[#fff21a] bg-[#fff21a]/15 px-2.5 py-0.5 rounded-full border border-[#fff21a]/30 shadow-2xs">
+              <span className="inline-block mt-2 text-[10px] font-bold text-[#FEF08A] bg-[#FEF08A]/15 px-2.5 py-0.5 rounded-full border border-[#FDE047]/30 shadow-2xs">
                 Primary Auth
               </span>
             </div>
@@ -839,8 +839,8 @@ export default function Settings({ currentUser, setCurrentUser }) {
       <section className="bg-[#1f1f1f] rounded-2xl border border-white/10 p-6 shadow-sm transition">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-4 border-b border-white/10 gap-3 mb-6">
           <div className="flex items-center space-x-3">
-            <div className="p-2.5 rounded-xl bg-[#fff21a]/15 text-[#fff21a] border border-[#fff21a]/30">
-              {currentTheme === 'dark' ? <Moon className="w-5 h-5 text-[#a66bff]" /> : <Sun className="w-5 h-5 text-[#fff21a]" />}
+            <div className="p-2.5 rounded-xl bg-[#FEF08A]/15 text-[#FEF08A] border border-[#FDE047]/30">
+              {currentTheme === 'dark' ? <Moon className="w-5 h-5 text-[#a66bff]" /> : <Sun className="w-5 h-5 text-[#FEF08A]" />}
             </div>
             <div>
               <h3 className="text-lg font-bold text-white">
@@ -859,7 +859,7 @@ export default function Settings({ currentUser, setCurrentUser }) {
               onClick={() => applyTheme('light')}
               className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
                 currentTheme === 'light'
-                  ? 'bg-[#fff21a] text-[#171717] shadow-sm'
+                  ? 'bg-[#FEF08A] text-[#1E293B] shadow-sm'
                   : 'text-[#A3A3A3] hover:text-white'
               }`}
             >
@@ -871,7 +871,7 @@ export default function Settings({ currentUser, setCurrentUser }) {
               onClick={() => applyTheme('dark')}
               className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
                 currentTheme === 'dark'
-                  ? 'bg-[#fff21a] text-[#171717] shadow-sm'
+                  ? 'bg-[#FEF08A] text-[#1E293B] shadow-sm'
                   : 'text-[#A3A3A3] hover:text-white'
               }`}
             >
@@ -883,8 +883,8 @@ export default function Settings({ currentUser, setCurrentUser }) {
 
         {/* Theme Status Alert */}
         {themeSuccessMsg && (
-          <div className="mb-5 p-3.5 rounded-xl bg-[#fff21a]/10 border border-[#fff21a]/30 text-[#fff21a] text-xs flex items-center space-x-2.5 animate-fadeIn">
-            <CheckCircle2 className="w-4 h-4 text-[#fff21a] flex-shrink-0" />
+          <div className="mb-5 p-3.5 rounded-xl bg-[#FEF08A]/10 border border-[#FDE047]/30 text-[#FEF08A] text-xs flex items-center space-x-2.5 animate-fadeIn">
+            <CheckCircle2 className="w-4 h-4 text-[#FEF08A] flex-shrink-0" />
             <span>{themeSuccessMsg}</span>
           </div>
         )}
@@ -896,20 +896,20 @@ export default function Settings({ currentUser, setCurrentUser }) {
             onClick={() => applyTheme('light')}
             className={`p-5 rounded-2xl border-2 transition cursor-pointer flex flex-col justify-between ${
               currentTheme === 'light'
-                ? 'border-[#fff21a] bg-[#fff21a]/10 shadow-sm'
+                ? 'border-[#FDE047] bg-[#FEF08A]/10 shadow-sm'
                 : 'border-white/10 bg-[#242424] hover:border-[#a66bff]/50'
             }`}
           >
             <div className="flex items-start justify-between">
               <div className="flex items-center space-x-3">
-                <div className="w-10 h-10 rounded-xl bg-[#fff21a]/15 text-[#fff21a] flex items-center justify-center shadow-inner">
+                <div className="w-10 h-10 rounded-xl bg-[#FEF08A]/15 text-[#FEF08A] flex items-center justify-center shadow-inner">
                   <Sun className="w-5 h-5" />
                 </div>
                 <div>
                   <h4 className="text-sm font-bold text-white flex items-center gap-2">
                     ☀️ {t('light_mode', 'Light Mode')}
                     {currentTheme === 'light' && (
-                      <span className="text-[10px] font-bold bg-[#fff21a] text-[#171717] px-2 py-0.5 rounded-full">
+                      <span className="text-[10px] font-bold bg-[#FEF08A] text-[#1E293B] border border-[#FDE047] px-2 py-0.5 rounded-full">
                         Active
                       </span>
                     )}
@@ -920,7 +920,7 @@ export default function Settings({ currentUser, setCurrentUser }) {
               <div
                 className={`w-5 h-5 rounded-full border-2 flex items-center justify-center transition ${
                   currentTheme === 'light'
-                    ? 'border-[#fff21a] bg-[#fff21a] text-[#171717]'
+                    ? 'border-[#FDE047] bg-[#FEF08A] text-[#1E293B]'
                     : 'border-white/20'
                 }`}
               >
@@ -937,7 +937,7 @@ export default function Settings({ currentUser, setCurrentUser }) {
             onClick={() => applyTheme('dark')}
             className={`p-5 rounded-2xl border-2 transition cursor-pointer flex flex-col justify-between ${
               currentTheme === 'dark'
-                ? 'border-[#fff21a] bg-[#fff21a]/10 shadow-sm'
+                ? 'border-[#FDE047] bg-[#FEF08A]/10 shadow-sm'
                 : 'border-white/10 bg-[#242424] hover:border-[#a66bff]/50'
             }`}
           >
@@ -950,7 +950,7 @@ export default function Settings({ currentUser, setCurrentUser }) {
                   <h4 className="text-sm font-bold text-white flex items-center gap-2">
                     🌙 {t('dark_mode', 'Dark Mode')}
                     {currentTheme === 'dark' && (
-                      <span className="text-[10px] font-bold bg-[#fff21a] text-[#171717] px-2 py-0.5 rounded-full">
+                      <span className="text-[10px] font-bold bg-[#FEF08A] text-[#1E293B] border border-[#FDE047] px-2 py-0.5 rounded-full">
                         Active
                       </span>
                     )}
@@ -961,7 +961,7 @@ export default function Settings({ currentUser, setCurrentUser }) {
               <div
                 className={`w-5 h-5 rounded-full border-2 flex items-center justify-center transition ${
                   currentTheme === 'dark'
-                    ? 'border-[#fff21a] bg-[#fff21a] text-[#171717]'
+                    ? 'border-[#FDE047] bg-[#FEF08A] text-[#1E293B]'
                     : 'border-white/20'
                 }`}
               >
@@ -1004,8 +1004,8 @@ export default function Settings({ currentUser, setCurrentUser }) {
 
         {/* Success Alert */}
         {languageSuccessMsg && (
-          <div className="mb-5 p-3.5 rounded-xl bg-[#fff21a]/10 border border-[#fff21a]/30 text-[#fff21a] text-xs flex items-center space-x-2.5 animate-fadeIn">
-            <CheckCircle2 className="w-4 h-4 text-[#fff21a] flex-shrink-0" />
+          <div className="mb-5 p-3.5 rounded-xl bg-[#FEF08A]/10 border border-[#FDE047]/30 text-[#FEF08A] text-xs flex items-center space-x-2.5 animate-fadeIn">
+            <CheckCircle2 className="w-4 h-4 text-[#FEF08A] flex-shrink-0" />
             <span>{languageSuccessMsg}</span>
           </div>
         )}
@@ -1067,14 +1067,14 @@ export default function Settings({ currentUser, setCurrentUser }) {
                   onClick={() => handleLanguageChange(lang.code)}
                   className={`p-3 rounded-xl border text-left transition cursor-pointer flex flex-col justify-between ${
                     isSelected
-                      ? 'border-[#fff21a] bg-[#fff21a]/15 text-[#fff21a] shadow-sm'
+                      ? 'border-[#FDE047] bg-[#FEF08A]/15 text-[#FEF08A] shadow-sm'
                       : 'border-white/10 bg-[#242424] hover:border-[#a66bff]/50 text-[#A3A3A3]'
                   }`}
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-base">{lang.flag}</span>
                     {isSelected && (
-                      <span className="w-2 h-2 rounded-full bg-[#fff21a]" />
+                      <span className="w-2 h-2 rounded-full bg-[#FEF08A]" />
                     )}
                   </div>
                   <div className="mt-2">

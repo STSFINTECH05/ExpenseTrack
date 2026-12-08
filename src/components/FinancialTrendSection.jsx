@@ -85,8 +85,8 @@ export default function FinancialTrendSection({
             </h4>
           </div>
           <div className="flex items-center space-x-4 text-xs font-semibold">
-            <span className="flex items-center text-[#fff21a]">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#fff21a] mr-1.5" />
+            <span className="flex items-center text-[#FEF08A]">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#FEF08A] mr-1.5" />
               Inflow: {incomePct}%
             </span>
             <span className="flex items-center text-[#a66bff]">
@@ -99,7 +99,7 @@ export default function FinancialTrendSection({
         {/* Dual Colored Proportional Bar */}
         <div className="w-full h-4 bg-[#171717] rounded-full overflow-hidden flex shadow-inner">
           <div
-            className="h-full bg-[#fff21a] transition-all duration-500"
+            className="h-full bg-[#FEF08A] transition-all duration-500"
             style={{ width: `${incomePct}%` }}
             title={`Income: ${formatINR(totalIncome)} (${incomePct}%)`}
           />
@@ -188,7 +188,7 @@ export default function FinancialTrendSection({
                         width={barWidth}
                         height={height}
                         rx="4"
-                        fill={isPeak ? '#fff21a' : isHovered ? '#fff21a' : '#a66bff'}
+                        fill={isPeak ? '#FEF08A' : isHovered ? '#FDE047' : '#a66bff'}
                         className="transition-colors duration-200"
                       />
 
@@ -213,7 +213,7 @@ export default function FinancialTrendSection({
                 <div
                   className="absolute top-0 right-4 bg-[#242424] text-white text-xs px-3 py-1.5 rounded-lg border border-[#a66bff]/40 shadow-lg pointer-events-none z-10"
                 >
-                  <div className="font-bold text-[#fff21a]">
+                  <div className="font-bold text-[#FEF08A]">
                     {formatINR(dailyBreakdown[hoveredDailyIndex].amount)}
                   </div>
                   <div className="text-[10px] text-[#A3A3A3]">
@@ -250,8 +250,8 @@ export default function FinancialTrendSection({
             </div>
 
             <div className="flex items-center space-x-3 text-xs">
-              <span className="flex items-center text-[#fff21a] font-semibold">
-                <span className="w-2.5 h-2.5 rounded-sm bg-[#fff21a] mr-1.5" />
+              <span className="flex items-center text-[#FEF08A] font-semibold">
+                <span className="w-2.5 h-2.5 rounded-sm bg-[#FEF08A] mr-1.5" />
                 Income
               </span>
               <span className="flex items-center text-rose-400 font-semibold">
@@ -298,14 +298,14 @@ export default function FinancialTrendSection({
                     onMouseEnter={() => setHoveredMonthlyIndex(idx)}
                     onMouseLeave={() => setHoveredMonthlyIndex(null)}
                   >
-                    {/* Income Bar (Electric Yellow) */}
+                    {/* Income Bar (Soft Pastel Yellow) */}
                     <rect
                       x={x}
                       y={135 - incomeHeight}
                       width={subWidth}
                       height={incomeHeight}
                       rx="3"
-                      fill="#fff21a"
+                      fill="#FEF08A"
                       opacity={isHovered ? 1 : 0.85}
                     />
 
@@ -353,7 +353,7 @@ export default function FinancialTrendSection({
                 <div className="font-bold text-white">
                   {formatMonthLabel(monthlyHistory[hoveredMonthlyIndex].month)}
                 </div>
-                <div className="text-[#fff21a]">
+                <div className="text-[#FEF08A]">
                   Income: {formatINR(monthlyHistory[hoveredMonthlyIndex].income)}
                 </div>
                 <div className="text-rose-400">

@@ -433,7 +433,7 @@ export default function WhatsAppReminderModal({
         {/* Modal Header */}
         <div className="flex items-center justify-between pb-3 border-b border-white/10">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-[#fff21a] text-[#171717] flex items-center justify-center shadow-xs shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-[#FEF08A] border border-[#FDE047] text-[#1E293B] flex items-center justify-center shadow-xs shrink-0">
               <WhatsAppIcon className="w-5 h-5" />
             </div>
             <div>
@@ -442,7 +442,7 @@ export default function WhatsAppReminderModal({
               </h3>
               <p className="text-xs text-[#A3A3A3]">
                 Remind <span className="font-bold text-white">{memberName}</span> to pay{' '}
-                <span className="font-bold text-[#fff21a]">
+                <span className="font-bold text-[#FEF08A]">
                   ₹{numericAmount.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
                 </span>
               </p>
@@ -509,7 +509,7 @@ export default function WhatsAppReminderModal({
                   onClick={handleCopyUpiId}
                   className="text-[11px] font-semibold text-[#a66bff] hover:underline flex items-center gap-1 cursor-pointer"
                 >
-                  {copiedUri ? <Check className="w-3 h-3 text-[#fff21a]" /> : <Copy className="w-3 h-3" />}
+                  {copiedUri ? <Check className="w-3 h-3 text-[#FEF08A]" /> : <Copy className="w-3 h-3" />}
                   <span>{copiedUri ? 'Copied' : 'Copy UPI'}</span>
                 </button>
               </div>
@@ -546,7 +546,7 @@ export default function WhatsAppReminderModal({
                         buildDefaultMessage(memberName, numericAmount, groupName, activeUpi)
                       );
                     }}
-                    className="text-[10px] font-semibold text-[#A3A3A3] hover:text-[#fff21a] flex items-center gap-1 cursor-pointer"
+                    className="text-[10px] font-semibold text-[#A3A3A3] hover:text-[#FEF08A] flex items-center gap-1 cursor-pointer"
                   >
                     <RotateCcw className="w-2.5 h-2.5" />
                     <span>Reset</span>
@@ -574,7 +574,7 @@ export default function WhatsAppReminderModal({
         {/* Toast Notification Banner */}
         {toastMessage && (
           <div className="rounded-xl bg-[#242424] border border-[#a66bff]/40 px-3.5 py-2.5 text-xs font-semibold text-white flex items-center gap-2 animate-fadeIn">
-            <Sparkles className="w-4 h-4 text-[#fff21a] shrink-0" />
+            <Sparkles className="w-4 h-4 text-[#FEF08A] shrink-0" />
             <span>{toastMessage}</span>
           </div>
         )}
@@ -595,7 +595,7 @@ export default function WhatsAppReminderModal({
             type="button"
             disabled={isSharing}
             onClick={handleShareToWhatsApp}
-            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#fff21a] hover:bg-[#fff21a]/90 text-[#171717] text-xs sm:text-sm font-bold shadow-sm transition active:scale-98 cursor-pointer disabled:opacity-60"
+            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] text-[#1E293B] text-xs sm:text-sm font-bold shadow-sm transition active:scale-98 cursor-pointer disabled:opacity-60"
           >
             <Share2 className="w-4 h-4" />
             <span>

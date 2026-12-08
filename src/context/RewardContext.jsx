@@ -136,7 +136,7 @@ export const DEFAULT_ADMIN_GIFT_CARDS = [
     category: 'Shopping & Pay',
     valueLabel: '₹500 Voucher',
     pointsRequired: 7000,
-    accentClass: 'bg-[#fff21a]/15 text-[#fff21a] border-[#fff21a]/30',
+    accentClass: 'bg-[#FEF08A]/15 text-[#FEF08A] border-[#FDE047]/30',
     description: 'Redeemable across Amazon.in purchases, utility bills, and Amazon Pay.',
   },
   {
@@ -158,7 +158,7 @@ export const DEFAULT_ADMIN_GIFT_CARDS = [
     category: 'Food & Dining',
     valueLabel: '₹500 Voucher',
     pointsRequired: 7000,
-    accentClass: 'bg-[#fff21a]/15 text-[#fff21a] border-[#fff21a]/30',
+    accentClass: 'bg-[#FEF08A]/15 text-[#FEF08A] border-[#FDE047]/30',
     description: 'Instant wallet credit for Swiggy food delivery and Instamart orders.',
   },
   {
@@ -191,7 +191,7 @@ export const DEFAULT_ADMIN_GIFT_CARDS = [
     category: 'Lifestyle',
     valueLabel: '₹500 Voucher',
     pointsRequired: 7000,
-    accentClass: 'bg-[#fff21a]/15 text-[#fff21a] border-[#fff21a]/30',
+    accentClass: 'bg-[#FEF08A]/15 text-[#FEF08A] border-[#FDE047]/30',
     description: 'Shop apparel, footwear, and accessories with admin-issued voucher code.',
   },
 ];
@@ -855,8 +855,8 @@ export function RewardProvider({ children }) {
           aria-live="polite"
           className="fixed bottom-5 right-5 z-[60] max-w-sm pointer-events-auto animate-fadeIn"
         >
-          <div className="flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-[#1f1f1f] border border-[#fff21a]/30 shadow-lg text-white">
-            <div className="w-7 h-7 rounded-lg bg-[#fff21a]/15 text-[#fff21a] flex items-center justify-center shrink-0">
+          <div className="flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-[#1f1f1f] border border-[#FDE047]/30 shadow-lg text-white">
+            <div className="w-7 h-7 rounded-lg bg-[#FEF08A]/15 text-[#FEF08A] flex items-center justify-center shrink-0">
               {toast.type === 'claim' ? (
                 <CheckCircle2 className="w-4 h-4" />
               ) : (

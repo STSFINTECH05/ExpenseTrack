@@ -15,7 +15,7 @@ import {
 
 const CATEGORIES = [
   { id: 'General', label: 'General', color: 'bg-[#242424] text-[#A3A3A3] border-white/10' },
-  { id: 'Finance', label: 'Finance', color: 'bg-[#fff21a]/15 text-[#fff21a] border-[#fff21a]/30' },
+  { id: 'Finance', label: 'Finance', color: 'bg-[#FEF08A]/15 text-[#FEF08A] border-[#FDE047]/30' },
   { id: 'Todo', label: 'Todo', color: 'bg-[#a66bff]/15 text-[#a66bff] border-[#a66bff]/30' },
   { id: 'Important', label: 'Important', color: 'bg-rose-500/15 text-rose-300 border-rose-500/30' },
   { id: 'Personal', label: 'Personal', color: 'bg-[#a66bff]/15 text-[#a66bff] border-[#a66bff]/30' },
@@ -147,7 +147,7 @@ export default function NotesModal({ isOpen, onClose }) {
         {/* Header */}
         <div className="flex items-center justify-between pb-3 mb-3 border-b border-white/10">
           <div className="flex items-center space-x-2.5">
-            <div className="p-2 rounded-xl bg-[#fff21a]/15 text-[#fff21a] border border-[#fff21a]/30">
+            <div className="p-2 rounded-xl bg-[#FEF08A]/15 text-[#FEF08A] border border-[#FDE047]/30">
               <StickyNote className="w-4 h-4" />
             </div>
             <div>
@@ -197,7 +197,7 @@ export default function NotesModal({ isOpen, onClose }) {
             className={`flex items-center space-x-1 px-3 py-2 rounded-xl text-xs font-semibold transition cursor-pointer shadow-xs active:scale-95 ${
               isAdding
                 ? 'bg-[#242424] border border-white/10 text-[#A3A3A3] hover:text-white'
-                : 'bg-[#fff21a] hover:brightness-95 text-[#171717] font-bold shadow-[#fff21a]/15'
+                : 'bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] text-[#1E293B] font-bold shadow-[#FEF08A]/15'
             }`}
           >
             {isAdding ? (
@@ -275,7 +275,7 @@ export default function NotesModal({ isOpen, onClose }) {
 
               <button
                 type="submit"
-                className="flex items-center space-x-1 px-3.5 py-1.5 rounded-xl bg-[#fff21a] hover:brightness-95 text-[#171717] text-xs font-bold transition shadow-xs cursor-pointer ml-auto"
+                className="flex items-center space-x-1 px-3.5 py-1.5 rounded-xl bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] text-[#1E293B] text-xs font-bold transition shadow-xs cursor-pointer ml-auto"
               >
                 <Check className="w-3.5 h-3.5" />
                 <span>Save Note</span>
@@ -354,7 +354,7 @@ export default function NotesModal({ isOpen, onClose }) {
         {/* Footer info strip */}
         <div className="pt-3 mt-3 border-t border-white/10 flex items-center justify-between text-[11px] text-[#A3A3A3]">
           <span>{notes.length} {notes.length === 1 ? 'note' : 'notes'} saved</span>
-          <span className="text-[#fff21a] font-medium">Auto-saved locally</span>
+          <span className="text-[#FEF08A] font-medium">Auto-saved locally</span>
         </div>
       </div>
     </div>,

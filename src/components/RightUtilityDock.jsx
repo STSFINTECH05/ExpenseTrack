@@ -23,8 +23,8 @@ export default function RightUtilityDock({
         onClick={() => onOpenTab('calendar')}
         className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all cursor-pointer shadow-xs active:scale-95 group ${
           isDrawerOpen && activeDrawerTab === 'calendar'
-            ? 'bg-[#fff21a] text-[#171717] border-2 border-[#fff21a] ring-2 ring-[#fff21a]/30'
-            : 'bg-[#1f1f1f] text-[#fff21a] border border-white/10 hover:bg-[#242424] hover:border-[#a66bff]/60'
+            ? 'bg-[#FEF08A] hover:bg-[#FDE047] text-[#1E293B] border-2 border-[#FDE047] ring-2 ring-[#FDE047]/30'
+            : 'bg-[#1f1f1f] text-[#FEF08A] border border-white/10 hover:bg-[#242424] hover:border-[#a66bff]/60'
         }`}
         title="Calendar & Scheduled Reminders"
         aria-label="Open Calendar"
@@ -32,13 +32,13 @@ export default function RightUtilityDock({
         <CalendarIcon className="w-5 h-5 group-hover:scale-110 transition-transform" />
       </button>
 
-      {/* 2. Calculator: Electric yellow active, vivid violet tint */}
+      {/* 2. Calculator: Soft pastel yellow active, vivid violet tint */}
       <button
         type="button"
         onClick={() => onOpenTab('calc')}
         className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all cursor-pointer shadow-xs active:scale-95 group ${
           isDrawerOpen && (activeDrawerTab === 'calc' || activeDrawerTab === 'calculator')
-            ? 'bg-[#fff21a] text-[#171717] border-2 border-[#fff21a] ring-2 ring-[#fff21a]/30'
+            ? 'bg-[#FEF08A] hover:bg-[#FDE047] text-[#1E293B] border-2 border-[#FDE047] ring-2 ring-[#FDE047]/30'
             : 'bg-[#1f1f1f] text-[#a66bff] border border-white/10 hover:bg-[#242424] hover:border-[#a66bff]/60'
         }`}
         title="Calculator & Tape Ledger"
@@ -47,13 +47,13 @@ export default function RightUtilityDock({
         <CalculatorIcon className="w-5 h-5 group-hover:scale-110 transition-transform" />
       </button>
 
-      {/* 3. Notes: Electric yellow active, vivid violet hover */}
+      {/* 3. Notes: Soft pastel yellow active, vivid violet hover */}
       <button
         type="button"
         onClick={() => onOpenTab('notes')}
         className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all cursor-pointer shadow-xs active:scale-95 group ${
           isDrawerOpen && activeDrawerTab === 'notes'
-            ? 'bg-[#fff21a] text-[#171717] border-2 border-[#fff21a] ring-2 ring-[#fff21a]/30'
+            ? 'bg-[#FEF08A] hover:bg-[#FDE047] text-[#1E293B] border-2 border-[#FDE047] ring-2 ring-[#FDE047]/30'
             : 'bg-[#1f1f1f] text-white border border-white/10 hover:bg-[#242424] hover:border-[#a66bff]/60'
         }`}
         title="Quick Notes & Scratchpad"

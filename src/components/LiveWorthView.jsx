@@ -218,11 +218,11 @@ export default function LiveWorthView({ currentUser }) {
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-4 border-b border-white/10">
         <div>
           <div className="flex items-center space-x-2.5">
-            <h2 className="text-xl sm:text-2xl font-black tracking-wider uppercase bg-gradient-to-r from-[#fff21a] via-white to-[#a66bff] bg-clip-text text-transparent">
+            <h2 className="text-xl sm:text-2xl font-black tracking-wider uppercase bg-gradient-to-r from-[#FEF08A] via-white to-[#a66bff] bg-clip-text text-transparent">
               {t('live_worth', 'LIVE WORTH')}
             </h2>
             <span className="flex items-center space-x-1 px-2.5 py-0.5 rounded-full bg-[#a66bff]/15 border border-[#a66bff]/40 text-[10px] font-bold text-[#a66bff]">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#fff21a] animate-ping mr-0.5" />
+              <span className="w-1.5 h-1.5 rounded-full bg-[#FEF08A] animate-ping mr-0.5" />
               LIVE
             </span>
           </div>
@@ -250,7 +250,7 @@ export default function LiveWorthView({ currentUser }) {
             </div>
             <button
               type="submit"
-              className="px-3.5 py-2 rounded-xl bg-[#fff21a] hover:bg-[#fff21a]/90 text-[#171717] font-bold text-xs shadow-sm transition active:scale-95 cursor-pointer flex items-center space-x-1.5 flex-shrink-0"
+              className="px-3.5 py-2 rounded-xl bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] text-[#1E293B] font-bold text-xs shadow-sm transition active:scale-95 cursor-pointer flex items-center space-x-1.5 flex-shrink-0"
             >
               <CheckCircle2 className="w-3.5 h-3.5" />
               <span>Enter the worth</span>
@@ -261,7 +261,7 @@ export default function LiveWorthView({ currentUser }) {
           <button
             type="button"
             onClick={() => setShowConfigModal(true)}
-            className="p-2 rounded-xl bg-[#1f1f1f] border border-white/10 text-[#A3A3A3] hover:text-[#fff21a] hover:border-[#a66bff]/60 transition cursor-pointer shadow-2xs"
+            className="p-2 rounded-xl bg-[#1f1f1f] border border-white/10 text-[#A3A3A3] hover:text-[#FEF08A] hover:border-[#a66bff]/60 transition cursor-pointer shadow-2xs"
             title="Configure Inflow & Yield Rates"
           >
             <SlidersHorizontal className="w-4 h-4" />
@@ -273,7 +273,7 @@ export default function LiveWorthView({ currentUser }) {
       {toastMessage && (
         <div className="p-3 rounded-xl bg-[#1f1f1f] border border-[#a66bff]/40 text-white text-xs font-semibold flex items-center justify-between shadow-sm animate-fadeIn">
           <div className="flex items-center space-x-2">
-            <CheckCircle2 className="w-4 h-4 text-[#fff21a] flex-shrink-0" />
+            <CheckCircle2 className="w-4 h-4 text-[#FEF08A] flex-shrink-0" />
             <span>{toastMessage}</span>
           </div>
           <button
@@ -292,7 +292,7 @@ export default function LiveWorthView({ currentUser }) {
         {/* Circular Card Outer Glow & Border */}
         <div className="relative group">
           {/* Animated Ambient Glow Ring */}
-          <div className="absolute -inset-1 rounded-full bg-gradient-to-tr from-[#fff21a]/25 via-[#a66bff]/20 to-[#fff21a]/25 blur-xl opacity-75 group-hover:opacity-100 transition duration-700 animate-pulse" />
+          <div className="absolute -inset-1 rounded-full bg-gradient-to-tr from-[#FEF08A]/25 via-[#a66bff]/20 to-[#FEF08A]/25 blur-xl opacity-75 group-hover:opacity-100 transition duration-700 animate-pulse" />
 
           {/* Main Circular Container */}
           <div className="relative w-72 h-72 sm:w-88 sm:h-88 md:w-[420px] md:h-[420px] rounded-full bg-[#1f1f1f] border-4 border-[#a66bff]/40 shadow-2xl flex flex-col items-center justify-center p-6 text-center select-none overflow-hidden transition-transform duration-300">
@@ -306,13 +306,13 @@ export default function LiveWorthView({ currentUser }) {
               className="relative z-10 flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-[#242424] border border-white/10 hover:border-[#a66bff] transition-all cursor-pointer group/btn shadow-xs mb-3"
               title="Click to update profile & tier level"
             >
-              <div className="w-6 h-6 rounded-full bg-gradient-to-tr from-[#a66bff] to-[#fff21a] text-[#171717] flex items-center justify-center text-[10px] font-black shadow-xs">
+              <div className="w-6 h-6 rounded-full bg-gradient-to-tr from-[#a66bff] to-[#FEF08A] text-[#1E293B] flex items-center justify-center text-[10px] font-black shadow-xs">
                 {userInitials}
               </div>
-              <span className="text-[11px] font-bold text-white group-hover/btn:text-[#fff21a] tracking-wide">
+              <span className="text-[11px] font-bold text-white group-hover/btn:text-[#FEF08A] tracking-wide">
                 Update Your Profile • {currentTier.name}
               </span>
-              <ChevronRight className="w-3.5 h-3.5 text-[#A3A3A3] group-hover/btn:text-[#fff21a] transition-transform group-hover/btn:translate-x-0.5" />
+              <ChevronRight className="w-3.5 h-3.5 text-[#A3A3A3] group-hover/btn:text-[#FEF08A] transition-transform group-hover/btn:translate-x-0.5" />
             </button>
 
             {/* B. Main Dynamic Real-Time Counter */}
@@ -321,7 +321,7 @@ export default function LiveWorthView({ currentUser }) {
                 Total Live Net Worth
               </span>
               <div className="font-mono font-black tracking-tight flex items-baseline justify-center max-w-full whitespace-nowrap overflow-visible">
-                <span className={`${symbolFontSize} text-[#fff21a] mr-1 font-bold flex-shrink-0`}>
+                <span className={`${symbolFontSize} text-[#FEF08A] mr-1 font-bold flex-shrink-0`}>
                   ₹
                 </span>
                 <span className={`${integerFontSize} font-black text-white tabular-nums`}>
@@ -334,10 +334,10 @@ export default function LiveWorthView({ currentUser }) {
             </div>
 
             {/* C. Subtext: "Per second worth calculating" with Live Pulsing Indicator */}
-            <div className="relative z-10 mt-3 flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-[#242424] border border-[#a66bff]/40 text-[#fff21a] shadow-2xs">
+            <div className="relative z-10 mt-3 flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-[#242424] border border-[#a66bff]/40 text-[#FEF08A] shadow-2xs">
               <span className="relative flex h-2.5 w-2.5">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#fff21a] opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#fff21a]"></span>
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#FEF08A] opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#FEF08A]"></span>
               </span>
               <span className="text-[11px] sm:text-xs font-bold tracking-tight">
                 Per second worth calculating
@@ -366,11 +366,11 @@ export default function LiveWorthView({ currentUser }) {
               <Zap className="w-4 h-4" />
             </div>
           </div>
-          <p className="text-xl sm:text-2xl font-black font-mono text-[#fff21a]">
+          <p className="text-xl sm:text-2xl font-black font-mono text-[#FEF08A]">
             +₹{perSecondIncrement.toFixed(4)}
           </p>
           <div className="mt-2 flex items-center space-x-1.5 text-xs text-[#A3A3A3] font-medium">
-            <span className="w-2 h-2 rounded-full bg-[#fff21a] animate-pulse" />
+            <span className="w-2 h-2 rounded-full bg-[#FEF08A] animate-pulse" />
             <span>Clock-tick micro accretion</span>
           </div>
         </div>
@@ -450,7 +450,7 @@ export default function LiveWorthView({ currentUser }) {
                     }}
                     className={`py-2 px-3 rounded-xl text-xs font-bold border transition ${
                       rateMode === 'income'
-                        ? 'bg-[#fff21a] text-[#171717] border-transparent'
+                        ? 'bg-[#FEF08A] text-[#1E293B] border-[#FDE047]'
                         : 'bg-[#242424] text-[#A3A3A3] border-white/10'
                     }`}
                   >
@@ -464,7 +464,7 @@ export default function LiveWorthView({ currentUser }) {
                     }}
                     className={`py-2 px-3 rounded-xl text-xs font-bold border transition ${
                       rateMode === 'percent'
-                        ? 'bg-[#fff21a] text-[#171717] border-transparent'
+                        ? 'bg-[#FEF08A] text-[#1E293B] border-[#FDE047]'
                         : 'bg-[#242424] text-[#A3A3A3] border-white/10'
                     }`}
                   >
@@ -551,7 +551,7 @@ export default function LiveWorthView({ currentUser }) {
                       className="p-2.5 rounded-xl border border-white/10 bg-[#242424] hover:border-[#a66bff] text-left transition"
                     >
                       <p className="text-xs font-bold text-white">{p.label}</p>
-                      <p className="text-[10px] text-[#fff21a] font-mono">{p.desc}</p>
+                      <p className="text-[10px] text-[#FEF08A] font-mono">{p.desc}</p>
                     </button>
                   ))}
                 </div>
@@ -560,7 +560,7 @@ export default function LiveWorthView({ currentUser }) {
               <button
                 type="button"
                 onClick={() => setShowConfigModal(false)}
-                className="w-full py-2.5 rounded-xl bg-[#fff21a] hover:bg-[#fff21a]/90 text-[#171717] font-bold text-xs uppercase tracking-wider transition cursor-pointer"
+                className="w-full py-2.5 rounded-xl bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] text-[#1E293B] font-bold text-xs uppercase tracking-wider transition cursor-pointer"
               >
                 Save & Close
               </button>
@@ -612,7 +612,7 @@ export default function LiveWorthView({ currentUser }) {
                 </label>
                 <div className="p-3 rounded-xl bg-[#242424] border border-white/10 flex items-center justify-between">
                   <div className="flex items-center space-x-2.5">
-                    <Award className="w-5 h-5 text-[#fff21a]" />
+                    <Award className="w-5 h-5 text-[#FEF08A]" />
                     <div>
                       <p className="text-xs font-bold text-white">
                         {currentTier.name}
@@ -640,7 +640,7 @@ export default function LiveWorthView({ currentUser }) {
                   setToastMessage('Profile details updated successfully');
                   setTimeout(() => setToastMessage(null), 3000);
                 }}
-                className="w-full py-2.5 rounded-xl bg-[#fff21a] hover:bg-[#fff21a]/90 text-[#171717] font-bold text-xs uppercase tracking-wider transition cursor-pointer"
+                className="w-full py-2.5 rounded-xl bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] text-[#1E293B] font-bold text-xs uppercase tracking-wider transition cursor-pointer"
               >
                 Apply Changes
               </button>

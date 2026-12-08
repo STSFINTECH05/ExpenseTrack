@@ -139,8 +139,8 @@ export default function SubscriptionPlansView({ currentUser }) {
       price: '₹1,299',
       period: '/year',
       icon: Crown,
-      accentBorder: 'border-[#fff21a]/80 shadow-lg shadow-[#fff21a]/10 ring-1 ring-[#fff21a]/30',
-      iconBg: 'bg-[#fff21a]/15 text-[#fff21a]',
+      accentBorder: 'border-[#FDE047]/80 shadow-lg shadow-[#FEF08A]/10 ring-1 ring-[#FDE047]/30',
+      iconBg: 'bg-[#FEF08A]/15 text-[#FEF08A]',
       buttonVariant: 'primary',
       popular: true,
       features: [
@@ -218,7 +218,7 @@ export default function SubscriptionPlansView({ currentUser }) {
       {/* Toast Notification */}
       {toastMessage && (
         <div className="fixed bottom-6 right-6 z-50 p-4 rounded-xl bg-[#1f1f1f] border border-[#a66bff]/40 text-white text-xs shadow-2xl flex items-center space-x-3 backdrop-blur-md animate-fadeIn">
-          <CheckCircle2 className="w-4 h-4 text-[#fff21a] flex-shrink-0" />
+          <CheckCircle2 className="w-4 h-4 text-[#FEF08A] flex-shrink-0" />
           <span className="font-semibold">{toastMessage}</span>
         </div>
       )}
@@ -245,7 +245,7 @@ export default function SubscriptionPlansView({ currentUser }) {
             >
               {/* Subtle Ambient Glow for popular tier */}
               {plan.popular && (
-                <div className="absolute top-0 right-0 w-44 h-44 bg-[#fff21a]/10 rounded-full blur-3xl pointer-events-none" />
+                <div className="absolute top-0 right-0 w-44 h-44 bg-[#FEF08A]/10 rounded-full blur-3xl pointer-events-none" />
               )}
 
               <div>
@@ -257,7 +257,7 @@ export default function SubscriptionPlansView({ currentUser }) {
 
                   <div className="flex items-center space-x-1.5">
                     {plan.popular && (
-                      <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#fff21a] text-[#171717] shadow-sm shadow-[#fff21a]/20">
+                      <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#FEF08A] border border-[#FDE047] text-[#1E293B] shadow-sm shadow-[#FEF08A]/20">
                         Popular
                       </span>
                     )}
@@ -311,7 +311,7 @@ export default function SubscriptionPlansView({ currentUser }) {
                   <button
                     type="button"
                     disabled
-                    className="w-full py-3 px-5 rounded-xl text-xs sm:text-sm font-bold bg-[#242424] text-[#fff21a] border border-[#fff21a]/30 flex items-center justify-center space-x-2 cursor-not-allowed opacity-90 shadow-sm"
+                    className="w-full py-3 px-5 rounded-xl text-xs sm:text-sm font-bold bg-[#242424] text-[#FEF08A] border border-[#FDE047]/40 flex items-center justify-center space-x-2 cursor-not-allowed opacity-90 shadow-sm"
                   >
                     <Check className="w-4 h-4 stroke-[2.5]" />
                     <span>Active plan</span>
@@ -322,7 +322,7 @@ export default function SubscriptionPlansView({ currentUser }) {
                     onClick={() => handleOpenPlanModal(plan)}
                     className={`w-full py-3 px-5 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 flex items-center justify-center space-x-2 active:scale-98 cursor-pointer shadow-md ${
                       plan.popular
-                        ? 'bg-[#fff21a] hover:bg-[#fff21a]/90 text-[#171717] shadow-[#fff21a]/10 hover:shadow-lg'
+                        ? 'bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] text-[#1E293B] shadow-[#FEF08A]/10 hover:shadow-lg'
                         : 'bg-[#242424] hover:bg-[#a66bff]/20 text-white border border-white/10 hover:border-[#a66bff]/50'
                     }`}
                   >
@@ -352,7 +352,7 @@ export default function SubscriptionPlansView({ currentUser }) {
             {/* Modal Header */}
             <div className="flex items-center justify-between pb-4 border-b border-white/10">
               <div className="flex items-center space-x-3">
-                <div className="p-2.5 rounded-xl bg-[#fff21a]/15 text-[#fff21a] border border-[#fff21a]/30">
+                <div className="p-2.5 rounded-xl bg-[#FEF08A]/15 text-[#FEF08A] border border-[#FDE047]/40">
                   <Crown className="w-5 h-5" />
                 </div>
                 <div>
@@ -380,7 +380,7 @@ export default function SubscriptionPlansView({ currentUser }) {
             {paymentSuccess ? (
               /* Immediate Confirmation Screen */
               <div className="py-8 text-center space-y-4 animate-fadeIn">
-                <div className="w-16 h-16 rounded-full bg-[#fff21a]/15 text-[#fff21a] border-2 border-[#fff21a]/40 flex items-center justify-center mx-auto shadow-lg shadow-[#fff21a]/20 animate-bounce">
+                <div className="w-16 h-16 rounded-full bg-[#FEF08A]/15 text-[#FEF08A] border-2 border-[#FDE047]/40 flex items-center justify-center mx-auto shadow-lg shadow-[#FEF08A]/20 animate-bounce">
                   <CheckCircle2 className="w-9 h-9" />
                 </div>
 
@@ -413,7 +413,7 @@ export default function SubscriptionPlansView({ currentUser }) {
                     <span className="text-base font-black text-white">
                       {selectedPlan.name}
                     </span>
-                    <span className="text-xs text-[#fff21a] block font-semibold">
+                    <span className="text-xs text-[#FEF08A] block font-semibold">
                       Full access granted immediately
                     </span>
                   </div>
@@ -443,7 +443,7 @@ export default function SubscriptionPlansView({ currentUser }) {
                         <Landmark className="w-5 h-5" />
                       </div>
                       <div>
-                        <span className="text-sm font-bold text-white block group-hover:text-[#fff21a] transition-colors">
+                        <span className="text-sm font-bold text-white block group-hover:text-[#FEF08A] transition-colors">
                           Net Banking
                         </span>
                         <span className="text-[11px] text-[#A3A3A3] block">
@@ -451,7 +451,7 @@ export default function SubscriptionPlansView({ currentUser }) {
                         </span>
                       </div>
                     </div>
-                    <ArrowRight className="w-4 h-4 text-[#A3A3A3] group-hover:text-[#fff21a] group-hover:translate-x-1 transition-all" />
+                    <ArrowRight className="w-4 h-4 text-[#A3A3A3] group-hover:text-[#FEF08A] group-hover:translate-x-1 transition-all" />
                   </button>
 
                   {/* Option 2: UPI */}
@@ -465,7 +465,7 @@ export default function SubscriptionPlansView({ currentUser }) {
                         <QrCode className="w-5 h-5" />
                       </div>
                       <div>
-                        <span className="text-sm font-bold text-white block group-hover:text-[#fff21a] transition-colors">
+                        <span className="text-sm font-bold text-white block group-hover:text-[#FEF08A] transition-colors">
                           UPI
                         </span>
                         <span className="text-[11px] text-[#A3A3A3] block">
@@ -473,13 +473,13 @@ export default function SubscriptionPlansView({ currentUser }) {
                         </span>
                       </div>
                     </div>
-                    <ArrowRight className="w-4 h-4 text-[#A3A3A3] group-hover:text-[#fff21a] group-hover:translate-x-1 transition-all" />
+                    <ArrowRight className="w-4 h-4 text-[#A3A3A3] group-hover:text-[#FEF08A] group-hover:translate-x-1 transition-all" />
                   </button>
                 </div>
 
                 {/* Security Guarantee */}
                 <div className="pt-2 flex items-center justify-center space-x-1.5 text-[11px] text-[#A3A3A3]">
-                  <ShieldCheck className="w-3.5 h-3.5 text-[#fff21a]" />
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#FEF08A]" />
                   <span>256-Bit Bank Grade Encryption • 100% Secure Checkout</span>
                 </div>
               </div>

@@ -327,7 +327,7 @@ export default function CalculatorModal({ isOpen, onClose }) {
             onClick={() => setActiveMode('calc')}
             className={`py-1.5 px-2.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
               activeMode === 'calc'
-                ? 'bg-[#fff21a] text-[#171717] shadow-sm font-bold'
+                ? 'bg-[#FEF08A] text-[#1E293B] border border-[#FDE047] shadow-sm font-bold'
                 : 'text-[#A3A3A3] hover:text-white'
             }`}
           >
@@ -338,7 +338,7 @@ export default function CalculatorModal({ isOpen, onClose }) {
             onClick={() => setActiveMode('currency')}
             className={`py-1.5 px-2.5 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1 cursor-pointer truncate ${
               activeMode === 'currency'
-                ? 'bg-[#fff21a] text-[#171717] shadow-sm font-bold'
+                ? 'bg-[#FEF08A] text-[#1E293B] border border-[#FDE047] shadow-sm font-bold'
                 : 'text-[#A3A3A3] hover:text-white'
             }`}
           >
@@ -362,16 +362,16 @@ export default function CalculatorModal({ isOpen, onClose }) {
               <button
                 type="button"
                 onClick={handleCopy}
-                className="p-1 rounded-lg text-[#A3A3A3] hover:text-[#fff21a] hover:bg-[#242424] transition cursor-pointer"
+                className="p-1 rounded-lg text-[#A3A3A3] hover:text-[#FEF08A] hover:bg-[#242424] transition cursor-pointer"
                 title="Copy result"
               >
                 {copied ? (
-                  <Check className="w-3.5 h-3.5 text-[#fff21a]" />
+                  <Check className="w-3.5 h-3.5 text-[#FEF08A]" />
                 ) : (
                   <Copy className="w-3.5 h-3.5" />
                 )}
               </button>
-              <div className="text-right font-mono font-black text-2xl text-[#fff21a] tracking-tight truncate max-w-[200px]">
+              <div className="text-right font-mono font-black text-2xl text-[#FEF08A] tracking-tight truncate max-w-[200px]">
                 {result}
               </div>
             </div>
@@ -460,20 +460,20 @@ export default function CalculatorModal({ isOpen, onClose }) {
 
               {/* Converted Equivalent Result */}
               <div className="flex items-center space-x-1.5 min-w-0 flex-1 justify-end">
-                <span className="text-xs font-mono font-bold text-[#fff21a] flex-shrink-0">
+                <span className="text-xs font-mono font-bold text-[#FEF08A] flex-shrink-0">
                   {toObj.symbol}
                 </span>
-                <span className="text-base sm:text-lg font-mono font-black text-[#fff21a] truncate text-right">
+                <span className="text-base sm:text-lg font-mono font-black text-[#FEF08A] truncate text-right">
                   {convertedValue}
                 </span>
                 <button
                   type="button"
                   onClick={handleCopyCurrency}
-                  className="p-1 text-[#A3A3A3] hover:text-[#fff21a] transition cursor-pointer ml-1 flex-shrink-0"
+                  className="p-1 text-[#A3A3A3] hover:text-[#FEF08A] transition cursor-pointer ml-1 flex-shrink-0"
                   title="Copy converted amount"
                 >
                   {currencyCopied ? (
-                    <Check className="w-3.5 h-3.5 text-[#fff21a]" />
+                    <Check className="w-3.5 h-3.5 text-[#FEF08A]" />
                   ) : (
                     <Copy className="w-3.5 h-3.5" />
                   )}
@@ -624,7 +624,7 @@ export default function CalculatorModal({ isOpen, onClose }) {
           <button
             type="button"
             onClick={handleEvaluate}
-            className="py-2.5 rounded-xl bg-[#fff21a] hover:brightness-95 text-[#171717] font-black text-lg transition active:scale-95 cursor-pointer shadow-lg shadow-[#fff21a]/15"
+            className="py-2.5 rounded-xl bg-[#FEF08A] hover:bg-[#FDE047] text-[#1E293B] border border-[#FDE047] font-black text-lg transition active:scale-95 cursor-pointer shadow-lg shadow-[#FEF08A]/15"
           >
             =
           </button>

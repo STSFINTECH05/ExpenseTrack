@@ -14,9 +14,9 @@ import { formatINR } from './FinancialSummaryCards';
 
 // Category color generator
 const CATEGORY_COLORS = [
-  '#fff21a', // electric yellow
+  '#FEF08A', // soft pastel yellow
   '#a66bff', // vivid violet
-  '#e6da17', // warm yellow
+  '#FDE047', // warm yellow
   '#c084fc', // soft violet
   '#f43f5e', // rose
   '#8b5cf6', // purple
@@ -83,14 +83,14 @@ export default function SpendingCategoryBreakdown({
                 {highestSpendingCategory.category}
               </h3>
               <p className="text-xs text-[#A3A3A3] mt-0.5">
-                Consumes <span className="font-bold text-[#fff21a]">{highestSpendingCategory.percentage}%</span> of your total period expenditure across {highestSpendingCategory.count} entries
+                Consumes <span className="font-bold text-[#FEF08A]">{highestSpendingCategory.percentage}%</span> of your total period expenditure across {highestSpendingCategory.count} entries
               </p>
             </div>
           </div>
 
           <div className="text-left sm:text-right flex-shrink-0">
             <span className="text-xs text-[#A3A3A3] font-medium">Category Outflow</span>
-            <div className="text-xl sm:text-2xl font-black text-[#fff21a]">
+            <div className="text-xl sm:text-2xl font-black text-[#FEF08A]">
               {formatINR(highestSpendingCategory.amount)}
             </div>
           </div>
@@ -150,7 +150,7 @@ export default function SpendingCategoryBreakdown({
                   ? formatINR(categories.find((c) => c.category === activeCategory)?.amount || 0)
                   : formatINR(totalExpenses)}
               </span>
-              <span className="text-[10px] font-semibold text-[#fff21a]">
+              <span className="text-[10px] font-semibold text-[#FEF08A]">
                 {activeCategory
                   ? `${categories.find((c) => c.category === activeCategory)?.percentage}%`
                   : '100%'}
@@ -306,7 +306,7 @@ export default function SpendingCategoryBreakdown({
                           +{cat.changePercentage}%
                         </span>
                       ) : cat.trend === 'decreasing' ? (
-                        <span className="inline-flex items-center text-[#fff21a] font-bold">
+                        <span className="inline-flex items-center text-[#FEF08A] font-bold">
                           <ArrowDownRight className="w-3.5 h-3.5 mr-0.5" />
                           {cat.changePercentage}%
                         </span>

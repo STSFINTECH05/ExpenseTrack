@@ -365,7 +365,7 @@ export default function AIFinancialChatbot() {
       {/* ===================================================================== */}
       <div className="bg-[#1f1f1f] border border-white/10 rounded-2xl p-4 sm:p-5 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-xl bg-[#fff21a] flex items-center justify-center text-[#171717] shadow-md shadow-[#fff21a]/15 flex-shrink-0">
+          <div className="w-11 h-11 rounded-xl bg-[#FEF08A] border border-[#FDE047] flex items-center justify-center text-[#1E293B] shadow-md shadow-[#FEF08A]/15 flex-shrink-0">
             <Bot className="w-6 h-6" />
           </div>
           <div>
@@ -379,7 +379,7 @@ export default function AIFinancialChatbot() {
                   Checking AI Service
                 </span>
               ) : backendStatus?.available ? (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#fff21a]/15 text-[#fff21a] border border-[#fff21a]/30">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FEF08A]/15 text-[#FEF08A] border border-[#FDE047]/30">
                   <Sparkles className="w-3 h-3" />
                   Online
                 </span>
@@ -409,7 +409,7 @@ export default function AIFinancialChatbot() {
                   onClick={() => setSelectedLanguage(lang.code)}
                   className={`px-2.5 py-1 rounded-lg font-semibold transition cursor-pointer flex items-center gap-1 ${
                     isSelected
-                      ? 'bg-[#fff21a] text-[#171717] shadow-xs font-bold'
+                      ? 'bg-[#FEF08A] text-[#1E293B] border border-[#FDE047] shadow-xs font-bold'
                       : 'text-[#A3A3A3] hover:text-white'
                   }`}
                   title={lang.label}
@@ -448,7 +448,7 @@ export default function AIFinancialChatbot() {
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#242424] hover:border-[#a66bff]/50 text-white text-xs font-semibold border border-white/10 transition cursor-pointer"
             title="Start New Session"
           >
-            <Plus className="w-3.5 h-3.5 text-[#fff21a]" />
+            <Plus className="w-3.5 h-3.5 text-[#FEF08A]" />
             <span className="hidden sm:inline">New Chat</span>
           </button>
 
@@ -516,7 +516,7 @@ export default function AIFinancialChatbot() {
             <div className="flex-1 overflow-y-auto p-2 space-y-1">
               {isHistoryLoading && conversations.length === 0 ? (
                 <div className="py-8 text-center text-xs text-[#A3A3A3] space-y-2">
-                  <Loader2 className="w-5 h-5 animate-spin mx-auto text-[#fff21a]" />
+                  <Loader2 className="w-5 h-5 animate-spin mx-auto text-[#FEF08A]" />
                   <p>Loading sessions...</p>
                 </div>
               ) : conversations.length === 0 ? (
@@ -542,7 +542,7 @@ export default function AIFinancialChatbot() {
                       onClick={() => loadConversationMessages(c.id)}
                       className={`w-full text-left p-2.5 rounded-xl transition cursor-pointer flex items-center justify-between gap-2 group ${
                         isActive
-                          ? 'bg-[#fff21a]/15 text-[#fff21a] border border-[#fff21a]/30'
+                          ? 'bg-[#FEF08A]/15 text-[#FEF08A] border border-[#FDE047]/30'
                           : 'text-[#A3A3A3] hover:bg-[#242424] hover:text-white border border-transparent'
                       }`}
                     >
@@ -560,7 +560,7 @@ export default function AIFinancialChatbot() {
                       <ChevronRight
                         className={`w-3.5 h-3.5 flex-shrink-0 transition-transform ${
                           isActive
-                            ? 'text-[#fff21a] translate-x-0.5'
+                            ? 'text-[#FEF08A] translate-x-0.5'
                             : 'text-[#A3A3A3] opacity-0 group-hover:opacity-100'
                         }`}
                       />
@@ -583,7 +583,7 @@ export default function AIFinancialChatbot() {
             {/* Empty State / Welcome Screen */}
             {messages.length === 0 && (
               <div className="py-6 sm:py-8 max-w-xl mx-auto text-center space-y-6 animate-fadeIn">
-                <div className="w-16 h-16 rounded-2xl bg-[#fff21a] mx-auto flex items-center justify-center text-[#171717] shadow-lg shadow-[#fff21a]/15">
+                <div className="w-16 h-16 rounded-2xl bg-[#FEF08A] border border-[#FDE047] mx-auto flex items-center justify-center text-[#1E293B] shadow-lg shadow-[#FEF08A]/15">
                   <Bot className="w-9 h-9" />
                 </div>
 
@@ -637,7 +637,7 @@ export default function AIFinancialChatbot() {
                 >
                   {/* Assistant Avatar */}
                   {!isUser && (
-                    <div className="w-8 h-8 rounded-xl bg-[#fff21a] flex items-center justify-center text-[#171717] shadow-xs flex-shrink-0 mt-0.5">
+                    <div className="w-8 h-8 rounded-xl bg-[#FEF08A] border border-[#FDE047] flex items-center justify-center text-[#1E293B] shadow-xs flex-shrink-0 mt-0.5">
                       <Bot className="w-4 h-4" />
                     </div>
                   )}
@@ -647,7 +647,7 @@ export default function AIFinancialChatbot() {
                     <div
                       className={`p-3.5 sm:p-4 rounded-2xl text-xs sm:text-sm leading-relaxed shadow-xs ${
                         isUser
-                          ? 'bg-[#fff21a] text-[#171717] rounded-tr-none font-semibold'
+                          ? 'bg-[#FEF08A] text-[#1E293B] border border-[#FDE047] rounded-tr-none font-semibold'
                           : 'bg-[#242424] text-white border border-white/10 rounded-tl-none font-normal'
                       }`}
                     >
@@ -667,11 +667,11 @@ export default function AIFinancialChatbot() {
                               {/* Income Tile */}
                               {(msg.financialData.summary?.totalIncome !== undefined ||
                                 msg.financialData.totalIncome !== undefined) && (
-                                <div className="p-2 rounded-xl bg-[#fff21a]/10 border border-[#fff21a]/30 text-white">
-                                  <p className="text-[10px] font-bold text-[#fff21a] uppercase tracking-wide">
+                                <div className="p-2 rounded-xl bg-[#FEF08A]/10 border border-[#FDE047]/30 text-white">
+                                  <p className="text-[10px] font-bold text-[#FEF08A] uppercase tracking-wide">
                                     Total Income
                                   </p>
-                                  <p className="text-xs sm:text-sm font-black text-[#fff21a] mt-0.5">
+                                  <p className="text-xs sm:text-sm font-black text-[#FEF08A] mt-0.5">
                                     {formatINR(
                                       msg.financialData.summary?.totalIncome ?? msg.financialData.totalIncome
                                     )}
@@ -726,7 +726,7 @@ export default function AIFinancialChatbot() {
                                       className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-semibold bg-[#171717] text-white border border-white/10"
                                     >
                                       <span>{c.category}:</span>
-                                      <span className="font-bold text-[#fff21a]">{formatINR(c.amount)}</span>
+                                      <span className="font-bold text-[#FEF08A]">{formatINR(c.amount)}</span>
                                       {c.percentage && <span className="text-[#A3A3A3]">({c.percentage}%)</span>}
                                     </span>
                                   ))}
@@ -762,7 +762,7 @@ export default function AIFinancialChatbot() {
                       {!isUser && (
                         <>
                           <span>•</span>
-                          <span className="text-[#fff21a] font-medium">
+                          <span className="text-[#FEF08A] font-medium">
                             Grounded in Ledger
                           </span>
                           <span>•</span>
@@ -810,7 +810,7 @@ export default function AIFinancialChatbot() {
 
                   {/* User Avatar */}
                   {isUser && (
-                    <div className="w-8 h-8 rounded-xl bg-[#242424] border border-white/10 flex items-center justify-center text-[#fff21a] font-bold text-xs flex-shrink-0 mt-0.5">
+                    <div className="w-8 h-8 rounded-xl bg-[#242424] border border-white/10 flex items-center justify-center text-[#FEF08A] font-bold text-xs flex-shrink-0 mt-0.5">
                       <User className="w-4 h-4" />
                     </div>
                   )}
@@ -821,11 +821,11 @@ export default function AIFinancialChatbot() {
             {/* Live Thinking Indicator */}
             {isLoading && (
               <div className="flex items-start gap-3 justify-start animate-fadeIn">
-                <div className="w-8 h-8 rounded-xl bg-[#fff21a] flex items-center justify-center text-[#171717] shadow-xs flex-shrink-0">
+                <div className="w-8 h-8 rounded-xl bg-[#FEF08A] border border-[#FDE047] flex items-center justify-center text-[#1E293B] shadow-xs flex-shrink-0">
                   <Bot className="w-4 h-4" />
                 </div>
                 <div className="p-3.5 rounded-2xl rounded-tl-none bg-[#242424] border border-white/10 text-xs text-[#A3A3A3] flex items-center gap-2">
-                  <Loader2 className="w-3.5 h-3.5 animate-spin text-[#fff21a]" />
+                  <Loader2 className="w-3.5 h-3.5 animate-spin text-[#FEF08A]" />
                   <span>Analyzing verified financial ledger with Groq gpt-oss-20b...</span>
                 </div>
               </div>
@@ -1008,7 +1008,7 @@ export default function AIFinancialChatbot() {
               <button
                 type="submit"
                 disabled={isLoading || !inputText.trim()}
-                className="p-2.5 sm:px-4 sm:py-2.5 rounded-xl bg-[#fff21a] hover:brightness-95 disabled:bg-[#242424] disabled:text-[#737373] text-[#171717] font-bold text-xs transition cursor-pointer disabled:cursor-not-allowed flex items-center gap-1.5 shadow-sm shadow-[#fff21a]/15 flex-shrink-0"
+                className="p-2.5 sm:px-4 sm:py-2.5 rounded-xl bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] disabled:bg-[#242424] disabled:border-white/10 disabled:text-[#737373] text-[#1E293B] font-bold text-xs transition cursor-pointer disabled:cursor-not-allowed flex items-center gap-1.5 shadow-sm shadow-[#FEF08A]/15 flex-shrink-0"
                 title="Send Message"
               >
                 {isLoading ? (

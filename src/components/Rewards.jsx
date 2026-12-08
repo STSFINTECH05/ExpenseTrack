@@ -189,12 +189,12 @@ export default function Rewards({ onNavigateModule }) {
         <div
           className={`p-3.5 rounded-xl border text-xs flex items-center justify-between shadow-sm animate-fadeIn ${
             claimFeedback.type === 'success'
-              ? 'bg-[#fff21a]/10 border-[#fff21a]/30 text-[#fff21a]'
+              ? 'bg-[#FEF08A]/10 border-[#FDE047]/30 text-[#FEF08A]'
               : 'bg-rose-500/15 border-rose-500/30 text-rose-300'
           }`}
         >
           <div className="flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-[#fff21a] shrink-0" />
+            <CheckCircle2 className="w-4 h-4 text-[#FEF08A] shrink-0" />
             <span className="font-medium">{claimFeedback.message}</span>
           </div>
           <button
@@ -235,7 +235,7 @@ export default function Rewards({ onNavigateModule }) {
           <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#242424] border border-white/10 text-xs font-semibold text-white self-start sm:self-auto">
             <Clock className="w-3.5 h-3.5 text-[#a66bff]" />
             <span>{t('daily_reset', 'Daily reset')}:</span>
-            <span className="font-mono tabular-nums font-bold text-[#fff21a]">{resetCountdown}</span>
+            <span className="font-mono tabular-nums font-bold text-[#FEF08A]">{resetCountdown}</span>
           </div>
         </div>
 
@@ -247,22 +247,22 @@ export default function Rewards({ onNavigateModule }) {
               <span className="text-[11px] font-bold uppercase tracking-wider text-[#A3A3A3]">
                 {t('total_reward_points', 'Total Reward Points')}
               </span>
-              <Sparkles className="w-4 h-4 text-[#fff21a]" />
+              <Sparkles className="w-4 h-4 text-[#FEF08A]" />
             </div>
             <div className="mt-2.5">
               <div className="text-2xl sm:text-3xl font-black text-white tabular-nums tracking-tight">
-                {totalPoints.toLocaleString()} <span className="text-sm font-bold text-[#fff21a]">pts</span>
+                {totalPoints.toLocaleString()} <span className="text-sm font-bold text-[#FEF08A]">pts</span>
               </div>
               <div className="mt-3">
                 <div className="flex items-center justify-between text-[11px] text-[#A3A3A3] mb-1.5">
                   <span>{CLAIM_THRESHOLD_POINTS.toLocaleString()} pts threshold</span>
-                  <span className="font-bold text-[#fff21a] tabular-nums">
+                  <span className="font-bold text-[#FEF08A] tabular-nums">
                     {progressPct}%
                   </span>
                 </div>
                 <div className="w-full h-2 rounded-full bg-[#171717] overflow-hidden">
                   <div
-                    className="h-full rounded-full bg-[#fff21a] transition-all duration-500"
+                    className="h-full rounded-full bg-[#FEF08A] transition-all duration-500"
                     style={{ width: `${progressPct}%` }}
                   />
                 </div>
@@ -276,7 +276,7 @@ export default function Rewards({ onNavigateModule }) {
               <span className="text-[11px] font-bold uppercase tracking-wider text-[#A3A3A3]">
                 {t('todays_earned_points', "Today's Earned Points")}
               </span>
-              <span className="text-xs font-extrabold text-[#fff21a] tabular-nums">
+              <span className="text-xs font-extrabold text-[#FEF08A] tabular-nums">
                 {totalEarnedToday} / {maxDailyTotal} pts
               </span>
             </div>
@@ -304,7 +304,7 @@ export default function Rewards({ onNavigateModule }) {
                     5 pts × {DAILY_MODULE_QUESTS.length} modules ({claimedModulesToday.length}/{DAILY_MODULE_QUESTS.length})
                   </p>
                 </div>
-                <span className="font-bold text-[#fff21a] tabular-nums shrink-0">
+                <span className="font-bold text-[#FEF08A] tabular-nums shrink-0">
                   {modulePointsToday} / {MAX_MODULE_POINTS_PER_DAY} pts
                 </span>
               </div>
@@ -318,7 +318,7 @@ export default function Rewards({ onNavigateModule }) {
                 {t('claim_status', 'Claim Status')}
               </span>
               {isUnlocked ? (
-                <ShieldCheck className="w-4 h-4 text-[#fff21a]" />
+                <ShieldCheck className="w-4 h-4 text-[#FEF08A]" />
               ) : (
                 <Lock className="w-4 h-4 text-[#a66bff]" />
               )}
@@ -327,7 +327,7 @@ export default function Rewards({ onNavigateModule }) {
               <div
                 className={`text-lg sm:text-xl font-black leading-snug ${
                   isUnlocked
-                    ? 'text-[#fff21a]'
+                    ? 'text-[#FEF08A]'
                     : 'text-white'
                 }`}
               >
@@ -344,7 +344,7 @@ export default function Rewards({ onNavigateModule }) {
                 <span
                   className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
                     isUnlocked
-                      ? 'bg-[#fff21a]/15 text-[#fff21a] border border-[#fff21a]/30'
+                      ? 'bg-[#FEF08A]/15 text-[#FEF08A] border border-[#FDE047]/30'
                       : 'bg-[#a66bff]/15 text-[#a66bff] border border-[#a66bff]/30'
                   }`}
                 >
@@ -374,8 +374,8 @@ export default function Rewards({ onNavigateModule }) {
           </div>
 
           <div className="flex items-center gap-2 self-start sm:self-auto flex-wrap">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#fff21a]/15 border border-[#fff21a]/30 text-xs font-black text-[#fff21a] tabular-nums">
-              <Flame className="w-3.5 h-3.5 text-[#fff21a]" />
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FEF08A]/15 border border-[#FDE047]/30 text-xs font-black text-[#FEF08A] tabular-nums">
+              <Flame className="w-3.5 h-3.5 text-[#FEF08A]" />
               <span>
                 {currentStreakDays} {currentStreakDays === 1 ? 'Day' : 'Days'} Streak
               </span>
@@ -392,7 +392,7 @@ export default function Rewards({ onNavigateModule }) {
             <span
               className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${
                 isSearchDoneToday
-                  ? 'bg-[#fff21a]/15 text-[#fff21a] border-[#fff21a]/30'
+                  ? 'bg-[#FEF08A]/15 text-[#FEF08A] border-[#FDE047]/30'
                   : 'bg-[#171717] text-[#A3A3A3] border-white/10'
               }`}
             >
@@ -402,7 +402,7 @@ export default function Rewards({ onNavigateModule }) {
             <span
               className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${
                 isVisitDoneToday
-                  ? 'bg-[#fff21a]/15 text-[#fff21a] border-[#fff21a]/30'
+                  ? 'bg-[#FEF08A]/15 text-[#FEF08A] border-[#FDE047]/30'
                   : 'bg-[#171717] text-[#A3A3A3] border-white/10'
               }`}
             >
@@ -413,7 +413,7 @@ export default function Rewards({ onNavigateModule }) {
           <span
             className={`text-xs font-bold px-2.5 py-1 rounded-lg ${
               isDualConditionDoneToday
-                ? 'bg-[#fff21a] text-[#171717]'
+                ? 'bg-[#FEF08A] text-[#1E293B] border border-[#FDE047]'
                 : 'bg-[#a66bff]/15 text-[#a66bff] border border-[#a66bff]/30'
             }`}
           >
@@ -436,7 +436,7 @@ export default function Rewards({ onNavigateModule }) {
                   Every 7 Days (Weekly Streak)
                 </h3>
               </div>
-              <span className="shrink-0 inline-flex items-center px-2.5 py-1 rounded-full text-xs font-black bg-[#fff21a]/15 text-[#fff21a] border border-[#fff21a]/30 tabular-nums">
+              <span className="shrink-0 inline-flex items-center px-2.5 py-1 rounded-full text-xs font-black bg-[#FEF08A]/15 text-[#FEF08A] border border-[#FDE047]/30 tabular-nums">
                 +{WEEKLY_STREAK_BONUS_POINTS} pts
               </span>
             </div>
@@ -446,13 +446,13 @@ export default function Rewards({ onNavigateModule }) {
                 <span className="font-semibold text-[#A3A3A3] tabular-nums">
                   {daysIntoCurrentWeek} / {WEEKLY_STREAK_DAYS} days to next +100 pts
                 </span>
-                <span className="font-bold text-[#fff21a] tabular-nums">
+                <span className="font-bold text-[#FEF08A] tabular-nums">
                   {completedWeeksCount} / {TWELVE_WEEK_MILESTONE} Weeks
                 </span>
               </div>
               <div className="w-full h-2.5 rounded-full bg-[#171717] overflow-hidden">
                 <div
-                  className="h-full rounded-full bg-[#fff21a] transition-all duration-500"
+                  className="h-full rounded-full bg-[#FEF08A] transition-all duration-500"
                   style={{ width: `${weeklyProgressPct}%` }}
                 />
               </div>
@@ -467,7 +467,7 @@ export default function Rewards({ onNavigateModule }) {
                       key={dayNum}
                       className={`py-1 rounded-lg text-center text-[10px] font-bold border tabular-nums ${
                         reached
-                          ? 'bg-[#fff21a] text-[#171717] border-[#fff21a]'
+                          ? 'bg-[#FEF08A] text-[#1E293B] border-[#FDE047]'
                           : 'bg-[#171717] text-[#A3A3A3] border-white/10'
                       }`}
                     >
@@ -588,7 +588,7 @@ export default function Rewards({ onNavigateModule }) {
                 key={quest.id}
                 className={`w-full rounded-xl border px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition ${
                   isClaimed
-                    ? 'bg-[#fff21a]/10 border-[#fff21a]/30'
+                    ? 'bg-[#FEF08A]/10 border-[#FDE047]/30'
                     : 'bg-[#242424] border-white/10 hover:border-[#a66bff]/50'
                 }`}
               >
@@ -596,7 +596,7 @@ export default function Rewards({ onNavigateModule }) {
                   <div
                     className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 ${
                       isClaimed
-                        ? 'bg-[#fff21a]/15 border-[#fff21a]/30 text-[#fff21a]'
+                        ? 'bg-[#FEF08A]/15 border-[#FDE047]/30 text-[#FEF08A]'
                         : 'bg-[#171717] border-white/10 text-[#a66bff]'
                     }`}
                   >
@@ -622,14 +622,14 @@ export default function Rewards({ onNavigateModule }) {
 
                 <div className="flex items-center justify-end shrink-0">
                   {isClaimed ? (
-                    <span className="inline-flex items-center gap-1.5 bg-[#fff21a]/15 text-[#fff21a] border border-[#fff21a]/30 text-xs font-semibold px-3.5 py-2 rounded-lg cursor-default select-none">
+                    <span className="inline-flex items-center gap-1.5 bg-[#FEF08A]/15 text-[#FEF08A] border border-[#FDE047]/30 text-xs font-semibold px-3.5 py-2 rounded-lg cursor-default select-none">
                       {t('claimed_plus_5', '✓ Claimed (+5 pts)')}
                     </span>
                   ) : (
                     <button
                       type="button"
                       onClick={() => handleQuestAction(quest)}
-                      className="inline-flex items-center gap-1.5 bg-[#fff21a] hover:brightness-95 text-[#171717] text-xs font-bold px-3.5 py-2 rounded-lg shadow-xs transition cursor-pointer active:scale-[0.99]"
+                      className="inline-flex items-center gap-1.5 bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] text-[#1E293B] text-xs font-bold px-3.5 py-2 rounded-lg shadow-xs transition cursor-pointer active:scale-[0.99]"
                     >
                       <span>
                         {rowTitle} {t('earn_plus_5_suffix', '(Earn +5)')} →
@@ -706,7 +706,7 @@ export default function Rewards({ onNavigateModule }) {
                       <p className="text-[10px] uppercase tracking-wider font-semibold text-[#A3A3A3]">
                         Requirement
                       </p>
-                      <p className="text-xs font-bold text-[#fff21a] tabular-nums">
+                      <p className="text-xs font-bold text-[#FEF08A] tabular-nums">
                         {required.toLocaleString()} Points Required
                       </p>
                     </div>
@@ -725,7 +725,7 @@ export default function Rewards({ onNavigateModule }) {
                   onClick={() => setSelectedCard(card)}
                   className={`w-full py-2.5 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition ${
                     canClaim
-                      ? 'bg-[#fff21a] hover:brightness-95 text-[#171717] shadow-sm cursor-pointer active:scale-[0.99]'
+                      ? 'bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] text-[#1E293B] shadow-sm cursor-pointer active:scale-[0.99]'
                       : 'bg-[#171717] border border-white/10 text-[#A3A3A3] cursor-not-allowed'
                   }`}
                 >
@@ -818,7 +818,7 @@ export default function Rewards({ onNavigateModule }) {
                           <span
                             className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold ${
                               isIssued
-                                ? 'bg-[#fff21a]/15 text-[#fff21a] border border-[#fff21a]/30'
+                                ? 'bg-[#FEF08A]/15 text-[#FEF08A] border border-[#FDE047]/30'
                                 : 'bg-[#a66bff]/15 text-[#a66bff] border border-[#a66bff]/30'
                             }`}
                           >
@@ -830,7 +830,7 @@ export default function Rewards({ onNavigateModule }) {
                             <button
                               type="button"
                               onClick={() => handleCopyCode(claim.id, claim.voucherCode)}
-                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#242424] border border-[#fff21a]/30 text-[#fff21a] font-mono text-[11px] font-bold cursor-pointer hover:bg-[#fff21a]/15 transition"
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#242424] border border-[#FDE047]/30 text-[#FEF08A] font-mono text-[11px] font-bold cursor-pointer hover:bg-[#FEF08A]/15 transition"
                               title="Copy gift card code"
                             >
                               <span>{claim.voucherCode}</span>
@@ -871,7 +871,7 @@ export default function Rewards({ onNavigateModule }) {
                 </p>
               </div>
             </div>
-            <span className="text-[11px] font-bold text-[#fff21a] bg-[#fff21a]/15 px-2.5 py-1 rounded-lg border border-[#fff21a]/30 tabular-nums">
+            <span className="text-[11px] font-bold text-[#FEF08A] bg-[#FEF08A]/15 px-2.5 py-1 rounded-lg border border-[#FDE047]/30 tabular-nums">
               {searchesToday}/{MAX_SEARCHES_PER_DAY}
             </span>
           </div>
@@ -881,7 +881,7 @@ export default function Rewards({ onNavigateModule }) {
               <Clock className="w-3.5 h-3.5 text-[#a66bff]" />
               Daily quota resets in
             </span>
-            <span className="font-mono font-bold text-[#fff21a] tabular-nums">
+            <span className="font-mono font-bold text-[#FEF08A] tabular-nums">
               {resetCountdown}
             </span>
           </div>
@@ -911,7 +911,7 @@ export default function Rewards({ onNavigateModule }) {
                       {formatTimeOnly(item.timestamp)}
                     </p>
                   </div>
-                  <span className="shrink-0 text-[11px] font-bold text-[#fff21a] bg-[#fff21a]/15 px-2 py-0.5 rounded-lg border border-[#fff21a]/30 tabular-nums">
+                  <span className="shrink-0 text-[11px] font-bold text-[#FEF08A] bg-[#FEF08A]/15 px-2 py-0.5 rounded-lg border border-[#FDE047]/30 tabular-nums">
                     +{item.points} pts
                   </span>
                 </div>
@@ -961,7 +961,7 @@ export default function Rewards({ onNavigateModule }) {
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-[#A3A3A3]">Voucher Value</span>
-                <span className="font-bold text-[#fff21a]">
+                <span className="font-bold text-[#FEF08A]">
                   {selectedCard.valueLabel || '₹500 Voucher'}
                 </span>
               </div>
@@ -1000,7 +1000,7 @@ export default function Rewards({ onNavigateModule }) {
               <button
                 type="button"
                 onClick={handleConfirmClaim}
-                className="px-4 py-2 rounded-xl bg-[#fff21a] hover:brightness-95 text-[#171717] text-xs font-bold shadow-sm transition cursor-pointer inline-flex items-center gap-1.5"
+                className="px-4 py-2 rounded-xl bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] text-[#1E293B] text-xs font-bold shadow-sm transition cursor-pointer inline-flex items-center gap-1.5"
               >
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 <span>Confirm Claim</span>

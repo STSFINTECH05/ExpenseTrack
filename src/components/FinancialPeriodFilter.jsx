@@ -118,7 +118,7 @@ export default function FinancialPeriodFilter({
             className="flex items-center space-x-1.5 px-3 py-2 rounded-xl bg-[#242424] hover:border-[#a66bff]/60 text-white text-xs font-semibold transition border border-white/10 cursor-pointer disabled:opacity-60"
             title="Reload analytics data"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin text-[#fff21a]' : 'text-[#a66bff]'}`} />
+            <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin text-[#FEF08A]' : 'text-[#a66bff]'}`} />
             <span className="hidden sm:inline">Sync Engine</span>
           </button>
         </div>
@@ -135,7 +135,7 @@ export default function FinancialPeriodFilter({
               onClick={() => handlePeriodChange(period.id)}
               className={`px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all duration-150 flex items-center space-x-1.5 cursor-pointer ${
                 isActive
-                  ? 'bg-[#fff21a] text-[#171717] shadow-xs ring-1 ring-[#fff21a]/60'
+                  ? 'bg-[#FEF08A] hover:bg-[#FDE047] text-[#1E293B] shadow-xs ring-1 ring-[#FDE047]'
                   : 'bg-[#242424] hover:border-[#a66bff]/60 text-[#A3A3A3] hover:text-white border border-white/10'
               }`}
             >
@@ -187,7 +187,7 @@ export default function FinancialPeriodFilter({
           <button
             type="submit"
             disabled={isLoading}
-            className="px-4 py-1.5 rounded-lg bg-[#fff21a] hover:bg-[#e6da17] text-[#171717] font-semibold transition cursor-pointer flex items-center justify-center space-x-1.5 shadow-xs disabled:opacity-60"
+            className="px-4 py-1.5 rounded-lg bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] text-[#1E293B] font-semibold transition cursor-pointer flex items-center justify-center space-x-1.5 shadow-xs disabled:opacity-60"
           >
             <span>Apply Custom Window</span>
             <ArrowRight className="w-3.5 h-3.5" />

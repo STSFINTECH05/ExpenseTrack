@@ -227,7 +227,7 @@ export default function WealthAcademyView({ onReturnToExpense }) {
               onClick={() => setActiveCategory(cat)}
               className={`px-4 py-2 rounded-xl text-xs font-bold transition flex items-center space-x-1.5 cursor-pointer whitespace-nowrap ${
                 isActive
-                  ? 'bg-[#fff21a] text-[#171717] shadow-sm'
+                  ? 'bg-[#FEF08A] text-[#1E293B] border border-[#FDE047] shadow-sm'
                   : 'bg-[#1f1f1f] text-[#A3A3A3] hover:bg-[#242424] hover:text-white border border-white/10'
               }`}
             >
@@ -260,7 +260,7 @@ export default function WealthAcademyView({ onReturnToExpense }) {
                       >
                         {course.badge}
                       </span>
-                      <span className="text-[10px] font-bold font-mono text-[#fff21a]">
+                      <span className="text-[10px] font-bold font-mono text-[#FEF08A]">
                         {course.progress}%
                       </span>
                     </div>
@@ -279,7 +279,7 @@ export default function WealthAcademyView({ onReturnToExpense }) {
                     <div className="space-y-1 pt-1">
                       <div className="h-1.5 w-full bg-[#242424] rounded-full overflow-hidden">
                         <div
-                          className="h-full bg-[#fff21a] rounded-full transition-all duration-500"
+                          className="h-full bg-[#FEF08A] rounded-full transition-all duration-500"
                           style={{ width: `${course.progress}%` }}
                         />
                       </div>
@@ -292,7 +292,7 @@ export default function WealthAcademyView({ onReturnToExpense }) {
                         onClick={() =>
                           setExpandedCourseId(isExpanded ? null : course.id)
                         }
-                        className="w-full flex items-center justify-between text-xs font-bold text-white py-1 hover:text-[#fff21a] transition cursor-pointer"
+                        className="w-full flex items-center justify-between text-xs font-bold text-white py-1 hover:text-[#FEF08A] transition cursor-pointer"
                       >
                         <span>Curriculum Modules ({course.modules.length})</span>
                         {isExpanded ? (
@@ -317,7 +317,7 @@ export default function WealthAcademyView({ onReturnToExpense }) {
                               <div
                                 className={`mt-0.5 w-4 h-4 rounded-full flex items-center justify-center flex-shrink-0 border transition ${
                                   m.completed
-                                    ? 'bg-[#fff21a] border-[#fff21a] text-[#171717]'
+                                    ? 'bg-[#FEF08A] border-[#FDE047] text-[#1E293B]'
                                     : 'border-white/20 bg-[#171717] text-transparent'
                                 }`}
                               >
@@ -349,7 +349,7 @@ export default function WealthAcademyView({ onReturnToExpense }) {
                       onClick={() =>
                         setExpandedCourseId(isExpanded ? null : course.id)
                       }
-                      className="w-full py-2.5 px-3 rounded-xl bg-[#fff21a] hover:bg-[#fff21a]/90 text-[#171717] font-bold text-xs flex items-center justify-center space-x-1.5 transition shadow-sm active:scale-95 cursor-pointer"
+                      className="w-full py-2.5 px-3 rounded-xl bg-[#FEF08A] hover:bg-[#FDE047] text-[#1E293B] border border-[#FDE047] font-bold text-xs flex items-center justify-center space-x-1.5 transition shadow-sm active:scale-95 cursor-pointer"
                     >
                       <span>
                         {course.progress > 0 && course.progress < 100
@@ -385,7 +385,7 @@ export default function WealthAcademyView({ onReturnToExpense }) {
                   <p className="text-[11px] text-[#A3A3A3]">Masterclass track status</p>
                 </div>
               </div>
-              <span className="text-xs font-black font-mono text-[#fff21a]">
+              <span className="text-xs font-black font-mono text-[#FEF08A]">
                 {overallPercentage}%
               </span>
             </div>
@@ -399,7 +399,7 @@ export default function WealthAcademyView({ onReturnToExpense }) {
               </div>
               <div className="h-2 w-full bg-[#242424] rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-[#fff21a] rounded-full transition-all duration-500"
+                  className="h-full bg-[#FEF08A] rounded-full transition-all duration-500"
                   style={{ width: `${overallPercentage}%` }}
                 />
               </div>
@@ -413,7 +413,7 @@ export default function WealthAcademyView({ onReturnToExpense }) {
           {/* Certificate Roadmap */}
           <div className="p-5 rounded-2xl bg-[#1f1f1f] border border-white/10 shadow-sm space-y-3.5 transition-colors">
             <div className="flex items-center space-x-2.5">
-              <div className="p-2 rounded-xl bg-[#fff21a]/15 text-[#fff21a]">
+              <div className="p-2 rounded-xl bg-[#FEF08A]/15 text-[#FEF08A]">
                 <Award className="w-4 h-4" />
               </div>
               <div>
@@ -427,7 +427,7 @@ export default function WealthAcademyView({ onReturnToExpense }) {
             <div className="space-y-2.5 text-xs">
               <div className="p-3 rounded-xl border border-[#a66bff]/40 bg-[#a66bff]/10 flex items-center justify-between">
                 <div className="flex items-center space-x-2.5">
-                  <CheckCircle2 className="w-4 h-4 text-[#fff21a] flex-shrink-0" />
+                  <CheckCircle2 className="w-4 h-4 text-[#FEF08A] flex-shrink-0" />
                   <div>
                     <p className="font-bold text-white text-xs">
                       Web3 & Custody Specialist
@@ -435,7 +435,7 @@ export default function WealthAcademyView({ onReturnToExpense }) {
                     <p className="text-[10px] text-[#A3A3A3]">Module 1 & 2 completed</p>
                   </div>
                 </div>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#fff21a] text-[#171717]">
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FEF08A] text-[#1E293B] border border-[#FDE047]">
                   Earned
                 </span>
               </div>
@@ -503,7 +503,7 @@ export default function WealthAcademyView({ onReturnToExpense }) {
                     <span>
                       {topic.author} • {topic.category}
                     </span>
-                    <span className="font-mono text-[#fff21a] font-bold">
+                    <span className="font-mono text-[#FEF08A] font-bold">
                       {topic.replies} replies
                     </span>
                   </div>

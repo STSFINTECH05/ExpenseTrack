@@ -9,9 +9,9 @@ export default {
     extend: {
       colors: {
         brand: {
-          green: '#fff21a',
-          greenDark: '#e6da17',
-          yellow: '#fff21a',
+          green: '#FEF08A',
+          greenDark: '#FDE047',
+          yellow: '#FEF08A',
           violet: '#a66bff',
           red: '#ef4444',
           redDark: '#dc2626',
@@ -23,8 +23,8 @@ export default {
           card: '#1f1f1f',
           cardHover: '#242424',
           border: 'rgba(255, 255, 255, 0.1)',
-          accent: '#fff21a',
-          accentGlow: '#e6da17',
+          accent: '#FEF08A',
+          accentGlow: '#FDE047',
           crimson: '#ef4444',
           crimsonGlow: '#dc2626',
           cyan: '#a66bff',

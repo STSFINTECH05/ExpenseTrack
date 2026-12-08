@@ -477,7 +477,7 @@ export default function Header({
             aria-label="Toggle Navigation Menu"
             title="Open Menu"
           >
-            {isMobileMenuOpen ? <X className="w-5 h-5 text-slate-900 dark:text-[#fff21a]" /> : <Menu className="w-5 h-5" />}
+            {isMobileMenuOpen ? <X className="w-5 h-5 text-slate-900 dark:text-[#FEF08A]" /> : <Menu className="w-5 h-5" />}
           </button>
 
           {/* Clickable Logo that toggles the sidebar */}
@@ -487,7 +487,7 @@ export default function Header({
             className="flex items-center text-left focus:outline-none group cursor-pointer select-none py-1"
             title="Toggle Sidebar"
           >
-            <div className="h-9 w-9 sm:h-11 sm:w-11 md:h-12 md:w-12 rounded-full overflow-hidden border border-amber-300/70 dark:border-[#fff21a]/40 bg-white shadow-xs group-hover:scale-105 transition-transform flex-shrink-0">
+            <div className="h-9 w-9 sm:h-11 sm:w-11 md:h-12 md:w-12 rounded-full overflow-hidden border border-amber-300/70 dark:border-[#FEF08A]/40 bg-white shadow-xs group-hover:scale-105 transition-transform flex-shrink-0">
               <img
                 src={stsLogo}
                 alt="STS FINTECH PVT LTD"
@@ -511,7 +511,7 @@ export default function Header({
               onClick={() => setActiveMainTab && setActiveMainTab('Expense')}
               className={`px-2 sm:px-3 md:px-4 py-1 sm:py-1.5 rounded-lg text-xs transition-all duration-200 cursor-pointer ${
                 activeMainTab === 'Expense'
-                  ? 'bg-[#fff21a] text-[#171717] shadow-xs font-bold ring-1 ring-[#fff21a]/80'
+                  ? 'bg-[#FEF08A] hover:bg-[#FDE047] text-[#1E293B] shadow-xs font-bold ring-1 ring-[#FDE047]'
                   : 'font-semibold text-slate-700 dark:text-[#A3A3A3] hover:text-slate-900 dark:hover:text-white hover:bg-emerald-50 dark:hover:bg-[#242424]'
               }`}
             >
@@ -524,7 +524,7 @@ export default function Header({
               onClick={() => setActiveMainTab && setActiveMainTab('Wallet')}
               className={`px-2 sm:px-3 md:px-4 py-1 sm:py-1.5 rounded-lg text-xs transition-all duration-200 cursor-pointer ${
                 activeMainTab === 'Wallet'
-                  ? 'bg-[#fff21a] text-[#171717] shadow-xs font-bold ring-1 ring-[#fff21a]/80'
+                  ? 'bg-[#FEF08A] hover:bg-[#FDE047] text-[#1E293B] shadow-xs font-bold ring-1 ring-[#FDE047]'
                   : 'font-semibold text-slate-700 dark:text-[#A3A3A3] hover:text-slate-900 dark:hover:text-white hover:bg-emerald-50 dark:hover:bg-[#242424]'
               }`}
             >
@@ -537,7 +537,7 @@ export default function Header({
               onClick={() => setActiveMainTab && setActiveMainTab('Social')}
               className={`px-2 sm:px-3 md:px-4 py-1 sm:py-1.5 rounded-lg text-xs transition-all duration-200 cursor-pointer ${
                 activeMainTab === 'Social'
-                  ? 'bg-[#fff21a] text-[#171717] shadow-xs font-bold ring-1 ring-[#fff21a]/80'
+                  ? 'bg-[#FEF08A] hover:bg-[#FDE047] text-[#1E293B] shadow-xs font-bold ring-1 ring-[#FDE047]'
                   : 'font-semibold text-slate-700 dark:text-[#A3A3A3] hover:text-slate-900 dark:hover:text-white hover:bg-emerald-50 dark:hover:bg-[#242424]'
               }`}
             >
@@ -563,7 +563,7 @@ export default function Header({
                 title="Search transactions"
                 aria-label="Open search"
               >
-                <Search className="w-4 h-4 text-slate-700 dark:text-[#A3A3A3] group-hover:text-emerald-700 dark:group-hover:text-[#fff21a] transition-colors" />
+                <Search className="w-4 h-4 text-slate-700 dark:text-[#A3A3A3] group-hover:text-emerald-700 dark:group-hover:text-[#FEF08A] transition-colors" />
               </button>
             ) : (
               /* Desktop inline search or Mobile full-width overlay bar */
@@ -619,10 +619,10 @@ export default function Header({
                           onClick={() => handleNavigateToModule(m.id)}
                           className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-emerald-50 dark:hover:bg-[#242424] text-slate-800 dark:text-white transition flex items-center justify-between group cursor-pointer"
                         >
-                          <span className="text-xs font-semibold group-hover:text-emerald-700 dark:group-hover:text-[#fff21a] transition-colors">
+                          <span className="text-xs font-semibold group-hover:text-emerald-700 dark:group-hover:text-[#FEF08A] transition-colors">
                             {m.label}
                           </span>
-                          <ArrowRight className="w-3 h-3 text-slate-400 dark:text-[#A3A3A3] group-hover:text-emerald-700 dark:group-hover:text-[#fff21a] transition-colors" />
+                          <ArrowRight className="w-3 h-3 text-slate-400 dark:text-[#A3A3A3] group-hover:text-emerald-700 dark:group-hover:text-[#FEF08A] transition-colors" />
                         </button>
                       ))}
                     </div>
@@ -647,7 +647,7 @@ export default function Header({
                           className="w-full text-left p-2 rounded-lg hover:bg-emerald-50 dark:hover:bg-[#242424] transition flex items-center justify-between group cursor-pointer border border-transparent hover:border-emerald-200 dark:hover:border-[#a66bff]/40"
                         >
                           <div className="min-w-0 pr-2">
-                            <p className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-emerald-700 dark:group-hover:text-[#fff21a] transition-colors truncate">
+                            <p className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-emerald-700 dark:group-hover:text-[#FEF08A] transition-colors truncate">
                               {item.title}
                             </p>
                             <div className="flex items-center space-x-2 text-[10px] text-slate-500 dark:text-[#A3A3A3] mt-0.5">
@@ -658,7 +658,7 @@ export default function Header({
                           <div className="text-right flex-shrink-0">
                             <span
                               className={`text-xs font-mono font-bold ${
-                                item.type === 'income' ? 'text-emerald-700 dark:text-[#fff21a]' : 'text-slate-900 dark:text-white'
+                                item.type === 'income' ? 'text-emerald-700 dark:text-[#FEF08A]' : 'text-slate-900 dark:text-white'
                               }`}
                             >
                               ₹{Number(item.amount).toLocaleString('en-IN', {
@@ -701,7 +701,7 @@ export default function Header({
               aria-label="View notifications"
             >
               <Bell className="w-4 h-4 text-slate-800 dark:text-white" />
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-500 dark:bg-[#fff21a] shadow-xs animate-pulse" />
+              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-500 dark:bg-[#FEF08A] shadow-xs animate-pulse" />
             </button>
 
             {/* Notification Popover */}
@@ -747,8 +747,8 @@ export default function Header({
                   className="w-8 h-8 rounded-full object-cover border border-emerald-300 dark:border-[#a66bff]/60 shadow-sm flex-shrink-0"
                 />
               ) : (
-                <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-emerald-500 via-[#fff21a] to-[#a66bff] p-[1.5px] shadow-sm flex-shrink-0">
-                  <div className="w-full h-full rounded-full bg-white dark:bg-[#1f1f1f] flex items-center justify-center font-bold text-[11px] text-slate-900 dark:text-[#fff21a]">
+                <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-emerald-500 via-[#FEF08A] to-[#a66bff] p-[1.5px] shadow-sm flex-shrink-0">
+                  <div className="w-full h-full rounded-full bg-white dark:bg-[#1f1f1f] flex items-center justify-center font-bold text-[11px] text-slate-900 dark:text-[#FEF08A]">
                     {userInitials}
                   </div>
                 </div>
@@ -760,7 +760,7 @@ export default function Header({
               </div>
               <ChevronDown
                 className={`w-3.5 h-3.5 text-slate-600 dark:text-[#A3A3A3] transition-transform hidden sm:block ${
-                  showProfileMenu ? 'rotate-180 text-emerald-700 dark:text-[#fff21a]' : 'group-hover:text-slate-900 dark:group-hover:text-white'
+                  showProfileMenu ? 'rotate-180 text-emerald-700 dark:text-[#FEF08A]' : 'group-hover:text-slate-900 dark:group-hover:text-white'
                 }`}
               />
             </button>
@@ -779,7 +779,7 @@ export default function Header({
                       />
                     ) : (
                       <div className="w-12 h-12 rounded-full bg-gradient-to-tr from-emerald-500 to-[#a66bff] p-[1.5px] shadow-md flex-shrink-0">
-                        <div className="w-full h-full rounded-full bg-[#F2FBF7] dark:bg-[#171717] flex items-center justify-center font-bold text-sm text-slate-900 dark:text-[#fff21a]">
+                        <div className="w-full h-full rounded-full bg-[#F2FBF7] dark:bg-[#171717] flex items-center justify-center font-bold text-sm text-slate-900 dark:text-[#FEF08A]">
                           {userInitials}
                         </div>
                       </div>
@@ -790,7 +790,7 @@ export default function Header({
                         {userEmail}
                       </p>
                       <div className="mt-1 flex items-center space-x-1">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-[#fff21a] animate-pulse" />
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-[#FEF08A] animate-pulse" />
                         <span className="text-[9px] font-semibold uppercase tracking-wider text-emerald-700 dark:text-[#a66bff]">
                           Active Session
                         </span>
@@ -859,7 +859,7 @@ export default function Header({
               }}
               className={`p-2 rounded-xl transition shadow-xs cursor-pointer ${
                 isUtilityDockOpen
-                  ? 'bg-[#fff21a] text-[#171717] border border-[#fff21a]'
+                  ? 'bg-[#FEF08A] hover:bg-[#FDE047] text-[#1E293B] border border-[#FDE047]'
                   : 'text-slate-700 dark:text-[#A3A3A3] hover:text-slate-900 dark:hover:text-white bg-white dark:bg-[#1f1f1f] hover:bg-emerald-50 dark:hover:bg-[#242424] border border-emerald-200/80 dark:border-white/10 hover:border-emerald-300 dark:hover:border-[#a66bff]/60'
               }`}
               title="Toggle Utility Sidebar (⋮)"

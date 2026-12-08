@@ -56,12 +56,12 @@ export default function AboutView({ onBackToDashboard, onNavigateToAuth, current
       {/* Top Banner / Hero */}
       <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#171717] via-[#1f1f1f] to-[#242424] text-white p-8 sm:p-12 border border-[#a66bff]/30 shadow-xl mb-10">
         <div className="absolute top-0 right-0 -mt-10 -mr-10 w-80 h-80 bg-[#a66bff]/15 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 left-1/3 -mb-10 w-60 h-60 bg-[#fff21a]/10 rounded-full blur-2xl pointer-events-none" />
+        <div className="absolute bottom-0 left-1/3 -mb-10 w-60 h-60 bg-[#FEF08A]/10 rounded-full blur-2xl pointer-events-none" />
 
         <div className="relative z-10 max-w-3xl">
           {/* Brand Tag */}
           <div className="inline-flex items-center space-x-2 px-3 py-1.5 rounded-full bg-[#a66bff]/15 border border-[#a66bff]/40 text-[#a66bff] text-xs font-semibold mb-6">
-            <Sparkles className="w-3.5 h-3.5 text-[#fff21a]" />
+            <Sparkles className="w-3.5 h-3.5 text-[#FEF08A]" />
             <span>Built under usemeta</span>
           </div>
 
@@ -77,14 +77,14 @@ export default function AboutView({ onBackToDashboard, onNavigateToAuth, current
               <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-white">
                 About STS FINTECH
               </h1>
-              <p className="text-sm text-[#fff21a] font-medium">
+              <p className="text-sm text-[#FEF08A] font-medium">
                 Modern Financial Intelligence & Collaborative Ledger
               </p>
             </div>
           </div>
 
           <p className="text-base sm:text-lg text-[#A3A3A3] leading-relaxed mt-4">
-            <strong className="text-white font-bold">STS FINTECH</strong> was created under <strong className="text-[#fff21a]">usemeta</strong> to simplify personal and collaborative financial management. We believe financial tracking should be effortless, beautifully organized, and empowering for everyone.
+            <strong className="text-white font-bold">STS FINTECH</strong> was created under <strong className="text-[#FEF08A]">usemeta</strong> to simplify personal and collaborative financial management. We believe financial tracking should be effortless, beautifully organized, and empowering for everyone.
           </p>
         </div>
       </div>
@@ -171,7 +171,7 @@ export default function AboutView({ onBackToDashboard, onNavigateToAuth, current
           <button
             type="button"
             onClick={onBackToDashboard}
-            className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-[#fff21a] hover:bg-[#fff21a]/90 text-[#171717] font-bold text-xs sm:text-sm shadow-md shadow-[#fff21a]/15 transition cursor-pointer active:scale-95 flex-shrink-0"
+            className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] text-[#1E293B] font-bold text-xs sm:text-sm shadow-md shadow-[#FEF08A]/15 transition cursor-pointer active:scale-95 flex-shrink-0"
           >
             <span>Back to Workspace</span>
             <ArrowRight className="w-4 h-4" />
@@ -180,7 +180,7 @@ export default function AboutView({ onBackToDashboard, onNavigateToAuth, current
           <button
             type="button"
             onClick={() => onNavigateToAuth('signup')}
-            className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-[#fff21a] hover:bg-[#fff21a]/90 text-[#171717] font-bold text-xs sm:text-sm shadow-md shadow-[#fff21a]/15 transition cursor-pointer active:scale-95 flex-shrink-0"
+            className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] text-[#1E293B] font-bold text-xs sm:text-sm shadow-md shadow-[#FEF08A]/15 transition cursor-pointer active:scale-95 flex-shrink-0"
           >
             <span>Get Started with STS FINTECH</span>
             <ArrowRight className="w-4 h-4" />

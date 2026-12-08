@@ -174,7 +174,7 @@ export default function BillsAndRemindersView() {
       {toastMessage && (
         <div className="p-3 rounded-xl bg-[#1f1f1f] border border-[#a66bff]/40 text-white text-xs flex items-center justify-between shadow-sm animate-fadeIn">
           <div className="flex items-center space-x-2">
-            <CheckCircle2 className="w-4 h-4 text-[#fff21a] flex-shrink-0" />
+            <CheckCircle2 className="w-4 h-4 text-[#FEF08A] flex-shrink-0" />
             <span className="font-medium">{toastMessage}</span>
           </div>
           <button
@@ -206,7 +206,7 @@ export default function BillsAndRemindersView() {
                   AUTOMATION ACTIVE
                 </span>
                 {refreshing && (
-                  <RefreshCw className="w-3.5 h-3.5 text-[#fff21a] animate-spin ml-1" />
+                  <RefreshCw className="w-3.5 h-3.5 text-[#FEF08A] animate-spin ml-1" />
                 )}
               </div>
 
@@ -220,9 +220,9 @@ export default function BillsAndRemindersView() {
           {/* Action Button: + Add Bill */}
           <button
             onClick={() => setIsModalOpen(true)}
-            className="flex items-center space-x-1.5 px-4 py-2.5 rounded-xl bg-[#fff21a] hover:bg-[#fff21a]/90 text-[#171717] font-bold text-xs sm:text-sm transition shadow-md shadow-[#fff21a]/10 self-start sm:self-auto active:scale-95 cursor-pointer"
+            className="flex items-center space-x-1.5 px-4 py-2.5 rounded-xl bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] text-[#1E293B] font-bold text-xs sm:text-sm transition shadow-md shadow-[#FEF08A]/10 self-start sm:self-auto active:scale-95 cursor-pointer"
           >
-            <Plus className="w-4 h-4 stroke-[2.5] text-[#171717]" />
+            <Plus className="w-4 h-4 stroke-[2.5] text-[#1E293B]" />
             <span>Add Bill</span>
           </button>
         </div>
@@ -233,7 +233,7 @@ export default function BillsAndRemindersView() {
           {isAllCleared ? (
             <div className="flex items-center justify-between p-4 rounded-xl bg-[#242424] border border-[#a66bff]/30 text-xs sm:text-sm text-white shadow-sm transition-all duration-200">
               <div className="flex items-center space-x-2.5">
-                <CheckCircle2 className="w-5 h-5 text-[#fff21a] flex-shrink-0" />
+                <CheckCircle2 className="w-5 h-5 text-[#FEF08A] flex-shrink-0" />
                 <span className="font-medium">All bill reminders cleared and up to date.</span>
               </div>
               <span className="inline-flex items-center space-x-1 text-xs px-2.5 py-1 rounded-full bg-[#a66bff]/20 text-[#a66bff] border border-[#a66bff]/40 font-bold whitespace-nowrap shadow-xs">
@@ -250,7 +250,7 @@ export default function BillsAndRemindersView() {
               <button
                 type="button"
                 onClick={handleClearAllReminders}
-                className="text-xs text-[#fff21a] hover:text-[#fff21a]/80 font-bold whitespace-nowrap pl-2 hover:underline cursor-pointer active:scale-95 transition-all"
+                className="text-xs text-[#FEF08A] hover:text-[#FDE047] font-bold whitespace-nowrap pl-2 hover:underline cursor-pointer active:scale-95 transition-all"
                 title="Acknowledge and clear all bill reminders"
               >
                 All clear
@@ -261,7 +261,7 @@ export default function BillsAndRemindersView() {
           {/* Bills List / Grid */}
           {loading ? (
             <div className="py-8 text-center text-xs text-[#A3A3A3]">
-              <RefreshCw className="w-5 h-5 animate-spin mx-auto text-[#fff21a] mb-2" />
+              <RefreshCw className="w-5 h-5 animate-spin mx-auto text-[#FEF08A] mb-2" />
               <span>Checking scheduled bills & automation status...</span>
             </div>
           ) : bills.length > 0 ? (
@@ -295,7 +295,7 @@ export default function BillsAndRemindersView() {
                         setEditingBill(bill);
                         setIsEditModalOpen(true);
                       }}
-                      className="text-xs font-medium text-white hover:text-[#171717] bg-[#1f1f1f] hover:bg-[#fff21a] border border-white/10 px-2.5 py-1 rounded-lg transition-colors flex items-center space-x-1 cursor-pointer"
+                      className="text-xs font-medium text-white hover:text-[#1E293B] bg-[#1f1f1f] hover:bg-[#FEF08A] hover:border-[#FDE047] border border-white/10 px-2.5 py-1 rounded-lg transition-colors flex items-center space-x-1 cursor-pointer"
                       title={`Edit ${bill.name || bill.title}`}
                       aria-label={`Edit ${bill.name || bill.title}`}
                     >
@@ -576,9 +576,9 @@ function EditBillModal({ isOpen, onClose, bill, onSuccess }) {
             <button
               type="submit"
               disabled={loading}
-              className="px-5 py-2.5 rounded-xl bg-[#fff21a] hover:bg-[#fff21a]/90 text-[#171717] text-xs font-bold transition shadow-sm active:scale-95 cursor-pointer disabled:opacity-50 flex items-center space-x-1.5"
+              className="px-5 py-2.5 rounded-xl bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] text-[#1E293B] text-xs font-bold transition shadow-sm active:scale-95 cursor-pointer disabled:opacity-50 flex items-center space-x-1.5"
             >
-              {loading && <div className="w-3.5 h-3.5 border-2 border-[#171717]/30 border-t-[#171717] rounded-full animate-spin mr-1" />}
+              {loading && <div className="w-3.5 h-3.5 border-2 border-[#1E293B]/30 border-t-[#1E293B] rounded-full animate-spin mr-1" />}
               <span>Save Changes</span>
             </button>
           </div>

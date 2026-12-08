@@ -227,12 +227,12 @@ export default function Sidebar({ activeTab, setActiveTab, backendHealth, curren
               onClick={() => setActiveTab(item.id)}
               className={`w-full text-left px-3.5 py-2.5 rounded-xl transition flex items-center justify-between group cursor-pointer ${
                 isActive
-                  ? 'bg-[#fff21a] text-[#171717] border border-emerald-200/80 dark:border-[#fff21a] font-bold shadow-xs'
+                  ? 'bg-[#FEF08A] hover:bg-[#FDE047] text-[#1E293B] border border-[#FDE047] font-bold shadow-xs'
                   : 'text-slate-800 dark:text-[#A3A3A3] hover:text-slate-900 dark:hover:text-white hover:bg-emerald-100/60 dark:hover:bg-[#242424] border border-transparent hover:border-emerald-200/70 dark:hover:border-[#a66bff]/50'
               }`}
             >
               <div className="flex items-center min-w-0">
-                <span className={`text-xs truncate ${isActive ? 'text-[#171717] font-bold' : 'font-semibold text-slate-800 dark:text-white/90 group-hover:text-slate-900 dark:group-hover:text-white'}`}>
+                <span className={`text-xs truncate ${isActive ? 'text-[#1E293B] font-bold' : 'font-semibold text-slate-800 dark:text-white/90 group-hover:text-slate-900 dark:group-hover:text-white'}`}>
                   {item.label}
                 </span>
               </div>
@@ -268,14 +268,14 @@ export default function Sidebar({ activeTab, setActiveTab, backendHealth, curren
             <span className="text-[13px] font-extrabold tracking-wide text-slate-900 dark:text-white leading-none truncate">
               {planDisplayName}
             </span>
-            <span className="text-[10px] font-bold tracking-wider text-emerald-700 dark:text-[#fff21a] leading-tight mt-0.5">
+            <span className="text-[10px] font-bold tracking-wider text-emerald-700 dark:text-[#FEF08A] leading-tight mt-0.5">
               {t('plan', 'PLAN')}
             </span>
           </div>
 
           {/* Right Circular Countdown Badge */}
           <div className="w-9 h-9 rounded-full bg-white dark:bg-[#242424] border-2 border-emerald-500 dark:border-[#a66bff] flex flex-col items-center justify-center shrink-0 shadow-xs">
-            <span className="text-[11px] font-extrabold text-emerald-700 dark:text-[#fff21a] leading-none tabular-nums">
+            <span className="text-[11px] font-extrabold text-emerald-700 dark:text-[#FEF08A] leading-none tabular-nums">
               {daysLeft}
             </span>
             <span className="text-[7px] font-bold text-slate-500 dark:text-[#A3A3A3] tracking-tight leading-none mt-0.5">
@@ -291,14 +291,14 @@ export default function Sidebar({ activeTab, setActiveTab, backendHealth, curren
             onClick={() => setActiveTab('contact_us')}
             className={`w-full text-left px-3.5 py-2.5 rounded-xl transition flex items-center justify-between group cursor-pointer ${
               activeTab === 'contact_us' || activeTab === 'contact'
-                ? 'bg-[#fff21a] text-[#171717] border border-emerald-200/80 dark:border-[#fff21a] font-bold shadow-xs'
+                ? 'bg-[#FEF08A] hover:bg-[#FDE047] text-[#1E293B] border border-[#FDE047] font-bold shadow-xs'
                 : 'text-slate-800 dark:text-[#A3A3A3] hover:text-slate-900 dark:hover:text-white hover:bg-emerald-50/80 dark:hover:bg-[#242424] border border-transparent hover:border-emerald-200/70 dark:hover:border-[#a66bff]/50'
             }`}
           >
             <div className="flex items-center min-w-0">
               <span
                 className={`text-xs ${
-                  activeTab === 'contact_us' || activeTab === 'contact' ? 'text-[#171717] font-bold' : 'font-semibold text-slate-800 dark:text-white/90 group-hover:text-slate-900 dark:group-hover:text-white'
+                  activeTab === 'contact_us' || activeTab === 'contact' ? 'text-[#1E293B] font-bold' : 'font-semibold text-slate-800 dark:text-white/90 group-hover:text-slate-900 dark:group-hover:text-white'
                 }`}
               >
                 {t('contact_us', 'Contact Us')}
@@ -311,14 +311,14 @@ export default function Sidebar({ activeTab, setActiveTab, backendHealth, curren
             onClick={() => setActiveTab('settings')}
             className={`w-full text-left px-3.5 py-2.5 rounded-xl transition flex items-center justify-between group cursor-pointer ${
               activeTab === 'settings'
-                ? 'bg-[#fff21a] text-[#171717] border border-emerald-200/80 dark:border-[#fff21a] font-bold shadow-xs'
+                ? 'bg-[#FEF08A] hover:bg-[#FDE047] text-[#1E293B] border border-[#FDE047] font-bold shadow-xs'
                 : 'text-slate-800 dark:text-[#A3A3A3] hover:text-slate-900 dark:hover:text-white hover:bg-emerald-50/80 dark:hover:bg-[#242424] border border-transparent hover:border-emerald-200/70 dark:hover:border-[#a66bff]/50'
             }`}
           >
             <div className="flex items-center min-w-0">
               <span
                 className={`text-xs ${
-                  activeTab === 'settings' ? 'text-[#171717] font-bold' : 'font-semibold text-slate-800 dark:text-white/90 group-hover:text-slate-900 dark:group-hover:text-white'
+                  activeTab === 'settings' ? 'text-[#1E293B] font-bold' : 'font-semibold text-slate-800 dark:text-white/90 group-hover:text-slate-900 dark:group-hover:text-white'
                 }`}
               >
                 {t('settings', 'Settings')}

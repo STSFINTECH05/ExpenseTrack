@@ -333,7 +333,7 @@ export default function RealEstateModal({ isOpen, onClose }) {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
               <label className="block text-[11px] font-semibold text-[#A3A3A3] uppercase tracking-wider mb-1">
-                Location / Area <span className="text-[#fff21a]">*</span>
+                Location / Area <span className="text-[#FEF08A]">*</span>
               </label>
               <div className="relative">
                 <MapPin className="w-4 h-4 text-[#A3A3A3] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -350,7 +350,7 @@ export default function RealEstateModal({ isOpen, onClose }) {
 
             <div>
               <label className="block text-[11px] font-semibold text-[#A3A3A3] uppercase tracking-wider mb-1">
-                City <span className="text-[#fff21a]">*</span>
+                City <span className="text-[#FEF08A]">*</span>
               </label>
               <input
                 type="text"
@@ -408,7 +408,7 @@ export default function RealEstateModal({ isOpen, onClose }) {
           <div className="flex justify-end pt-2">
             <button
               type="submit"
-              className="flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-[#fff21a] hover:brightness-95 text-[#171717] font-bold text-xs shadow-md shadow-[#fff21a]/15 active:scale-95 transition cursor-pointer"
+              className="flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-[#FEF08A] hover:bg-[#FDE047] text-[#1E293B] border border-[#FDE047] font-bold text-xs shadow-md shadow-[#FEF08A]/15 active:scale-95 transition cursor-pointer"
             >
               <Search className="w-4 h-4" />
               <span>Find Sq. Ft. Rates</span>
@@ -431,7 +431,7 @@ export default function RealEstateModal({ isOpen, onClose }) {
                 <p className="text-[11px] text-[#A3A3A3] mt-0.5">{analyzedResult.district}</p>
               </div>
 
-              <div className="text-[11px] font-mono text-[#fff21a] bg-[#fff21a]/10 px-2.5 py-1 rounded-lg border border-[#fff21a]/30 self-start sm:self-auto">
+              <div className="text-[11px] font-mono text-[#FEF08A] bg-[#FEF08A]/10 px-2.5 py-1 rounded-lg border border-[#FDE047]/30 self-start sm:self-auto">
                 ✓ {analyzedResult.confidence}
               </div>
             </div>
@@ -449,14 +449,14 @@ export default function RealEstateModal({ isOpen, onClose }) {
                 <p className="text-[10px] text-[#A3A3A3] mt-1">Entry baseline / older comps</p>
               </div>
 
-              <div className="p-3.5 rounded-xl bg-[#fff21a]/10 border border-[#fff21a]/40">
-                <span className="text-[10px] uppercase font-bold text-[#fff21a] tracking-wider flex items-center justify-between">
+              <div className="p-3.5 rounded-xl bg-[#FEF08A]/10 border border-[#FDE047]/40">
+                <span className="text-[10px] uppercase font-bold text-[#FEF08A] tracking-wider flex items-center justify-between">
                   <span>Median Market Rate</span>
-                  <Sparkles className="w-3 h-3 text-[#fff21a]" />
+                  <Sparkles className="w-3 h-3 text-[#FEF08A]" />
                 </span>
-                <h4 className="text-lg font-black text-[#fff21a] font-mono mt-1">
+                <h4 className="text-lg font-black text-[#FEF08A] font-mono mt-1">
                   ₹{Number(analyzedResult.medianSqFt || 0).toLocaleString('en-IN')}
-                  <span className="text-xs font-normal text-[#fff21a]/80">/sq.ft</span>
+                  <span className="text-xs font-normal text-[#FEF08A]/80">/sq.ft</span>
                 </h4>
                 <p className="text-[10px] text-[#A3A3A3] mt-1">Weighted transaction average</p>
               </div>
@@ -483,14 +483,14 @@ export default function RealEstateModal({ isOpen, onClose }) {
                   {formatINR(analyzedResult.unitInvestment1000Min)} – {formatINR(analyzedResult.unitInvestment1000Max)}
                 </p>
                 <p className="text-[10px] text-[#A3A3A3]">
-                  Median Ticket Size: <span className="text-[#fff21a] font-bold font-mono">{formatINR(analyzedResult.unitInvestment1000Median)}</span>
+                  Median Ticket Size: <span className="text-[#FEF08A] font-bold font-mono">{formatINR(analyzedResult.unitInvestment1000Median)}</span>
                 </p>
               </div>
 
               <div className="flex items-center space-x-3 text-xs self-start sm:self-auto">
                 <div className="text-right">
                   <span className="text-[10px] text-[#A3A3A3] block uppercase font-bold">3-Yr Capital CAGR</span>
-                  <span className="font-mono font-bold text-[#fff21a]">{analyzedResult.growth3Yr}</span>
+                  <span className="font-mono font-bold text-[#FEF08A]">{analyzedResult.growth3Yr}</span>
                 </div>
                 <div className="h-7 w-px bg-white/10" />
                 <div className="text-right">

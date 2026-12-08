@@ -21,7 +21,7 @@ export default function FinancialInsights({ insights = [], isLoading = false }) 
       return <AlertTriangle className="w-5 h-5 text-amber-500" />;
     }
     if (type === 'positive' || id?.includes('savings')) {
-      return <CheckCircle2 className="w-5 h-5 text-[#fff21a]" />;
+      return <CheckCircle2 className="w-5 h-5 text-[#FEF08A]" />;
     }
     if (id?.includes('peak')) {
       return <Flame className="w-5 h-5 text-rose-400" />;
@@ -34,7 +34,7 @@ export default function FinancialInsights({ insights = [], isLoading = false }) 
       return 'border-rose-500/30 bg-[#242424] text-rose-400';
     }
     if (id?.includes('surge') || severity === 'medium') {
-      return 'border-[#fff21a]/30 bg-[#242424] text-[#fff21a]';
+      return 'border-[#FDE047]/40 bg-[#242424] text-[#FEF08A]';
     }
     if (type === 'positive') {
       return 'border-[#a66bff]/40 bg-[#242424] text-[#a66bff]';
@@ -52,7 +52,7 @@ export default function FinancialInsights({ insights = [], isLoading = false }) 
     }
     if (severity === 'medium') {
       return (
-        <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#fff21a]/15 text-[#fff21a] border border-[#fff21a]/30">
+        <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#FEF08A]/15 text-[#FEF08A] border border-[#FDE047]/40">
           Advisory
         </span>
       );

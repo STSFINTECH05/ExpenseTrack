@@ -59,7 +59,7 @@ export function VoiceLanguageSelector({ selectedLang, onSelectLang, className = 
               onClick={() => onSelectLang(lang.code)}
               className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer flex items-center gap-1 ${
                 isSelected
-                  ? 'bg-[#fff21a] text-[#171717] shadow-sm'
+                  ? 'bg-[#FEF08A] border border-[#FDE047] text-[#1E293B] shadow-sm'
                   : 'text-[#A3A3A3] hover:text-white hover:bg-[#1f1f1f]'
               }`}
               title={`Switch voice recognition to ${lang.label}`}
@@ -159,8 +159,8 @@ export function VoiceStatusBanner({
 
   if (status === 'processing') {
     return (
-      <div className="mt-1.5 flex items-center gap-2 px-3 py-1.5 bg-[#fff21a]/15 border border-[#fff21a]/30 rounded-xl text-xs text-[#fff21a] animate-fadeIn">
-        <Loader2 className="w-3.5 h-3.5 animate-spin text-[#fff21a]" />
+      <div className="mt-1.5 flex items-center gap-2 px-3 py-1.5 bg-[#FEF08A]/15 border border-[#FDE047]/30 rounded-xl text-xs text-[#FEF08A] animate-fadeIn">
+        <Loader2 className="w-3.5 h-3.5 animate-spin text-[#FEF08A]" />
         <span className="font-medium">{message || 'Processing speech...'}</span>
       </div>
     );
@@ -177,7 +177,7 @@ export function VoiceStatusBanner({
           <button
             type="button"
             onClick={onDismiss}
-            className="text-white hover:text-[#fff21a] cursor-pointer ml-2"
+            className="text-white hover:text-[#FEF08A] cursor-pointer ml-2"
           >
             ✕
           </button>

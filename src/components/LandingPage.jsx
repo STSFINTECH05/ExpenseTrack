@@ -39,12 +39,12 @@ export default function LandingPage({ onNavigateToAuth, onLaunchDashboard, onNav
           <stop offset="100%" stop-color="#242424"/>
         </linearGradient>
         <linearGradient id="emeraldGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stop-color="#fff21a"/>
+          <stop offset="0%" stop-color="#FEF08A"/>
           <stop offset="100%" stop-color="#a66bff"/>
         </linearGradient>
         <linearGradient id="chartGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stop-color="#fff21a" stop-opacity="0.30"/>
-          <stop offset="100%" stop-color="#fff21a" stop-opacity="0.0"/>
+          <stop offset="0%" stop-color="#FEF08A" stop-opacity="0.30"/>
+          <stop offset="100%" stop-color="#FEF08A" stop-opacity="0.0"/>
         </linearGradient>
       </defs>
       
@@ -61,17 +61,17 @@ export default function LandingPage({ onNavigateToAuth, onLaunchDashboard, onNav
 
       <!-- Financial Growth Area & Curve -->
       <path d="M 100 520 Q 320 480 500 370 T 850 290 T 1180 160 L 1180 560 L 100 560 Z" fill="url(#chartGrad)"/>
-      <path d="M 100 520 Q 320 480 500 370 T 850 290 T 1180 160" fill="none" stroke="#fff21a" stroke-width="4"/>
+      <path d="M 100 520 Q 320 480 500 370 T 850 290 T 1180 160" fill="none" stroke="#FEF08A" stroke-width="4"/>
 
       <!-- Dashboard Preview Cards Overlay -->
       <rect x="120" y="220" width="280" height="130" rx="16" fill="#242424" fill-opacity="0.9" stroke="#ffffff" stroke-opacity="0.15" stroke-width="1.5"/>
       <text x="145" y="255" fill="#A3A3A3" font-family="Inter, sans-serif" font-size="14" font-weight="600" text-transform="uppercase">Daily Outflow Tracking</text>
       <text x="145" y="295" fill="#ffffff" font-family="Inter, sans-serif" font-size="32" font-weight="800">₹1,450.00</text>
-      <text x="145" y="325" fill="#fff21a" font-family="Inter, sans-serif" font-size="13" font-weight="600">✓ 100% Accounted & Segregated</text>
+      <text x="145" y="325" fill="#FEF08A" font-family="Inter, sans-serif" font-size="13" font-weight="600">✓ 100% Accounted & Segregated</text>
 
       <rect x="880" y="220" width="280" height="130" rx="16" fill="#242424" fill-opacity="0.9" stroke="#ffffff" stroke-opacity="0.15" stroke-width="1.5"/>
       <text x="905" y="255" fill="#A3A3A3" font-family="Inter, sans-serif" font-size="14" font-weight="600" text-transform="uppercase">Net Monthly Savings</text>
-      <text x="905" y="295" fill="#fff21a" font-family="Inter, sans-serif" font-size="32" font-weight="800">+₹24,800.00</text>
+      <text x="905" y="295" fill="#FEF08A" font-family="Inter, sans-serif" font-size="32" font-weight="800">+₹24,800.00</text>
       <text x="905" y="325" fill="#a66bff" font-family="Inter, sans-serif" font-size="13" font-weight="600">↑ 32% Hidden Leaks Eliminated</text>
 
       <!-- Center Masterclass Badge & Title -->
@@ -86,15 +86,15 @@ export default function LandingPage({ onNavigateToAuth, onLaunchDashboard, onNav
 
       <!-- Center Big Play Button -->
       <g transform="translate(640, 480)">
-        <circle r="44" fill="#fff21a" opacity="0.25"/>
-        <circle r="36" fill="#fff21a"/>
-        <polygon points="-8,-14 -8,14 16,0" fill="#171717"/>
+        <circle r="44" fill="#FEF08A" opacity="0.25"/>
+        <circle r="36" fill="#FEF08A"/>
+        <polygon points="-8,-14 -8,14 16,0" fill="#1E293B"/>
       </g>
     </svg>
   `)}`;
 
   return (
-    <div className="min-h-screen bg-[#171717] text-white font-sans selection:bg-[#fff21a] selection:text-[#171717] flex flex-col relative overflow-x-hidden">
+    <div className="min-h-screen bg-[#171717] text-white font-sans selection:bg-[#FEF08A] selection:text-[#1E293B] flex flex-col relative overflow-x-hidden">
       
       {/* ========================================================= */}
       {/* 1. CONTEXTUAL MONEY TRACKING THEME WATERMARK BACKGROUND   */}
@@ -111,9 +111,9 @@ export default function LandingPage({ onNavigateToAuth, onLaunchDashboard, onNav
         >
           <defs>
             <linearGradient id="wmTrend" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#fff21a" />
+              <stop offset="0%" stopColor="#FEF08A" />
               <stop offset="50%" stopColor="#a66bff" />
-              <stop offset="100%" stopColor="#fff21a" />
+              <stop offset="100%" stopColor="#FEF08A" />
             </linearGradient>
             <linearGradient id="wmArea" x1="0%" y1="0%" x2="0%" y2="100%">
               <stop offset="0%" stopColor="#a66bff" stopOpacity="0.18" />
@@ -142,9 +142,9 @@ export default function LandingPage({ onNavigateToAuth, onLaunchDashboard, onNav
             textAnchor="middle"
             fontSize="310"
             fontWeight="900"
-            fill="#fff21a"
+            fill="#FEF08A"
             fillOpacity="0.08"
-            stroke="#fff21a"
+            stroke="#FEF08A"
             strokeWidth="3"
             fontFamily="Inter, sans-serif"
             className="animate-fintech-float-1"
@@ -191,9 +191,9 @@ export default function LandingPage({ onNavigateToAuth, onLaunchDashboard, onNav
             y="380"
             fontSize="85"
             fontWeight="800"
-            fill="#fff21a"
+            fill="#FEF08A"
             fillOpacity="0.14"
-            stroke="#fff21a"
+            stroke="#FEF08A"
             strokeWidth="2.5"
             fontFamily="Inter, sans-serif"
             className="animate-fintech-float-3"
@@ -207,9 +207,9 @@ export default function LandingPage({ onNavigateToAuth, onLaunchDashboard, onNav
             y="380"
             fontSize="85"
             fontWeight="800"
-            fill="#fff21a"
+            fill="#FEF08A"
             fillOpacity="0.14"
-            stroke="#fff21a"
+            stroke="#FEF08A"
             strokeWidth="2.5"
             fontFamily="Inter, sans-serif"
             className="animate-fintech-float-1"
@@ -279,26 +279,26 @@ export default function LandingPage({ onNavigateToAuth, onLaunchDashboard, onNav
             />
 
             {/* Trend Milestone Data Nodes */}
-            <circle cx="360" cy="425" r="7" fill="#fff21a" stroke="#a66bff" strokeWidth="3.5" />
-            <circle cx="620" cy="310" r="8" fill="#fff21a" stroke="#a66bff" strokeWidth="4" />
-            <circle cx="860" cy="245" r="7" fill="#fff21a" stroke="#a66bff" strokeWidth="3.5" />
-            <circle cx="1060" cy="210" r="8" fill="#fff21a" stroke="#a66bff" strokeWidth="4" />
-            <circle cx="1280" cy="135" r="7" fill="#fff21a" stroke="#a66bff" strokeWidth="3.5" />
+            <circle cx="360" cy="425" r="7" fill="#FEF08A" stroke="#a66bff" strokeWidth="3.5" />
+            <circle cx="620" cy="310" r="8" fill="#FEF08A" stroke="#a66bff" strokeWidth="4" />
+            <circle cx="860" cy="245" r="7" fill="#FEF08A" stroke="#a66bff" strokeWidth="3.5" />
+            <circle cx="1060" cy="210" r="8" fill="#FEF08A" stroke="#a66bff" strokeWidth="4" />
+            <circle cx="1280" cy="135" r="7" fill="#FEF08A" stroke="#a66bff" strokeWidth="3.5" />
           </g>
 
           {/* Candlestick Chart Cluster Left (Flanking Title) */}
           <g className="animate-fintech-candlesticks-left">
             {/* Bar 1 */}
-            <line x1="220" y1="360" x2="220" y2="460" stroke="#fff21a" strokeWidth="3.5" strokeLinecap="round" />
-            <rect x="209" y="380" width="22" height="50" rx="3" fill="#fff21a" fillOpacity="0.35" stroke="#fff21a" strokeWidth="3.5" />
+            <line x1="220" y1="360" x2="220" y2="460" stroke="#FEF08A" strokeWidth="3.5" strokeLinecap="round" />
+            <rect x="209" y="380" width="22" height="50" rx="3" fill="#FEF08A" fillOpacity="0.35" stroke="#FEF08A" strokeWidth="3.5" />
             
             {/* Bar 2 */}
             <line x1="260" y1="320" x2="260" y2="430" stroke="#a66bff" strokeWidth="3.5" strokeLinecap="round" />
             <rect x="249" y="340" width="22" height="60" rx="3" fill="#a66bff" fillOpacity="0.35" stroke="#a66bff" strokeWidth="3.5" />
 
             {/* Bar 3 */}
-            <line x1="300" y1="280" x2="300" y2="400" stroke="#fff21a" strokeWidth="3.5" strokeLinecap="round" />
-            <rect x="289" y="300" width="22" height="70" rx="3" fill="#fff21a" fillOpacity="0.35" stroke="#fff21a" strokeWidth="3.5" />
+            <line x1="300" y1="280" x2="300" y2="400" stroke="#FEF08A" strokeWidth="3.5" strokeLinecap="round" />
+            <rect x="289" y="300" width="22" height="70" rx="3" fill="#FEF08A" fillOpacity="0.35" stroke="#FEF08A" strokeWidth="3.5" />
           </g>
 
           {/* Candlestick Chart Cluster Right (Flanking Title) */}
@@ -308,8 +308,8 @@ export default function LandingPage({ onNavigateToAuth, onLaunchDashboard, onNav
             <rect x="1129" y="300" width="22" height="70" rx="3" fill="#a66bff" fillOpacity="0.35" stroke="#a66bff" strokeWidth="3.5" />
             
             {/* Bar 5 */}
-            <line x1="1180" y1="240" x2="1180" y2="360" stroke="#fff21a" strokeWidth="3.5" strokeLinecap="round" />
-            <rect x="1169" y="260" width="22" height="65" rx="3" fill="#fff21a" fillOpacity="0.35" stroke="#fff21a" strokeWidth="3.5" />
+            <line x1="1180" y1="240" x2="1180" y2="360" stroke="#FEF08A" strokeWidth="3.5" strokeLinecap="round" />
+            <rect x="1169" y="260" width="22" height="65" rx="3" fill="#FEF08A" fillOpacity="0.35" stroke="#FEF08A" strokeWidth="3.5" />
 
             {/* Bar 6 */}
             <line x1="1220" y1="190" x2="1220" y2="320" stroke="#a66bff" strokeWidth="3.5" strokeLinecap="round" />
@@ -323,9 +323,9 @@ export default function LandingPage({ onNavigateToAuth, onLaunchDashboard, onNav
           </g>
 
           {/* Financial Settlement Nodes */}
-          <circle cx="380" cy="260" r="14" fill="#fff21a" fillOpacity="0.25" stroke="#fff21a" strokeWidth="3" />
+          <circle cx="380" cy="260" r="14" fill="#FEF08A" fillOpacity="0.25" stroke="#FEF08A" strokeWidth="3" />
           <circle cx="720" cy="220" r="16" fill="#a66bff" fillOpacity="0.25" stroke="#a66bff" strokeWidth="3" />
-          <circle cx="1080" cy="200" r="14" fill="#fff21a" fillOpacity="0.25" stroke="#fff21a" strokeWidth="3" />
+          <circle cx="1080" cy="200" r="14" fill="#FEF08A" fillOpacity="0.25" stroke="#FEF08A" strokeWidth="3" />
         </svg>
       </div>
 
@@ -339,14 +339,14 @@ export default function LandingPage({ onNavigateToAuth, onLaunchDashboard, onNav
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
             className="flex items-center space-x-3 flex-shrink-0 cursor-pointer group"
           >
-            <div className="h-10 w-10 sm:h-11 sm:w-11 rounded-xl overflow-hidden shadow-xs border border-[#fff21a]/40 bg-[#1f1f1f] p-0.5 group-hover:scale-105 group-hover:border-[#fff21a] transition-all flex items-center justify-center">
+            <div className="h-10 w-10 sm:h-11 sm:w-11 rounded-xl overflow-hidden shadow-xs border border-[#FDE047]/40 bg-[#1f1f1f] p-0.5 group-hover:scale-105 group-hover:border-[#FDE047] transition-all flex items-center justify-center">
               <img
                 src={stsLogo}
                 alt="STS FINTECH Logo"
                 className="h-full w-full object-cover rounded-lg"
               />
             </div>
-            <span className="text-base sm:text-lg font-black tracking-tight text-white group-hover:text-[#fff21a] transition-colors">
+            <span className="text-base sm:text-lg font-black tracking-tight text-white group-hover:text-[#FEF08A] transition-colors">
               STS FINTECH
             </span>
           </div>
@@ -366,13 +366,13 @@ export default function LandingPage({ onNavigateToAuth, onLaunchDashboard, onNav
 
             <button
               onClick={() => onNavigateToAuth('signin')}
-              className="text-xs sm:text-sm font-semibold text-[#A3A3A3] hover:text-[#fff21a] px-2.5 sm:px-3 py-2 rounded-lg transition cursor-pointer"
+              className="text-xs sm:text-sm font-semibold text-[#A3A3A3] hover:text-[#FEF08A] px-2.5 sm:px-3 py-2 rounded-lg transition cursor-pointer"
             >
               Sign In
             </button>
             <button
               onClick={() => onNavigateToAuth('signup')}
-              className="relative inline-flex items-center justify-center px-4 py-2 sm:px-5 sm:py-2.5 text-xs sm:text-sm font-bold text-[#171717] bg-[#fff21a] hover:brightness-95 rounded-xl shadow-md shadow-[#fff21a]/15 transition-all transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer"
+              className="relative inline-flex items-center justify-center px-4 py-2 sm:px-5 sm:py-2.5 text-xs sm:text-sm font-bold text-[#1E293B] bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] rounded-xl shadow-md shadow-[#FEF08A]/15 transition-all transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer"
             >
               <span>Get Started</span>
               <ArrowRight className="w-4 h-4 ml-1.5 hidden sm:inline" />
@@ -483,7 +483,7 @@ export default function LandingPage({ onNavigateToAuth, onLaunchDashboard, onNav
             {/* Contextual Video Title Floating Badge Bar (Visible when not actively playing) */}
             {!isPlaying && (
               <div className="absolute top-3 left-3 sm:top-4 sm:left-4 z-10 pointer-events-none flex items-center space-x-2 bg-[#171717]/90 backdrop-blur-md border border-[#a66bff]/40 rounded-full px-3 py-1 text-[11px] font-semibold text-white shadow-lg">
-                <span className="w-2 h-2 rounded-full bg-[#fff21a] animate-pulse" />
+                <span className="w-2 h-2 rounded-full bg-[#FEF08A] animate-pulse" />
                 <span>How Everyday Expense Tracking Empowers the Common Man</span>
               </div>
             )}

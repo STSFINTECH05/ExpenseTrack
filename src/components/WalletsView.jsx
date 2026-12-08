@@ -343,7 +343,7 @@ export default function WalletsView({ currentUser }) {
       {/* Toast Notification */}
       {toastMessage && (
         <div className="fixed bottom-6 right-6 z-50 p-4 rounded-xl bg-[#1f1f1f] border border-[#a66bff]/40 text-white text-xs shadow-2xl flex items-center space-x-3 backdrop-blur-md animate-fadeIn">
-          <CheckCircle2 className="w-4 h-4 text-[#fff21a] flex-shrink-0" />
+          <CheckCircle2 className="w-4 h-4 text-[#FEF08A] flex-shrink-0" />
           <span className="font-semibold">{toastMessage}</span>
         </div>
       )}
@@ -362,7 +362,7 @@ export default function WalletsView({ currentUser }) {
         <button
           type="button"
           onClick={handleOpenAddModal}
-          className="inline-flex items-center space-x-2 px-4 py-2.5 rounded-xl bg-[#fff21a] hover:bg-[#fff21a]/90 text-[#171717] font-bold text-xs sm:text-sm shadow-md shadow-[#fff21a]/10 active:scale-95 transition cursor-pointer"
+          className="inline-flex items-center space-x-2 px-4 py-2.5 rounded-xl bg-[#FEF08A] hover:bg-[#FDE047] text-[#1E293B] border border-[#FDE047] font-bold text-xs sm:text-sm shadow-md shadow-[#FEF08A]/10 active:scale-95 transition cursor-pointer"
         >
           <Plus className="w-4 h-4" />
           <span>Add Bank Account</span>
@@ -386,8 +386,8 @@ export default function WalletsView({ currentUser }) {
         </div>
 
         <div className="p-4 rounded-2xl bg-[#1f1f1f] border border-white/10 shadow-sm flex items-center space-x-3.5 hover:border-[#a66bff]/40 transition">
-          <div className="p-2.5 rounded-xl bg-[#fff21a]/15 text-[#fff21a] border border-[#fff21a]/30">
-            <Star className="w-5 h-5 fill-[#fff21a]/20" />
+          <div className="p-2.5 rounded-xl bg-[#FEF08A]/15 text-[#FEF08A] border border-[#FDE047]/30">
+            <Star className="w-5 h-5 fill-[#FEF08A]/20" />
           </div>
           <div className="min-w-0">
             <p className="text-[11px] font-semibold text-[#A3A3A3] uppercase tracking-wider">
@@ -450,7 +450,7 @@ export default function WalletsView({ currentUser }) {
           {!searchQuery && (
             <button
               onClick={handleOpenAddModal}
-              className="mt-5 px-4 py-2 rounded-xl bg-[#fff21a] hover:bg-[#fff21a]/90 text-[#171717] font-bold text-xs shadow-sm transition active:scale-95"
+              className="mt-5 px-4 py-2 rounded-xl bg-[#FEF08A] hover:bg-[#FDE047] text-[#1E293B] border border-[#FDE047] font-bold text-xs shadow-sm transition active:scale-95"
             >
               + Link First Account
             </button>
@@ -482,7 +482,7 @@ export default function WalletsView({ currentUser }) {
                 <div className="relative z-10 flex items-start justify-between gap-3">
                   <div className="flex items-center space-x-3">
                     <div className="p-2.5 rounded-xl bg-white/10 backdrop-blur-md border border-white/10 text-white flex-shrink-0 shadow-inner">
-                      <Building2 className="w-5 h-5 text-[#fff21a]" />
+                      <Building2 className="w-5 h-5 text-[#FEF08A]" />
                     </div>
                     <div>
                       <h4 className="text-base font-black text-white tracking-tight leading-tight">
@@ -493,8 +493,8 @@ export default function WalletsView({ currentUser }) {
                           {acc.accountType}
                         </span>
                         {acc.isPrimary && (
-                          <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-[#fff21a]/15 text-[#fff21a] border border-[#fff21a]/40 animate-pulse">
-                            <Star className="w-3 h-3 fill-[#fff21a]" />
+                          <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-[#FEF08A]/15 text-[#FEF08A] border border-[#FDE047]/40 animate-pulse">
+                            <Star className="w-3 h-3 fill-[#FEF08A]" />
                             <span>PRIMARY</span>
                           </span>
                         )}
@@ -527,7 +527,7 @@ export default function WalletsView({ currentUser }) {
                             onClick={(e) => handleSetPrimary(acc.id, e)}
                             className="w-full text-left px-3.5 py-2 text-white hover:bg-[#1f1f1f] flex items-center space-x-2 transition"
                           >
-                            <Star className="w-3.5 h-3.5 text-[#fff21a]" />
+                            <Star className="w-3.5 h-3.5 text-[#FEF08A]" />
                             <span>Set as Primary</span>
                           </button>
                         )}
@@ -556,7 +556,7 @@ export default function WalletsView({ currentUser }) {
                 <div className="relative z-10 my-4 space-y-3">
                   <div className="flex items-center space-x-3">
                     {/* Metallic EMV Chip Illustration */}
-                    <div className="w-10 h-7 rounded-md bg-gradient-to-tr from-[#fff21a] via-amber-200 to-amber-400 border border-[#fff21a]/40 relative overflow-hidden shadow-inner flex items-center justify-center">
+                    <div className="w-10 h-7 rounded-md bg-gradient-to-tr from-[#FEF08A] via-amber-200 to-amber-400 border border-[#FDE047]/40 relative overflow-hidden shadow-inner flex items-center justify-center">
                       <div className="w-full h-[1px] bg-amber-700/40" />
                       <div className="h-full w-[1px] bg-amber-700/40 absolute" />
                       <div className="w-4 h-4 rounded-sm border border-amber-700/40 absolute" />
@@ -584,13 +584,13 @@ export default function WalletsView({ currentUser }) {
                     <button
                       type="button"
                       onClick={(e) => handleCopy(acc, e)}
-                      className="p-1.5 rounded-lg text-[#A3A3A3] hover:text-[#fff21a] hover:bg-white/10 transition active:scale-95 cursor-pointer flex items-center space-x-1"
+                      className="p-1.5 rounded-lg text-[#A3A3A3] hover:text-[#FEF08A] hover:bg-white/10 transition active:scale-95 cursor-pointer flex items-center space-x-1"
                       title="Copy Account Number"
                     >
                       {copiedId === acc.id ? (
                         <>
-                          <Check className="w-3.5 h-3.5 text-[#fff21a]" />
-                          <span className="text-[10px] text-[#fff21a] font-bold">Copied</span>
+                          <Check className="w-3.5 h-3.5 text-[#FEF08A]" />
+                          <span className="text-[10px] text-[#FEF08A] font-bold">Copied</span>
                         </>
                       ) : (
                         <Copy className="w-3.5 h-3.5" />
@@ -722,7 +722,7 @@ export default function WalletsView({ currentUser }) {
                   <button
                     type="button"
                     onClick={() => setShowAccountNum(!showAccountNum)}
-                    className="text-[11px] font-semibold text-[#A3A3A3] hover:text-[#fff21a] flex items-center space-x-1"
+                    className="text-[11px] font-semibold text-[#A3A3A3] hover:text-[#FEF08A] flex items-center space-x-1"
                   >
                     {showAccountNum ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                     <span>{showAccountNum ? 'Hide' : 'Show'}</span>
@@ -807,7 +807,7 @@ export default function WalletsView({ currentUser }) {
                         onClick={() => setFormData({ ...formData, accountType: type })}
                         className={`py-2 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center space-x-1.5 cursor-pointer ${
                           isSelected
-                            ? 'bg-[#fff21a] text-[#171717] shadow-sm'
+                            ? 'bg-[#FEF08A] text-[#1E293B] border border-[#FDE047] shadow-sm'
                             : 'bg-[#242424] text-[#A3A3A3] hover:text-white border border-white/10'
                         }`}
                       >
@@ -832,7 +832,7 @@ export default function WalletsView({ currentUser }) {
                   type="checkbox"
                   checked={formData.isPrimary}
                   onChange={(e) => setFormData({ ...formData, isPrimary: e.target.checked })}
-                  className="w-4 h-4 accent-[#fff21a] rounded cursor-pointer"
+                  className="w-4 h-4 accent-[#FEF08A] rounded cursor-pointer"
                 />
               </div>
 
@@ -847,7 +847,7 @@ export default function WalletsView({ currentUser }) {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2.5 rounded-xl bg-[#fff21a] hover:bg-[#fff21a]/90 text-[#171717] font-bold text-xs shadow-md transition active:scale-95 cursor-pointer"
+                  className="px-5 py-2.5 rounded-xl bg-[#FEF08A] hover:bg-[#FDE047] text-[#1E293B] border border-[#FDE047] font-bold text-xs shadow-md transition active:scale-95 cursor-pointer"
                 >
                   {editingId ? 'Save Changes' : 'Save Bank Account'}
                 </button>

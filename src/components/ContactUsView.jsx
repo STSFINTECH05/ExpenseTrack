@@ -98,7 +98,7 @@ export default function ContactUsView({ currentUser }) {
       {/* Toast Notification */}
       {toastMessage && (
         <div className="fixed bottom-6 right-6 z-50 p-4 rounded-xl bg-[#1f1f1f] border border-[#a66bff]/40 text-white text-xs shadow-2xl flex items-center space-x-3 backdrop-blur-md animate-fadeIn">
-          <CheckCircle2 className="w-4 h-4 text-[#fff21a] flex-shrink-0" />
+          <CheckCircle2 className="w-4 h-4 text-[#FEF08A] flex-shrink-0" />
           <span className="font-semibold">{toastMessage}</span>
         </div>
       )}
@@ -116,7 +116,7 @@ export default function ContactUsView({ currentUser }) {
 
         {/* Priority SLA Badge */}
         <div className="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-[#a66bff]/15 text-[#a66bff] border border-[#a66bff]/30 text-xs font-bold shadow-sm self-start sm:self-auto">
-          <span className="w-2 h-2 rounded-full bg-[#fff21a] animate-pulse flex-shrink-0" />
+          <span className="w-2 h-2 rounded-full bg-[#FEF08A] animate-pulse flex-shrink-0" />
           <span>STS Fintech 24/7 Priority Support • Typical response within 15 mins</span>
         </div>
       </div>
@@ -130,7 +130,7 @@ export default function ContactUsView({ currentUser }) {
           {status === 'sent' ? (
             /* Sent / Feedback State */
             <div className="py-8 sm:py-12 text-center space-y-4 animate-fadeIn">
-              <div className="w-16 h-16 rounded-2xl bg-[#fff21a]/15 text-[#fff21a] border border-[#fff21a]/30 flex items-center justify-center mx-auto shadow-md">
+              <div className="w-16 h-16 rounded-2xl bg-[#FEF08A]/15 text-[#FEF08A] border border-[#FDE047]/30 flex items-center justify-center mx-auto shadow-md">
                 <CheckCircle2 className="w-8 h-8" />
               </div>
 
@@ -147,7 +147,7 @@ export default function ContactUsView({ currentUser }) {
                 <span className="text-[#A3A3A3] block text-[11px] uppercase font-semibold">
                   Ticket Reference ID
                 </span>
-                <span className="font-mono text-[#fff21a] font-bold text-sm">
+                <span className="font-mono text-[#FEF08A] font-bold text-sm">
                   #{ticketId}
                 </span>
               </div>
@@ -281,7 +281,7 @@ export default function ContactUsView({ currentUser }) {
                 <button
                   type="submit"
                   disabled={status === 'loading'}
-                  className="w-full sm:w-auto min-w-[200px] py-3.5 px-8 rounded-xl font-bold text-xs sm:text-sm text-[#171717] bg-[#fff21a] hover:bg-[#fff21a]/90 shadow-md shadow-[#fff21a]/10 hover:shadow-lg transition-all duration-200 flex items-center justify-center space-x-2 active:scale-98 disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer"
+                  className="w-full sm:w-auto min-w-[200px] py-3.5 px-8 rounded-xl font-bold text-xs sm:text-sm text-[#1E293B] bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] shadow-md shadow-[#FEF08A]/10 hover:shadow-lg transition-all duration-200 flex items-center justify-center space-x-2 active:scale-98 disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer"
                 >
                   {status === 'loading' ? (
                     <>
@@ -329,7 +329,7 @@ export default function ContactUsView({ currentUser }) {
                   </span>
                   <a
                     href="mailto:support@stsfintech.com"
-                    className="text-[#fff21a] hover:underline text-[11px] font-mono"
+                    className="text-[#FEF08A] hover:underline text-[11px] font-mono"
                   >
                     support@stsfintech.com
                   </a>
@@ -349,7 +349,7 @@ export default function ContactUsView({ currentUser }) {
               </div>
 
               <div className="flex items-start space-x-3 p-3 rounded-xl bg-[#242424] border border-white/10">
-                <Building2 className="w-4 h-4 text-[#fff21a] mt-0.5 flex-shrink-0" />
+                <Building2 className="w-4 h-4 text-[#FEF08A] mt-0.5 flex-shrink-0" />
                 <div>
                   <span className="font-bold text-white block">
                     Corporate Engineering HQ
@@ -365,8 +365,8 @@ export default function ContactUsView({ currentUser }) {
           {/* Card 2: Live Operational Status */}
           <div className="rounded-2xl bg-[#1f1f1f] border border-[#a66bff]/30 p-5 shadow-sm space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-[#fff21a] flex items-center space-x-1.5">
-                <span className="w-2 h-2 rounded-full bg-[#fff21a] animate-ping" />
+              <span className="text-xs font-bold text-[#FEF08A] flex items-center space-x-1.5">
+                <span className="w-2 h-2 rounded-full bg-[#FEF08A] animate-ping" />
                 <span>Desk Status: Operational</span>
               </span>
               <span className="text-[10px] font-mono text-[#A3A3A3]">24/7/365</span>

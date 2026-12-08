@@ -104,7 +104,7 @@ export default function SegregationView() {
     if (amount === 0) {
       base = 'bg-[#242424] text-[#A3A3A3] border-white/10 hover:bg-white/10';
     } else if (amount < 500) {
-      base = 'bg-[#fff21a]/15 text-[#fff21a] border-[#fff21a]/30 hover:bg-[#fff21a]/25';
+      base = 'bg-[#FEF08A]/15 text-[#FEF08A] border-[#FDE047]/30 hover:bg-[#FEF08A]/25';
     } else if (amount < 2000) {
       base = 'bg-[#a66bff]/20 text-[#a66bff] border-[#a66bff]/35 hover:bg-[#a66bff]/30';
     } else {
@@ -112,7 +112,7 @@ export default function SegregationView() {
     }
 
     if (isSelected) {
-      base += ' ring-2 ring-[#fff21a] shadow-md scale-[1.02] font-bold z-10';
+      base += ' ring-2 ring-[#FDE047] shadow-md scale-[1.02] font-bold z-10';
     }
     return base;
   };
@@ -562,8 +562,8 @@ export default function SegregationView() {
     <div className="space-y-8 animate-fadeIn">
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 p-4 rounded-xl bg-[#1f1f1f]/95 border border-[#fff21a]/40 text-white text-xs shadow-2xl flex items-center space-x-3 backdrop-blur-md animate-fadeIn">
-          <CheckCircle2 className="w-4 h-4 text-[#fff21a] flex-shrink-0" />
+        <div className="fixed bottom-6 right-6 z-50 p-4 rounded-xl bg-[#1f1f1f]/95 border border-[#FDE047]/40 text-white text-xs shadow-2xl flex items-center space-x-3 backdrop-blur-md animate-fadeIn">
+          <CheckCircle2 className="w-4 h-4 text-[#FEF08A] flex-shrink-0" />
           <span className="font-medium">{toastMessage}</span>
         </div>
       )}
@@ -582,7 +582,7 @@ export default function SegregationView() {
             disabled={refreshing}
             className="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-[#242424] hover:bg-white/10 text-white text-xs font-medium border border-white/10 transition active:scale-95 disabled:opacity-50"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin text-[#fff21a]' : ''}`} />
+            <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin text-[#FEF08A]' : ''}`} />
             <span>{t('sync_ledger', 'Sync Ledger')}</span>
           </button>
         </div>
@@ -806,7 +806,7 @@ export default function SegregationView() {
               type="button"
               onClick={handleLogSmsExpense}
               disabled={isSubmittingSms || !parsedAmount}
-              className="px-4 py-2 rounded-xl text-xs font-bold text-[#171717] bg-[#fff21a] hover:brightness-95 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed transition shadow-md shadow-[#fff21a]/15 cursor-pointer flex items-center space-x-1.5"
+              className="px-4 py-2 rounded-xl text-xs font-bold text-[#1E293B] bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed transition shadow-md shadow-[#FEF08A]/15 cursor-pointer flex items-center space-x-1.5"
             >
               {isSubmittingSms ? (
                 <>
@@ -836,11 +836,11 @@ export default function SegregationView() {
                 {formatINR(totals.totalIncome)}
               </h3>
             </div>
-            <div className="p-2.5 rounded-xl bg-[#fff21a]/15 text-[#fff21a] border border-[#fff21a]/30">
+            <div className="p-2.5 rounded-xl bg-[#FEF08A]/15 text-[#FEF08A] border border-[#FDE047]/30">
               <TrendingUp className="w-5 h-5" />
             </div>
           </div>
-          <div className="mt-4 flex items-center text-[11px] text-[#fff21a]">
+          <div className="mt-4 flex items-center text-[11px] text-[#FEF08A]">
             <ArrowUpRight className="w-3.5 h-3.5 mr-1" />
             <span>Fixed + Additional inflows combined</span>
           </div>
@@ -870,7 +870,7 @@ export default function SegregationView() {
           <div className="flex items-start justify-between">
             <div>
               <p className="text-xs font-semibold tracking-wider uppercase text-[#A3A3A3]">{t('monthly_savings', 'Monthly Savings')}</p>
-              <h3 className="text-2xl font-black text-[#fff21a] mt-1 tracking-tight">
+              <h3 className="text-2xl font-black text-[#FEF08A] mt-1 tracking-tight">
                 {formatINR(totals.monthlySavings)}
               </h3>
             </div>
@@ -879,7 +879,7 @@ export default function SegregationView() {
             </div>
           </div>
           <div className="mt-4 flex items-center text-[11px] text-[#A3A3A3]">
-            <span className="text-[#fff21a] font-semibold mr-1">
+            <span className="text-[#FEF08A] font-semibold mr-1">
               {totals.totalIncome > 0
                 ? `${((totals.monthlySavings / totals.totalIncome) * 100).toFixed(1)}%`
                 : '0%'}
@@ -893,7 +893,7 @@ export default function SegregationView() {
           <div className="flex items-start justify-between">
             <div>
               <p className="text-xs font-semibold tracking-wider uppercase text-[#A3A3A3]">{t('net_worth', 'Net Worth')}</p>
-              <h3 className="text-2xl font-black text-[#fff21a] mt-1 tracking-tight">
+              <h3 className="text-2xl font-black text-[#FEF08A] mt-1 tracking-tight">
                 {formatINR(totals.netWorth)}
               </h3>
             </div>
@@ -926,17 +926,17 @@ export default function SegregationView() {
           <div className="rounded-2xl bg-[#1f1f1f] border border-white/10 p-5 shadow-sm flex flex-col">
             <div className="flex items-center justify-between pb-3.5 border-b border-white/10 mb-3">
               <div className="flex items-center space-x-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#fff21a]" />
+                <span className="w-2.5 h-2.5 rounded-full bg-[#FEF08A]" />
                 <h4 className="text-sm font-bold text-white uppercase tracking-wide">
                   {t('fixed_income', 'Fixed Income')}
                 </h4>
-                <span className="text-[11px] font-mono text-[#fff21a] bg-[#fff21a]/15 px-2 py-0.5 rounded border border-[#fff21a]/30 font-semibold">
+                <span className="text-[11px] font-mono text-[#FEF08A] bg-[#FEF08A]/15 px-2 py-0.5 rounded border border-[#FDE047]/30 font-semibold">
                   {fixedIncome.length} entries
                 </span>
               </div>
               <button
                 onClick={() => openAddModal('fixed_income')}
-                className="flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-[#fff21a] hover:brightness-95 text-[#171717] font-bold text-xs transition shadow-sm active:scale-95 cursor-pointer"
+                className="flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] text-[#1E293B] font-bold text-xs transition shadow-sm active:scale-95 cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5 stroke-[3]" />
                 <span>{t('add', 'Add')}</span>
@@ -967,7 +967,7 @@ export default function SegregationView() {
                       <tr key={item.id} className="hover:bg-[#242424] transition">
                         <td className="py-3 px-2 font-semibold text-white whitespace-nowrap">
                           <div>{item.name}</div>
-                          <span className="text-[10px] text-[#fff21a] font-mono font-bold">{formatINR(item.amount)}</span>
+                          <span className="text-[10px] text-[#FEF08A] font-mono font-bold">{formatINR(item.amount)}</span>
                         </td>
                         <td className="py-3 px-2 text-[#A3A3A3] max-w-[150px] truncate" title={item.description}>
                           {item.description || '-'}
@@ -975,7 +975,7 @@ export default function SegregationView() {
                         <td className="py-3 px-2 text-[#A3A3A3] whitespace-nowrap">{formatDate(item.date)}</td>
                         <td className="py-3 px-2 text-[#A3A3A3] font-mono whitespace-nowrap">{item.time || '-'}</td>
                         <td className="py-3 px-2 whitespace-nowrap">
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#fff21a]/15 text-[#fff21a] border border-[#fff21a]/30">
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#FEF08A]/15 text-[#FEF08A] border border-[#FDE047]/30">
                             {item.schedule || 'Monthly'}
                           </span>
                         </td>
@@ -1108,17 +1108,17 @@ export default function SegregationView() {
           <div className="rounded-2xl bg-[#1f1f1f] border border-white/10 p-5 shadow-sm flex flex-col">
             <div className="flex items-center justify-between pb-3.5 border-b border-white/10 mb-3">
               <div className="flex items-center space-x-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#fff21a]" />
+                <span className="w-2.5 h-2.5 rounded-full bg-[#FEF08A]" />
                 <h4 className="text-sm font-bold text-white uppercase tracking-wide">
                   {t('additional_income', 'Additional Income')}
                 </h4>
-                <span className="text-[11px] font-mono text-[#fff21a] bg-[#fff21a]/15 px-2 py-0.5 rounded border border-[#fff21a]/30 font-semibold">
+                <span className="text-[11px] font-mono text-[#FEF08A] bg-[#FEF08A]/15 px-2 py-0.5 rounded border border-[#FDE047]/30 font-semibold">
                   {additionalIncome.length} entries
                 </span>
               </div>
               <button
                 onClick={() => openAddModal('additional_income')}
-                className="flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-[#fff21a] hover:brightness-95 text-[#171717] font-bold text-xs transition shadow-sm active:scale-95 cursor-pointer"
+                className="flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] text-[#1E293B] font-bold text-xs transition shadow-sm active:scale-95 cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5 stroke-[3]" />
                 <span>{t('add', 'Add')}</span>
@@ -1153,7 +1153,7 @@ export default function SegregationView() {
                         </td>
                         <td className="py-3 px-2 text-[#A3A3A3] whitespace-nowrap">{formatDate(item.date)}</td>
                         <td className="py-3 px-2 text-[#A3A3A3] font-mono whitespace-nowrap">{item.time || '-'}</td>
-                        <td className="py-3 px-2 text-right font-mono font-bold text-[#fff21a] whitespace-nowrap">
+                        <td className="py-3 px-2 text-right font-mono font-bold text-[#FEF08A] whitespace-nowrap">
                           {formatINR(item.amount)}
                         </td>
                         <td className="py-3 px-2 text-right whitespace-nowrap">
@@ -1269,7 +1269,7 @@ export default function SegregationView() {
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <div>
             <h3 className="text-lg font-bold text-white flex items-center space-x-2">
-              <PieChart className="w-5 h-5 text-[#fff21a]" />
+              <PieChart className="w-5 h-5 text-[#FEF08A]" />
               <span>{t('ledger_analytics_overview', 'Ledger Analytics Overview')}</span>
             </h3>
             <p className="text-xs text-[#A3A3A3]">
@@ -1312,7 +1312,7 @@ export default function SegregationView() {
                           onClick={() => setFixedAnalyticsFilter(f)}
                           className={`px-2 py-0.5 rounded-md capitalize transition-all cursor-pointer ${
                             fixedAnalyticsFilter === f
-                              ? 'bg-[#fff21a] text-[#171717] shadow-xs font-bold'
+                              ? 'bg-[#FEF08A] text-[#1E293B] shadow-xs font-bold'
                               : 'text-[#A3A3A3] hover:text-white'
                           }`}
                         >
@@ -1351,7 +1351,7 @@ export default function SegregationView() {
                               cy="50"
                               r={radius}
                               fill="none"
-                              stroke="#fff21a"
+                              stroke="#FEF08A"
                               strokeWidth="11"
                               strokeDasharray={`${incDash} ${circumference}`}
                               strokeDashoffset="0"
@@ -1387,10 +1387,10 @@ export default function SegregationView() {
                 <div className="pt-2 border-t border-white/10 space-y-1.5 text-xs font-medium">
                   <div className="flex items-center justify-between">
                     <span className="flex items-center space-x-1.5 text-[#A3A3A3]">
-                      <span className="w-2 h-2 rounded-full bg-[#fff21a]" />
+                      <span className="w-2 h-2 rounded-full bg-[#FEF08A]" />
                       <span>Income</span>
                     </span>
-                    <span className="font-mono text-[11px] font-bold text-[#fff21a]">
+                    <span className="font-mono text-[11px] font-bold text-[#FEF08A]">
                       {formatINR(inc)} ({incPct.toFixed(1)}%)
                     </span>
                   </div>
@@ -1440,7 +1440,7 @@ export default function SegregationView() {
                           onClick={() => setAdditionalAnalyticsFilter(f)}
                           className={`px-2 py-0.5 rounded-md capitalize transition-all cursor-pointer ${
                             additionalAnalyticsFilter === f
-                              ? 'bg-[#fff21a] text-[#171717] shadow-xs font-bold'
+                              ? 'bg-[#FEF08A] text-[#1E293B] shadow-xs font-bold'
                               : 'text-[#A3A3A3] hover:text-white'
                           }`}
                         >
@@ -1479,7 +1479,7 @@ export default function SegregationView() {
                               cy="50"
                               r={radius}
                               fill="none"
-                              stroke="#fff21a"
+                              stroke="#FEF08A"
                               strokeWidth="11"
                               strokeDasharray={`${incDash} ${circumference}`}
                               strokeDashoffset="0"
@@ -1515,10 +1515,10 @@ export default function SegregationView() {
                 <div className="pt-2 border-t border-white/10 space-y-1.5 text-xs font-medium">
                   <div className="flex items-center justify-between">
                     <span className="flex items-center space-x-1.5 text-[#A3A3A3]">
-                      <span className="w-2 h-2 rounded-full bg-[#fff21a]" />
+                      <span className="w-2 h-2 rounded-full bg-[#FEF08A]" />
                       <span>Income</span>
                     </span>
-                    <span className="font-mono text-[11px] font-bold text-[#fff21a]">
+                    <span className="font-mono text-[11px] font-bold text-[#FEF08A]">
                       {formatINR(inc)} ({incPct.toFixed(1)}%)
                     </span>
                   </div>
@@ -1573,7 +1573,7 @@ export default function SegregationView() {
                           onClick={() => setOverallAnalyticsFilter(f)}
                           className={`px-2 py-0.5 rounded-md capitalize transition-all cursor-pointer ${
                             overallAnalyticsFilter === f
-                              ? 'bg-[#fff21a] text-[#171717] shadow-xs font-bold'
+                              ? 'bg-[#FEF08A] text-[#1E293B] shadow-xs font-bold'
                               : 'text-[#A3A3A3] hover:text-white'
                           }`}
                         >
@@ -1612,7 +1612,7 @@ export default function SegregationView() {
                               cy="50"
                               r={radius}
                               fill="none"
-                              stroke="#fff21a"
+                              stroke="#FEF08A"
                               strokeWidth="11"
                               strokeDasharray={`${incDash} ${circumference}`}
                               strokeDashoffset="0"
@@ -1648,10 +1648,10 @@ export default function SegregationView() {
                 <div className="pt-2 border-t border-white/10 space-y-1.5 text-xs font-medium">
                   <div className="flex items-center justify-between">
                     <span className="flex items-center space-x-1.5 text-[#A3A3A3]">
-                      <span className="w-2 h-2 rounded-full bg-[#fff21a]" />
+                      <span className="w-2 h-2 rounded-full bg-[#FEF08A]" />
                       <span>Total Income</span>
                     </span>
-                    <span className="font-mono text-[11px] font-bold text-[#fff21a]">
+                    <span className="font-mono text-[11px] font-bold text-[#FEF08A]">
                       {formatINR(inc)} ({incPct.toFixed(1)}%)
                     </span>
                   </div>
@@ -1707,7 +1707,7 @@ export default function SegregationView() {
                           onClick={() => setGraphAnalyticsFilter(f)}
                           className={`px-2 py-0.5 rounded-md capitalize transition-all cursor-pointer ${
                             graphAnalyticsFilter === f
-                              ? 'bg-[#fff21a] text-[#171717] shadow-xs font-bold'
+                              ? 'bg-[#FEF08A] text-[#1E293B] shadow-xs font-bold'
                               : 'text-[#A3A3A3] hover:text-white'
                           }`}
                         >
@@ -1724,7 +1724,7 @@ export default function SegregationView() {
                       <div className="flex items-end space-x-1.5 h-24">
                         {showInc && (
                           <div
-                            className="w-5 bg-[#fff21a] rounded-t-md transition-all duration-500 relative group"
+                            className="w-5 bg-[#FEF08A] rounded-t-md transition-all duration-500 relative group"
                             style={{ height: `${fixedInc > 0 ? fixedIncHeight : 2}px` }}
                             title={`Fixed Income: ${formatINR(fixedInc)}`}
                           >
@@ -1755,7 +1755,7 @@ export default function SegregationView() {
                       <div className="flex items-end space-x-1.5 h-24">
                         {showInc && (
                           <div
-                            className="w-5 bg-[#fff21a] rounded-t-md transition-all duration-500 relative group"
+                            className="w-5 bg-[#FEF08A] rounded-t-md transition-all duration-500 relative group"
                             style={{ height: `${addInc > 0 ? addIncHeight : 2}px` }}
                             title={`Addl Income: ${formatINR(addInc)}`}
                           >
@@ -1788,10 +1788,10 @@ export default function SegregationView() {
                   {showInc && (
                     <div className="flex items-center justify-between">
                       <span className="flex items-center space-x-1.5 text-[#A3A3A3]">
-                        <span className="w-2 h-2 rounded-full bg-[#fff21a]" />
+                        <span className="w-2 h-2 rounded-full bg-[#FEF08A]" />
                         <span>Income</span>
                       </span>
-                      <span className="font-mono font-bold text-[#fff21a]">
+                      <span className="font-mono font-bold text-[#FEF08A]">
                         {formatINR(fixedInc + addInc)}
                       </span>
                     </div>
@@ -1844,7 +1844,7 @@ export default function SegregationView() {
               <span>₹0</span>
             </div>
             <div className="flex items-center space-x-1.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#fff21a] border border-[#fff21a]/40" />
+              <span className="w-2.5 h-2.5 rounded-full bg-[#FEF08A] border border-[#FDE047]/40" />
               <span>&lt;₹500</span>
             </div>
             <div className="flex items-center space-x-1.5">
@@ -1861,11 +1861,11 @@ export default function SegregationView() {
         {/* Streak Summary Pills */}
         <div className="flex flex-wrap items-center gap-2 mb-4">
           <div className="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#242424] text-[#A3A3A3] border border-white/10">
-            <Flame className="w-3.5 h-3.5 text-[#fff21a]" />
+            <Flame className="w-3.5 h-3.5 text-[#FEF08A]" />
             <span>Zero-Spend Streak: <strong className="font-bold text-white">{calendarSpendData.zeroSpendStreak} Days</strong></span>
           </div>
-          <div className="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#fff21a]/10 text-[#fff21a] border border-[#fff21a]/30">
-            <CheckCircle2 className="w-3.5 h-3.5 text-[#fff21a]" />
+          <div className="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#FEF08A]/10 text-[#FEF08A] border border-[#FDE047]/30">
+            <CheckCircle2 className="w-3.5 h-3.5 text-[#FEF08A]" />
             <span>Low-Spend Days (&lt;₹500): <strong className="font-bold text-white">{calendarSpendData.lowSpendDays} / {calendarSpendData.daysInMonth}</strong></span>
           </div>
           <div className="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30">
@@ -1912,7 +1912,7 @@ export default function SegregationView() {
                       {dayNum}
                     </span>
                     {isToday && (
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#fff21a] animate-pulse" title="Today" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#FEF08A] animate-pulse" title="Today" />
                     )}
                   </div>
                   <span className="text-[9px] sm:text-[10px] font-mono font-bold leading-tight truncate w-full block">
@@ -1937,12 +1937,12 @@ export default function SegregationView() {
             <div className="mt-4 pt-3.5 border-t border-white/10">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 mb-2.5">
                 <div className="flex items-center space-x-2">
-                  <Calendar className="w-4 h-4 text-[#fff21a]" />
+                  <Calendar className="w-4 h-4 text-[#FEF08A]" />
                   <h4 className="text-xs sm:text-sm font-bold text-white">
                     Breakdown for {selectedDateLabel}
                   </h4>
                   {selectedCalendarDay === calendarSpendData.todayDay && (
-                    <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-[#fff21a]/15 text-[#fff21a] border border-[#fff21a]/30">
+                    <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-[#FEF08A]/15 text-[#FEF08A] border border-[#FDE047]/30">
                       Today
                     </span>
                   )}

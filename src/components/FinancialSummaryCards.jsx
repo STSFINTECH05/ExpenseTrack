@@ -153,7 +153,7 @@ export default function FinancialSummaryCards({ summary, dateRange, comparisons,
           </p>
           <div className="w-full bg-[#171717] h-1.5 rounded-full mt-2.5 overflow-hidden">
             <div
-              className="h-full rounded-full bg-[#fff21a] transition-all duration-500"
+              className="h-full rounded-full bg-[#FEF08A] transition-all duration-500"
               style={{ width: totalIncome > 0 ? '100%' : '0%' }}
             />
           </div>
@@ -166,7 +166,7 @@ export default function FinancialSummaryCards({ summary, dateRange, comparisons,
           {incomeChangePct !== undefined && incomeChangePct !== null ? (
             <span
               className={`flex items-center font-bold flex-shrink-0 ${
-                incomeChangePct >= 0 ? 'text-[#fff21a]' : 'text-rose-400'
+                incomeChangePct >= 0 ? 'text-[#FEF08A]' : 'text-rose-400'
               }`}
             >
               {incomeChangePct >= 0 ? (
@@ -220,7 +220,7 @@ export default function FinancialSummaryCards({ summary, dateRange, comparisons,
           {expenseChangePct !== undefined && expenseChangePct !== null ? (
             <span
               className={`flex items-center font-bold flex-shrink-0 ${
-                expenseChangePct <= 0 ? 'text-[#fff21a]' : 'text-rose-400'
+                expenseChangePct <= 0 ? 'text-[#FEF08A]' : 'text-rose-400'
               }`}
             >
               {expenseChangePct <= 0 ? (
@@ -260,7 +260,7 @@ export default function FinancialSummaryCards({ summary, dateRange, comparisons,
         <div className="my-2 flex-1 flex flex-col justify-start">
           <h3
             className={`text-lg xl:text-[19px] font-bold tracking-tight tabular-nums whitespace-nowrap ${
-              isDeficit ? 'text-rose-400' : 'text-[#fff21a]'
+              isDeficit ? 'text-rose-400' : 'text-[#FEF08A]'
             }`}
           >
             {isDeficit ? `-${formatINR(Math.abs(totalSavings))}` : formatINR(totalSavings)}
@@ -274,7 +274,7 @@ export default function FinancialSummaryCards({ summary, dateRange, comparisons,
           <div className="w-full bg-[#171717] h-1.5 rounded-full mt-2.5 overflow-hidden">
             <div
               className={`h-full rounded-full transition-all duration-500 ${
-                isDeficit ? 'bg-rose-500' : 'bg-[#fff21a]'
+                isDeficit ? 'bg-rose-500' : 'bg-[#FEF08A]'
               }`}
               style={{
                 width: `${Math.min(100, Math.max(0, totalIncome > 0 ? Math.abs(totalSavings / totalIncome) * 100 : 0))}%`,
@@ -294,7 +294,7 @@ export default function FinancialSummaryCards({ summary, dateRange, comparisons,
           {savingsChangePct !== undefined && savingsChangePct !== null ? (
             <span
               className={`font-bold flex-shrink-0 ${
-                savingsChangePct >= 0 ? 'text-[#fff21a]' : 'text-rose-400'
+                savingsChangePct >= 0 ? 'text-[#FEF08A]' : 'text-rose-400'
               }`}
             >
               {savingsChangePct >= 0 ? `+${savingsChangePct}%` : `${savingsChangePct}%`}
@@ -320,7 +320,7 @@ export default function FinancialSummaryCards({ summary, dateRange, comparisons,
               {fixedIncomeTotal > 0 ? '15%' : `${savingsRate}%`}
             </h3>
             {fixedIncomeTotal > 0 ? (
-              <span className="text-[11px] font-semibold text-[#fff21a] tabular-nums whitespace-nowrap">
+              <span className="text-[11px] font-semibold text-[#FEF08A] tabular-nums whitespace-nowrap">
                 ({formatINR(fixedIncomeTotal * 0.15)})
               </span>
             ) : (
@@ -343,9 +343,9 @@ export default function FinancialSummaryCards({ summary, dateRange, comparisons,
             <div
               className={`h-full rounded-full transition-all duration-500 ${
                 fixedIncomeTotal > 0
-                  ? 'bg-[#fff21a]'
+                  ? 'bg-[#FEF08A]'
                   : savingsRate >= 20
-                  ? 'bg-[#fff21a]'
+                  ? 'bg-[#FEF08A]'
                   : savingsRate > 0
                   ? 'bg-[#a66bff]'
                   : 'bg-rose-500'
@@ -366,7 +366,7 @@ export default function FinancialSummaryCards({ summary, dateRange, comparisons,
               fixedIncomeTotal > 0
                 ? 'text-[#a66bff]'
                 : savingsRate >= 20
-                ? 'text-[#fff21a]'
+                ? 'text-[#FEF08A]'
                 : savingsRate > 0
                 ? 'text-[#a66bff]'
                 : 'text-rose-400'
@@ -401,7 +401,7 @@ export default function FinancialSummaryCards({ summary, dateRange, comparisons,
             </h3>
             <span
               className={`text-[11px] font-semibold tabular-nums whitespace-nowrap ${
-                adjustedNetSavings === 0 && isDeficit ? 'text-rose-400' : 'text-[#fff21a]'
+                adjustedNetSavings === 0 && isDeficit ? 'text-rose-400' : 'text-[#FEF08A]'
               }`}
             >
               ({formatINR(adjustedNetSavings)})
@@ -419,7 +419,7 @@ export default function FinancialSummaryCards({ summary, dateRange, comparisons,
             <div
               className={`h-full rounded-full transition-all duration-500 ${
                 Number(netSavingRatePct) >= 20
-                  ? 'bg-[#fff21a]'
+                  ? 'bg-[#FEF08A]'
                   : Number(netSavingRatePct) > 0
                   ? 'bg-[#a66bff]'
                   : 'bg-rose-500'
@@ -449,7 +449,7 @@ export default function FinancialSummaryCards({ summary, dateRange, comparisons,
           <span className="text-[10px] font-semibold tracking-wider uppercase leading-tight text-[#A3A3A3]">
             REMINDER BALANCE
           </span>
-          <div className="p-1.5 rounded-lg bg-[#fff21a]/15 text-[#fff21a] border border-[#fff21a]/30 flex-shrink-0">
+          <div className="p-1.5 rounded-lg bg-[#FEF08A]/15 text-[#FEF08A] border border-[#FDE047]/30 flex-shrink-0">
             <Bell className="w-3.5 h-3.5" />
           </div>
         </div>
@@ -470,7 +470,7 @@ export default function FinancialSummaryCards({ summary, dateRange, comparisons,
             <div
               className={`h-full rounded-full transition-all duration-500 ${
                 reminderBalance === 0
-                  ? 'bg-[#fff21a]'
+                  ? 'bg-[#FEF08A]'
                   : balanceAfterDues > 0
                   ? 'bg-[#a66bff]'
                   : 'bg-rose-500'
@@ -486,7 +486,7 @@ export default function FinancialSummaryCards({ summary, dateRange, comparisons,
           <span className="text-[#A3A3A3] truncate">Commitment</span>
           <span
             className={`font-bold flex-shrink-0 ${
-              reminderBalance === 0 ? 'text-[#a66bff]' : 'text-[#fff21a]'
+              reminderBalance === 0 ? 'text-[#a66bff]' : 'text-[#FEF08A]'
             }`}
           >
             {reminderBalance === 0 ? 'All Settled' : 'Due Scheduled'}

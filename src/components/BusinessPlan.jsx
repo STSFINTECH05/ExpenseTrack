@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Package,
   Plus,
@@ -26,10 +27,22 @@ import {
   Clock,
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import stsCircularLogo from '../assets/Gemini_Generated_Image_uvgvrruvgvrruvgv.png';
 
 const PRODUCTS_STORAGE_KEY = 'sts_business_products_v1';
 const BILLS_STORAGE_KEY = 'sts_business_bills_v1';
 const FAV_CUSTOMERS_STORAGE_KEY = 'sts_favourite_customers_v1';
+const PAYMENT_DETAILS_STORAGE_KEY = 'sts_business_payment_details_v1';
+
+const STS_COMPANY_INFO = {
+  legalName: 'STS FINTECH PRIVATE LIMITED',
+  addressLine1: 'DNo 158, TSNo 43, MGR Salai, Arignar Anna Salai',
+  addressLine2: 'Arcot, Vellore, Tamil Nadu - 632503',
+  footerAddress: 'Arcot, Vellore, Tamil Nadu 632503',
+  cin: 'U58202TN2026PTC198099',
+  phone: '+91 72007 33060',
+  email: 'stsfintech05@gmail.com',
+};
 
 const DEFAULT_CATEGORIES = [
   'Electronics',
@@ -52,9 +65,9 @@ const buildProductPlaceholderImage = (title = 'Product', category = 'General') =
       </linearGradient>
     </defs>
     <rect width="480" height="280" fill="url(#bg)"/>
-    <circle cx="420" cy="40" r="85" fill="#fff21a" fill-opacity="0.14"/>
+    <circle cx="420" cy="40" r="85" fill="#FEF08A" fill-opacity="0.14"/>
     <circle cx="60" cy="240" r="70" fill="#a66bff" fill-opacity="0.16"/>
-    <text x="28" y="96" fill="#fff21a" font-family="Inter, sans-serif" font-size="14" font-weight="700" letter-spacing="2">${safeCategory}</text>
+    <text x="28" y="96" fill="#FEF08A" font-family="Inter, sans-serif" font-size="14" font-weight="700" letter-spacing="2">${safeCategory}</text>
     <text x="28" y="144" fill="#ffffff" font-family="Inter, sans-serif" font-size="26" font-weight="800">${safeTitle}</text>
     <text x="28" y="180" fill="#A3A3A3" font-family="Inter, sans-serif" font-size="13" font-weight="500">STS Business Inventory</text>
   </svg>`;
@@ -150,7 +163,164 @@ const isToday = (isoStr) => {
   );
 };
 
-const compressImageFile = (file) =>
+const escapeHtml = (value) =>
+  String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+
+const formatInvoiceCurrency = (val) => {
+  const num = Number(val) || 0;
+  const isWhole = Math.abs(num - Math.round(num)) < 0.005;
+  return new Intl.NumberFormat('en-IN', {
+    style: 'currency',
+    currency: 'INR',
+    minimumFractionDigits: isWhole ? 0 : 2,
+    maximumFractionDigits: 2,
+  }).format(num);
+};
+
+const numberToIndianRupeesWords = (amount) => {
+  const num = Math.max(0, Number(amount) || 0);
+  const whole = Math.floor(num);
+  const paise = Math.round((num - whole) * 100);
+
+  const ones = [
+    '',
+    'One',
+    'Two',
+    'Three',
+    'Four',
+    'Five',
+    'Six',
+    'Seven',
+    'Eight',
+    'Nine',
+    'Ten',
+    'Eleven',
+    'Twelve',
+    'Thirteen',
+    'Fourteen',
+    'Fifteen',
+    'Sixteen',
+    'Seventeen',
+    'Eighteen',
+    'Nineteen',
+  ];
+  const tens = [
+    '',
+    '',
+    'Twenty',
+    'Thirty',
+    'Forty',
+    'Fifty',
+    'Sixty',
+    'Seventy',
+    'Eighty',
+    'Ninety',
+  ];
+
+  const twoDigits = (n) => {
+    if (n === 0) return '';
+    if (n < 20) return ones[n];
+    const t = Math.floor(n / 10);
+    const o = n % 10;
+    return `${tens[t]}${o ? ` ${ones[o]}` : ''}`;
+  };
+
+  const threeDigits = (n) => {
+    const h = Math.floor(n / 100);
+    const rem = n % 100;
+    if (!h) return twoDigits(rem);
+    return `${ones[h]} Hundred${rem ? ` ${twoDigits(rem)}` : ''}`;
+  };
+
+  const intToWords = (n) => {
+    if (n === 0) return 'Zero';
+    const parts = [];
+    const crore = Math.floor(n / 10000000);
+    const lakh = Math.floor((n % 10000000) / 100000);
+    const thousand = Math.floor((n % 100000) / 1000);
+    const rest = n % 1000;
+
+    if (crore > 0) parts.push(`${intToWords(crore)} Crore`);
+    if (lakh > 0) parts.push(`${twoDigits(lakh)} Lakh`);
+    if (thousand > 0) parts.push(`${twoDigits(thousand)} Thousand`);
+    if (rest > 0) parts.push(threeDigits(rest));
+    return parts.join(' ').trim();
+  };
+
+  const rupeeWords = `${intToWords(whole)} ${whole === 1 ? 'Rupee' : 'Rupees'}`;
+  if (paise > 0) {
+    return `${rupeeWords} and ${twoDigits(paise)} Paise only`;
+  }
+  return `${rupeeWords} only`;
+};
+
+const loadDefaultPaymentDetails = () => {
+  const defaults = {
+    accountName: STS_COMPANY_INFO.legalName,
+    bankBranch: '',
+    accountNumber: '',
+    ifsc: '',
+    upiId: '',
+  };
+
+  try {
+    const savedRaw = localStorage.getItem(PAYMENT_DETAILS_STORAGE_KEY);
+    if (savedRaw) {
+      const saved = JSON.parse(savedRaw);
+      if (saved && typeof saved === 'object') {
+        return {
+          accountName: saved.accountName || defaults.accountName,
+          bankBranch: saved.bankBranch || '',
+          accountNumber: saved.accountNumber || '',
+          ifsc: saved.ifsc || '',
+          upiId: saved.upiId || '',
+        };
+      }
+    }
+  } catch {}
+
+  try {
+    const banksRaw = localStorage.getItem('sts_bank_accounts');
+    if (banksRaw) {
+      const banks = JSON.parse(banksRaw);
+      if (Array.isArray(banks) && banks.length > 0) {
+        const primary = banks.find((b) => b?.isPrimary) || banks[0];
+        if (primary) {
+          defaults.bankBranch = [primary.bankName, primary.branchName]
+            .filter(Boolean)
+            .join(' — ');
+          defaults.accountNumber = primary.accountNumber || '';
+          defaults.ifsc = primary.ifsc || '';
+        }
+      }
+    }
+  } catch {}
+
+  try {
+    const upiDirect =
+      localStorage.getItem('sts_saved_upi_id') ||
+      localStorage.getItem('sts_user_upi_id') ||
+      '';
+    if (upiDirect) {
+      defaults.upiId = upiDirect;
+    } else {
+      const userRaw = localStorage.getItem('sts_user');
+      if (userRaw) {
+        const userObj = JSON.parse(userRaw);
+        defaults.upiId = userObj?.upi_id || userObj?.upiId || userObj?.upi || '';
+      }
+    }
+  } catch {}
+
+  return defaults;
+};
+
+const compressImageFile = (file, maxWidth = 480, maxHeight = 360, quality = 0.78) =>
   new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onerror = () => reject(new Error('Failed to read image file.'));
@@ -163,8 +333,6 @@ const compressImageFile = (file) =>
       const img = new window.Image();
       img.onerror = () => resolve(result);
       img.onload = () => {
-        const maxWidth = 480;
-        const maxHeight = 360;
         let { width, height } = img;
         if (width > maxWidth || height > maxHeight) {
           const ratio = Math.min(maxWidth / width, maxHeight / height);
@@ -183,7 +351,7 @@ const compressImageFile = (file) =>
         ctx.fillRect(0, 0, width, height);
         ctx.drawImage(img, 0, 0, width, height);
         try {
-          const compressed = canvas.toDataURL('image/jpeg', 0.78);
+          const compressed = canvas.toDataURL('image/jpeg', quality);
           resolve(compressed);
         } catch {
           resolve(result);
@@ -257,6 +425,12 @@ export default function BusinessPlan() {
   const [quickItemQty, setQuickItemQty] = useState('1');
   const [quickItemError, setQuickItemError] = useState('');
 
+  // Optional Photo Attachment & Invoice Payment Details State
+  const [billAttachmentPhoto, setBillAttachmentPhoto] = useState('');
+  const [isProcessingBillPhoto, setIsProcessingBillPhoto] = useState(false);
+  const [paymentDetails, setPaymentDetails] = useState(() => loadDefaultPaymentDetails());
+  const [showPaymentEditor, setShowPaymentEditor] = useState(false);
+
   // Receipt Modal State
   const [activeReceipt, setActiveReceipt] = useState(null);
 
@@ -276,6 +450,21 @@ export default function BusinessPlan() {
       console.warn('Unable to persist bills:', err);
     }
   }, [bills]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(PAYMENT_DETAILS_STORAGE_KEY, JSON.stringify(paymentDetails));
+    } catch (err) {
+      console.warn('Unable to persist payment details:', err);
+    }
+  }, [paymentDetails]);
+
+  useEffect(() => {
+    document.body.classList.toggle('sts-invoice-modal-open', Boolean(activeReceipt));
+    return () => {
+      document.body.classList.remove('sts-invoice-modal-open');
+    };
+  }, [activeReceipt]);
 
   useEffect(() => {
     try {
@@ -791,16 +980,55 @@ export default function BusinessPlan() {
       discountSaved: summaryToBill.discountSaved,
       grandTotal: summaryToBill.grandTotal,
       profitEarned: summaryToBill.estimatedProfit,
+      attachedPhoto: billAttachmentPhoto || '',
     };
 
     setBills((prev) => [newBill, ...prev]);
     setCart([]);
     setCustomerName('');
     setCustomerPhone('');
+    setBillAttachmentPhoto('');
     setActiveReceipt(newBill);
     setBillingFeedback(
       `Bill ${newBill.invoiceId} completed for ${formatINR(newBill.grandTotal)}!`
     );
+  };
+
+  // Optional Photo Attachment Upload / Remove (Draft POS or Open Invoice Modal)
+  const handleBillPhotoUpload = async (e, target = 'draft') => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    setIsProcessingBillPhoto(true);
+    try {
+      const compressed = await compressImageFile(file, 960, 720, 0.84);
+      if (target === 'receipt' && activeReceipt) {
+        setActiveReceipt((prev) => (prev ? { ...prev, attachedPhoto: compressed } : prev));
+        setBills((prev) =>
+          prev.map((b) =>
+            b.id === activeReceipt.id ? { ...b, attachedPhoto: compressed } : b
+          )
+        );
+      } else {
+        setBillAttachmentPhoto(compressed);
+      }
+    } catch (err) {
+      console.warn('Unable to attach bill photo:', err);
+    } finally {
+      setIsProcessingBillPhoto(false);
+    }
+  };
+
+  const handleRemoveBillPhoto = (target = 'draft') => {
+    if (target === 'receipt' && activeReceipt) {
+      setActiveReceipt((prev) => (prev ? { ...prev, attachedPhoto: '' } : prev));
+      setBills((prev) =>
+        prev.map((b) => (b.id === activeReceipt.id ? { ...b, attachedPhoto: '' } : b))
+      );
+    } else {
+      setBillAttachmentPhoto('');
+    }
   };
 
   // Complete & Generate Bill
@@ -837,60 +1065,454 @@ export default function BusinessPlan() {
 
   const handlePrintReceipt = () => {
     if (!activeReceipt) return;
-    const printWin = window.open('', '_blank', 'width=480,height=720');
+    const printWin = window.open('', '_blank', 'width=920,height=980');
     if (!printWin) {
       window.print();
       return;
     }
 
-    const rowsHtml = activeReceipt.items
+    const resolvedLogoUrl = new URL(stsCircularLogo, window.location.origin).href;
+    const receiptItems = Array.isArray(activeReceipt.items) ? activeReceipt.items : [];
+    const emptyRowCount = Math.max(0, 7 - receiptItems.length);
+
+    const populatedRowsHtml = receiptItems
       .map(
-        (item) => `
+        (item, idx) => `
         <tr>
-          <td style="padding:6px 0;border-bottom:1px dashed #cbd5e1;">
-            <div style="font-weight:700;color:#0f172a;">${item.title}</div>
-            <div style="font-size:11px;color:#64748b;">${item.qty} × ${formatINR(item.appliedUnitPrice)}</div>
-          </td>
-          <td style="padding:6px 0;text-align:right;font-weight:700;border-bottom:1px dashed #cbd5e1;">
-            ${formatINR(item.lineTotal)}
-          </td>
+          <td class="c-center">${idx + 1}</td>
+          <td class="c-desc">${escapeHtml(item.title)}</td>
+          <td class="c-center">${escapeHtml(item.qty)}</td>
+          <td class="c-right">${escapeHtml(formatInvoiceCurrency(item.appliedUnitPrice))}</td>
+          <td class="c-right c-bold">${escapeHtml(formatInvoiceCurrency(item.lineTotal))}</td>
         </tr>`
       )
       .join('');
+
+    const paddedRowsHtml = Array.from({ length: emptyRowCount })
+      .map(
+        () => `
+        <tr class="empty-row">
+          <td>&nbsp;</td>
+          <td>&nbsp;</td>
+          <td>&nbsp;</td>
+          <td>&nbsp;</td>
+          <td>&nbsp;</td>
+        </tr>`
+      )
+      .join('');
+
+    const customerDisplay = `${activeReceipt.customerName || 'Walk-in Customer'} (${
+      activeReceipt.customerType === 'favourite' ? 'Favourite VIP' : 'Regular'
+    })`;
+
+    const amountInWords = numberToIndianRupeesWords(activeReceipt.grandTotal);
+    const discountText =
+      Number(activeReceipt.discountSaved) > 0
+        ? `-${formatInvoiceCurrency(activeReceipt.discountSaved)}`
+        : '₹0';
+
+    const photoSectionHtml = activeReceipt.attachedPhoto
+      ? `
+        <div class="photo-frame">
+          <div class="section-label">ATTACHED PHOTO / PROOF</div>
+          <div class="photo-box">
+            <img src="${escapeHtml(activeReceipt.attachedPhoto)}" alt="Attached Bill Proof" />
+          </div>
+        </div>`
+      : '';
+
+    const bankBranchText = paymentDetails.bankBranch || '____________________';
+    const accNoText = paymentDetails.accountNumber || '____________________';
+    const ifscText = paymentDetails.ifsc || '____________________';
+    const upiText = paymentDetails.upiId || '____________________';
 
     printWin.document.write(`
       <!doctype html>
       <html>
         <head>
-          <title>${activeReceipt.invoiceId} - STS FINTECH Receipt</title>
+          <meta charset="utf-8" />
+          <title>${escapeHtml(activeReceipt.invoiceId)} - ${escapeHtml(STS_COMPANY_INFO.legalName)}</title>
+          <style>
+            @page { size: A4 portrait; margin: 8mm; }
+            * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+            body {
+              margin: 0;
+              padding: 0;
+              background: #ffffff;
+              color: #0f172a;
+              font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+              font-size: 11.5px;
+              line-height: 1.4;
+            }
+            .sheet {
+              width: 100%;
+              max-width: 794px;
+              margin: 0 auto;
+              border: 1.5px solid #14452F;
+              background: #ffffff;
+              display: flex;
+              flex-direction: column;
+            }
+            .sheet-body {
+              padding: 18px 22px 14px;
+            }
+            .header {
+              display: flex;
+              align-items: flex-start;
+              justify-content: space-between;
+              gap: 18px;
+              margin-bottom: 12px;
+            }
+            .logo-wrap {
+              width: 82px;
+              height: 82px;
+              border-radius: 9999px;
+              overflow: hidden;
+              border: 2px solid #b48b2e;
+              flex-shrink: 0;
+              background: #ffffff;
+            }
+            .logo-wrap img {
+              width: 100%;
+              height: 100%;
+              object-fit: cover;
+              display: block;
+            }
+            .header-right {
+              flex: 1;
+              text-align: right;
+            }
+            .bill-title {
+              font-size: 28px;
+              font-weight: 900;
+              letter-spacing: 0.14em;
+              color: #14452F;
+              line-height: 1;
+              padding-bottom: 6px;
+              border-bottom: 2.5px solid #14452F;
+              margin-bottom: 8px;
+            }
+            .company-name {
+              font-size: 14px;
+              font-weight: 800;
+              color: #14452F;
+              letter-spacing: 0.03em;
+            }
+            .company-meta {
+              font-size: 10.5px;
+              color: #334155;
+              margin-top: 2px;
+            }
+            .meta-grid {
+              display: grid;
+              grid-template-columns: 1fr 1fr 1.3fr;
+              gap: 10px;
+              background: #f4f8f6;
+              border: 1px solid #cbd5e1;
+              border-left: 4px solid #14452F;
+              padding: 8px 12px;
+              margin-bottom: 12px;
+            }
+            .meta-label {
+              font-size: 9px;
+              font-weight: 800;
+              text-transform: uppercase;
+              letter-spacing: 0.06em;
+              color: #14452F;
+            }
+            .meta-value {
+              font-size: 11px;
+              font-weight: 700;
+              color: #0f172a;
+              margin-top: 2px;
+            }
+            .meta-sub {
+              font-size: 10px;
+              color: #475569;
+            }
+            table.items-table {
+              width: 100%;
+              border-collapse: collapse;
+              margin-bottom: 12px;
+            }
+            table.items-table thead th {
+              background: #14452F;
+              color: #ffffff;
+              font-size: 10.5px;
+              font-weight: 800;
+              text-transform: uppercase;
+              letter-spacing: 0.04em;
+              padding: 7px 8px;
+              border: 1px solid #14452F;
+            }
+            table.items-table tbody td {
+              padding: 6.5px 8px;
+              border: 1px solid #cbd5e1;
+              font-size: 11px;
+              color: #0f172a;
+              height: 25px;
+            }
+            table.items-table tbody tr:nth-child(even) td {
+              background: #fafdfb;
+            }
+            .c-center { text-align: center; }
+            .c-right { text-align: right; font-variant-numeric: tabular-nums; }
+            .c-desc { font-weight: 600; }
+            .c-bold { font-weight: 800; }
+            .summary-row {
+              display: grid;
+              grid-template-columns: 1.35fr 1fr;
+              gap: 14px;
+              align-items: start;
+              margin-bottom: 12px;
+            }
+            .words-box {
+              border: 1px solid #cbd5e1;
+              background: #f8fafc;
+              padding: 8px 10px;
+              min-height: 76px;
+            }
+            .section-label {
+              font-size: 9.5px;
+              font-weight: 800;
+              text-transform: uppercase;
+              letter-spacing: 0.06em;
+              color: #14452F;
+              margin-bottom: 4px;
+            }
+            .words-text {
+              font-size: 11.5px;
+              font-weight: 700;
+              color: #0f172a;
+            }
+            .totals-box {
+              border: 1px solid #cbd5e1;
+            }
+            .total-line {
+              display: flex;
+              justify-content: space-between;
+              padding: 5px 10px;
+              border-bottom: 1px solid #e2e8f0;
+              font-size: 11px;
+            }
+            .total-line span:last-child {
+              font-weight: 700;
+              font-variant-numeric: tabular-nums;
+            }
+            .grand-total-bar {
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+              background: #14452F;
+              color: #ffffff;
+              padding: 7px 10px;
+              font-size: 13px;
+              font-weight: 900;
+              font-variant-numeric: tabular-nums;
+            }
+            .photo-frame {
+              border: 1px solid #cbd5e1;
+              background: #f8fafc;
+              padding: 7px 10px;
+              margin-bottom: 12px;
+            }
+            .photo-box {
+              text-align: center;
+              padding-top: 2px;
+            }
+            .photo-box img {
+              max-height: 110px;
+              max-width: 100%;
+              object-fit: contain;
+              border: 1px solid #cbd5e1;
+              border-radius: 4px;
+            }
+            .bottom-grid {
+              display: grid;
+              grid-template-columns: 1fr 1fr;
+              gap: 14px;
+              margin-bottom: 14px;
+            }
+            .info-card {
+              border: 1px solid #cbd5e1;
+              padding: 8px 10px;
+              font-size: 10.5px;
+            }
+            .info-card p {
+              margin: 2px 0;
+              color: #334155;
+            }
+            .info-card strong {
+              color: #0f172a;
+            }
+            .signatory-row {
+              display: flex;
+              justify-content: flex-end;
+              margin-top: 6px;
+            }
+            .signatory-box {
+              text-align: right;
+              min-width: 220px;
+            }
+            .signatory-for {
+              font-size: 11px;
+              font-weight: 800;
+              color: #14452F;
+            }
+            .signatory-space {
+              height: 36px;
+              border-bottom: 1px dashed #94a3b8;
+              margin: 4px 0;
+            }
+            .signatory-label {
+              font-size: 10px;
+              font-weight: 700;
+              color: #334155;
+            }
+            .footer-strip {
+              background: #14452F;
+              color: #ffffff;
+              text-align: center;
+              font-size: 10px;
+              font-weight: 600;
+              letter-spacing: 0.03em;
+              padding: 7px 12px;
+            }
+          </style>
         </head>
-        <body style="font-family:Inter,Arial,sans-serif;padding:24px;color:#0f172a;max-width:420px;margin:0 auto;">
-          <div style="text-align:center;border-bottom:2px solid #0d5236;padding-bottom:12px;margin-bottom:16px;">
-            <h2 style="margin:0;color:#0d5236;font-size:20px;">STS FINTECH BUSINESS POS</h2>
-            <p style="margin:4px 0 0;font-size:12px;color:#475569;">Tax & Retail Billing Invoice</p>
+        <body>
+          <div class="sheet">
+            <div class="sheet-body">
+              <div class="header">
+                <div class="logo-wrap">
+                  <img src="${escapeHtml(resolvedLogoUrl)}" alt="STS FINTECH Logo" />
+                </div>
+                <div class="header-right">
+                  <div class="bill-title">BILL</div>
+                  <div class="company-name">${escapeHtml(STS_COMPANY_INFO.legalName)}</div>
+                  <div class="company-meta">${escapeHtml(STS_COMPANY_INFO.addressLine1)}</div>
+                  <div class="company-meta">${escapeHtml(STS_COMPANY_INFO.addressLine2)}</div>
+                  <div class="company-meta"><strong>CIN:</strong> ${escapeHtml(STS_COMPANY_INFO.cin)}</div>
+                  <div class="company-meta">Phone: ${escapeHtml(STS_COMPANY_INFO.phone)} | Email: ${escapeHtml(STS_COMPANY_INFO.email)}</div>
+                </div>
+              </div>
+
+              <div class="meta-grid">
+                <div>
+                  <div class="meta-label">Invoice No.</div>
+                  <div class="meta-value">${escapeHtml(activeReceipt.invoiceId)}</div>
+                </div>
+                <div>
+                  <div class="meta-label">Date &amp; Time</div>
+                  <div class="meta-value">${escapeHtml(formatDateTime(activeReceipt.createdAt))}</div>
+                </div>
+                <div>
+                  <div class="meta-label">Customer Name / Phone</div>
+                  <div class="meta-value">${escapeHtml(customerDisplay)}</div>
+                  ${activeReceipt.customerPhone ? `<div class="meta-sub">${escapeHtml(activeReceipt.customerPhone)}</div>` : ''}
+                </div>
+              </div>
+
+              <table class="items-table">
+                <thead>
+                  <tr>
+                    <th style="width:7%;">S.No</th>
+                    <th style="width:45%;text-align:left;">Description</th>
+                    <th style="width:11%;">Qty</th>
+                    <th style="width:17%;text-align:right;">Rate (₹)</th>
+                    <th style="width:20%;text-align:right;">Amount (₹)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${populatedRowsHtml}
+                  ${paddedRowsHtml}
+                </tbody>
+              </table>
+
+              <div class="summary-row">
+                <div class="words-box">
+                  <div class="section-label">Amount in words</div>
+                  <div class="words-text">${escapeHtml(amountInWords)}</div>
+                </div>
+                <div class="totals-box">
+                  <div class="total-line">
+                    <span>Sub-total</span>
+                    <span>${escapeHtml(formatInvoiceCurrency(activeReceipt.subtotal))}</span>
+                  </div>
+                  <div class="total-line">
+                    <span>Discount</span>
+                    <span>${escapeHtml(discountText)}</span>
+                  </div>
+                  <div class="total-line">
+                    <span>Tax (if applicable)</span>
+                    <span>NIL</span>
+                  </div>
+                  <div class="grand-total-bar">
+                    <span>TOTAL (₹)</span>
+                    <span>${escapeHtml(formatInvoiceCurrency(activeReceipt.grandTotal))}</span>
+                  </div>
+                </div>
+              </div>
+
+              ${photoSectionHtml}
+
+              <div class="bottom-grid">
+                <div class="info-card">
+                  <div class="section-label">PAYMENT DETAILS</div>
+                  <p><strong>Account name:</strong> ${escapeHtml(paymentDetails.accountName || STS_COMPANY_INFO.legalName)}</p>
+                  <p><strong>Bank / Branch:</strong> ${escapeHtml(bankBranchText)}</p>
+                  <p><strong>Account no.:</strong> ${escapeHtml(accNoText)}</p>
+                  <p><strong>IFSC:</strong> ${escapeHtml(ifscText)}</p>
+                  <p><strong>UPI ID:</strong> ${escapeHtml(upiText)}</p>
+                </div>
+                <div class="info-card">
+                  <div class="section-label">TERMS &amp; NOTES</div>
+                  <p>1. All amounts are in INR unless stated otherwise.</p>
+                  <p>2. Goods once sold are subject to standard store verification &amp; billing terms.</p>
+                  <p>3. Thank you for doing business with STS FINTECH PRIVATE LIMITED.</p>
+                </div>
+              </div>
+
+              <div class="signatory-row">
+                <div class="signatory-box">
+                  <div class="signatory-for">For ${escapeHtml(STS_COMPANY_INFO.legalName)}</div>
+                  <div class="signatory-space"></div>
+                  <div class="signatory-label">Authorised Signatory</div>
+                </div>
+              </div>
+            </div>
+            <div class="footer-strip">
+              ${escapeHtml(STS_COMPANY_INFO.legalName)} | CIN: ${escapeHtml(STS_COMPANY_INFO.cin)} | ${escapeHtml(STS_COMPANY_INFO.footerAddress)}
+            </div>
           </div>
-          <div style="font-size:12px;line-height:1.6;margin-bottom:14px;">
-            <div><strong>Invoice:</strong> ${activeReceipt.invoiceId}</div>
-            <div><strong>Date:</strong> ${formatDateTime(activeReceipt.createdAt)}</div>
-            <div><strong>Customer:</strong> ${activeReceipt.customerName} (${activeReceipt.customerType === 'favourite' ? 'Favourite VIP' : 'Regular'})</div>
-            ${activeReceipt.customerPhone ? `<div><strong>Phone:</strong> ${activeReceipt.customerPhone}</div>` : ''}
-          </div>
-          <table style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:14px;">
-            <thead>
-              <tr style="border-bottom:1px solid #0f172a;">
-                <th style="text-align:left;padding-bottom:6px;">Item</th>
-                <th style="text-align:right;padding-bottom:6px;">Total</th>
-              </tr>
-            </thead>
-            <tbody>${rowsHtml}</tbody>
-          </table>
-          <div style="font-size:13px;line-height:1.8;border-top:2px solid #0f172a;padding-top:10px;">
-            <div style="display:flex;justify-content:space-between;"><span>Subtotal</span><span>${formatINR(activeReceipt.subtotal)}</span></div>
-            ${activeReceipt.discountSaved > 0 ? `<div style="display:flex;justify-content:space-between;color:#059669;font-weight:700;"><span>Favourite Savings</span><span>-${formatINR(activeReceipt.discountSaved)}</span></div>` : ''}
-            <div style="display:flex;justify-content:space-between;font-size:16px;font-weight:900;margin-top:6px;"><span>Grand Total</span><span>${formatINR(activeReceipt.grandTotal)}</span></div>
-          </div>
-          <p style="text-align:center;font-size:11px;color:#64748b;margin-top:24px;">Thank you for your business!</p>
-          <script>window.onload = function() { window.print(); };</script>
+          <script>
+            (function() {
+              function triggerPrint() {
+                setTimeout(function() {
+                  window.focus();
+                  window.print();
+                }, 150);
+              }
+              var imgs = Array.prototype.slice.call(document.images || []);
+              if (imgs.length === 0) {
+                window.onload = triggerPrint;
+                return;
+              }
+              var remaining = imgs.length;
+              function done() {
+                remaining -= 1;
+                if (remaining <= 0) triggerPrint();
+              }
+              imgs.forEach(function(img) {
+                if (img.complete) {
+                  done();
+                } else {
+                  img.addEventListener('load', done);
+                  img.addEventListener('error', done);
+                }
+              });
+            })();
+          </script>
         </body>
       </html>
     `);
@@ -926,7 +1548,7 @@ export default function BusinessPlan() {
         <button
           type="button"
           onClick={openAddProductModal}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#fff21a] hover:brightness-95 text-[#171717] text-xs sm:text-sm font-bold shadow-sm transition active:scale-95 cursor-pointer shrink-0"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#FEF08A] hover:bg-[#FDE047] text-[#1E293B] border border-[#FDE047] text-xs sm:text-sm font-bold shadow-sm transition active:scale-95 cursor-pointer shrink-0"
         >
           <Plus className="w-4 h-4 stroke-[2.5]" />
           <span>+ {t('bp_add_product', 'Add Product')}</span>
@@ -941,7 +1563,7 @@ export default function BusinessPlan() {
             <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#A3A3A3]">
               {t('bp_total_products', 'TOTAL PRODUCTS')}
             </span>
-            <div className="w-8 h-8 rounded-xl bg-[#242424] text-[#fff21a] flex items-center justify-center border border-white/10">
+            <div className="w-8 h-8 rounded-xl bg-[#242424] text-[#FEF08A] flex items-center justify-center border border-white/10">
               <Package className="w-4 h-4" />
             </div>
           </div>
@@ -957,7 +1579,7 @@ export default function BusinessPlan() {
                 {kpiStats.lowStockCount} Low Stock (≤5)
               </span>
             ) : (
-              <span className="font-semibold text-[#fff21a]">
+              <span className="font-semibold text-[#FEF08A]">
                 ✓ All stock healthy
               </span>
             )}
@@ -994,7 +1616,7 @@ export default function BusinessPlan() {
             <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#A3A3A3]">
               {t('bp_todays_revenue', "TODAY'S BILLING REVENUE")}
             </span>
-            <div className="w-8 h-8 rounded-xl bg-[#242424] text-[#fff21a] flex items-center justify-center border border-white/10">
+            <div className="w-8 h-8 rounded-xl bg-[#242424] text-[#FEF08A] flex items-center justify-center border border-white/10">
               <IndianRupee className="w-4 h-4" />
             </div>
           </div>
@@ -1005,7 +1627,7 @@ export default function BusinessPlan() {
           </div>
           <div className="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-between gap-2 text-[11px] text-[#A3A3A3]">
             <span>{kpiStats.todaysBillsCount} bill(s) today</span>
-            <span className="font-semibold text-[#fff21a]">POS Sales</span>
+            <span className="font-semibold text-[#FEF08A]">POS Sales</span>
           </div>
         </div>
 
@@ -1015,12 +1637,12 @@ export default function BusinessPlan() {
             <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#A3A3A3]">
               {t('bp_net_profit', 'NET PROFIT EARNED')}
             </span>
-            <div className="w-8 h-8 rounded-xl bg-[#242424] text-[#fff21a] flex items-center justify-center border border-white/10">
+            <div className="w-8 h-8 rounded-xl bg-[#242424] text-[#FEF08A] flex items-center justify-center border border-white/10">
               <TrendingUp className="w-4 h-4" />
             </div>
           </div>
           <div className="mt-3">
-            <p className="text-2xl font-black text-[#fff21a] tabular-nums">
+            <p className="text-2xl font-black text-[#FEF08A] tabular-nums">
               {formatINR(kpiStats.totalNetProfit)}
             </p>
           </div>
@@ -1067,7 +1689,7 @@ export default function BusinessPlan() {
                   onClick={() => setCategoryFilter(cat)}
                   className={`px-3 py-1 rounded-full text-xs font-semibold border transition cursor-pointer ${
                     isActive
-                      ? 'bg-[#fff21a] text-[#171717] border-[#fff21a] font-bold shadow-xs'
+                      ? 'bg-[#FEF08A] text-[#1E293B] border-[#FDE047] font-bold shadow-xs'
                       : 'bg-[#242424] hover:bg-white/10 text-[#A3A3A3] hover:text-white border-white/10'
                   }`}
                 >
@@ -1080,7 +1702,7 @@ export default function BusinessPlan() {
           {/* Product Cards Grid */}
           {filteredProducts.length === 0 ? (
             <div className="rounded-2xl bg-[#242424] border border-dashed border-white/15 p-8 text-center space-y-3">
-              <Package className="w-8 h-8 text-[#fff21a] mx-auto" />
+              <Package className="w-8 h-8 text-[#FEF08A] mx-auto" />
               <div>
                 <p className="text-sm font-bold text-white">
                   No products found
@@ -1092,7 +1714,7 @@ export default function BusinessPlan() {
               <button
                 type="button"
                 onClick={openAddProductModal}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#fff21a] hover:brightness-95 text-[#171717] text-xs font-bold cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#FEF08A] hover:bg-[#FDE047] text-[#1E293B] border border-[#FDE047] text-xs font-bold cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>+ Add Product</span>
@@ -1138,7 +1760,7 @@ export default function BusinessPlan() {
                             type="button"
                             onClick={() => openEditProductModal(product)}
                             title="Edit Product"
-                            className="p-1.5 rounded-lg bg-[#171717]/90 text-[#A3A3A3] hover:text-[#fff21a] border border-white/10 shadow-xs cursor-pointer transition"
+                            className="p-1.5 rounded-lg bg-[#171717]/90 text-[#A3A3A3] hover:text-[#FEF08A] border border-white/10 shadow-xs cursor-pointer transition"
                           >
                             <Pencil className="w-3.5 h-3.5" />
                           </button>
@@ -1168,7 +1790,7 @@ export default function BusinessPlan() {
                               className={`shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full border ${
                                 isLowStock
                                   ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
-                                  : 'bg-[#fff21a]/15 text-[#fff21a] border-[#fff21a]/30'
+                                  : 'bg-[#FEF08A]/15 text-[#FEF08A] border-[#FDE047]/30'
                               }`}
                             >
                               Stock: {stockCount} left
@@ -1195,7 +1817,7 @@ export default function BusinessPlan() {
                             </span>
                           </div>
                           <div className="rounded-lg bg-[#a66bff]/15 border border-[#a66bff]/30 px-2 py-1.5">
-                            <span className="block text-[9px] uppercase font-extrabold text-[#fff21a]">
+                            <span className="block text-[9px] uppercase font-extrabold text-[#FEF08A]">
                               Fav Price
                             </span>
                             <span className="font-extrabold text-[#a66bff] tabular-nums">
@@ -1219,8 +1841,8 @@ export default function BusinessPlan() {
                           isOutOfStock
                             ? 'bg-[#171717] text-[#737373] border border-white/10 cursor-not-allowed'
                             : reachedMaxStock
-                            ? 'bg-[#fff21a]/15 text-[#fff21a] cursor-not-allowed border border-[#fff21a]/30'
-                            : 'bg-[#fff21a] hover:brightness-95 text-[#171717] shadow-xs cursor-pointer active:scale-98'
+                            ? 'bg-[#FEF08A]/15 text-[#FEF08A] cursor-not-allowed border border-[#FDE047]/30'
+                            : 'bg-[#FEF08A] hover:bg-[#FDE047] text-[#1E293B] border border-[#FDE047] shadow-xs cursor-pointer active:scale-98'
                         }`}
                       >
                         <ShoppingCart className="w-3.5 h-3.5" />
@@ -1246,7 +1868,7 @@ export default function BusinessPlan() {
         <section className="lg:col-span-5 rounded-3xl bg-[#1f1f1f] border border-white/10 p-5 sm:p-6 shadow-xs space-y-4 lg:sticky lg:top-4">
           <div className="flex items-center justify-between pb-3 border-b border-white/10">
             <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-[#fff21a]/15 text-[#fff21a] border border-[#fff21a]/30 flex items-center justify-center">
+              <div className="w-9 h-9 rounded-xl bg-[#FEF08A]/15 text-[#FEF08A] border border-[#FDE047]/30 flex items-center justify-center">
                 <Receipt className="w-4 h-4" />
               </div>
               <div>
@@ -1277,7 +1899,7 @@ export default function BusinessPlan() {
               onClick={() => setCustomerType('regular')}
               className={`py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer ${
                 customerType === 'regular'
-                  ? 'bg-[#fff21a] text-[#171717] shadow-sm'
+                  ? 'bg-[#FEF08A] text-[#1E293B] border border-[#FDE047] shadow-sm'
                   : 'text-[#A3A3A3] hover:text-white hover:bg-white/5'
               }`}
             >
@@ -1294,7 +1916,7 @@ export default function BusinessPlan() {
                   : 'text-[#A3A3A3] hover:text-white hover:bg-white/5'
               }`}
             >
-              <Star className="w-3.5 h-3.5 fill-[#fff21a] text-[#fff21a]" />
+              <Star className="w-3.5 h-3.5 fill-[#FEF08A] text-[#FEF08A]" />
               <span>⭐ {t('bp_favourite_customer', 'Favourite Customer')}</span>
             </button>
           </div>
@@ -1303,7 +1925,7 @@ export default function BusinessPlan() {
           {customerType === 'favourite' && (
             <div className="rounded-xl bg-[#a66bff]/15 border border-[#a66bff]/30 px-3 py-2 flex items-center justify-between gap-2 text-xs">
               <span className="font-bold text-[#a66bff] flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-[#fff21a] shrink-0" />
+                <Sparkles className="w-3.5 h-3.5 text-[#FEF08A] shrink-0" />
                 <span>
                   Favourite Customer Price Applied (Saved{' '}
                   {formatINR(cartSummary.discountSaved)})
@@ -1313,7 +1935,7 @@ export default function BusinessPlan() {
           )}
 
           {billingFeedback && (
-            <div className="rounded-xl bg-[#fff21a]/15 border border-[#fff21a]/30 px-3 py-2 text-xs font-semibold text-[#fff21a] flex items-center justify-between gap-2">
+            <div className="rounded-xl bg-[#FEF08A]/15 border border-[#FDE047]/30 px-3 py-2 text-xs font-semibold text-[#FEF08A] flex items-center justify-between gap-2">
               <span className="flex items-center gap-1.5">
                 <CheckCircle2 className="w-4 h-4 shrink-0" />
                 <span>{billingFeedback}</span>
@@ -1321,7 +1943,7 @@ export default function BusinessPlan() {
               <button
                 type="button"
                 onClick={() => setBillingFeedback(null)}
-                className="text-[#fff21a] cursor-pointer"
+                className="text-[#FEF08A] cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -1358,9 +1980,9 @@ export default function BusinessPlan() {
                 <button
                   type="button"
                   onClick={handleSaveCurrentAsFavouriteCustomer}
-                  className="text-[11px] font-bold text-[#fff21a] hover:underline flex items-center gap-1 cursor-pointer"
+                  className="text-[11px] font-bold text-[#FEF08A] hover:underline flex items-center gap-1 cursor-pointer"
                 >
-                  <Star className="w-3 h-3 text-[#fff21a]" />
+                  <Star className="w-3 h-3 text-[#FEF08A]" />
                   <span>Save to Favourite Customers</span>
                 </button>
               </div>
@@ -1388,7 +2010,7 @@ export default function BusinessPlan() {
                             : 'bg-[#171717] text-[#A3A3A3] border-white/10 hover:border-[#a66bff]/50 hover:text-white'
                         }`}
                       >
-                        <Star className="w-2.5 h-2.5 fill-[#fff21a] text-[#fff21a]" />
+                        <Star className="w-2.5 h-2.5 fill-[#FEF08A] text-[#FEF08A]" />
                         <span>{fav.name}</span>
                       </button>
                     );
@@ -1404,7 +2026,7 @@ export default function BusinessPlan() {
             className="bg-[#242424] border border-white/10 rounded-xl p-3 space-y-2"
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#fff21a]">
+              <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#FEF08A]">
                 Quick Item Entry
               </span>
               <span className="text-[10px] font-semibold text-[#A3A3A3]">
@@ -1488,7 +2110,7 @@ export default function BusinessPlan() {
               <button
                 type="button"
                 onClick={handleQuickSubmitAndGenerateBill}
-                className="py-2 px-3 rounded-xl bg-[#fff21a] hover:brightness-95 text-[#171717] text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition cursor-pointer"
+                className="py-2 px-3 rounded-xl bg-[#FEF08A] hover:bg-[#FDE047] text-[#1E293B] border border-[#FDE047] text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition cursor-pointer"
               >
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 <span>Submit &amp; Generate Bill</span>
@@ -1612,16 +2234,60 @@ export default function BusinessPlan() {
               <span className="text-sm font-extrabold text-white">
                 Grand Total (₹)
               </span>
-              <span className="text-xl font-black text-[#fff21a] tabular-nums">
+              <span className="text-xl font-black text-[#FEF08A] tabular-nums">
                 {formatINR(cartSummary.grandTotal)}
               </span>
+            </div>
+
+            {/* Optional Photo Attachment Before Billing */}
+            <div className="rounded-xl bg-[#1f1f1f] border border-white/10 p-2.5 space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <label className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#242424] hover:bg-white/10 border border-white/10 text-[11px] font-bold text-[#a66bff] cursor-pointer transition">
+                  <Upload className="w-3.5 h-3.5" />
+                  <span>
+                    {isProcessingBillPhoto
+                      ? 'Attaching...'
+                      : billAttachmentPhoto
+                        ? 'Change Attached Photo'
+                        : 'Attach Photo to Bill (Optional)'}
+                  </span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => handleBillPhotoUpload(e, 'draft')}
+                    className="hidden"
+                  />
+                </label>
+                {billAttachmentPhoto && (
+                  <button
+                    type="button"
+                    onClick={() => handleRemoveBillPhoto('draft')}
+                    className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-bold text-rose-400 hover:bg-rose-500/10 cursor-pointer"
+                  >
+                    <Trash2 className="w-3 h-3" />
+                    <span>Remove</span>
+                  </button>
+                )}
+              </div>
+              {billAttachmentPhoto && (
+                <div className="flex items-center gap-2.5 pt-0.5">
+                  <img
+                    src={billAttachmentPhoto}
+                    alt="Draft bill attachment"
+                    className="w-12 h-12 rounded-lg object-cover border border-white/15 bg-white shrink-0"
+                  />
+                  <span className="text-[11px] text-[#A3A3A3]">
+                    Photo attached — will appear inside the printed STS invoice.
+                  </span>
+                </div>
+              )}
             </div>
 
             <button
               type="button"
               disabled={cartSummary.items.length === 0}
               onClick={handleCompleteSale}
-              className="w-full mt-1 py-3 px-4 rounded-xl bg-[#fff21a] hover:brightness-95 text-[#171717] text-xs sm:text-sm font-bold shadow-sm transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed active:scale-98"
+              className="w-full mt-1 py-3 px-4 rounded-xl bg-[#FEF08A] hover:bg-[#FDE047] text-[#1E293B] border border-[#FDE047] text-xs sm:text-sm font-bold shadow-sm transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed active:scale-98"
             >
               <CheckCircle2 className="w-4 h-4" />
               <span>{t('bp_complete_bill', 'Complete & Generate Bill')}</span>
@@ -1646,7 +2312,7 @@ export default function BusinessPlan() {
               </p>
             </div>
           </div>
-          <span className="text-xs font-bold text-[#fff21a]">
+          <span className="text-xs font-bold text-[#FEF08A]">
             {bills.length} Invoice(s)
           </span>
         </div>
@@ -1713,14 +2379,14 @@ export default function BusinessPlan() {
                     <td className="py-3 px-3 text-right font-extrabold text-white tabular-nums">
                       {formatINR(bill.grandTotal)}
                     </td>
-                    <td className="py-3 px-3 text-right font-bold text-[#fff21a] tabular-nums">
+                    <td className="py-3 px-3 text-right font-bold text-[#FEF08A] tabular-nums">
                       +{formatINR(bill.profitEarned)}
                     </td>
                     <td className="py-3 px-3 text-right">
                       <button
                         type="button"
                         onClick={() => setActiveReceipt(bill)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#242424] hover:bg-white/10 text-[#fff21a] font-bold border border-white/10 cursor-pointer transition"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#242424] hover:bg-white/10 text-[#FEF08A] font-bold border border-white/10 cursor-pointer transition"
                       >
                         <Receipt className="w-3 h-3" />
                         <span>View</span>
@@ -1927,7 +2593,7 @@ export default function BusinessPlan() {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl bg-[#fff21a] hover:brightness-95 text-[#171717] text-xs font-bold shadow-sm cursor-pointer"
+                  className="px-5 py-2 rounded-xl bg-[#FEF08A] hover:bg-[#FDE047] text-[#1E293B] border border-[#FDE047] text-xs font-bold shadow-sm cursor-pointer"
                 >
                   {editingProductId ? 'Save Changes' : 'Save Product'}
                 </button>
@@ -1937,120 +2603,427 @@ export default function BusinessPlan() {
         </div>
       )}
 
-      {/* Modal: View / Print Invoice Receipt */}
-      {activeReceipt && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs animate-fadeIn">
-          <div className="bg-[#1f1f1f] border border-white/10 rounded-3xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto p-6 space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-white/10">
-              <div className="flex items-center gap-2">
-                <Receipt className="w-5 h-5 text-[#fff21a]" />
-                <div>
-                  <h3 className="text-base font-black text-white">
-                    Invoice {activeReceipt.invoiceId}
-                  </h3>
-                  <p className="text-[11px] text-[#A3A3A3] flex items-center gap-1">
-                    <Clock className="w-3 h-3" />
-                    <span>{formatDateTime(activeReceipt.createdAt)}</span>
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setActiveReceipt(null)}
-                className="p-1.5 rounded-xl text-[#A3A3A3] hover:text-white hover:bg-white/10 cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <div className="rounded-2xl bg-[#242424] border border-white/10 p-3.5 text-xs space-y-1">
-              <div className="flex items-center justify-between">
-                <span className="text-[#A3A3A3]">Customer</span>
-                <span className="font-bold text-white">
-                  {activeReceipt.customerName}
-                </span>
-              </div>
-              {activeReceipt.customerPhone && (
-                <div className="flex items-center justify-between">
-                  <span className="text-[#A3A3A3]">Phone</span>
-                  <span className="font-semibold text-[#A3A3A3]">
-                    {activeReceipt.customerPhone}
-                  </span>
-                </div>
-              )}
-              <div className="flex items-center justify-between">
-                <span className="text-[#A3A3A3]">Rate Tier</span>
-                <span className="font-bold text-[#a66bff]">
-                  {activeReceipt.customerType === 'favourite'
-                    ? '⭐ Favourite Customer Price'
-                    : 'Regular Customer Price'}
-                </span>
-              </div>
-            </div>
-
-            <div className="divide-y divide-white/10 text-xs">
-              {(activeReceipt.items || []).map((item, idx) => (
-                <div key={idx} className="py-2 flex items-center justify-between gap-2">
-                  <div>
-                    <p className="font-bold text-white">{item.title}</p>
-                    <p className="text-[11px] text-[#A3A3A3]">
-                      {item.qty} × {formatINR(item.appliedUnitPrice)}
-                    </p>
+      {/* Modal: Official STS FINTECH PRIVATE LIMITED A4 Invoice Preview & Print */}
+      {activeReceipt &&
+        createPortal(
+          <div className="sts-invoice-modal-backdrop fixed inset-0 z-50 flex items-start sm:items-center justify-center p-2 sm:p-4 bg-black/80 backdrop-blur-xs animate-fadeIn overflow-y-auto">
+            <div className="sts-invoice-modal-shell bg-[#1f1f1f] border border-white/10 rounded-3xl shadow-2xl w-full max-w-[850px] max-h-[94vh] overflow-y-auto p-3 sm:p-5 space-y-4 my-auto">
+              {/* Top Action Toolbar (Hidden in Print) */}
+              <div className="sts-invoice-no-print space-y-3 pb-3 border-b border-white/10">
+                <div className="flex flex-wrap items-center justify-between gap-2.5">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-9 h-9 rounded-xl bg-[#14452F] text-[#FEF08A] border border-[#b48b2e]/40 flex items-center justify-center shrink-0">
+                      <Receipt className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <h3 className="text-sm sm:text-base font-black text-white">
+                        Official Invoice {activeReceipt.invoiceId}
+                      </h3>
+                      <p className="text-[11px] text-[#A3A3A3] flex items-center gap-1">
+                        <Clock className="w-3 h-3" />
+                        <span>{formatDateTime(activeReceipt.createdAt)}</span>
+                      </p>
+                    </div>
                   </div>
-                  <span className="font-extrabold text-white tabular-nums">
-                    {formatINR(item.lineTotal)}
-                  </span>
-                </div>
-              ))}
-            </div>
 
-            <div className="pt-3 border-t border-white/10 space-y-1.5 text-xs">
-              <div className="flex items-center justify-between text-[#A3A3A3]">
-                <span>Subtotal</span>
-                <span className="font-bold tabular-nums text-white">
-                  {formatINR(activeReceipt.subtotal)}
-                </span>
-              </div>
-              {activeReceipt.discountSaved > 0 && (
-                <div className="flex items-center justify-between text-[#a66bff] font-bold">
-                  <span>Favourite Savings</span>
-                  <span className="tabular-nums">
-                    -{formatINR(activeReceipt.discountSaved)}
-                  </span>
-                </div>
-              )}
-              <div className="flex items-center justify-between text-base font-black text-white pt-1">
-                <span>Grand Total</span>
-                <span className="text-[#fff21a] tabular-nums">
-                  {formatINR(activeReceipt.grandTotal)}
-                </span>
-              </div>
-              <div className="flex items-center justify-between text-[11px] text-[#fff21a] font-semibold">
-                <span>Net Profit Earned</span>
-                <span className="tabular-nums">+{formatINR(activeReceipt.profitEarned)}</span>
-              </div>
-            </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#242424] hover:bg-white/10 border border-white/10 text-xs font-bold text-[#a66bff] cursor-pointer transition">
+                      <Upload className="w-3.5 h-3.5" />
+                      <span>
+                        {isProcessingBillPhoto
+                          ? 'Uploading...'
+                          : activeReceipt.attachedPhoto
+                            ? 'Change Photo'
+                            : 'Attach Photo to Bill (Optional)'}
+                      </span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={(e) => handleBillPhotoUpload(e, 'receipt')}
+                        className="hidden"
+                      />
+                    </label>
 
-            <div className="flex items-center justify-end gap-2 pt-2">
-              <button
-                type="button"
-                onClick={handlePrintReceipt}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#fff21a] hover:brightness-95 text-[#171717] text-xs font-bold cursor-pointer"
-              >
-                <Printer className="w-3.5 h-3.5" />
-                <span>Print Receipt</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveReceipt(null)}
-                className="px-4 py-2 rounded-xl bg-[#242424] hover:bg-white/10 text-white text-xs font-bold cursor-pointer"
-              >
-                Close
-              </button>
+                    {activeReceipt.attachedPhoto && (
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveBillPhoto('receipt')}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-xs font-bold cursor-pointer transition"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        <span>Remove Photo</span>
+                      </button>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={() => setShowPaymentEditor((prev) => !prev)}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#242424] hover:bg-white/10 border border-white/10 text-white text-xs font-bold cursor-pointer transition"
+                    >
+                      <Pencil className="w-3.5 h-3.5 text-[#FEF08A]" />
+                      <span>{showPaymentEditor ? 'Hide Bank / UPI' : 'Edit Bank / UPI'}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={handlePrintReceipt}
+                      className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-[#FEF08A] hover:bg-[#FDE047] text-[#1E293B] border border-[#FDE047] text-xs font-bold shadow-xs cursor-pointer transition"
+                    >
+                      <Printer className="w-3.5 h-3.5" />
+                      <span>Print / Save PDF</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowPaymentEditor(false);
+                        setActiveReceipt(null);
+                      }}
+                      className="p-1.5 rounded-xl bg-[#242424] hover:bg-white/10 text-[#A3A3A3] hover:text-white border border-white/10 cursor-pointer transition"
+                      title="Close"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+
+                {/* Inline Bank / UPI Details Editor (Hidden in Print) */}
+                {showPaymentEditor && (
+                  <div className="rounded-2xl bg-[#242424] border border-white/10 p-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                    <div>
+                      <label className="block text-[10px] font-bold uppercase tracking-wider text-[#A3A3A3] mb-1">
+                        Bank / Branch
+                      </label>
+                      <input
+                        type="text"
+                        value={paymentDetails.bankBranch}
+                        onChange={(e) =>
+                          setPaymentDetails((prev) => ({
+                            ...prev,
+                            bankBranch: e.target.value,
+                          }))
+                        }
+                        placeholder="e.g., HDFC Bank, Arcot"
+                        className="w-full bg-[#171717] border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-[#737373] focus:outline-none focus:ring-1 focus:ring-[#a66bff]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-bold uppercase tracking-wider text-[#A3A3A3] mb-1">
+                        Account no.
+                      </label>
+                      <input
+                        type="text"
+                        value={paymentDetails.accountNumber}
+                        onChange={(e) =>
+                          setPaymentDetails((prev) => ({
+                            ...prev,
+                            accountNumber: e.target.value,
+                          }))
+                        }
+                        placeholder="Enter account number"
+                        className="w-full bg-[#171717] border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-[#737373] focus:outline-none focus:ring-1 focus:ring-[#a66bff]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-bold uppercase tracking-wider text-[#A3A3A3] mb-1">
+                        IFSC Code
+                      </label>
+                      <input
+                        type="text"
+                        value={paymentDetails.ifsc}
+                        onChange={(e) =>
+                          setPaymentDetails((prev) => ({
+                            ...prev,
+                            ifsc: e.target.value.toUpperCase(),
+                          }))
+                        }
+                        placeholder="e.g., HDFC0001234"
+                        className="w-full bg-[#171717] border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-[#737373] focus:outline-none focus:ring-1 focus:ring-[#a66bff]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-bold uppercase tracking-wider text-[#A3A3A3] mb-1">
+                        UPI ID
+                      </label>
+                      <input
+                        type="text"
+                        value={paymentDetails.upiId}
+                        onChange={(e) =>
+                          setPaymentDetails((prev) => ({
+                            ...prev,
+                            upiId: e.target.value,
+                          }))
+                        }
+                        placeholder="e.g., stsfintech@okicici"
+                        className="w-full bg-[#171717] border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-[#737373] focus:outline-none focus:ring-1 focus:ring-[#a66bff]"
+                      />
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* A4 Printable Corporate Invoice Sheet */}
+              <div className="sts-invoice-sheet bg-white text-[#0f172a] w-full max-w-[794px] mx-auto border-[1.5px] border-[#14452F] shadow-xl overflow-hidden">
+                <div className="p-4 sm:p-6 space-y-3.5">
+                  {/* Top Corporate Header */}
+                  <div className="flex flex-col sm:flex-row items-start justify-between gap-4">
+                    <div className="w-20 h-20 rounded-full overflow-hidden border-2 border-[#b48b2e] bg-white shrink-0 shadow-xs">
+                      <img
+                        src={stsCircularLogo}
+                        alt="STS FINTECH PVT LTD Logo"
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+
+                    <div className="flex-1 w-full sm:text-right">
+                      <div className="text-2xl sm:text-3xl font-black tracking-[0.14em] text-[#14452F] pb-1.5 border-b-[2.5px] border-[#14452F]">
+                        BILL
+                      </div>
+                      <div className="mt-2 space-y-0.5">
+                        <p className="text-sm font-extrabold text-[#14452F] tracking-wide">
+                          {STS_COMPANY_INFO.legalName}
+                        </p>
+                        <p className="text-[11px] text-[#334155]">
+                          {STS_COMPANY_INFO.addressLine1}
+                        </p>
+                        <p className="text-[11px] text-[#334155]">
+                          {STS_COMPANY_INFO.addressLine2}
+                        </p>
+                        <p className="text-[11px] text-[#334155]">
+                          <span className="font-bold text-[#0f172a]">CIN:</span>{' '}
+                          {STS_COMPANY_INFO.cin}
+                        </p>
+                        <p className="text-[11px] text-[#334155]">
+                          Phone: {STS_COMPANY_INFO.phone} | Email: {STS_COMPANY_INFO.email}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Invoice & Customer Metadata Strip */}
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-[#f4f8f6] border border-[#cbd5e1] border-l-4 border-l-[#14452F] px-3 py-2">
+                    <div>
+                      <p className="text-[9px] font-extrabold uppercase tracking-wider text-[#14452F]">
+                        Invoice No.
+                      </p>
+                      <p className="text-xs font-extrabold text-[#0f172a] mt-0.5">
+                        {activeReceipt.invoiceId}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-[9px] font-extrabold uppercase tracking-wider text-[#14452F]">
+                        Date &amp; Time
+                      </p>
+                      <p className="text-xs font-bold text-[#0f172a] mt-0.5">
+                        {formatDateTime(activeReceipt.createdAt)}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-[9px] font-extrabold uppercase tracking-wider text-[#14452F]">
+                        Customer Name / Phone
+                      </p>
+                      <p className="text-xs font-bold text-[#0f172a] mt-0.5">
+                        {activeReceipt.customerName || 'Walk-in Customer'} (
+                        {activeReceipt.customerType === 'favourite'
+                          ? 'Favourite VIP'
+                          : 'Regular'}
+                        )
+                      </p>
+                      {activeReceipt.customerPhone && (
+                        <p className="text-[10px] text-[#475569]">
+                          {activeReceipt.customerPhone}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Itemized Billing Table (Padded to minimum 7 rows) */}
+                  <div className="overflow-x-auto">
+                    <table className="w-full border-collapse text-xs">
+                      <thead>
+                        <tr className="bg-[#14452F] text-white text-[10.5px] font-extrabold uppercase tracking-wider">
+                          <th className="py-2 px-2 border border-[#14452F] text-center w-[7%]">
+                            S.No
+                          </th>
+                          <th className="py-2 px-2.5 border border-[#14452F] text-left w-[45%]">
+                            Description
+                          </th>
+                          <th className="py-2 px-2 border border-[#14452F] text-center w-[11%]">
+                            Qty
+                          </th>
+                          <th className="py-2 px-2.5 border border-[#14452F] text-right w-[17%]">
+                            Rate (₹)
+                          </th>
+                          <th className="py-2 px-2.5 border border-[#14452F] text-right w-[20%]">
+                            Amount (₹)
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {(activeReceipt.items || []).map((item, idx) => (
+                          <tr
+                            key={`${item.productId || idx}-${idx}`}
+                            className={idx % 2 === 1 ? 'bg-[#fafdfb]' : 'bg-white'}
+                          >
+                            <td className="py-1.5 px-2 border border-[#cbd5e1] text-center tabular-nums">
+                              {idx + 1}
+                            </td>
+                            <td className="py-1.5 px-2.5 border border-[#cbd5e1] font-semibold text-[#0f172a]">
+                              {item.title}
+                            </td>
+                            <td className="py-1.5 px-2 border border-[#cbd5e1] text-center tabular-nums">
+                              {item.qty}
+                            </td>
+                            <td className="py-1.5 px-2.5 border border-[#cbd5e1] text-right tabular-nums">
+                              {formatInvoiceCurrency(item.appliedUnitPrice)}
+                            </td>
+                            <td className="py-1.5 px-2.5 border border-[#cbd5e1] text-right font-extrabold tabular-nums">
+                              {formatInvoiceCurrency(item.lineTotal)}
+                            </td>
+                          </tr>
+                        ))}
+                        {Array.from({
+                          length: Math.max(0, 7 - (activeReceipt.items || []).length),
+                        }).map((_, emptyIdx) => {
+                          const rowIdx = (activeReceipt.items || []).length + emptyIdx;
+                          return (
+                            <tr
+                              key={`empty-row-${emptyIdx}`}
+                              className={rowIdx % 2 === 1 ? 'bg-[#fafdfb]' : 'bg-white'}
+                            >
+                              <td className="py-1.5 px-2 border border-[#cbd5e1] h-6">&nbsp;</td>
+                              <td className="py-1.5 px-2.5 border border-[#cbd5e1] h-6">&nbsp;</td>
+                              <td className="py-1.5 px-2 border border-[#cbd5e1] h-6">&nbsp;</td>
+                              <td className="py-1.5 px-2.5 border border-[#cbd5e1] h-6">&nbsp;</td>
+                              <td className="py-1.5 px-2.5 border border-[#cbd5e1] h-6">&nbsp;</td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+
+                  {/* Amount in Words + Right-Aligned Totals Stack */}
+                  <div className="grid grid-cols-1 sm:grid-cols-12 gap-3.5 items-start">
+                    <div className="sm:col-span-7 border border-[#cbd5e1] bg-[#f8fafc] p-2.5 min-h-[80px]">
+                      <p className="text-[9.5px] font-extrabold uppercase tracking-wider text-[#14452F] mb-1">
+                        Amount in words
+                      </p>
+                      <p className="text-xs font-bold text-[#0f172a] leading-snug">
+                        {numberToIndianRupeesWords(activeReceipt.grandTotal)}
+                      </p>
+                    </div>
+
+                    <div className="sm:col-span-5 border border-[#cbd5e1]">
+                      <div className="flex items-center justify-between px-2.5 py-1.5 border-b border-[#e2e8f0] text-[11px]">
+                        <span className="text-[#334155]">Sub-total</span>
+                        <span className="font-bold text-[#0f172a] tabular-nums">
+                          {formatInvoiceCurrency(activeReceipt.subtotal)}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between px-2.5 py-1.5 border-b border-[#e2e8f0] text-[11px]">
+                        <span className="text-[#334155]">Discount</span>
+                        <span className="font-bold text-[#0f172a] tabular-nums">
+                          {Number(activeReceipt.discountSaved) > 0
+                            ? `-${formatInvoiceCurrency(activeReceipt.discountSaved)}`
+                            : '₹0'}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between px-2.5 py-1.5 border-b border-[#e2e8f0] text-[11px]">
+                        <span className="text-[#334155]">Tax (if applicable)</span>
+                        <span className="font-bold text-[#0f172a]">NIL</span>
+                      </div>
+                      <div className="flex items-center justify-between px-2.5 py-2 bg-[#14452F] text-white text-xs font-black tabular-nums">
+                        <span>TOTAL (₹)</span>
+                        <span>{formatInvoiceCurrency(activeReceipt.grandTotal)}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Optional Attached Photo / Proof Frame */}
+                  {activeReceipt.attachedPhoto && (
+                    <div className="border border-[#cbd5e1] bg-[#f8fafc] p-2.5">
+                      <p className="text-[9.5px] font-extrabold uppercase tracking-wider text-[#14452F] mb-1.5">
+                        ATTACHED PHOTO / PROOF
+                      </p>
+                      <div className="flex justify-center">
+                        <img
+                          src={activeReceipt.attachedPhoto}
+                          alt="Attached Bill Proof"
+                          className="max-h-[115px] w-auto object-contain rounded border border-[#cbd5e1] bg-white"
+                        />
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Two-Column Payment Details & Terms/Notes */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div className="border border-[#cbd5e1] p-2.5 text-[10.5px] space-y-0.5">
+                      <p className="text-[9.5px] font-extrabold uppercase tracking-wider text-[#14452F] mb-1">
+                        PAYMENT DETAILS
+                      </p>
+                      <p className="text-[#334155]">
+                        <span className="font-bold text-[#0f172a]">Account name:</span>{' '}
+                        {paymentDetails.accountName || STS_COMPANY_INFO.legalName}
+                      </p>
+                      <p className="text-[#334155]">
+                        <span className="font-bold text-[#0f172a]">Bank / Branch:</span>{' '}
+                        {paymentDetails.bankBranch || '____________________'}
+                      </p>
+                      <p className="text-[#334155]">
+                        <span className="font-bold text-[#0f172a]">Account no.:</span>{' '}
+                        {paymentDetails.accountNumber || '____________________'}
+                      </p>
+                      <p className="text-[#334155]">
+                        <span className="font-bold text-[#0f172a]">IFSC:</span>{' '}
+                        {paymentDetails.ifsc || '____________________'}
+                      </p>
+                      <p className="text-[#334155]">
+                        <span className="font-bold text-[#0f172a]">UPI ID:</span>{' '}
+                        {paymentDetails.upiId || '____________________'}
+                      </p>
+                    </div>
+
+                    <div className="border border-[#cbd5e1] p-2.5 text-[10.5px] space-y-1">
+                      <p className="text-[9.5px] font-extrabold uppercase tracking-wider text-[#14452F] mb-1">
+                        TERMS &amp; NOTES
+                      </p>
+                      <p className="text-[#334155]">
+                        1. All amounts are in INR unless stated otherwise.
+                      </p>
+                      <p className="text-[#334155]">
+                        2. Goods once sold are subject to standard store verification &amp; billing terms.
+                      </p>
+                      <p className="text-[#334155]">
+                        3. Thank you for doing business with STS FINTECH PRIVATE LIMITED.
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Authorised Signatory */}
+                  <div className="flex justify-end pt-1">
+                    <div className="text-right min-w-[220px]">
+                      <p className="text-[11px] font-extrabold text-[#14452F]">
+                        For {STS_COMPANY_INFO.legalName}
+                      </p>
+                      <div className="h-9 border-b border-dashed border-[#94a3b8] my-1" />
+                      <p className="text-[10px] font-bold text-[#334155]">
+                        Authorised Signatory
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Full-Width Deep Green Footer Strip */}
+                <div className="bg-[#14452F] text-white text-center text-[10px] font-semibold tracking-wide px-3 py-2">
+                  {STS_COMPANY_INFO.legalName} | CIN: {STS_COMPANY_INFO.cin} |{' '}
+                  {STS_COMPANY_INFO.footerAddress}
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </div>
   );
 }

@@ -269,7 +269,7 @@ function CalculatorDrawerContent({ onClose }) {
             type="button"
             onClick={() => setShowHistory((prev) => !prev)}
             className={`p-1.5 rounded-lg hover:bg-[#242424] hover:text-white transition cursor-pointer ${
-              showHistory ? 'text-[#fff21a] bg-[#fff21a]/10' : ''
+              showHistory ? 'text-[#FEF08A] bg-[#FEF08A]/10' : ''
             }`}
             title="History Tape"
           >
@@ -281,7 +281,7 @@ function CalculatorDrawerContent({ onClose }) {
             className="p-1.5 rounded-lg hover:bg-[#242424] hover:text-white transition cursor-pointer"
             title="Copy Tape"
           >
-            {copied ? <Check className="w-4 h-4 text-[#fff21a]" /> : <Copy className="w-4 h-4" />}
+            {copied ? <Check className="w-4 h-4 text-[#FEF08A]" /> : <Copy className="w-4 h-4" />}
           </button>
           <button
             type="button"
@@ -324,7 +324,7 @@ function CalculatorDrawerContent({ onClose }) {
               <span>{item.time}</span>
               <span className="font-mono truncate pl-2">{item.expr}</span>
             </div>
-            <div className="text-sm font-mono font-bold text-[#fff21a]">
+            <div className="text-sm font-mono font-bold text-[#FEF08A]">
               = {item.result}
             </div>
           </div>
@@ -357,7 +357,7 @@ function CalculatorDrawerContent({ onClose }) {
         <button
           type="button"
           onClick={() => handlePillAction('discount')}
-          className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[#fff21a]/15 text-[#fff21a] border border-[#fff21a]/30 hover:bg-[#fff21a]/25 transition cursor-pointer whitespace-nowrap"
+          className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[#FEF08A]/15 text-[#FEF08A] border border-[#FDE047]/30 hover:bg-[#FEF08A]/25 transition cursor-pointer whitespace-nowrap"
         >
           Discount
         </button>
@@ -494,7 +494,7 @@ function CalculatorDrawerContent({ onClose }) {
         <button
           type="button"
           onClick={handleCalculate}
-          className="row-span-2 rounded-xl text-base font-black bg-[#fff21a] hover:bg-[#e6da17] text-[#171717] shadow-md active:scale-95 transition flex items-center justify-center cursor-pointer"
+          className="row-span-2 rounded-xl text-base font-black bg-[#FEF08A] hover:bg-[#FDE047] text-[#1E293B] border border-[#FDE047] shadow-md active:scale-95 transition flex items-center justify-center cursor-pointer"
         >
           =
         </button>
@@ -534,7 +534,7 @@ function CalculatorDrawerContent({ onClose }) {
           <p className="text-[10px] font-bold tracking-wider uppercase text-[#A3A3A3]">
             TAPE RUNNING TOTAL
           </p>
-          <p className="text-xl font-mono font-black text-[#fff21a] tracking-tight">
+          <p className="text-xl font-mono font-black text-[#FEF08A] tracking-tight">
             {formatINR(tapeRunningTotal)}
           </p>
         </div>
@@ -652,7 +652,7 @@ function CalendarDrawerContent({ onClose }) {
       {/* 1. Header Bar */}
       <div className="flex items-center justify-between px-4 py-3 border-b border-white/10 bg-[#1f1f1f]">
         <div className="flex items-center space-x-2">
-          <CalendarIcon className="w-4 h-4 text-[#fff21a]" />
+          <CalendarIcon className="w-4 h-4 text-[#FEF08A]" />
           <h2 className="text-xs font-black tracking-wider uppercase text-white">
             CALENDAR
           </h2>
@@ -691,7 +691,7 @@ function CalendarDrawerContent({ onClose }) {
         <button
           type="button"
           onClick={() => setCurrentDate(new Date(2026, 10, 1))}
-          className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#fff21a] text-[#171717] hover:bg-[#e6da17] transition cursor-pointer"
+          className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#FEF08A] text-[#1E293B] border border-[#FDE047] hover:bg-[#FDE047] transition cursor-pointer"
         >
           Today
         </button>
@@ -740,18 +740,18 @@ function CalendarDrawerContent({ onClose }) {
                     : hasBills
                     ? 'bg-[#a66bff]/15 border border-[#a66bff]/50 text-[#a66bff] font-bold shadow-2xs'
                     : cell.isToday
-                    ? 'bg-[#fff21a] border border-[#fff21a] text-[#171717] font-bold'
+                    ? 'bg-[#FEF08A] border border-[#FDE047] text-[#1E293B] font-bold'
                     : isSelected
-                    ? 'bg-[#242424] border border-[#fff21a]'
+                    ? 'bg-[#242424] border border-[#FDE047]'
                     : 'bg-[#1f1f1f] hover:bg-[#242424] border border-white/10 text-white'
                 }`}
               >
                 <span className="text-[11px] leading-tight">{cell.day}</span>
                 {hasBills && (
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#fff21a] shadow-2xs" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#FEF08A] shadow-2xs" />
                 )}
                 {hasBills && (
-                  <span className="text-[8px] font-mono leading-none font-bold text-[#fff21a] truncate max-w-full">
+                  <span className="text-[8px] font-mono leading-none font-bold text-[#FEF08A] truncate max-w-full">
                     {cell.bills[0].amount}
                   </span>
                 )}
@@ -765,7 +765,7 @@ function CalendarDrawerContent({ onClose }) {
           {selectedDayBills ? (
             <div className="p-3 rounded-2xl bg-[#1f1f1f] border border-[#a66bff]/40 animate-fadeIn">
               <div className="flex items-center justify-between pb-1.5 border-b border-white/10">
-                <span className="text-xs font-bold text-[#fff21a]">
+                <span className="text-xs font-bold text-[#FEF08A]">
                   {selectedDayBills.month} {selectedDayBills.day}, {selectedDayBills.year}
                 </span>
                 <span className="text-[10px] font-semibold text-[#a66bff]">
@@ -776,7 +776,7 @@ function CalendarDrawerContent({ onClose }) {
                 {selectedDayBills.bills.map((b) => (
                   <div key={b.id || b.name} className="flex items-center justify-between text-xs">
                     <span className="font-semibold text-white">{b.name || b.title}</span>
-                    <span className="font-mono font-bold text-[#fff21a]">
+                    <span className="font-mono font-bold text-[#FEF08A]">
                       {formatINRCurrencyNoDecimals(b.amount)}
                     </span>
                   </div>
@@ -804,7 +804,7 @@ function CalendarDrawerContent({ onClose }) {
                       <p className="font-semibold text-white truncate">{b.name || b.title}</p>
                       <p className="text-[10px] text-[#A3A3A3]">Due: {b.date || 'Monthly'}</p>
                     </div>
-                    <span className="font-mono font-bold text-[#fff21a]">
+                    <span className="font-mono font-bold text-[#FEF08A]">
                       {formatINRCurrencyNoDecimals(b.amount)}
                     </span>
                   </div>
@@ -821,7 +821,7 @@ function CalendarDrawerContent({ onClose }) {
           <p className="text-[10px] font-bold tracking-wider uppercase text-[#A3A3A3]">
             MONTHLY SCHEDULED DUE
           </p>
-          <p className="text-xl font-mono font-black text-[#fff21a] tracking-tight">
+          <p className="text-xl font-mono font-black text-[#FEF08A] tracking-tight">
             {formatINRCurrencyNoDecimals(
               bills.reduce((acc, curr) => acc + (Number(curr.amount) || 0), 0)
             )}
@@ -950,7 +950,7 @@ function NotesDrawerContent({ onClose }) {
           className={`flex items-center space-x-1 px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer shadow-2xs ${
             isAdding
               ? 'bg-[#242424] text-white border border-white/10'
-              : 'bg-[#fff21a] hover:bg-[#e6da17] text-[#171717]'
+              : 'bg-[#FEF08A] hover:bg-[#FDE047] text-[#1E293B] border border-[#FDE047]'
           }`}
         >
           <Plus className="w-3.5 h-3.5" />
@@ -991,7 +991,7 @@ function NotesDrawerContent({ onClose }) {
               </button>
               <button
                 type="submit"
-                className="px-3.5 py-1 rounded-lg text-xs font-semibold bg-[#fff21a] hover:bg-[#e6da17] text-[#171717] shadow-xs transition"
+                className="px-3.5 py-1 rounded-lg text-xs font-semibold bg-[#FEF08A] hover:bg-[#FDE047] text-[#1E293B] border border-[#FDE047] shadow-xs transition"
               >
                 Save Note
               </button>
@@ -1047,7 +1047,7 @@ function NotesDrawerContent({ onClose }) {
           <p className="text-[10px] font-bold tracking-wider uppercase text-[#A3A3A3]">
             LOCAL SCRATCHPAD
           </p>
-          <p className="text-sm font-bold text-[#fff21a] tracking-tight">
+          <p className="text-sm font-bold text-[#FEF08A] tracking-tight">
             Persisted in sts_quick_notes_v1
           </p>
         </div>

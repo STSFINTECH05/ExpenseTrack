@@ -140,7 +140,7 @@ export default function AddIncomeModal({ isOpen, onClose, defaultType, onSuccess
         {/* Glow Accent */}
         <div
           className={`absolute top-0 right-0 w-48 h-48 rounded-full blur-3xl pointer-events-none -z-10 ${
-            isIncome ? 'bg-[#fff21a]/10' : 'bg-[#a66bff]/10'
+            isIncome ? 'bg-[#FEF08A]/10' : 'bg-[#a66bff]/10'
           }`}
         />
 
@@ -150,7 +150,7 @@ export default function AddIncomeModal({ isOpen, onClose, defaultType, onSuccess
             <div
               className={`p-2.5 rounded-xl border ${
                 isIncome
-                  ? 'bg-[#fff21a]/15 border-[#fff21a]/30 text-[#fff21a]'
+                  ? 'bg-[#FEF08A]/15 border-[#FDE047]/30 text-[#FEF08A]'
                   : 'bg-[#a66bff]/15 border-[#a66bff]/30 text-[#a66bff]'
               }`}
             >
@@ -328,8 +328,8 @@ export default function AddIncomeModal({ isOpen, onClose, defaultType, onSuccess
               disabled={loading}
               className={`px-5 py-2.5 rounded-xl text-xs font-bold transition shadow-lg flex items-center space-x-2 ${
                 isIncome
-                  ? 'bg-[#fff21a] hover:brightness-95 text-[#171717] shadow-[#fff21a]/15'
-                  : 'bg-[#fff21a] hover:brightness-95 text-[#171717] shadow-[#fff21a]/15'
+                  ? 'bg-[#FEF08A] hover:bg-[#FDE047] text-[#1E293B] border border-[#FDE047] shadow-[#FEF08A]/15'
+                  : 'bg-[#FEF08A] hover:bg-[#FDE047] text-[#1E293B] border border-[#FDE047] shadow-[#FEF08A]/15'
               } disabled:opacity-50`}
             >
               <CheckCircle2 className="w-4 h-4" />

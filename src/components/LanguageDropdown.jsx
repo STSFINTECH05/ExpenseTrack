@@ -89,7 +89,7 @@ export default function LanguageDropdown({ variant = 'dark', className = '' }) {
               : isDark
               ? 'w-3 h-3 text-[#A3A3A3]'
               : 'w-3.5 h-3.5 text-slate-500 dark:text-[#A3A3A3]'
-          } ${isOpen ? 'rotate-180 text-emerald-700 dark:text-[#fff21a]' : ''}`}
+          } ${isOpen ? 'rotate-180 text-emerald-700 dark:text-[#FEF08A]' : ''}`}
         />
       </button>
 
@@ -123,13 +123,13 @@ export default function LanguageDropdown({ variant = 'dark', className = '' }) {
                   onClick={() => handleSelectLanguage(lang.code)}
                   className={`flex items-center justify-between text-left py-2 px-2.5 rounded-xl transition text-xs font-medium cursor-pointer ${
                     isSelected
-                      ? 'bg-[#fff21a] text-[#171717] font-semibold border border-[#fff21a] shadow-xs'
+                      ? 'bg-[#FEF08A] hover:bg-[#FDE047] text-[#1E293B] font-semibold border border-[#FDE047] shadow-xs'
                       : 'text-slate-700 dark:text-[#A3A3A3] hover:text-slate-900 dark:hover:text-white hover:bg-emerald-50 dark:hover:bg-[#242424] border border-transparent hover:border-emerald-200 dark:hover:border-[#a66bff]/40'
                   }`}
                 >
                   <span className="truncate pr-1">{lang.display}</span>
                   {isSelected && (
-                    <Check className="w-3.5 h-3.5 text-[#171717] stroke-[2.5] flex-shrink-0" />
+                    <Check className="w-3.5 h-3.5 text-[#1E293B] stroke-[2.5] flex-shrink-0" />
                   )}
                 </button>
               );

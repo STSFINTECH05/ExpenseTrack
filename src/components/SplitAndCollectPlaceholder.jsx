@@ -214,7 +214,7 @@ const buildPlaceFallbackImage = (placeName = 'Destination', city = '', category 
     </defs>
     <rect width="800" height="320" fill="url(#g)"/>
     <circle cx="700" cy="60" r="110" fill="#a66bff" fill-opacity="0.14"/>
-    <circle cx="110" cy="280" r="95" fill="#fff21a" fill-opacity="0.1"/>
+    <circle cx="110" cy="280" r="95" fill="#FEF08A" fill-opacity="0.1"/>
     <text x="40" y="110" fill="#a66bff" font-family="Inter, sans-serif" font-size="18" font-weight="700" letter-spacing="2">${safeCategory}</text>
     <text x="40" y="165" fill="#ffffff" font-family="Inter, sans-serif" font-size="34" font-weight="800">${safeName.slice(0, 34)}</text>
     <text x="40" y="210" fill="#A3A3A3" font-family="Inter, sans-serif" font-size="20" font-weight="500">${safeCity}</text>
@@ -2417,7 +2417,7 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
         <div className="flex items-center justify-between pb-2 border-b border-white/10">
           <button
             onClick={() => setActiveTicket(null)}
-            className="inline-flex items-center space-x-1.5 text-sm font-semibold text-[#A3A3A3] hover:text-[#fff21a] transition cursor-pointer"
+            className="inline-flex items-center space-x-1.5 text-sm font-semibold text-[#A3A3A3] hover:text-[#FEF08A] transition cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Back to all tickets</span>
@@ -2425,7 +2425,7 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
 
           <button
             onClick={() => setShowAddExpenseModal(true)}
-            className="inline-flex items-center space-x-2 px-4 py-2.5 rounded-xl bg-[#fff21a] hover:brightness-95 text-[#171717] text-xs sm:text-sm font-bold shadow-sm transition active:scale-95 cursor-pointer"
+            className="inline-flex items-center space-x-2 px-4 py-2.5 rounded-xl bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] text-[#1E293B] text-xs sm:text-sm font-bold shadow-sm transition active:scale-95 cursor-pointer"
           >
             <Plus className="w-4 h-4 stroke-[2.5]" />
             <span>Add Expense</span>
@@ -2455,7 +2455,7 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
               <button
                 type="button"
                 onClick={() => handleOpenEditTicket(activeTicket)}
-                className="p-1.5 rounded-xl text-[#A3A3A3] hover:text-[#fff21a] hover:bg-white/10 transition cursor-pointer"
+                className="p-1.5 rounded-xl text-[#A3A3A3] hover:text-[#FEF08A] hover:bg-white/10 transition cursor-pointer"
                 title="Edit Split Ticket"
               >
                 <Pencil className="w-4 h-4" />
@@ -2476,7 +2476,7 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
               <p className="text-[11px] font-bold uppercase tracking-wider text-[#A3A3A3]">
                 TOTAL GROUP OUTLAY
               </p>
-              <p className="text-2xl sm:text-3xl font-black text-[#fff21a] mt-0.5">
+              <p className="text-2xl sm:text-3xl font-black text-[#FEF08A] mt-0.5">
                 {formatCurrency(totalOutlay, activeTicket.currency)}
               </p>
               <p className="text-[11px] text-[#A3A3A3] mt-1">
@@ -2488,7 +2488,7 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
             <button
               type="button"
               onClick={handleOpenQuickSplit}
-              className="inline-flex items-center justify-center space-x-2 px-4 py-2.5 rounded-xl bg-[#fff21a] hover:brightness-95 text-[#171717] text-xs sm:text-sm font-bold shadow-sm transition active:scale-95 cursor-pointer shrink-0 self-start sm:self-center"
+              className="inline-flex items-center justify-center space-x-2 px-4 py-2.5 rounded-xl bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] text-[#1E293B] text-xs sm:text-sm font-bold shadow-sm transition active:scale-95 cursor-pointer shrink-0 self-start sm:self-center"
             >
               <Plus className="w-4 h-4 stroke-[2.5]" />
               <span>Quick Split</span>
@@ -2563,7 +2563,7 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
                 </div>
                 <button
                   onClick={() => setShowAddExpenseModal(true)}
-                  className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-[#fff21a] hover:brightness-95 text-[#171717] text-xs font-bold transition shadow-sm cursor-pointer"
+                  className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] text-[#1E293B] text-xs font-bold transition shadow-sm cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Record First Expense</span>
@@ -2613,7 +2613,7 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
                       </div>
                     </div>
                     <div className="text-right shrink-0">
-                      <p className="text-sm font-black font-mono text-[#fff21a]">
+                      <p className="text-sm font-black font-mono text-[#FEF08A]">
                         {formatCurrency(exp.amount, activeTicket.currency)}
                       </p>
                       <p className="text-[10px] text-[#A3A3A3]">
@@ -2651,7 +2651,7 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
                   return (
                     <div key={member.id} className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                       <div className="flex items-center space-x-2.5 min-w-0">
-                        <div className="w-8 h-8 rounded-lg bg-[#242424] border border-white/10 text-[#fff21a] flex items-center justify-center font-bold text-xs flex-shrink-0">
+                        <div className="w-8 h-8 rounded-lg bg-[#242424] border border-white/10 text-[#FEF08A] flex items-center justify-center font-bold text-xs flex-shrink-0">
                           {member.name.slice(0, 2).toUpperCase()}
                         </div>
                         <div className="min-w-0">
@@ -2685,7 +2685,7 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
                               <button
                                 type="button"
                                 onClick={() => saveInlinePhone(member, inlinePhoneInput)}
-                                className="px-2 py-0.5 rounded bg-[#fff21a] hover:brightness-95 text-[#171717] text-[10px] font-bold transition cursor-pointer"
+                                className="px-2 py-0.5 rounded bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] text-[#1E293B] text-[10px] font-bold transition cursor-pointer"
                               >
                                 Save
                               </button>
@@ -2706,7 +2706,7 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
                                   setEditingInlinePhoneMemberId(member.id);
                                   setInlinePhoneInput(member.phone);
                                 }}
-                                className="text-[#A3A3A3] hover:text-[#fff21a] transition cursor-pointer p-0.5"
+                                className="text-[#A3A3A3] hover:text-[#FEF08A] transition cursor-pointer p-0.5"
                                 title="Edit phone number"
                               >
                                 <Pencil className="w-2.5 h-2.5" />
@@ -2733,7 +2733,7 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
                             Settled
                           </span>
                         ) : isPositive ? (
-                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#fff21a]/15 text-[#fff21a] border border-[#fff21a]/30">
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FEF08A]/15 text-[#FEF08A] border border-[#FDE047]/40">
                             Gets {formatCurrency(member.netBalance, activeTicket.currency)}
                           </span>
                         ) : (
@@ -2775,7 +2775,7 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
 
                             {/* Hover/Focus Tooltip Preview Popover */}
                             <div className="absolute right-0 bottom-full mb-2 hidden group-hover/wa:flex group-focus-within/wa:flex flex-col w-64 sm:w-72 p-2.5 bg-[#171717] text-white text-[11px] rounded-xl shadow-xl z-50 border border-white/15 pointer-events-none animate-fadeIn">
-                              <span className="font-bold text-[#fff21a] text-[10px] uppercase tracking-wider mb-1">
+                              <span className="font-bold text-[#FEF08A] text-[10px] uppercase tracking-wider mb-1">
                                 Ready to Send:
                               </span>
                               <p className="text-[#A3A3A3] line-clamp-3 leading-relaxed">
@@ -2799,7 +2799,7 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
             <div className="rounded-2xl bg-[#1f1f1f] border border-white/10 p-5 text-white shadow-md space-y-3.5">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-extrabold uppercase tracking-wider text-white flex items-center space-x-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-[#fff21a]" />
+                  <CheckCircle2 className="w-4 h-4 text-[#FEF08A]" />
                   <span>Simplified Debts</span>
                 </span>
                 <span className="text-[10px] font-bold bg-[#a66bff]/15 text-[#a66bff] border border-[#a66bff]/30 px-2 py-0.5 rounded">
@@ -2811,15 +2811,15 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
               </p>
 
               {allDebtsSettled && (
-                <div className="p-3 rounded-xl bg-[#fff21a]/10 border border-[#fff21a]/30 text-[#fff21a] text-xs font-bold flex items-center space-x-2 animate-fadeIn shadow-sm">
-                  <CheckCircle2 className="w-4 h-4 text-[#fff21a] flex-shrink-0" />
+                <div className="p-3 rounded-xl bg-[#FEF08A]/10 border border-[#FDE047]/40 text-[#FEF08A] text-xs font-bold flex items-center space-x-2 animate-fadeIn shadow-sm">
+                  <CheckCircle2 className="w-4 h-4 text-[#FEF08A] flex-shrink-0" />
                   <span>All debts are fully settled! ✓</span>
                 </div>
               )}
 
               {simplifiedDebts.length === 0 ? (
                 <div className="p-3 rounded-xl bg-[#242424] border border-white/10 text-[11px] text-[#A3A3A3] flex items-center space-x-2">
-                  <Check className="w-3.5 h-3.5 text-[#fff21a] flex-shrink-0" />
+                  <Check className="w-3.5 h-3.5 text-[#FEF08A] flex-shrink-0" />
                   <span>
                     {activeExpenses.length === 0
                       ? 'No outstanding balances. All accounts are settled at ₹0.00.'
@@ -2848,7 +2848,7 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
                       </div>
 
                       <div className="flex items-center space-x-3 flex-shrink-0">
-                        <span className="font-mono text-xs font-black text-[#fff21a]">
+                        <span className="font-mono text-xs font-black text-[#FEF08A]">
                           {formatCurrency(debt.amount, activeTicket.currency)}
                         </span>
 
@@ -2879,7 +2879,7 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
 
                               {/* Hover/Focus Tooltip Preview */}
                               <div className="absolute right-0 bottom-full mb-2 hidden group-hover/wa-debt:flex group-focus-within/wa-debt:flex flex-col w-64 sm:w-72 p-2.5 bg-[#171717] text-white text-[11px] rounded-xl shadow-xl z-50 border border-white/15 pointer-events-none animate-fadeIn">
-                                <span className="font-bold text-[#fff21a] text-[10px] uppercase tracking-wider mb-1">
+                                <span className="font-bold text-[#FEF08A] text-[10px] uppercase tracking-wider mb-1">
                                   Ready to Send:
                                 </span>
                                 <p className="text-[#A3A3A3] line-clamp-3 leading-relaxed">
@@ -2890,7 +2890,7 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
 
                             <button
                               onClick={() => handleSettleDebt(debt.id)}
-                              className="inline-flex items-center space-x-1 px-3 py-1 rounded-lg text-[11px] font-bold bg-[#fff21a] hover:brightness-95 text-[#171717] transition shadow-sm active:scale-95 cursor-pointer"
+                              className="inline-flex items-center space-x-1 px-3 py-1 rounded-lg text-[11px] font-bold bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] text-[#1E293B] transition shadow-sm active:scale-95 cursor-pointer"
                             >
                               <span>Settle</span>
                             </button>
@@ -2912,7 +2912,7 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
           <div className="rounded-3xl bg-[#1f1f1f] border border-white/10 p-6 sm:p-7 shadow-sm space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-white/10">
               <div className="flex items-center space-x-2.5">
-                <div className="w-9 h-9 rounded-xl bg-[#242424] border border-white/10 text-[#fff21a] flex items-center justify-center shrink-0">
+                <div className="w-9 h-9 rounded-xl bg-[#242424] border border-white/10 text-[#FEF08A] flex items-center justify-center shrink-0">
                   <Compass className="w-5 h-5 stroke-[2.2]" />
                 </div>
                 <div>
@@ -2934,7 +2934,7 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
                 rel="noreferrer"
                 className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-[#242424] hover:bg-white/10 border border-white/10 text-white text-xs font-semibold transition self-start sm:self-auto cursor-pointer shrink-0"
               >
-                <Navigation className="w-3.5 h-3.5 text-[#fff21a]" />
+                <Navigation className="w-3.5 h-3.5 text-[#FEF08A]" />
                 <span>Open in Google Maps</span>
                 <ExternalLink className="w-3 h-3 text-[#A3A3A3]" />
               </a>
@@ -2953,7 +2953,7 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
                       onClick={() => handleSelectGuideCategory(cat.id)}
                       className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer ${
                         isActive
-                          ? 'bg-[#fff21a] text-[#171717] border-[#fff21a] font-bold shadow-sm'
+                          ? 'bg-[#FEF08A] hover:bg-[#FDE047] text-[#1E293B] border-[#FDE047] font-bold shadow-sm'
                           : 'bg-[#242424] hover:bg-white/10 text-[#A3A3A3] hover:text-white border-white/10'
                       }`}
                     >
@@ -3002,7 +3002,7 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
                     <button
                       type="button"
                       onClick={() => handleSelectGuideCategory('All')}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#fff21a] hover:brightness-95 text-[#171717] transition cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] text-[#1E293B] transition cursor-pointer"
                     >
                       Show All Places
                     </button>
@@ -3020,7 +3020,7 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
                         onClick={() => setSelectedGuidePlace(place)}
                         className={`rounded-2xl bg-[#242424] border transition flex flex-col justify-between overflow-hidden group cursor-pointer ${
                           isFocusedOnMap
-                            ? 'border-[#fff21a] ring-1 ring-[#fff21a]/30'
+                            ? 'border-[#FDE047] ring-1 ring-[#FDE047]/40'
                             : 'border-white/10 hover:border-[#a66bff]/50'
                         }`}
                       >
@@ -3044,7 +3044,7 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
                               rel="noreferrer"
                               onClick={(e) => e.stopPropagation()}
                               title="View on Google Maps"
-                              className="absolute top-2.5 right-2.5 p-1.5 rounded-lg bg-[#171717]/90 text-white opacity-0 group-hover:opacity-100 transition shadow-sm hover:text-[#fff21a]"
+                              className="absolute top-2.5 right-2.5 p-1.5 rounded-lg bg-[#171717]/90 text-white opacity-0 group-hover:opacity-100 transition shadow-sm hover:text-[#FEF08A]"
                             >
                               <ExternalLink className="w-3.5 h-3.5" />
                             </a>
@@ -3072,7 +3072,7 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
                             target="_blank"
                             rel="noreferrer"
                             onClick={(e) => e.stopPropagation()}
-                            className="text-[11px] font-bold text-[#fff21a] hover:underline flex items-center gap-1"
+                            className="text-[11px] font-bold text-[#FEF08A] hover:underline flex items-center gap-1"
                           >
                             <MapPin className="w-3 h-3 text-[#a66bff]" />
                             <span>Directions</span>
@@ -3090,10 +3090,10 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
                 {guideCategory === 'All' && (
                   <div
                     onClick={handleLaunchTouristBudget}
-                    className="sm:col-span-2 rounded-2xl bg-[#242424] border border-[#a66bff]/40 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition hover:border-[#fff21a]/60 shadow-xs cursor-pointer group"
+                    className="sm:col-span-2 rounded-2xl bg-[#242424] border border-[#a66bff]/40 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition hover:border-[#FDE047]/60 shadow-xs cursor-pointer group"
                   >
                     <div className="flex items-start sm:items-center gap-3.5 min-w-0">
-                      <div className="w-11 h-11 rounded-xl bg-[#1f1f1f] border border-white/10 text-[#fff21a] flex items-center justify-center shrink-0 shadow-xs">
+                      <div className="w-11 h-11 rounded-xl bg-[#1f1f1f] border border-white/10 text-[#FEF08A] flex items-center justify-center shrink-0 shadow-xs">
                         <Plane className="w-5 h-5" />
                       </div>
                       <div className="min-w-0 space-y-1">
@@ -3101,7 +3101,7 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
                           <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#a66bff]/15 text-[#a66bff] border border-[#a66bff]/30">
                             🧳 Synced Trip Session
                           </span>
-                          <span className="text-[11px] font-semibold text-[#fff21a]">
+                          <span className="text-[11px] font-semibold text-[#FEF08A]">
                             {activeTicket.title}
                           </span>
                         </div>
@@ -3121,7 +3121,7 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
                         e.stopPropagation();
                         handleLaunchTouristBudget();
                       }}
-                      className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#fff21a] hover:brightness-95 text-[#171717] text-xs font-bold shadow-sm transition active:scale-[0.98] shrink-0 cursor-pointer"
+                      className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] text-[#1E293B] text-xs font-bold shadow-sm transition active:scale-[0.98] shrink-0 cursor-pointer"
                     >
                       <span>Open Trip Budget &amp; Day Plan</span>
                       <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
@@ -3246,7 +3246,7 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
 
                 <div className="p-3 rounded-xl bg-[#242424] border border-white/10 text-xs text-[#A3A3A3]">
                   <span className="font-bold text-white">Split Method:</span> Split equally between all{' '}
-                  <span className="font-semibold text-[#fff21a]">
+                  <span className="font-semibold text-[#FEF08A]">
                     {activeParticipants.length} members
                   </span>
                   .
@@ -3254,7 +3254,7 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
 
                 <button
                   type="submit"
-                  className="w-full py-3 rounded-xl bg-[#fff21a] hover:brightness-95 text-[#171717] font-bold text-sm shadow-md transition cursor-pointer active:scale-95"
+                  className="w-full py-3 rounded-xl bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] text-[#1E293B] font-bold text-sm shadow-md transition cursor-pointer active:scale-95"
                 >
                   Save Expense
                 </button>
@@ -3292,7 +3292,7 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
                 {/* Modal Header */}
                 <div className="px-6 py-4 border-b border-white/10 flex items-center justify-between bg-[#242424]">
                   <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-xl bg-[#fff21a] text-[#171717] flex items-center justify-center shadow-xs">
+                    <div className="w-9 h-9 rounded-xl bg-[#FEF08A] border border-[#FDE047] text-[#1E293B] flex items-center justify-center shadow-xs">
                       <Percent className="w-4 h-4 stroke-[2.5]" />
                     </div>
                     <div>
@@ -3408,7 +3408,7 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
                             <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#a66bff]">
                               Live Currency Conversion ({quickSplitCurrency} → {baseCurrencyCode})
                             </p>
-                            <p className="text-xs sm:text-sm font-black text-[#fff21a] font-mono">
+                            <p className="text-xs sm:text-sm font-black text-[#FEF08A] font-mono">
                               ≈ {formatMoneyWithCurrency(convertedBaseTotal, baseCurrencyCode)} {baseCurrencyCode}
                             </p>
                           </div>
@@ -3453,7 +3453,7 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
                           onClick={handleToggleSplitEqually}
                           className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer flex items-center gap-1.5 ${
                             quickSplitEqually
-                              ? 'bg-[#fff21a] text-[#171717] border-[#fff21a]'
+                              ? 'bg-[#FEF08A] hover:bg-[#FDE047] text-[#1E293B] border-[#FDE047]'
                               : 'bg-[#242424] text-[#A3A3A3] border-white/10 hover:text-white'
                           }`}
                         >
@@ -3515,7 +3515,7 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
                             type="button"
                             onClick={handleAddQuickSplitMember}
                             disabled={!quickNewMemberName.trim()}
-                            className="px-3.5 py-1.5 rounded-xl bg-[#fff21a] hover:brightness-95 disabled:opacity-50 text-[#171717] text-xs font-bold cursor-pointer transition"
+                            className="px-3.5 py-1.5 rounded-xl bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] disabled:opacity-50 text-[#1E293B] text-xs font-bold cursor-pointer transition"
                           >
                             Add to Split List
                           </button>
@@ -3610,7 +3610,7 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
                               </div>
 
                               <div className="text-right min-w-[105px]">
-                                <p className="text-xs font-black font-mono text-[#fff21a]">
+                                <p className="text-xs font-black font-mono text-[#FEF08A]">
                                   {formatMoneyWithCurrency(shareOriginal, quickSplitCurrency)} {quickSplitCurrency}
                                 </p>
                                 {isForeign && (
@@ -3640,13 +3640,13 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
                     <div
                       className={`rounded-2xl px-4 py-3 border flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs font-bold ${
                         isPctValid
-                          ? 'bg-[#fff21a]/10 border-[#fff21a]/30 text-[#fff21a]'
+                          ? 'bg-[#FEF08A]/10 border-[#FDE047]/40 text-[#FEF08A]'
                           : 'bg-amber-500/15 border-amber-500/30 text-amber-300'
                       }`}
                     >
                       <div className="flex items-center gap-2">
                         {isPctValid ? (
-                          <CheckCircle2 className="w-4 h-4 text-[#fff21a] shrink-0" />
+                          <CheckCircle2 className="w-4 h-4 text-[#FEF08A] shrink-0" />
                         ) : (
                           <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
                         )}
@@ -3682,7 +3682,7 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
                     type="submit"
                     form="quick-split-form"
                     disabled={!canSubmitQuickSplit}
-                    className="px-5 py-2.5 rounded-xl bg-[#fff21a] hover:brightness-95 disabled:opacity-50 disabled:cursor-not-allowed text-[#171717] text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer active:scale-98 flex items-center justify-center gap-1.5"
+                    className="px-5 py-2.5 rounded-xl bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] disabled:opacity-50 disabled:cursor-not-allowed text-[#1E293B] text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer active:scale-98 flex items-center justify-center gap-1.5"
                   >
                     <CheckCircle2 className="w-4 h-4" />
                     <span>Save &amp; Apply Quick Split</span>
@@ -3711,7 +3711,7 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-white/10">
         <div>
           <div className="flex items-center space-x-2.5">
-            <div className="w-9 h-9 rounded-xl bg-[#242424] border border-white/10 text-[#fff21a] flex items-center justify-center shadow-sm">
+            <div className="w-9 h-9 rounded-xl bg-[#242424] border border-white/10 text-[#FEF08A] flex items-center justify-center shadow-sm">
               <Wallet className="w-5 h-5 stroke-[2.2]" />
             </div>
             <h2 className="text-2xl font-black text-white tracking-tight">
@@ -3726,7 +3726,7 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
         {/* Top Right Button: + New Split Ticket */}
         <button
           onClick={handleOpenCreateTicket}
-          className="inline-flex items-center space-x-2 px-4 py-2.5 rounded-xl bg-[#fff21a] hover:brightness-95 text-[#171717] text-xs sm:text-sm font-bold shadow-sm transition active:scale-95 cursor-pointer self-start sm:self-auto"
+          className="inline-flex items-center space-x-2 px-4 py-2.5 rounded-xl bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] text-[#1E293B] text-xs sm:text-sm font-bold shadow-sm transition active:scale-95 cursor-pointer self-start sm:self-auto"
         >
           <Plus className="w-4 h-4 stroke-[2.5]" />
           <span>New Split Ticket</span>
@@ -3784,7 +3784,7 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
 
           <button
             onClick={handleOpenCreateTicket}
-            className="inline-flex items-center space-x-2 px-4 py-2 rounded-xl bg-[#fff21a] hover:brightness-95 text-[#171717] text-xs font-bold transition shadow-sm cursor-pointer"
+            className="inline-flex items-center space-x-2 px-4 py-2 rounded-xl bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] text-[#1E293B] text-xs font-bold transition shadow-sm cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>Create First Ticket</span>
@@ -3826,7 +3826,7 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
                       e.stopPropagation();
                       handleOpenEditTicket(ticket);
                     }}
-                    className="p-1.5 rounded-xl text-[#A3A3A3] hover:text-[#fff21a] hover:bg-white/10 transition cursor-pointer ml-2 flex-shrink-0"
+                    className="p-1.5 rounded-xl text-[#A3A3A3] hover:text-[#FEF08A] hover:bg-white/10 transition cursor-pointer ml-2 flex-shrink-0"
                     title="Edit Split Ticket"
                     aria-label="Edit Split Ticket"
                   >
@@ -3840,7 +3840,7 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
                     <span>{ticket.participants?.length || ticket.member_count || 1} members</span>
                   </div>
                   <div className="text-right">
-                    <span className="font-mono font-bold text-sm text-[#fff21a]">
+                    <span className="font-mono font-bold text-sm text-[#FEF08A]">
                       {formatCurrency(outlay, ticket.currency)}
                     </span>
                   </div>
@@ -3860,7 +3860,7 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
             {/* Modal Header & Close Button */}
             <div className="flex items-center justify-between pb-3 border-b border-white/10">
               <div className="flex items-center space-x-2.5">
-                <div className="w-8 h-8 rounded-lg bg-[#242424] border border-white/10 text-[#fff21a] flex items-center justify-center">
+                <div className="w-8 h-8 rounded-lg bg-[#242424] border border-white/10 text-[#FEF08A] flex items-center justify-center">
                   <Wallet className="w-4 h-4" />
                 </div>
                 <div>
@@ -3903,14 +3903,14 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
                         ? 'bg-rose-500 text-white shadow-lg shadow-rose-500/40 ring-4 ring-rose-400/30 animate-pulse'
                         : isBotSpeaking
                         ? 'bg-[#a66bff] text-white shadow-lg shadow-[#a66bff]/40 ring-4 ring-[#a66bff]/30'
-                        : 'bg-[#fff21a] text-[#171717] shadow-md'
+                        : 'bg-[#FEF08A] text-[#1E293B] shadow-md'
                     }`}
                   >
                     <Bot className="w-4 h-4" />
                     {(isBotListening || isBotSpeaking) && (
                       <span className="absolute -top-0.5 -right-0.5 flex h-2 w-2">
-                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#fff21a] opacity-75"></span>
-                        <span className="relative inline-flex rounded-full h-2 w-2 bg-[#fff21a]"></span>
+                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#FEF08A] opacity-75"></span>
+                        <span className="relative inline-flex rounded-full h-2 w-2 bg-[#FEF08A]"></span>
                       </span>
                     )}
                   </div>
@@ -3976,7 +3976,7 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
                       className={`w-full sm:w-auto flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs tracking-wide transition-all shadow-sm cursor-pointer ${
                         isBotListening
                           ? 'bg-rose-500 hover:bg-rose-600 text-white shadow-rose-500/30 animate-pulse'
-                          : 'bg-[#fff21a] hover:brightness-95 text-[#171717] active:scale-98'
+                          : 'bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] text-[#1E293B] active:scale-98'
                       }`}
                     >
                       {isBotListening ? (
@@ -3986,7 +3986,7 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
                         </>
                       ) : (
                         <>
-                          <Mic className="w-4 h-4 text-[#171717]" />
+                          <Mic className="w-4 h-4 text-[#1E293B]" />
                           <span>Talk to AI Voice Bot</span>
                         </>
                       )}
@@ -4021,8 +4021,8 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
                           <span>AI Processing...</span>
                         </span>
                       ) : (
-                        <span className="flex items-center gap-1.5 text-[#fff21a]">
-                          <span className="w-2 h-2 rounded-full bg-[#fff21a] inline-block"></span>
+                        <span className="flex items-center gap-1.5 text-[#FEF08A]">
+                          <span className="w-2 h-2 rounded-full bg-[#FEF08A] inline-block"></span>
                           <span>AI Ready to Listen</span>
                         </span>
                       )}
@@ -4064,7 +4064,7 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
                   {/* Suggestion Prompt Chips */}
                   <div>
                     <p className="text-[10px] font-bold uppercase tracking-wider text-[#A3A3A3] mb-1.5 flex items-center gap-1">
-                      <Sparkles className="w-2.5 h-2.5 text-[#fff21a]" />
+                      <Sparkles className="w-2.5 h-2.5 text-[#FEF08A]" />
                       <span>Tap to Test Voice Command / Quick Fill:</span>
                     </p>
                     <div className="flex flex-wrap gap-1.5">
@@ -4354,7 +4354,7 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
                     <span
                       key={p.id}
                       className={`inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-xs font-medium border ${p.isSelf
-                          ? 'bg-[#fff21a]/15 text-[#fff21a] border-[#fff21a]/30 font-bold'
+                          ? 'bg-[#FEF08A]/15 text-[#FEF08A] border-[#FDE047]/40 font-bold'
                           : 'bg-[#242424] text-white border-white/10'
                         }`}
                     >
@@ -4377,7 +4377,7 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
               {/* Submit Button */}
               <button
                 type="submit"
-                className="w-full py-3.5 rounded-xl bg-[#fff21a] hover:brightness-95 text-[#171717] font-bold text-sm shadow-md transition cursor-pointer active:scale-95"
+                className="w-full py-3.5 rounded-xl bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] text-[#1E293B] font-bold text-sm shadow-md transition cursor-pointer active:scale-95"
               >
                 {editingTicketId ? 'Save Changes' : 'Create Ticket'}
               </button>

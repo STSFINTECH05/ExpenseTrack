@@ -158,7 +158,7 @@ export default function FinancialIntelligenceView() {
           <button
             type="button"
             onClick={handleRefresh}
-            className="px-3 py-1.5 rounded-lg bg-[#fff21a] text-[#171717] font-semibold hover:bg-[#e6da17] transition flex-shrink-0"
+            className="px-3 py-1.5 rounded-lg bg-[#FEF08A] border border-[#FDE047] text-[#1E293B] font-semibold hover:bg-[#FDE047] transition flex-shrink-0"
           >
             Retry
           </button>

@@ -789,7 +789,7 @@ function RealEstateValuationModal({ isOpen, onClose }) {
             {/* Location / Area */}
             <div>
               <label className="block text-[11px] font-semibold text-[#A3A3A3] uppercase tracking-wider mb-1">
-                Location / Area <span className="text-[#fff21a]">*</span>
+                Location / Area <span className="text-[#FEF08A]">*</span>
               </label>
               <div className="relative">
                 <MapPin className="w-4 h-4 text-[#737373] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -807,7 +807,7 @@ function RealEstateValuationModal({ isOpen, onClose }) {
             {/* City */}
             <div>
               <label className="block text-[11px] font-semibold text-[#A3A3A3] uppercase tracking-wider mb-1">
-                City <span className="text-[#fff21a]">*</span>
+                City <span className="text-[#FEF08A]">*</span>
               </label>
               <input
                 type="text"
@@ -858,7 +858,7 @@ function RealEstateValuationModal({ isOpen, onClose }) {
                 key={p.locality}
                 type="button"
                 onClick={() => handleQuickLocality(p)}
-                className="px-2.5 py-1 rounded-lg bg-[#242424] hover:bg-[#a66bff]/15 hover:text-[#fff21a] border border-white/10 text-[#A3A3A3] transition whitespace-nowrap cursor-pointer"
+                className="px-2.5 py-1 rounded-lg bg-[#242424] hover:bg-[#a66bff]/15 hover:text-[#FEF08A] border border-white/10 text-[#A3A3A3] transition whitespace-nowrap cursor-pointer"
               >
                 {p.locality} ({p.city})
               </button>
@@ -868,7 +868,7 @@ function RealEstateValuationModal({ isOpen, onClose }) {
           <div className="flex justify-end pt-2">
             <button
               type="submit"
-              className="flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-[#fff21a] hover:brightness-95 text-[#171717] font-bold text-xs shadow-md shadow-[#fff21a]/15 active:scale-95 transition cursor-pointer"
+              className="flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] text-[#1E293B] font-bold text-xs shadow-md shadow-[#FEF08A]/15 active:scale-95 transition cursor-pointer"
             >
               <Search className="w-4 h-4" />
               <span>Find Sq. Ft. Rates</span>
@@ -893,7 +893,7 @@ function RealEstateValuationModal({ isOpen, onClose }) {
                 <p className="text-[11px] text-[#A3A3A3] mt-0.5">{analyzedResult.district}</p>
               </div>
 
-              <div className="text-[11px] font-mono text-[#fff21a] bg-[#fff21a]/15 px-2.5 py-1 rounded-lg border border-[#fff21a]/30 self-start sm:self-auto">
+              <div className="text-[11px] font-mono text-[#FEF08A] bg-[#FEF08A]/15 px-2.5 py-1 rounded-lg border border-[#FDE047]/30 self-start sm:self-auto">
                 ✓ {analyzedResult.confidence}
               </div>
             </div>
@@ -914,14 +914,14 @@ function RealEstateValuationModal({ isOpen, onClose }) {
               </div>
 
               {/* Median / Average Market Rate */}
-              <div className="p-3.5 rounded-xl bg-[#fff21a]/10 border border-[#fff21a]/40">
-                <span className="text-[10px] uppercase font-bold text-[#fff21a] tracking-wider flex items-center justify-between">
+              <div className="p-3.5 rounded-xl bg-[#FEF08A]/10 border border-[#FDE047]/40">
+                <span className="text-[10px] uppercase font-bold text-[#FEF08A] tracking-wider flex items-center justify-between">
                   <span>Median Market Rate</span>
-                  <Sparkles className="w-3 h-3 text-[#fff21a]" />
+                  <Sparkles className="w-3 h-3 text-[#FEF08A]" />
                 </span>
-                <h4 className="text-lg font-black text-[#fff21a] font-mono mt-1">
+                <h4 className="text-lg font-black text-[#FEF08A] font-mono mt-1">
                   ₹{Number(analyzedResult.medianSqFt || 0).toLocaleString('en-IN')}
-                  <span className="text-xs font-normal text-[#fff21a]/80">/sq.ft</span>
+                  <span className="text-xs font-normal text-[#FEF08A]/80">/sq.ft</span>
                 </h4>
                 <p className="text-[10px] text-[#A3A3A3] mt-1">Weighted transaction average</p>
               </div>
@@ -950,14 +950,14 @@ function RealEstateValuationModal({ isOpen, onClose }) {
                   {formatINR(analyzedResult.unitInvestment1000Min)} – {formatINR(analyzedResult.unitInvestment1000Max)}
                 </p>
                 <p className="text-[10px] text-[#A3A3A3]">
-                  Median Ticket Size: <span className="text-[#fff21a] font-bold font-mono">{formatINR(analyzedResult.unitInvestment1000Median)}</span>
+                  Median Ticket Size: <span className="text-[#FEF08A] font-bold font-mono">{formatINR(analyzedResult.unitInvestment1000Median)}</span>
                 </p>
               </div>
 
               <div className="flex items-center space-x-3 text-xs self-start sm:self-auto">
                 <div className="text-right">
                   <span className="text-[10px] text-[#A3A3A3] block uppercase font-bold">3-Yr Capital CAGR</span>
-                  <span className="font-mono font-bold text-[#fff21a]">{analyzedResult.growth3Yr}</span>
+                  <span className="font-mono font-bold text-[#FEF08A]">{analyzedResult.growth3Yr}</span>
                 </div>
                 <div className="h-7 w-px bg-white/10" />
                 <div className="text-right">
@@ -1007,9 +1007,9 @@ const INCOME_STREAMS = [
       'Split larger sums across 2-3 different scheduled commercial banks to maximize full insurance protection.',
     ],
     highlights: ['DICGC Insured up to ₹5L', 'Instant Loan/Overdraft against FD', 'Senior Citizens get +0.50% extra'],
-    accentBg: 'bg-[#fff21a]/10',
-    accentBorder: 'border-[#fff21a]/30',
-    accentText: 'text-[#fff21a]',
+    accentBg: 'bg-[#FEF08A]/10',
+    accentBorder: 'border-[#FDE047]/30',
+    accentText: 'text-[#FEF08A]',
   },
   {
     id: 'scss',
@@ -1031,9 +1031,9 @@ const INCOME_STREAMS = [
       'Quarterly interest directly auto-credits to linked savings account on the 1st of April, July, October, and January.',
     ],
     highlights: ['Sovereign Government Guarantee', 'Section 80C Tax Deduction', 'Max investment ₹30 Lakhs'],
-    accentBg: 'bg-[#fff21a]/10',
-    accentBorder: 'border-[#fff21a]/30',
-    accentText: 'text-[#fff21a]',
+    accentBg: 'bg-[#FEF08A]/10',
+    accentBorder: 'border-[#FDE047]/30',
+    accentText: 'text-[#FEF08A]',
   },
   {
     id: 'pomis',
@@ -1055,9 +1055,9 @@ const INCOME_STREAMS = [
       'Setup auto-credit mandate to your primary savings bank via India Post Payment Bank (IPPB).',
     ],
     highlights: ['Guaranteed Monthly Pension Alternative', 'Joint Holding up to ₹15L', 'Principal returned 100% on maturity'],
-    accentBg: 'bg-[#fff21a]/10',
-    accentBorder: 'border-[#fff21a]/30',
-    accentText: 'text-[#fff21a]',
+    accentBg: 'bg-[#FEF08A]/10',
+    accentBorder: 'border-[#FDE047]/30',
+    accentText: 'text-[#FEF08A]',
   },
   {
     id: 'ppf',
@@ -1079,9 +1079,9 @@ const INCOME_STREAMS = [
       'Invest up to ₹1,50,000 annually to claim Section 80C tax deductions.',
     ],
     highlights: ['Triple EEE Tax Status (Zero Tax)', 'Immune from court attachment', 'Extendable in 5-year blocks indefinitely'],
-    accentBg: 'bg-[#fff21a]/10',
-    accentBorder: 'border-[#fff21a]/30',
-    accentText: 'text-[#fff21a]',
+    accentBg: 'bg-[#FEF08A]/10',
+    accentBorder: 'border-[#FDE047]/30',
+    accentText: 'text-[#FEF08A]',
   },
 
   // 2. Market & Index Growth
@@ -1179,9 +1179,9 @@ const INCOME_STREAMS = [
       '2.5% fixed annual interest hits your bank every 6 months like clockwork.',
     ],
     highlights: ['Zero Capital Gains Tax on Maturity', '2.5% p.a. Semi-Annual Interest', 'Zero Making Charges & Storage Hassles'],
-    accentBg: 'bg-[#fff21a]/10',
-    accentBorder: 'border-[#fff21a]/30',
-    accentText: 'text-[#fff21a]',
+    accentBg: 'bg-[#FEF08A]/10',
+    accentBorder: 'border-[#FDE047]/30',
+    accentText: 'text-[#FEF08A]',
   },
   {
     id: 'gold_etf',
@@ -1203,9 +1203,9 @@ const INCOME_STREAMS = [
       'Zero storage risk, zero robbery risk, zero locker rent, and pure market pricing.',
     ],
     highlights: ['Fractional Entry from ₹100', 'Instant High Liquidity (T+1)', 'Pure 24 Karat Vault-Backed'],
-    accentBg: 'bg-[#fff21a]/10',
-    accentBorder: 'border-[#fff21a]/30',
-    accentText: 'text-[#fff21a]',
+    accentBg: 'bg-[#FEF08A]/10',
+    accentBorder: 'border-[#FDE047]/30',
+    accentText: 'text-[#FEF08A]',
   },
   {
     id: 'silver_etf',
@@ -1277,9 +1277,9 @@ const INCOME_STREAMS = [
       'Specify a fixed monthly credit date and amount; only capital gains components incur tax.',
     ],
     highlights: ['Tax-Efficient Salary Alternative', 'Customizable Monthly Cash Flow', 'Principal Keeps Compounding'],
-    accentBg: 'bg-[#fff21a]/10',
-    accentBorder: 'border-[#fff21a]/30',
-    accentText: 'text-[#fff21a]',
+    accentBg: 'bg-[#FEF08A]/10',
+    accentBorder: 'border-[#FDE047]/30',
+    accentText: 'text-[#FEF08A]',
   },
 ];
 
@@ -1530,7 +1530,7 @@ export default function IncomeStreamsView() {
           <button
             type="button"
             onClick={() => setIsRealEstateModalOpen(true)}
-            className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold shadow-xs transition-colors cursor-pointer bg-[#1f1f1f] border-white/10 text-white hover:border-[#a66bff]/50 hover:text-[#fff21a]"
+            className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold shadow-xs transition-colors cursor-pointer bg-[#1f1f1f] border-white/10 text-white hover:border-[#a66bff]/50 hover:text-[#FEF08A]"
           >
             <Building2 className="w-3.5 h-3.5 text-[#a66bff]" />
             <span>Real Estate</span>
@@ -1542,11 +1542,11 @@ export default function IncomeStreamsView() {
               setActiveDirectoryTab((prev) => (prev === 'bank_fd' ? 'none' : 'bank_fd'))
             }
             className={`inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold shadow-xs transition-colors cursor-pointer ${activeDirectoryTab === 'bank_fd'
-                ? 'bg-[#fff21a] text-[#171717] border-[#fff21a] font-bold'
+                ? 'bg-[#FEF08A] text-[#1E293B] border-[#FDE047] font-bold'
                 : 'bg-[#1f1f1f] border-white/10 text-white hover:border-[#a66bff]/50'
               }`}
           >
-            <Landmark className={`w-3.5 h-3.5 ${activeDirectoryTab === 'bank_fd' ? 'text-[#171717]' : 'text-[#fff21a]'}`} />
+            <Landmark className={`w-3.5 h-3.5 ${activeDirectoryTab === 'bank_fd' ? 'text-[#1E293B]' : 'text-[#FEF08A]'}`} />
             <span>Bank FD Rates & Process</span>
           </button>
 
@@ -1571,7 +1571,7 @@ export default function IncomeStreamsView() {
         <div className="rounded-2xl border border-white/10 bg-[#1f1f1f] p-6 shadow-sm space-y-4 animate-fadeIn">
           <div className="flex items-center justify-between pb-3 border-b border-white/10">
             <div className="flex items-center space-x-2.5">
-              <div className="p-2 rounded-xl bg-[#fff21a]/15 text-[#fff21a]">
+              <div className="p-2 rounded-xl bg-[#FEF08A]/15 text-[#FEF08A]">
                 <Landmark className="w-5 h-5" />
               </div>
               <div>
@@ -1609,7 +1609,7 @@ export default function IncomeStreamsView() {
                 <div className="grid grid-cols-2 gap-2 text-xs">
                   <div className="p-2 rounded-lg bg-[#171717] border border-white/10">
                     <span className="text-[10px] text-[#737373] block font-medium">Regular Rate</span>
-                    <span className="font-mono font-bold text-[#fff21a]">
+                    <span className="font-mono font-bold text-[#FEF08A]">
                       {b.generalRate}
                     </span>
                   </div>
@@ -1678,7 +1678,7 @@ export default function IncomeStreamsView() {
                     <h4 className="text-sm font-bold text-white">
                       {s.name}
                     </h4>
-                    <span className="text-xs font-mono font-black px-2.5 py-0.5 rounded-lg bg-[#fff21a]/15 text-[#fff21a] border border-[#fff21a]/30 whitespace-nowrap">
+                    <span className="text-xs font-mono font-black px-2.5 py-0.5 rounded-lg bg-[#FEF08A]/15 text-[#FEF08A] border border-[#FDE047]/30 whitespace-nowrap">
                       {s.interestRate}
                     </span>
                   </div>
@@ -1738,7 +1738,7 @@ export default function IncomeStreamsView() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-white/10">
           <div className="flex items-center gap-2 flex-wrap">
             <h3 className="text-sm font-bold text-white flex items-center gap-1.5">
-              <Coins className="w-4 h-4 text-[#fff21a]" />
+              <Coins className="w-4 h-4 text-[#FEF08A]" />
               <span>Live Precious Metals &amp; Commodity Rates (INR)</span>
             </h3>
 
@@ -1762,8 +1762,8 @@ export default function IncomeStreamsView() {
               <ChevronDown className="w-3.5 h-3.5 text-[#A3A3A3] absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             </div>
 
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#fff21a]/15 text-[#fff21a] border border-[#fff21a]/30">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#fff21a] animate-pulse"></span>
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#FEF08A]/15 text-[#FEF08A] border border-[#FDE047]/30">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#FEF08A] animate-pulse"></span>
               <span>● {activeCityObj.name} Market Rates • Next-Day AI Trend Est.</span>
             </span>
           </div>
@@ -1779,7 +1779,7 @@ export default function IncomeStreamsView() {
               className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#242424] hover:bg-white/10 text-white border border-white/10 text-xs font-semibold transition cursor-pointer disabled:opacity-50"
               title="Refresh live commodity market benchmark"
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${isRatesLoading ? 'animate-spin text-[#fff21a]' : ''}`} />
+              <RefreshCw className={`w-3.5 h-3.5 ${isRatesLoading ? 'animate-spin text-[#FEF08A]' : ''}`} />
               <span className="text-[11px]">{isRatesLoading ? 'Refreshing...' : 'Refresh'}</span>
             </button>
           </div>
@@ -1790,16 +1790,16 @@ export default function IncomeStreamsView() {
           {/* Card 1: Gold (24K / 22K) */}
           <div
             onClick={handleSelectMetalsCategory}
-            className="p-3 rounded-xl bg-[#242424] border border-white/10 hover:border-[#fff21a]/50 transition cursor-pointer group flex flex-col justify-between"
+            className="p-3 rounded-xl bg-[#242424] border border-white/10 hover:border-[#FDE047]/50 transition cursor-pointer group flex flex-col justify-between"
             title={`Click to view Gold and Bullion investment streams in ${activeCityObj.name}`}
           >
             <div>
               <div className="flex items-center justify-between mb-1">
                 <span className="text-[11px] font-bold text-white flex items-center gap-1">
-                  <span className="w-2 h-2 rounded-full bg-[#fff21a]"></span>
+                  <span className="w-2 h-2 rounded-full bg-[#FEF08A]"></span>
                   Gold (24K / 22K)
                 </span>
-                <span className="text-[9px] font-bold uppercase tracking-wider text-[#fff21a]">
+                <span className="text-[9px] font-bold uppercase tracking-wider text-[#FEF08A]">
                   99.9%
                 </span>
               </div>
@@ -1811,7 +1811,7 @@ export default function IncomeStreamsView() {
               </div>
             </div>
             <div className="mt-2 pt-1.5 border-t border-white/10 flex items-center justify-between text-[10px]">
-              <span className="font-mono font-bold text-[#fff21a]">
+              <span className="font-mono font-bold text-[#FEF08A]">
                 ↗ Next-Day Est: ₹{commodityRates.nextDay?.gold24k.toLocaleString('en-IN')}/g (+0.5%)
               </span>
             </div>
@@ -1841,7 +1841,7 @@ export default function IncomeStreamsView() {
               </div>
             </div>
             <div className="mt-2 pt-1.5 border-t border-white/10 flex items-center justify-between text-[10px]">
-              <span className="font-mono font-bold text-[#fff21a]">
+              <span className="font-mono font-bold text-[#FEF08A]">
                 ↗ Next-Day Est: ₹{commodityRates.nextDay?.silverPerGram.toFixed(2)}/g (+1.4%)
               </span>
             </div>
@@ -1871,7 +1871,7 @@ export default function IncomeStreamsView() {
               </div>
             </div>
             <div className="mt-2 pt-1.5 border-t border-white/10 flex items-center justify-between text-[10px]">
-              <span className="font-mono font-bold text-[#fff21a]">
+              <span className="font-mono font-bold text-[#FEF08A]">
                 ↗ Next-Day Est: ₹{commodityRates.nextDay?.platinumPerGram.toLocaleString('en-IN')}/g (+0.9%)
               </span>
             </div>
@@ -1880,16 +1880,16 @@ export default function IncomeStreamsView() {
           {/* Card 4: Copper (MCX) */}
           <div
             onClick={handleSelectMetalsCategory}
-            className="p-3 rounded-xl bg-[#242424] border border-white/10 hover:border-[#fff21a]/50 transition cursor-pointer group flex flex-col justify-between"
+            className="p-3 rounded-xl bg-[#242424] border border-white/10 hover:border-[#FDE047]/50 transition cursor-pointer group flex flex-col justify-between"
             title={`Click to view Industrial Commodities streams in ${activeCityObj.name}`}
           >
             <div>
               <div className="flex items-center justify-between mb-1">
                 <span className="text-[11px] font-bold text-white flex items-center gap-1">
-                  <span className="w-2 h-2 rounded-full bg-[#fff21a]"></span>
+                  <span className="w-2 h-2 rounded-full bg-[#FEF08A]"></span>
                   Copper (MCX)
                 </span>
-                <span className="text-[9px] font-bold uppercase tracking-wider text-[#fff21a]">
+                <span className="text-[9px] font-bold uppercase tracking-wider text-[#FEF08A]">
                   COMEX
                 </span>
               </div>
@@ -1901,7 +1901,7 @@ export default function IncomeStreamsView() {
               </div>
             </div>
             <div className="mt-2 pt-1.5 border-t border-white/10 flex items-center justify-between text-[10px]">
-              <span className="font-mono font-bold text-[#fff21a]">
+              <span className="font-mono font-bold text-[#FEF08A]">
                 ↗ Next-Day Est: ₹{commodityRates.nextDay?.copperPerKg.toLocaleString('en-IN')}/kg (+0.6%)
               </span>
             </div>
@@ -2049,7 +2049,7 @@ export default function IncomeStreamsView() {
 
               <button
                 type="submit"
-                className="flex items-center space-x-1.5 px-4 py-1.5 bg-[#fff21a] hover:brightness-95 text-[#171717] rounded-xl text-xs font-bold transition shadow-xs active:scale-95 cursor-pointer"
+                className="flex items-center space-x-1.5 px-4 py-1.5 bg-[#FEF08A] hover:bg-[#FDE047] text-[#1E293B] border border-[#FDE047] rounded-xl text-xs font-bold transition shadow-xs active:scale-95 cursor-pointer"
               >
                 <Filter className="w-3.5 h-3.5" />
                 <span>Calculate &amp; Match</span>
@@ -2070,7 +2070,7 @@ export default function IncomeStreamsView() {
                 <div className="flex items-baseline space-x-1 mt-1">
                   <span
                     className={`text-xl font-black font-mono ${rateNum <= 8.5
-                        ? 'text-[#fff21a]'
+                        ? 'text-[#FEF08A]'
                         : rateNum <= 12
                           ? 'text-[#a66bff]'
                           : 'text-rose-400'
@@ -2118,7 +2118,7 @@ export default function IncomeStreamsView() {
                         <span>High Return Risk</span>
                       </span>
                     ) : (
-                      <span className="inline-flex items-center space-x-1 text-[10px] text-[#fff21a] font-semibold">
+                      <span className="inline-flex items-center space-x-1 text-[10px] text-[#FEF08A] font-semibold">
                         <CheckCircle2 className="w-3 h-3" />
                         <span>Feasible Target</span>
                       </span>
@@ -2126,7 +2126,7 @@ export default function IncomeStreamsView() {
                   </div>
                   <p className="text-xs text-[#A3A3A3] mt-1 leading-relaxed">
                     To earn <b className="font-mono text-white">₹{annualizedTarget.toLocaleString('en-IN')}/year</b> safely without market drawdown risk (at ~7.5% fixed FD rate), your optimal required principal is{' '}
-                    <span className="font-mono font-bold text-[#fff21a]">
+                    <span className="font-mono font-bold text-[#FEF08A]">
                       ₹{suggestedPrincipalAtSafeRate.toLocaleString('en-IN')}
                     </span>.
                   </p>
@@ -2137,7 +2137,7 @@ export default function IncomeStreamsView() {
                   <button
                     type="button"
                     onClick={() => handleApplySuggestedAmount(suggestedPrincipalAtSafeRate)}
-                    className="text-[#fff21a] hover:underline font-semibold cursor-pointer"
+                    className="text-[#FEF08A] hover:underline font-semibold cursor-pointer"
                   >
                     Set Principal to ₹{suggestedPrincipalAtSafeRate.toLocaleString('en-IN')} →
                   </button>
@@ -2160,7 +2160,7 @@ export default function IncomeStreamsView() {
                 key={cat.id}
                 onClick={() => setActiveCategory(cat.id)}
                 className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-xl font-semibold transition cursor-pointer whitespace-nowrap ${isActive
-                    ? 'bg-[#fff21a] text-[#171717] font-bold shadow-xs'
+                    ? 'bg-[#FEF08A] text-[#1E293B] border border-[#FDE047] font-bold shadow-xs'
                     : 'text-[#A3A3A3] hover:text-white'
                   }`}
               >
@@ -2193,13 +2193,13 @@ export default function IncomeStreamsView() {
             <div
               key={item.id}
               className={`p-5 rounded-3xl bg-[#1f1f1f] border transition relative flex flex-col group ${item.isMatch
-                  ? 'border-[#fff21a] shadow-md ring-1 ring-[#fff21a]/40'
+                  ? 'border-[#FDE047] shadow-md ring-1 ring-[#FDE047]/40'
                   : 'border-white/10 hover:border-[#a66bff]/50'
                 }`}
             >
               {/* Top Match Tag */}
               {item.isMatch && (
-                <div className="absolute -top-3 left-4 px-2.5 py-0.5 rounded-full bg-[#fff21a] text-[#171717] text-[10px] font-bold shadow-xs flex items-center space-x-1">
+                <div className="absolute -top-3 left-4 px-2.5 py-0.5 rounded-full bg-[#FEF08A] text-[#1E293B] border border-[#FDE047] text-[10px] font-bold shadow-xs flex items-center space-x-1">
                   <CheckCircle2 className="w-3 h-3" />
                   <span>Target Match</span>
                 </div>
@@ -2214,7 +2214,7 @@ export default function IncomeStreamsView() {
 
                   <span
                     className={`text-[10px] font-semibold px-2 py-0.5 rounded-md ${item.riskColor === 'emerald'
-                        ? 'bg-[#fff21a]/15 text-[#fff21a] border border-[#fff21a]/30'
+                        ? 'bg-[#FEF08A]/15 text-[#FEF08A] border border-[#FDE047]/30'
                         : item.riskColor === 'amber'
                           ? 'bg-[#a66bff]/15 text-[#a66bff] border border-[#a66bff]/30'
                           : 'bg-[#242424] text-white border border-white/15'
@@ -2226,7 +2226,7 @@ export default function IncomeStreamsView() {
 
                 {/* Title & Asset Class */}
                 <div className="pt-3">
-                  <h3 className="text-base font-bold text-white group-hover:text-[#fff21a] transition-colors">
+                  <h3 className="text-base font-bold text-white group-hover:text-[#FEF08A] transition-colors">
                     {item.title}
                   </h3>
                   <p className="text-xs text-[#A3A3A3] mt-0.5">{item.assetClass}</p>
@@ -2247,14 +2247,14 @@ export default function IncomeStreamsView() {
                   type="button"
                   onClick={() => toggleCardExpansion(item.id)}
                   aria-expanded={isExpanded}
-                  className="w-full mt-3.5 py-1.5 px-3 rounded-xl border border-white/10 hover:border-[#a66bff]/50 hover:bg-[#242424] text-[#A3A3A3] hover:text-[#fff21a] transition-all flex items-center justify-center space-x-1.5 cursor-pointer group/toggle text-xs font-semibold"
+                  className="w-full mt-3.5 py-1.5 px-3 rounded-xl border border-white/10 hover:border-[#a66bff]/50 hover:bg-[#242424] text-[#A3A3A3] hover:text-[#FEF08A] transition-all flex items-center justify-center space-x-1.5 cursor-pointer group/toggle text-xs font-semibold"
                 >
                   <span className="text-[11px]">
                     {isExpanded ? 'Less details' : 'More details'}
                   </span>
                   <ChevronDown
                     className={`w-4 h-4 transition-transform duration-300 ${
-                      isExpanded ? 'rotate-180 text-[#fff21a]' : 'group-hover/toggle:translate-y-0.5'
+                      isExpanded ? 'rotate-180 text-[#FEF08A]' : 'group-hover/toggle:translate-y-0.5'
                     }`}
                   />
                 </button>
@@ -2266,7 +2266,7 @@ export default function IncomeStreamsView() {
                     <div className="p-2.5 rounded-xl bg-[#242424] border border-white/10 flex items-center justify-between text-xs">
                       <div>
                         <span className="text-[10px] text-[#737373] block">Est. Return on ₹{numPrincipal.toLocaleString()}</span>
-                        <span className="font-mono font-bold text-[#fff21a]">
+                        <span className="font-mono font-bold text-[#FEF08A]">
                           +₹{item.estAnnual.toLocaleString()}/yr
                         </span>
                       </div>
@@ -2335,7 +2335,7 @@ export default function IncomeStreamsView() {
           </div>
 
           <div className="flex items-center gap-2 flex-wrap self-start md:self-auto">
-            <span className="text-[11px] font-mono px-3 py-1.5 rounded-lg bg-[#fff21a]/15 text-[#fff21a] border border-[#fff21a]/30 font-bold">
+            <span className="text-[11px] font-mono px-3 py-1.5 rounded-lg bg-[#FEF08A]/15 text-[#FEF08A] border border-[#FDE047]/30 font-bold">
               50% Safe Core
             </span>
             <span className="text-[11px] font-mono px-3 py-1.5 rounded-lg bg-[#a66bff]/15 text-[#a66bff] border border-[#a66bff]/30 font-bold">

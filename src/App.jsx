@@ -758,7 +758,7 @@ export default function App() {
       return (
         <div className="h-screen w-full flex items-center justify-center bg-white dark:bg-[#171717] text-slate-600 dark:text-[#A3A3A3]">
           <div className="flex flex-col items-center space-y-3">
-            <RefreshCw className="w-6 h-6 animate-spin text-emerald-600 dark:text-[#fff21a]" />
+            <RefreshCw className="w-6 h-6 animate-spin text-emerald-600 dark:text-[#FEF08A]" />
             <span className="text-xs font-semibold text-slate-900 dark:text-white">Verifying secure session...</span>
           </div>
         </div>
@@ -775,7 +775,7 @@ export default function App() {
 
   return (
     <div
-      className="h-screen overflow-hidden overflow-x-hidden max-w-full w-full bg-white dark:bg-[#171717] text-slate-900 dark:text-white flex flex-col font-sans selection:bg-[#fff21a] selection:text-[#171717] relative transition-colors duration-200"
+      className="h-screen overflow-hidden overflow-x-hidden max-w-full w-full bg-white dark:bg-[#171717] text-slate-900 dark:text-white flex flex-col font-sans selection:bg-[#FEF08A] selection:text-[#1E293B] relative transition-colors duration-200"
       style={{ height: '100vh', overflow: 'hidden' }}
     >
       {/* Top Navbar Header Component */}
@@ -996,7 +996,7 @@ export default function App() {
                       disabled={refreshing}
                       className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-[#1f1f1f] hover:bg-[#242424] text-white text-xs font-medium border border-white/10 hover:border-[#a66bff]/60 transition"
                     >
-                      <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin text-[#fff21a]' : 'text-[#a66bff]'}`} />
+                      <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin text-[#FEF08A]' : 'text-[#a66bff]'}`} />
                       <span>Sync Payments</span>
                     </button>
                   </div>
@@ -1006,7 +1006,7 @@ export default function App() {
                     <div className="rounded-2xl bg-[#1f1f1f] border border-white/10 p-5 shadow-sm">
                       <p className="text-xs font-medium uppercase text-[#A3A3A3]">Total Outflow</p>
                       <h3 className="text-2xl font-black text-white mt-1">{formatINR(stats.totalAmount)}</h3>
-                      <p className="text-xs text-[#fff21a] mt-3 font-semibold">
+                      <p className="text-xs text-[#FEF08A] mt-3 font-semibold">
                         {stats.totalCount} transactions
                       </p>
                     </div>
@@ -1022,7 +1022,7 @@ export default function App() {
                     <div className="rounded-2xl bg-[#1f1f1f] border border-white/10 p-5 shadow-sm">
                       <p className="text-xs font-medium uppercase text-[#A3A3A3]">In Pipeline (Pending)</p>
                       <h3 className="text-2xl font-black text-white mt-1">{formatINR(stats.pendingAmount)}</h3>
-                      <p className="text-xs text-[#fff21a] mt-3 font-semibold">
+                      <p className="text-xs text-[#FEF08A] mt-3 font-semibold">
                         {stats.pendingCount} awaiting
                       </p>
                     </div>
@@ -1053,7 +1053,7 @@ export default function App() {
                       </div>
 
                       {formSuccess && (
-                        <div className="mb-4 p-3 rounded-xl bg-[#fff21a]/10 border border-[#fff21a]/40 text-[#fff21a] text-xs">
+                        <div className="mb-4 p-3 rounded-xl bg-[#FEF08A]/15 border border-[#FDE047]/40 text-[#FEF08A] text-xs">
                           {formSuccess}
                         </div>
                       )}
@@ -1116,7 +1116,7 @@ export default function App() {
                                 type="button"
                                 onClick={() => setStatus(s)}
                                 className={`py-2 rounded-xl text-xs capitalize border transition ${status === s
-                                  ? 'bg-[#fff21a] border-[#fff21a] text-[#171717] font-semibold'
+                                  ? 'bg-[#FEF08A] border-[#FDE047] text-[#1E293B] font-semibold'
                                   : 'bg-[#242424] border-white/10 text-[#A3A3A3] hover:text-white hover:border-[#a66bff]/50'
                                   }`}
                               >
@@ -1129,7 +1129,7 @@ export default function App() {
                         <button
                           type="submit"
                           disabled={submitting}
-                          className="w-full py-3 rounded-xl bg-[#fff21a] hover:bg-[#e6da17] text-[#171717] font-semibold text-sm transition shadow-md active:scale-95 disabled:opacity-50"
+                          className="w-full py-3 rounded-xl bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] text-[#1E293B] font-semibold text-sm transition shadow-md active:scale-95 disabled:opacity-50"
                         >
                           {submitting ? 'Recording...' : 'Authorize Payment'}
                         </button>
@@ -1144,7 +1144,7 @@ export default function App() {
                             <button
                               key={tab}
                               onClick={() => setStatusFilter(tab)}
-                              className={`px-2.5 py-1 rounded capitalize transition ${statusFilter === tab ? 'bg-[#fff21a] text-[#171717] font-semibold shadow-sm' : 'text-[#A3A3A3] hover:text-white'
+                              className={`px-2.5 py-1 rounded capitalize transition ${statusFilter === tab ? 'bg-[#FEF08A] hover:bg-[#FDE047] text-[#1E293B] font-semibold shadow-sm' : 'text-[#A3A3A3] hover:text-white'
                                 }`}
                             >
                               {tab}
@@ -1164,7 +1164,7 @@ export default function App() {
                               <p className="text-xs text-[#A3A3A3]">{formatDate(item.created_at)}</p>
                             </div>
                             <div className="text-right">
-                              <p className="text-sm font-bold font-mono text-[#fff21a]">{formatINR(item.amount)}</p>
+                              <p className="text-sm font-bold font-mono text-[#FEF08A]">{formatINR(item.amount)}</p>
                               <span className="text-[10px] uppercase font-semibold text-[#a66bff]">{item.status}</span>
                             </div>
                           </div>
