@@ -1525,21 +1525,21 @@ export default function BusinessPlan() {
       <div className="rounded-3xl bg-[#1f1f1f] border border-white/10 p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-start sm:items-center gap-3.5">
           <div className="w-11 h-11 rounded-2xl bg-[#a66bff]/15 border border-[#a66bff]/30 text-[#a66bff] flex items-center justify-center shrink-0 shadow-xs">
-            <Package className="w-5 h-5 stroke-[2.2]" />
+            <Receipt className="w-5 h-5 stroke-[2.2]" />
           </div>
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-xl sm:text-2xl font-black text-white tracking-tight">
-                {t('business_plan', 'Business Plan')}
+                {t('bill_system_management', 'Bill System Management')}
               </h1>
               <span className="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#a66bff]/15 text-[#a66bff] border border-[#a66bff]/30">
-                Inventory & POS
+                BILLING &amp; POS SYSTEM
               </span>
             </div>
             <p className="text-xs text-[#A3A3A3] mt-1">
               {t(
                 'business_plan_subtitle',
-                'Manage product inventory, buying/selling rates, VIP customer pricing, and live POS billing'
+                'Manage live POS billing, quick item entry, customer pricing, invoices & product inventory'
               )}
             </p>
           </div>
@@ -1653,218 +1653,9 @@ export default function BusinessPlan() {
         </div>
       </section>
 
-      {/* Main Two Integrated Panels: Left (Product Catalog) + Right (POS Billing Cart) */}
+      {/* Primary Workspace: Bill System Management (Live POS Billing + Generated Bills / Invoice History) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* LEFT PANEL: Product Creation & Inventory Management */}
-        <section className="lg:col-span-7 rounded-3xl bg-[#1f1f1f] border border-white/10 p-5 sm:p-6 shadow-xs space-y-5">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-white/10">
-            <div>
-              <h2 className="text-base font-extrabold text-white">
-                Product Inventory Catalog
-              </h2>
-              <p className="text-xs text-[#A3A3A3]">
-                Add items, manage stock, and tap + Add to Bill for instant checkout
-              </p>
-            </div>
-            <div className="relative w-full sm:w-56">
-              <Search className="w-3.5 h-3.5 text-[#737373] absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                value={productSearch}
-                onChange={(e) => setProductSearch(e.target.value)}
-                placeholder="Search products..."
-                className="w-full bg-[#242424] border border-white/10 rounded-xl pl-8 pr-3 py-1.5 text-xs text-white placeholder-[#737373] focus:outline-none focus:ring-2 focus:ring-[#a66bff]/40"
-              />
-            </div>
-          </div>
-
-          {/* Category Filter Pills */}
-          <div className="flex flex-wrap items-center gap-1.5">
-            {availableCategories.map((cat) => {
-              const isActive = categoryFilter === cat;
-              return (
-                <button
-                  key={cat}
-                  type="button"
-                  onClick={() => setCategoryFilter(cat)}
-                  className={`px-3 py-1 rounded-full text-xs font-semibold border transition cursor-pointer ${
-                    isActive
-                      ? 'bg-[#FEF08A] text-[#1E293B] border-[#FDE047] font-bold shadow-xs'
-                      : 'bg-[#242424] hover:bg-white/10 text-[#A3A3A3] hover:text-white border-white/10'
-                  }`}
-                >
-                  {cat}
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Product Cards Grid */}
-          {filteredProducts.length === 0 ? (
-            <div className="rounded-2xl bg-[#242424] border border-dashed border-white/15 p-8 text-center space-y-3">
-              <Package className="w-8 h-8 text-[#FEF08A] mx-auto" />
-              <div>
-                <p className="text-sm font-bold text-white">
-                  No products found
-                </p>
-                <p className="text-xs text-[#A3A3A3] mt-0.5">
-                  Try clearing your filters or add a new product to inventory.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={openAddProductModal}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#FEF08A] hover:bg-[#FDE047] text-[#1E293B] border border-[#FDE047] text-xs font-bold cursor-pointer"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                <span>Add Product</span>
-              </button>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {filteredProducts.map((product) => {
-                const stockCount = Math.max(0, Math.floor(Number(product.stock) || 0));
-                const isOutOfStock = stockCount === 0;
-                const isLowStock = stockCount > 0 && stockCount <= 5;
-                const inCartItem = cart.find((c) => c.productId === product.id);
-                const qtyInCart = inCartItem ? inCartItem.qty : 0;
-                const reachedMaxStock = qtyInCart >= stockCount;
-                const fallbackImg = buildProductPlaceholderImage(product.title, product.category);
-
-                return (
-                  <div
-                    key={product.id}
-                    className="rounded-2xl bg-[#242424] border border-white/10 overflow-hidden flex flex-col justify-between hover:border-[#a66bff]/50 transition shadow-xs"
-                  >
-                    <div>
-                      {/* Product Photo */}
-                      <div className="relative h-32 w-full bg-[#171717] overflow-hidden">
-                        <img
-                          src={product.image || fallbackImg}
-                          alt={product.title}
-                          onError={(e) => {
-                            if (e.currentTarget.dataset.fallbackApplied) return;
-                            e.currentTarget.dataset.fallbackApplied = 'true';
-                            e.currentTarget.src = fallbackImg;
-                          }}
-                          className="h-32 w-full object-cover"
-                        />
-                        {/* Category Pill */}
-                        <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#171717]/90 text-[#a66bff] border border-[#a66bff]/30 shadow-xs">
-                          {product.category || 'General'}
-                        </span>
-
-                        {/* Edit / Delete Icons */}
-                        <div className="absolute top-2 right-2 flex items-center gap-1">
-                          <button
-                            type="button"
-                            onClick={() => openEditProductModal(product)}
-                            title="Edit Product"
-                            className="p-1.5 rounded-lg bg-[#171717]/90 text-[#A3A3A3] hover:text-[#FEF08A] border border-white/10 shadow-xs cursor-pointer transition"
-                          >
-                            <Pencil className="w-3.5 h-3.5" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteProduct(product.id)}
-                            title="Delete Product"
-                            className="p-1.5 rounded-lg bg-[#171717]/90 text-[#A3A3A3] hover:text-rose-400 border border-white/10 shadow-xs cursor-pointer transition"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                      </div>
-
-                      {/* Product Details */}
-                      <div className="p-3.5 space-y-2.5">
-                        <div className="flex items-start justify-between gap-2">
-                          <h3 className="text-sm font-bold text-white leading-snug line-clamp-2">
-                            {product.title}
-                          </h3>
-                          {isOutOfStock ? (
-                            <span className="shrink-0 text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30">
-                              Out of Stock
-                            </span>
-                          ) : (
-                            <span
-                              className={`shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full border ${
-                                isLowStock
-                                  ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
-                                  : 'bg-[#FEF08A]/15 text-[#FEF08A] border-[#FDE047]/30'
-                              }`}
-                            >
-                              Stock: {stockCount} left
-                            </span>
-                          )}
-                        </div>
-
-                        {/* Rate Breakdown */}
-                        <div className="grid grid-cols-3 gap-1.5 text-[11px] pt-1">
-                          <div className="rounded-lg bg-[#171717] border border-white/10 px-2 py-1.5">
-                            <span className="block text-[9px] uppercase font-bold text-[#737373]">
-                              Buy
-                            </span>
-                            <span className="font-bold text-[#A3A3A3] tabular-nums">
-                              ₹{Number(product.buyingRate || 0).toLocaleString('en-IN')}
-                            </span>
-                          </div>
-                          <div className="rounded-lg bg-[#171717] border border-white/10 px-2 py-1.5">
-                            <span className="block text-[9px] uppercase font-bold text-[#737373]">
-                              Sell
-                            </span>
-                            <span className="font-bold text-white tabular-nums">
-                              ₹{Number(product.sellingRate || 0).toLocaleString('en-IN')}
-                            </span>
-                          </div>
-                          <div className="rounded-lg bg-[#a66bff]/15 border border-[#a66bff]/30 px-2 py-1.5">
-                            <span className="block text-[9px] uppercase font-extrabold text-[#FEF08A]">
-                              Fav Price
-                            </span>
-                            <span className="font-extrabold text-[#a66bff] tabular-nums">
-                              ₹
-                              {Number(
-                                product.favouriteRate ?? product.sellingRate ?? 0
-                              ).toLocaleString('en-IN')}
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Add to Bill Action */}
-                    <div className="px-3.5 pb-3.5">
-                      <button
-                        type="button"
-                        disabled={isOutOfStock || reachedMaxStock}
-                        onClick={() => handleAddToBill(product)}
-                        className={`w-full py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition ${
-                          isOutOfStock
-                            ? 'bg-[#171717] text-[#737373] border border-white/10 cursor-not-allowed'
-                            : reachedMaxStock
-                            ? 'bg-[#FEF08A]/15 text-[#FEF08A] cursor-not-allowed border border-[#FDE047]/30'
-                            : 'bg-[#FEF08A] hover:bg-[#FDE047] text-[#1E293B] border border-[#FDE047] shadow-xs cursor-pointer active:scale-98'
-                        }`}
-                      >
-                        <ShoppingCart className="w-3.5 h-3.5" />
-                        <span>
-                          {isOutOfStock
-                            ? 'Out of Stock'
-                            : reachedMaxStock
-                            ? `In Bill (${qtyInCart} Max)`
-                            : qtyInCart > 0
-                            ? `+ Add to Bill (${qtyInCart} in cart)`
-                            : '+ Add to Bill'}
-                        </span>
-                      </button>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </section>
-
-        {/* RIGHT PANEL: Interactive POS Billing & Favourite Customer Toggle */}
+        {/* LEFT PANEL: Interactive POS Billing & Favourite Customer Toggle */}
         <section className="lg:col-span-5 rounded-3xl bg-[#1f1f1f] border border-white/10 p-5 sm:p-6 shadow-xs space-y-4 lg:sticky lg:top-4">
           <div className="flex items-center justify-between pb-3 border-b border-white/10">
             <div className="flex items-center gap-2.5">
@@ -2127,7 +1918,7 @@ export default function BusinessPlan() {
                   Your bill cart is empty
                 </p>
                 <p className="text-[11px] text-[#A3A3A3]">
-                  Click &quot;+ Add to Bill&quot; on any product card to start billing.
+                  Use Quick Item Entry above or click &quot;+ Add to Bill&quot; on any product card below to start billing.
                 </p>
               </div>
             ) : (
@@ -2294,108 +2085,317 @@ export default function BusinessPlan() {
             </button>
           </div>
         </section>
+
+        {/* RIGHT PANEL: Recent Bills / Sales History */}
+        <section className="lg:col-span-7 rounded-3xl bg-[#1f1f1f] border border-white/10 p-5 sm:p-6 shadow-xs space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-white/10">
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-xl bg-[#a66bff]/15 text-[#a66bff] border border-[#a66bff]/30 flex items-center justify-center">
+                <FileText className="w-4 h-4" />
+              </div>
+              <div>
+                <h2 className="text-base font-extrabold text-white">
+                  {t('bp_recent_bills', 'Recent Bills & Sales History')}
+                </h2>
+                <p className="text-xs text-[#A3A3A3]">
+                  Completed POS invoices with customer rate type, profit, and printable receipts
+                </p>
+              </div>
+            </div>
+            <span className="text-xs font-bold text-[#FEF08A]">
+              {bills.length} Invoice(s)
+            </span>
+          </div>
+
+          {bills.length === 0 ? (
+            <div className="p-6 rounded-2xl bg-[#242424] border border-dashed border-white/15 text-center text-xs text-[#A3A3A3]">
+              No bills generated yet. Add items to the Live POS Billing cart and click &quot;Complete &amp; Generate Bill&quot;.
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr className="border-b border-white/10 text-[10px] font-extrabold uppercase tracking-wider text-[#A3A3A3]">
+                    <th className="py-2.5 px-3">Invoice</th>
+                    <th className="py-2.5 px-3">Customer</th>
+                    <th className="py-2.5 px-3">Type</th>
+                    <th className="py-2.5 px-3">Items</th>
+                    <th className="py-2.5 px-3 text-right">Total</th>
+                    <th className="py-2.5 px-3 text-right">Profit</th>
+                    <th className="py-2.5 px-3 text-right">Receipt</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-white/10">
+                  {bills.map((bill) => (
+                    <tr
+                      key={bill.id}
+                      className="hover:bg-[#242424] transition"
+                    >
+                      <td className="py-3 px-3">
+                        <span className="font-extrabold text-white">
+                          {bill.invoiceId}
+                        </span>
+                        <span className="block text-[10px] text-[#737373]">
+                          {formatDateTime(bill.createdAt)}
+                        </span>
+                      </td>
+                      <td className="py-3 px-3">
+                        <span className="font-semibold text-white">
+                          {bill.customerName}
+                        </span>
+                        {bill.customerPhone && (
+                          <span className="block text-[10px] text-[#737373]">
+                            {bill.customerPhone}
+                          </span>
+                        )}
+                      </td>
+                      <td className="py-3 px-3">
+                        {bill.customerType === 'favourite' ? (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#a66bff]/15 text-[#a66bff] border border-[#a66bff]/30">
+                            ⭐ Favourite
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#242424] text-[#A3A3A3] border border-white/10">
+                            Regular
+                          </span>
+                        )}
+                      </td>
+                      <td className="py-3 px-3 text-[#A3A3A3]">
+                        {Array.isArray(bill.items)
+                          ? bill.items.reduce((s, i) => s + (i.qty || 0), 0)
+                          : 0}{' '}
+                        unit(s)
+                      </td>
+                      <td className="py-3 px-3 text-right font-extrabold text-white tabular-nums">
+                        {formatINR(bill.grandTotal)}
+                      </td>
+                      <td className="py-3 px-3 text-right font-bold text-[#FEF08A] tabular-nums">
+                        +{formatINR(bill.profitEarned)}
+                      </td>
+                      <td className="py-3 px-3 text-right">
+                        <button
+                          type="button"
+                          onClick={() => setActiveReceipt(bill)}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#242424] hover:bg-white/10 text-[#FEF08A] font-bold border border-white/10 cursor-pointer transition"
+                        >
+                          <Receipt className="w-3 h-3" />
+                          <span>View</span>
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
       </div>
 
-      {/* Recent Bills / Sales History */}
-      <section className="rounded-3xl bg-[#1f1f1f] border border-white/10 p-5 sm:p-6 shadow-xs space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-white/10">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-[#a66bff]/15 text-[#a66bff] border border-[#a66bff]/30 flex items-center justify-center">
-              <FileText className="w-4 h-4" />
-            </div>
-            <div>
-              <h2 className="text-base font-extrabold text-white">
-                {t('bp_recent_bills', 'Recent Bills & Sales History')}
-              </h2>
-              <p className="text-xs text-[#A3A3A3]">
-                Completed POS invoices with customer rate type, profit, and printable receipts
-              </p>
-            </div>
+      {/* Secondary Section Below: Product Creation & Inventory Management */}
+      <section className="rounded-3xl bg-[#1f1f1f] border border-white/10 p-5 sm:p-6 shadow-xs space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-white/10">
+          <div>
+            <h2 className="text-base font-extrabold text-white">
+              Product Inventory Catalog
+            </h2>
+            <p className="text-xs text-[#A3A3A3]">
+              Add items, manage stock, and tap + Add to Bill for instant checkout
+            </p>
           </div>
-          <span className="text-xs font-bold text-[#FEF08A]">
-            {bills.length} Invoice(s)
-          </span>
+          <div className="relative w-full sm:w-56">
+            <Search className="w-3.5 h-3.5 text-[#737373] absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={productSearch}
+              onChange={(e) => setProductSearch(e.target.value)}
+              placeholder="Search products..."
+              className="w-full bg-[#242424] border border-white/10 rounded-xl pl-8 pr-3 py-1.5 text-xs text-white placeholder-[#737373] focus:outline-none focus:ring-2 focus:ring-[#a66bff]/40"
+            />
+          </div>
         </div>
 
-        {bills.length === 0 ? (
-          <div className="p-6 rounded-2xl bg-[#242424] border border-dashed border-white/15 text-center text-xs text-[#A3A3A3]">
-            No bills generated yet. Add items to the POS bill cart on the right and click &quot;Complete &amp; Generate Bill&quot;.
+        {/* Category Filter Pills */}
+        <div className="flex flex-wrap items-center gap-1.5">
+          {availableCategories.map((cat) => {
+            const isActive = categoryFilter === cat;
+            return (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setCategoryFilter(cat)}
+                className={`px-3 py-1 rounded-full text-xs font-semibold border transition cursor-pointer ${
+                  isActive
+                    ? 'bg-[#FEF08A] text-[#1E293B] border-[#FDE047] font-bold shadow-xs'
+                    : 'bg-[#242424] hover:bg-white/10 text-[#A3A3A3] hover:text-white border-white/10'
+                }`}
+              >
+                {cat}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Product Cards Grid */}
+        {filteredProducts.length === 0 ? (
+          <div className="rounded-2xl bg-[#242424] border border-dashed border-white/15 p-8 text-center space-y-3">
+            <Package className="w-8 h-8 text-[#FEF08A] mx-auto" />
+            <div>
+              <p className="text-sm font-bold text-white">
+                No products found
+              </p>
+              <p className="text-xs text-[#A3A3A3] mt-0.5">
+                Try clearing your filters or add a new product to inventory.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={openAddProductModal}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#FEF08A] hover:bg-[#FDE047] text-[#1E293B] border border-[#FDE047] text-xs font-bold cursor-pointer"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>Add Product</span>
+            </button>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr className="border-b border-white/10 text-[10px] font-extrabold uppercase tracking-wider text-[#A3A3A3]">
-                  <th className="py-2.5 px-3">Invoice</th>
-                  <th className="py-2.5 px-3">Customer</th>
-                  <th className="py-2.5 px-3">Type</th>
-                  <th className="py-2.5 px-3">Items</th>
-                  <th className="py-2.5 px-3 text-right">Total</th>
-                  <th className="py-2.5 px-3 text-right">Profit</th>
-                  <th className="py-2.5 px-3 text-right">Receipt</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-white/10">
-                {bills.map((bill) => (
-                  <tr
-                    key={bill.id}
-                    className="hover:bg-[#242424] transition"
-                  >
-                    <td className="py-3 px-3">
-                      <span className="font-extrabold text-white">
-                        {bill.invoiceId}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {filteredProducts.map((product) => {
+              const stockCount = Math.max(0, Math.floor(Number(product.stock) || 0));
+              const isOutOfStock = stockCount === 0;
+              const isLowStock = stockCount > 0 && stockCount <= 5;
+              const inCartItem = cart.find((c) => c.productId === product.id);
+              const qtyInCart = inCartItem ? inCartItem.qty : 0;
+              const reachedMaxStock = qtyInCart >= stockCount;
+              const fallbackImg = buildProductPlaceholderImage(product.title, product.category);
+
+              return (
+                <div
+                  key={product.id}
+                  className="rounded-2xl bg-[#242424] border border-white/10 overflow-hidden flex flex-col justify-between hover:border-[#a66bff]/50 transition shadow-xs"
+                >
+                  <div>
+                    {/* Product Photo */}
+                    <div className="relative h-32 w-full bg-[#171717] overflow-hidden">
+                      <img
+                        src={product.image || fallbackImg}
+                        alt={product.title}
+                        onError={(e) => {
+                          if (e.currentTarget.dataset.fallbackApplied) return;
+                          e.currentTarget.dataset.fallbackApplied = 'true';
+                          e.currentTarget.src = fallbackImg;
+                        }}
+                        className="h-32 w-full object-cover"
+                      />
+                      {/* Category Pill */}
+                      <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#171717]/90 text-[#a66bff] border border-[#a66bff]/30 shadow-xs">
+                        {product.category || 'General'}
                       </span>
-                      <span className="block text-[10px] text-[#737373]">
-                        {formatDateTime(bill.createdAt)}
+
+                      {/* Edit / Delete Icons */}
+                      <div className="absolute top-2 right-2 flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => openEditProductModal(product)}
+                          title="Edit Product"
+                          className="p-1.5 rounded-lg bg-[#171717]/90 text-[#A3A3A3] hover:text-[#FEF08A] border border-white/10 shadow-xs cursor-pointer transition"
+                        >
+                          <Pencil className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteProduct(product.id)}
+                          title="Delete Product"
+                          className="p-1.5 rounded-lg bg-[#171717]/90 text-[#A3A3A3] hover:text-rose-400 border border-white/10 shadow-xs cursor-pointer transition"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Product Details */}
+                    <div className="p-3.5 space-y-2.5">
+                      <div className="flex items-start justify-between gap-2">
+                        <h3 className="text-sm font-bold text-white leading-snug line-clamp-2">
+                          {product.title}
+                        </h3>
+                        {isOutOfStock ? (
+                          <span className="shrink-0 text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30">
+                            Out of Stock
+                          </span>
+                        ) : (
+                          <span
+                            className={`shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+                              isLowStock
+                                ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+                                : 'bg-[#FEF08A]/15 text-[#FEF08A] border-[#FDE047]/30'
+                            }`}
+                          >
+                            Stock: {stockCount} left
+                          </span>
+                        )}
+                      </div>
+
+                      {/* Rate Breakdown */}
+                      <div className="grid grid-cols-3 gap-1.5 text-[11px] pt-1">
+                        <div className="rounded-lg bg-[#171717] border border-white/10 px-2 py-1.5">
+                          <span className="block text-[9px] uppercase font-bold text-[#737373]">
+                            Buy
+                          </span>
+                          <span className="font-bold text-[#A3A3A3] tabular-nums">
+                            ₹{Number(product.buyingRate || 0).toLocaleString('en-IN')}
+                          </span>
+                        </div>
+                        <div className="rounded-lg bg-[#171717] border border-white/10 px-2 py-1.5">
+                          <span className="block text-[9px] uppercase font-bold text-[#737373]">
+                            Sell
+                          </span>
+                          <span className="font-bold text-white tabular-nums">
+                            ₹{Number(product.sellingRate || 0).toLocaleString('en-IN')}
+                          </span>
+                        </div>
+                        <div className="rounded-lg bg-[#a66bff]/15 border border-[#a66bff]/30 px-2 py-1.5">
+                          <span className="block text-[9px] uppercase font-extrabold text-[#FEF08A]">
+                            Fav Price
+                          </span>
+                          <span className="font-extrabold text-[#a66bff] tabular-nums">
+                            ₹
+                            {Number(
+                              product.favouriteRate ?? product.sellingRate ?? 0
+                            ).toLocaleString('en-IN')}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Add to Bill Action */}
+                  <div className="px-3.5 pb-3.5">
+                    <button
+                      type="button"
+                      disabled={isOutOfStock || reachedMaxStock}
+                      onClick={() => handleAddToBill(product)}
+                      className={`w-full py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition ${
+                        isOutOfStock
+                          ? 'bg-[#171717] text-[#737373] border border-white/10 cursor-not-allowed'
+                          : reachedMaxStock
+                          ? 'bg-[#FEF08A]/15 text-[#FEF08A] cursor-not-allowed border border-[#FDE047]/30'
+                          : 'bg-[#FEF08A] hover:bg-[#FDE047] text-[#1E293B] border border-[#FDE047] shadow-xs cursor-pointer active:scale-98'
+                      }`}
+                    >
+                      <ShoppingCart className="w-3.5 h-3.5" />
+                      <span>
+                        {isOutOfStock
+                          ? 'Out of Stock'
+                          : reachedMaxStock
+                          ? `In Bill (${qtyInCart} Max)`
+                          : qtyInCart > 0
+                          ? `+ Add to Bill (${qtyInCart} in cart)`
+                          : '+ Add to Bill'}
                       </span>
-                    </td>
-                    <td className="py-3 px-3">
-                      <span className="font-semibold text-white">
-                        {bill.customerName}
-                      </span>
-                      {bill.customerPhone && (
-                        <span className="block text-[10px] text-[#737373]">
-                          {bill.customerPhone}
-                        </span>
-                      )}
-                    </td>
-                    <td className="py-3 px-3">
-                      {bill.customerType === 'favourite' ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#a66bff]/15 text-[#a66bff] border border-[#a66bff]/30">
-                          ⭐ Favourite
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#242424] text-[#A3A3A3] border border-white/10">
-                          Regular
-                        </span>
-                      )}
-                    </td>
-                    <td className="py-3 px-3 text-[#A3A3A3]">
-                      {Array.isArray(bill.items)
-                        ? bill.items.reduce((s, i) => s + (i.qty || 0), 0)
-                        : 0}{' '}
-                      unit(s)
-                    </td>
-                    <td className="py-3 px-3 text-right font-extrabold text-white tabular-nums">
-                      {formatINR(bill.grandTotal)}
-                    </td>
-                    <td className="py-3 px-3 text-right font-bold text-[#FEF08A] tabular-nums">
-                      +{formatINR(bill.profitEarned)}
-                    </td>
-                    <td className="py-3 px-3 text-right">
-                      <button
-                        type="button"
-                        onClick={() => setActiveReceipt(bill)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#242424] hover:bg-white/10 text-[#FEF08A] font-bold border border-white/10 cursor-pointer transition"
-                      >
-                        <Receipt className="w-3 h-3" />
-                        <span>View</span>
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         )}
       </section>
