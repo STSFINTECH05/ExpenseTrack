@@ -23,6 +23,9 @@ import {
   Check,
   Edit3,
   Tag,
+  Send,
+  RotateCcw,
+  SkipForward,
 } from 'lucide-react';
 import apiClient from '../apiClient';
 import {
@@ -85,6 +88,7 @@ const CHECK_LABELS = {
   period_coverage: 'Statement Period Coverage',
   running_balance_continuity: 'Running Balance Continuity',
   opening_closing_reconciliation: 'Opening + Credits − Debits = Closing',
+  summary_cross_check: 'Statement Summary Cross-Check',
 };
 
 const FLOW_TYPE_OPTIONS = [
@@ -193,6 +197,14 @@ export default function BankStatementUploadCard({ onNavigate }) {
   const [seriesBusyId, setSeriesBusyId] = useState(null);
   const [ccCardBusyKey, setCcCardBusyKey] = useState(null);
 
+  // Phase 4B dry-run posting preview, atomic post & confirmed undo state
+  const [postPreview, setPostPreview] = useState(null);
+  const [postPreviewBusy, setPostPreviewBusy] = useState(false);
+  const [postBusy, setPostBusy] = useState(false);
+  const [postError, setPostError] = useState('');
+  const [undoPreview, setUndoPreview] = useState(null);
+  const [undoBusy, setUndoBusy] = useState(false);
+
   const loadBankAccountsAndStatements = async () => {
     try {
       const [acctRes, stmtRes] = await Promise.all([
@@ -233,17 +245,18 @@ export default function BankStatementUploadCard({ onNavigate }) {
     const rows = activePreview?.rows || [];
     return {
       all: rows.length,
-      needs_review: rows.filter((r) => r.needsReview).length,
+      needs_review: rows.filter((r) => r.needsReview && !r.isSkipped).length,
       uncategorised: rows.filter((r) => r.suggestedCategory === 'Uncategorised').length,
       flagged: rows.filter((r) => r.accuracyStatus === 'failed' || r.precisionFlagged).length,
       duplicates: rows.filter((r) => r.duplicateStatus !== 'unique').length,
+      skipped: rows.filter((r) => r.isSkipped).length,
     };
   }, [activePreview]);
 
   const filteredPreviewRows = useMemo(() => {
     if (!activePreview?.rows) return [];
     if (previewFilter === 'needs_review') {
-      return activePreview.rows.filter((r) => r.needsReview);
+      return activePreview.rows.filter((r) => r.needsReview && !r.isSkipped);
     }
     if (previewFilter === 'uncategorised') {
       return activePreview.rows.filter((r) => r.suggestedCategory === 'Uncategorised');
@@ -253,6 +266,9 @@ export default function BankStatementUploadCard({ onNavigate }) {
     }
     if (previewFilter === 'duplicates') {
       return activePreview.rows.filter((r) => r.duplicateStatus !== 'unique');
+    }
+    if (previewFilter === 'skipped') {
+      return activePreview.rows.filter((r) => r.isSkipped);
     }
     return activePreview.rows;
   }, [activePreview, previewFilter]);
@@ -540,7 +556,10 @@ export default function BankStatementUploadCard({ onNavigate }) {
       const data = json.data || null;
       setActivePreview(data);
       setPreviewFilter('all');
-      if (data && !data.classificationAvailable) {
+      setPostPreview(null);
+      setUndoPreview(null);
+      setPostError('');
+      if (data && !data.classificationAvailable && data.statement?.status === 'ready_for_review') {
         await handleClassifyStatement(statementId);
       }
     } catch {
@@ -550,6 +569,129 @@ export default function BankStatementUploadCard({ onNavigate }) {
       }));
     } finally {
       setExtractBusyId(null);
+    }
+  };
+
+  const handleLoadPostPreview = async (statementId) => {
+    if (!statementId) return;
+    setPostPreviewBusy(true);
+    setPostError('');
+    setUndoPreview(null);
+    try {
+      const res = await apiClient.get(`/api/statements/${statementId}/post-preview`);
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setPostError(json.message || 'Could not compute dry-run posting preview.');
+        return;
+      }
+      setPostPreview(json.data || null);
+    } catch {
+      setPostError('Network error while loading dry-run posting preview.');
+    } finally {
+      setPostPreviewBusy(false);
+    }
+  };
+
+  const handlePostToLedger = async (statementId) => {
+    if (!statementId) return;
+    setPostBusy(true);
+    setPostError('');
+    try {
+      const res = await apiClient.post(`/api/statements/${statementId}/post`, {});
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setPostError(json.message || 'Could not post statement to ledger.');
+        return;
+      }
+      setUploadBanner(json.message || 'Statement posted to ledger.');
+      setPostPreview(null);
+      setUndoPreview(null);
+      const prevRes = await apiClient.get(`/api/statements/${statementId}/preview`);
+      const prevJson = await prevRes.json().catch(() => ({}));
+      if (prevRes.ok && prevJson.data) {
+        setActivePreview(prevJson.data);
+      }
+      await loadBankAccountsAndStatements();
+      window.dispatchEvent(new Event('sts_data_updated'));
+    } catch {
+      setPostError('Network error while posting statement to ledger.');
+    } finally {
+      setPostBusy(false);
+    }
+  };
+
+  const handleLoadUndoPreview = async (statementId) => {
+    if (!statementId) return;
+    setUndoBusy(true);
+    setPostError('');
+    try {
+      const res = await apiClient.get(`/api/statements/${statementId}/undo-preview`);
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setPostError(json.message || 'Could not load undo impact preview.');
+        return;
+      }
+      setUndoPreview(json.data || null);
+    } catch {
+      setPostError('Network error while checking undo impact.');
+    } finally {
+      setUndoBusy(false);
+    }
+  };
+
+  const handleConfirmUndoImport = async (statementId) => {
+    if (!statementId) return;
+    setUndoBusy(true);
+    setPostError('');
+    try {
+      const res = await apiClient.post(`/api/statements/${statementId}/undo`, {
+        confirm: true,
+        importJobId: undoPreview?.importJobId || null,
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setPostError(json.message || 'Could not undo posted import.');
+        return;
+      }
+      setUploadBanner(json.message || 'Posted import undone.');
+      setUndoPreview(null);
+      setPostPreview(null);
+      const prevRes = await apiClient.get(`/api/statements/${statementId}/preview`);
+      const prevJson = await prevRes.json().catch(() => ({}));
+      if (prevRes.ok && prevJson.data) {
+        setActivePreview(prevJson.data);
+      }
+      await loadBankAccountsAndStatements();
+      window.dispatchEvent(new Event('sts_data_updated'));
+    } catch {
+      setPostError('Network error while undoing posted import.');
+    } finally {
+      setUndoBusy(false);
+    }
+  };
+
+  const handleRowQuickAction = async (row, body) => {
+    if (!activePreview?.statement?.id) return;
+    setRowSaveBusy(true);
+    setRowSaveError('');
+    setPostPreview(null);
+    try {
+      const res = await apiClient.patch(
+        `/api/statements/${activePreview.statement.id}/rows/${row.id}`,
+        body
+      );
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setRowSaveError(json.message || 'Could not update row.');
+        return;
+      }
+      if (json.preview) {
+        setActivePreview(json.preview);
+      }
+    } catch {
+      setRowSaveError('Network error while updating row.');
+    } finally {
+      setRowSaveBusy(false);
     }
   };
 
@@ -1019,7 +1161,9 @@ export default function BankStatementUploadCard({ onNavigate }) {
                         </p>
                       </div>
                       <div className="flex items-center space-x-1.5 flex-shrink-0">
-                        {stmt.status === 'ready_for_review' && (
+                        {(stmt.status === 'ready_for_review' ||
+                          stmt.status === 'confirmed' ||
+                          stmt.status === 'partially_confirmed') && (
                           <span
                             className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
                               stmt.reconciliationStatus === 'verified'
@@ -1039,7 +1183,11 @@ export default function BankStatementUploadCard({ onNavigate }) {
 
                         <span
                           className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                            stmt.status === 'ready_for_review' || stmt.status === 'uploaded'
+                            stmt.status === 'confirmed'
+                              ? 'bg-emerald-600 text-white'
+                              : stmt.status === 'partially_confirmed'
+                              ? 'bg-indigo-600 text-white'
+                              : stmt.status === 'ready_for_review' || stmt.status === 'uploaded'
                               ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
                               : stmt.status === 'needs_password'
                               ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
@@ -1053,6 +1201,10 @@ export default function BankStatementUploadCard({ onNavigate }) {
                               <CheckCircle2 className="w-3 h-3" />
                               <span>Uploaded</span>
                             </span>
+                          ) : stmt.status === 'confirmed' ? (
+                            `Posted - ${stmt.rowCountConfirmed || 0} rows`
+                          ) : stmt.status === 'partially_confirmed' ? (
+                            `Partial - ${stmt.rowCountConfirmed || 0} posted`
                           ) : stmt.status === 'ready_for_review' ? (
                             stmt.classifiedAt ? 'Classified' : 'Extracted'
                           ) : stmt.status === 'ai_extraction_not_available' ? (
@@ -1064,34 +1216,38 @@ export default function BankStatementUploadCard({ onNavigate }) {
                           )}
                         </span>
 
-                        {stmt.status === 'ready_for_review' && (
+                        {(stmt.status === 'ready_for_review' ||
+                          stmt.status === 'confirmed' ||
+                          stmt.status === 'partially_confirmed') && (
                           <>
                             <button
                               type="button"
                               onClick={() => handleLoadPreview(stmt.id)}
                               disabled={extractBusyId === stmt.id || classifyBusyId === stmt.id}
                               className="inline-flex items-center space-x-1 px-2 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[10px] font-bold cursor-pointer disabled:opacity-50"
-                              title="Review extracted & classified rows"
+                              title="Review extracted, classified & posted rows"
                             >
                               <Eye className="w-3 h-3" />
                               <span>Review</span>
                             </button>
-                            <button
-                              type="button"
-                              onClick={() => handleClassifyStatement(stmt.id, { keepFilter: true })}
-                              disabled={classifyBusyId === stmt.id || extractBusyId === stmt.id}
-                              className="inline-flex items-center space-x-1 px-2 py-1 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-[10px] font-bold cursor-pointer disabled:opacity-50"
-                              title="Re-run deterministic classification (preserves your edits)"
-                            >
-                              <Sparkles className="w-3 h-3" />
-                              <span>
-                                {classifyBusyId === stmt.id
-                                  ? 'Classifying...'
-                                  : stmt.classifiedAt
-                                  ? 'Reclassify'
-                                  : 'Classify'}
-                              </span>
-                            </button>
+                            {stmt.status === 'ready_for_review' && (
+                              <button
+                                type="button"
+                                onClick={() => handleClassifyStatement(stmt.id, { keepFilter: true })}
+                                disabled={classifyBusyId === stmt.id || extractBusyId === stmt.id}
+                                className="inline-flex items-center space-x-1 px-2 py-1 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-[10px] font-bold cursor-pointer disabled:opacity-50"
+                                title="Re-run deterministic classification (preserves your edits)"
+                              >
+                                <Sparkles className="w-3 h-3" />
+                                <span>
+                                  {classifyBusyId === stmt.id
+                                    ? 'Classifying...'
+                                    : stmt.classifiedAt
+                                    ? 'Reclassify'
+                                    : 'Classify'}
+                                </span>
+                              </button>
+                            )}
                           </>
                         )}
 
@@ -1255,12 +1411,207 @@ export default function BankStatementUploadCard({ onNavigate }) {
               </div>
             </div>
 
-            <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-[11px] text-amber-800 dark:text-amber-200 flex items-center space-x-2">
-              <Info className="w-4 h-4 flex-shrink-0" />
-              <span>
-                Phase 4A Classification &amp; Review Only: Confirm recurring commitments, edit categories or flows, and review flagged items. Your main Expense Tracker ledger has not been modified yet.
-              </span>
+            <div className={`p-2.5 rounded-xl border text-[11px] flex flex-wrap items-center justify-between gap-2 ${
+              activePreview.statement.status === 'confirmed'
+                ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-800 dark:text-emerald-200'
+                : 'bg-amber-500/10 border-amber-500/30 text-amber-800 dark:text-amber-200'
+            }`}>
+              <div className="flex items-center space-x-2">
+                <Info className="w-4 h-4 flex-shrink-0" />
+                <span>
+                  {activePreview.statement.status === 'confirmed'
+                    ? `Posted - ${activePreview.statement.rowCountConfirmed || 0} rows landed in your Expense Tracker ledger.`
+                    : activePreview.statement.status === 'partially_confirmed'
+                    ? `Partially Posted - ${activePreview.statement.rowCountConfirmed || 0} rows posted. Unskip & resolve remaining rows to post them.`
+                    : 'Review your classifications below, preview monthly ledger impact, then click Post to Ledger.'}
+                </span>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                {activePreview.statement.status === 'confirmed' && (
+                  <span className="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-bold">
+                    Posted - {activePreview.statement.rowCountConfirmed || 0} rows
+                  </span>
+                )}
+                {activePreview.statement.status !== 'confirmed' && (
+                  <button
+                    type="button"
+                    disabled={postPreviewBusy || postBusy}
+                    onClick={() => handleLoadPostPreview(activePreview.statement.id)}
+                    className="inline-flex items-center space-x-1 px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold cursor-pointer disabled:opacity-50"
+                  >
+                    <Eye className="w-3.5 h-3.5" />
+                    <span>{postPreviewBusy ? 'Loading Preview...' : 'Preview Posting'}</span>
+                  </button>
+                )}
+                {(activePreview.statement.rowCountConfirmed > 0 ||
+                  activePreview.statement.status === 'confirmed' ||
+                  activePreview.statement.status === 'partially_confirmed') && (
+                  <button
+                    type="button"
+                    disabled={undoBusy || postBusy}
+                    onClick={() => handleLoadUndoPreview(activePreview.statement.id)}
+                    className="inline-flex items-center space-x-1 px-3 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-bold cursor-pointer disabled:opacity-50"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    <span>{undoBusy ? 'Checking Undo...' : 'Undo Import'}</span>
+                  </button>
+                )}
+              </div>
             </div>
+
+            {postError && (
+              <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 flex items-start space-x-2 text-xs text-rose-700 dark:text-rose-300">
+                <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
+                <span>{postError}</span>
+              </div>
+            )}
+
+            {/* Undo Confirmation Panel */}
+            {undoPreview && undoPreview.canUndo && (
+              <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 space-y-2.5 text-xs text-rose-900 dark:text-rose-200">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="space-y-1">
+                    <p className="font-black">Confirm Undo Posted Import</p>
+                    <p className="text-[11px]">
+                      This will remove <strong>{undoPreview.rowsToRemove}</strong> posted row(s) from the ledger
+                      {undoPreview.affectedMonths?.length > 0
+                        ? ` across ${undoPreview.affectedMonths.join(', ')}`
+                        : ''}.
+                    </p>
+                    {undoPreview.editedAfterPostingCount > 0 && (
+                      <p className="text-[11px] font-bold text-rose-700 dark:text-rose-300">
+                        Warning: {undoPreview.editedAfterPostingCount} posted row(s) were edited in the ledger after posting and will be removed.
+                      </p>
+                    )}
+                    {undoPreview.linkedExternalRefundsCount > 0 && (
+                      <p className="text-[11px] font-bold text-amber-800 dark:text-amber-300">
+                        Warning: {undoPreview.linkedExternalRefundsCount} refund(s) posted from other statements link to this import — they will be unlinked and flagged for review.
+                      </p>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-2 flex-shrink-0">
+                    <button
+                      type="button"
+                      disabled={undoBusy}
+                      onClick={() => handleConfirmUndoImport(activePreview.statement.id)}
+                      className="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-bold cursor-pointer disabled:opacity-50"
+                    >
+                      {undoBusy ? 'Undoing...' : 'Confirm Undo'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setUndoPreview(null)}
+                      className="px-2.5 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-[11px] font-bold cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Dry-run Monthly Posting Preview Panel */}
+            {postPreview && (
+              <div className="p-3.5 rounded-xl bg-white dark:bg-[#0b101c] border border-indigo-500/30 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h5 className="text-xs font-black text-slate-900 dark:text-slate-100">
+                      Dry-Run Monthly Posting Preview
+                    </h5>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                      {postPreview.rowsToPostCount} row(s) ready to post •{' '}
+                      {postPreview.duplicatesWillSkipCount} duplicate(s) skipped •{' '}
+                      {postPreview.skippedReviewCount} user-skipped
+                      {postPreview.totals?.manualDuplicateWarnings > 0
+                        ? ` • ${postPreview.totals.manualDuplicateWarnings} manual match warning(s)`
+                        : ''}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      disabled={!postPreview.canPost || postBusy}
+                      onClick={() => handlePostToLedger(activePreview.statement.id)}
+                      className="inline-flex items-center space-x-1 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                    >
+                      <Send className="w-3.5 h-3.5" />
+                      <span>
+                        {postBusy
+                          ? 'Posting...'
+                          : postPreview.alreadyPostedCount > 0
+                          ? `Post Remaining (${postPreview.rowsToPostCount})`
+                          : `Post to Ledger (${postPreview.rowsToPostCount})`}
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setPostPreview(null)}
+                      className="p-1 text-slate-400 hover:text-slate-600 cursor-pointer"
+                      aria-label="Close posting preview"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+
+                {Array.isArray(postPreview.blockingReasons) && postPreview.blockingReasons.length > 0 && (
+                  <div className="p-2.5 rounded-lg bg-rose-500/10 border border-rose-500/30 text-[11px] text-rose-700 dark:text-rose-300 space-y-1">
+                    <p className="font-bold">Posting Blocked:</p>
+                    <ul className="list-disc pl-4 space-y-0.5">
+                      {postPreview.blockingReasons.map((reason, idx) => (
+                        <li key={idx}>{reason}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                {postPreview.months?.length > 0 && (
+                  <div className="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
+                    <table className="w-full text-left border-collapse text-[11px]">
+                      <thead className="bg-slate-100 dark:bg-slate-800/90 text-slate-600 dark:text-slate-300">
+                        <tr>
+                          <th className="py-1.5 px-2 font-bold">Month</th>
+                          <th className="py-1.5 px-2 font-bold text-right">Rows</th>
+                          <th className="py-1.5 px-2 font-bold text-right">Income</th>
+                          <th className="py-1.5 px-2 font-bold text-right">Fixed Exp</th>
+                          <th className="py-1.5 px-2 font-bold text-right">Addl Exp (NET)</th>
+                          <th className="py-1.5 px-2 font-bold text-right">Refunds Netted</th>
+                          <th className="py-1.5 px-2 font-bold text-right">Neutral Excl</th>
+                          <th className="py-1.5 px-2 font-bold text-right">Dup Skip</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                        {postPreview.months.map((m) => (
+                          <tr key={m.month}>
+                            <td className="py-1.5 px-2 font-mono font-bold">{m.month}</td>
+                            <td className="py-1.5 px-2 text-right font-mono">{m.rowsToPost}</td>
+                            <td className="py-1.5 px-2 text-right font-mono text-emerald-600 dark:text-emerald-400">
+                              {formatInrString(m.income)}
+                            </td>
+                            <td className="py-1.5 px-2 text-right font-mono text-rose-600 dark:text-rose-400">
+                              {formatInrString(m.fixedExpense)}
+                            </td>
+                            <td className="py-1.5 px-2 text-right font-mono text-rose-600 dark:text-rose-400">
+                              {formatInrString(m.additionalExpense)}
+                            </td>
+                            <td className="py-1.5 px-2 text-right font-mono text-cyan-600 dark:text-cyan-400">
+                              {formatInrString(m.refundsCredited)}
+                            </td>
+                            <td className="py-1.5 px-2 text-right font-mono text-slate-500">
+                              {formatInrString(m.neutralExcludedAmount)}
+                            </td>
+                            <td className="py-1.5 px-2 text-right font-mono text-slate-500">
+                              {m.duplicatesWillSkip}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            )}
 
             {/* Summary KPIs */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
@@ -1381,9 +1732,14 @@ export default function BankStatementUploadCard({ onNavigate }) {
                             role="switch"
                             aria-checked={card.statementsUploaded}
                             aria-label={`Toggle statements uploaded for ${card.cardLabel}`}
-                            disabled={ccCardBusyKey === card.cardKey}
+                            disabled={
+                              ccCardBusyKey === card.cardKey ||
+                              Number(activePreview.statement.rowCountConfirmed || 0) > 0 ||
+                              activePreview.statement.status === 'confirmed' ||
+                              activePreview.statement.status === 'partially_confirmed'
+                            }
                             onClick={() => handleToggleCreditCardStatements(card)}
-                            className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors cursor-pointer disabled:opacity-50 ${
+                            className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
                               card.statementsUploaded
                                 ? 'bg-emerald-600'
                                 : 'bg-slate-300 dark:bg-slate-700'
@@ -1398,6 +1754,13 @@ export default function BankStatementUploadCard({ onNavigate }) {
                         </label>
                       </div>
                     ))}
+                    {(Number(activePreview.statement.rowCountConfirmed || 0) > 0 ||
+                      activePreview.statement.status === 'confirmed' ||
+                      activePreview.statement.status === 'partially_confirmed') && (
+                      <p className="text-[10px] text-amber-700 dark:text-amber-300 font-semibold">
+                        Undo the import to change this, then post again.
+                      </p>
+                    )}
                   </div>
                 </div>
               )}
@@ -1639,6 +2002,7 @@ export default function BankStatementUploadCard({ onNavigate }) {
                     { id: 'uncategorised', label: `Uncategorised (${filterCounts.uncategorised})` },
                     { id: 'flagged', label: `Flagged (${filterCounts.flagged})` },
                     { id: 'duplicates', label: `Duplicates (${filterCounts.duplicates})` },
+                    { id: 'skipped', label: `Skipped (${filterCounts.skipped})` },
                   ].map((tab) => (
                     <button
                       key={tab.id}
@@ -1765,6 +2129,16 @@ export default function BankStatementUploadCard({ onNavigate }) {
                                     Manual Match
                                   </span>
                                 )}
+                                {row.isSkipped && (
+                                  <span className="px-1 py-0.5 rounded bg-slate-500/20 text-slate-600 dark:text-slate-300 font-bold text-[9px]">
+                                    Skipped
+                                  </span>
+                                )}
+                                {row.postedSegregationId !== null && (
+                                  <span className="px-1 py-0.5 rounded bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-bold text-[9px]">
+                                    Posted
+                                  </span>
+                                )}
                               </div>
                               <p
                                 className="truncate text-[10px] text-slate-500 dark:text-slate-400"
@@ -1774,16 +2148,58 @@ export default function BankStatementUploadCard({ onNavigate }) {
                               </p>
                             </td>
                             <td className="py-1.5 px-2.5 whitespace-nowrap">
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  isEditing ? setEditingRowId(null) : handleStartRowEdit(row)
-                                }
-                                className="inline-flex items-center space-x-1 px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-[10px] font-bold cursor-pointer"
-                              >
-                                <Edit3 className="w-2.5 h-2.5" />
-                                <span>{isEditing ? 'Close' : 'Edit'}</span>
-                              </button>
+                              {row.postedSegregationId !== null ? (
+                                <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">
+                                  In Ledger
+                                </span>
+                              ) : (
+                                <div className="flex items-center gap-1">
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      isEditing ? setEditingRowId(null) : handleStartRowEdit(row)
+                                    }
+                                    className="inline-flex items-center space-x-1 px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-[10px] font-bold cursor-pointer"
+                                  >
+                                    <Edit3 className="w-2.5 h-2.5" />
+                                    <span>{isEditing ? 'Close' : 'Edit'}</span>
+                                  </button>
+                                  {row.needsReview && !row.isSkipped && (
+                                    <button
+                                      type="button"
+                                      disabled={rowSaveBusy}
+                                      onClick={() => handleRowQuickAction(row, { confirmRow: true })}
+                                      className="inline-flex items-center space-x-0.5 px-1.5 py-0.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold cursor-pointer disabled:opacity-50"
+                                      title="Confirm row classification"
+                                    >
+                                      <Check className="w-2.5 h-2.5" />
+                                      <span>Confirm</span>
+                                    </button>
+                                  )}
+                                  {!row.isSkipped ? (
+                                    <button
+                                      type="button"
+                                      disabled={rowSaveBusy}
+                                      onClick={() => handleRowQuickAction(row, { isSkipped: true })}
+                                      className="inline-flex items-center space-x-0.5 px-1.5 py-0.5 rounded bg-slate-500/15 hover:bg-slate-500/25 text-slate-700 dark:text-slate-300 text-[10px] font-bold cursor-pointer disabled:opacity-50"
+                                      title="Skip for now and post other rows"
+                                    >
+                                      <SkipForward className="w-2.5 h-2.5" />
+                                      <span>Skip</span>
+                                    </button>
+                                  ) : (
+                                    <button
+                                      type="button"
+                                      disabled={rowSaveBusy}
+                                      onClick={() => handleRowQuickAction(row, { isSkipped: false })}
+                                      className="inline-flex items-center space-x-0.5 px-1.5 py-0.5 rounded bg-indigo-600 hover:bg-indigo-500 text-white text-[10px] font-bold cursor-pointer disabled:opacity-50"
+                                      title="Include row back in posting"
+                                    >
+                                      <span>Unskip</span>
+                                    </button>
+                                  )}
+                                </div>
+                              )}
                             </td>
                           </tr>
 
@@ -1883,7 +2299,11 @@ export default function BankStatementUploadCard({ onNavigate }) {
 
       {/* Card Footer Status */}
       <div className="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
-        <span>Ledger posting: Not enabled yet (Phase 4A deterministic review only)</span>
+        <span>
+          {activePreview?.ledgerPostingEnabled
+            ? 'Ledger posting: Enabled — Review, Preview Posting, and Post to Ledger'
+            : 'Ledger posting: Controlled by ENABLE_STATEMENT_LEDGER_POSTING'}
+        </span>
         <button
           type="button"
           onClick={() => onNavigate?.('segregation')}

@@ -1408,8 +1408,8 @@ export default function SegregationView() {
           {/* Card 1: Fixed Source (Pie Chart)                                      */}
           {/* --------------------------------------------------------------------- */}
           {(() => {
-            const rawIncome = fixedIncome.reduce((s, r) => s + (Number(r.amount) || 0), 0);
-            const rawExpense = fixedExpense.reduce((s, r) => s + (Number(r.amount) || 0), 0);
+            const rawIncome = totals.totalFixedIncome;
+            const rawExpense = totals.totalFixedExpense;
             const inc = fixedAnalyticsFilter === 'expense' ? 0 : rawIncome;
             const exp = fixedAnalyticsFilter === 'income' ? 0 : rawExpense;
             const sum = inc + exp;
@@ -1537,8 +1537,8 @@ export default function SegregationView() {
           {/* Card 2: Additional Source (Pie Chart)                                 */}
           {/* --------------------------------------------------------------------- */}
           {(() => {
-            const rawIncome = additionalIncome.reduce((s, r) => s + (Number(r.amount) || 0), 0);
-            const rawExpense = additionalExpense.reduce((s, r) => s + (Number(r.amount) || 0), 0);
+            const rawIncome = totals.totalAdditionalIncome;
+            const rawExpense = totals.totalAdditionalExpense;
             const inc = additionalAnalyticsFilter === 'expense' ? 0 : rawIncome;
             const exp = additionalAnalyticsFilter === 'income' ? 0 : rawExpense;
             const sum = inc + exp;
@@ -1666,13 +1666,8 @@ export default function SegregationView() {
           {/* Card 3: Overall Proportion (Pie Chart)                                */}
           {/* --------------------------------------------------------------------- */}
           {(() => {
-            const rawIncome =
-              fixedIncome.reduce((s, r) => s + (Number(r.amount) || 0), 0) +
-              additionalIncome.reduce((s, r) => s + (Number(r.amount) || 0), 0);
-            const rawExpense =
-              fixedExpense.reduce((s, r) => s + (Number(r.amount) || 0), 0) +
-              additionalExpense.reduce((s, r) => s + (Number(r.amount) || 0), 0) +
-              bills.reduce((s, r) => s + (Number(r.amount) || 0), 0);
+            const rawIncome = totals.totalIncome;
+            const rawExpense = totals.totalExpenses;
             const inc = overallAnalyticsFilter === 'expense' ? 0 : rawIncome;
             const exp = overallAnalyticsFilter === 'income' ? 0 : rawExpense;
             const sum = inc + exp;
@@ -1800,10 +1795,10 @@ export default function SegregationView() {
           {/* Card 4: Income vs Expense Graph (Bar Chart)                           */}
           {/* --------------------------------------------------------------------- */}
           {(() => {
-            const fixedInc = fixedIncome.reduce((s, r) => s + (Number(r.amount) || 0), 0);
-            const fixedExp = fixedExpense.reduce((s, r) => s + (Number(r.amount) || 0), 0);
-            const addInc = additionalIncome.reduce((s, r) => s + (Number(r.amount) || 0), 0);
-            const addExp = additionalExpense.reduce((s, r) => s + (Number(r.amount) || 0), 0);
+            const fixedInc = totals.totalFixedIncome;
+            const fixedExp = totals.totalFixedExpense;
+            const addInc = totals.totalAdditionalIncome;
+            const addExp = totals.totalAdditionalExpense;
 
             const showInc = graphAnalyticsFilter !== 'expense';
             const showExp = graphAnalyticsFilter !== 'income';
