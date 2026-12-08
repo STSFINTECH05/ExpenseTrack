@@ -431,8 +431,24 @@ export default function BusinessPlan() {
   const [paymentDetails, setPaymentDetails] = useState(() => loadDefaultPaymentDetails());
   const [showPaymentEditor, setShowPaymentEditor] = useState(false);
 
+  // Two-step entry gate state (resets to launcher card on sidebar navigation)
+  const [isBillSystemOpen, setIsBillSystemOpen] = useState(false);
+
   // Receipt Modal State
   const [activeReceipt, setActiveReceipt] = useState(null);
+
+  useEffect(() => {
+    const handleResetGate = () => {
+      setIsBillSystemOpen(false);
+      setShowProductModal(false);
+      setActiveReceipt(null);
+    };
+    window.addEventListener('sts_business_plan_reset', handleResetGate);
+    return () => {
+      window.removeEventListener('sts_business_plan_reset', handleResetGate);
+      setIsBillSystemOpen(false);
+    };
+  }, []);
 
   // Persist changes to localStorage safely
   useEffect(() => {
@@ -1519,6 +1535,56 @@ export default function BusinessPlan() {
     printWin.document.close();
   };
 
+  if (!isBillSystemOpen) {
+    return (
+      <div className="min-h-[65vh] flex items-center justify-center py-10 px-4 animate-fadeIn">
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={() => setIsBillSystemOpen(true)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              setIsBillSystemOpen(true);
+            }
+          }}
+          className="w-full max-w-xl rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#1f1f1f] p-7 sm:p-9 shadow-sm hover:shadow-md hover:border-[#FDE047] dark:hover:border-[#FDE047]/60 transition-all cursor-pointer text-center space-y-5"
+        >
+          <div className="w-14 h-14 mx-auto rounded-2xl bg-[#FEF08A] text-[#1E293B] border border-[#FDE047] flex items-center justify-center shadow-xs">
+            <Receipt className="w-7 h-7 stroke-[2.2]" />
+          </div>
+
+          <div className="space-y-2">
+            <div>
+              <span className="inline-block text-[10px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-[#a66bff]/15 text-[#a66bff] border border-[#a66bff]/30">
+                BILLING &amp; POS SYSTEM
+              </span>
+            </div>
+            <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
+              Bill System Management
+            </h1>
+            <p className="text-sm text-slate-600 dark:text-[#A3A3A3] max-w-md mx-auto leading-relaxed">
+              Manage live POS billing, instant customer rates, printable GST/retail invoices, and product inventory.
+            </p>
+          </div>
+
+          <div className="pt-1">
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setIsBillSystemOpen(true);
+              }}
+              className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#FEF08A] hover:bg-[#FDE047] text-[#1E293B] border border-[#FDE047] text-sm font-bold shadow-xs transition active:scale-95 cursor-pointer"
+            >
+              <span>Open Bill System Management →</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6 animate-fadeIn pb-12">
       {/* Page Header */}
@@ -1545,14 +1611,24 @@ export default function BusinessPlan() {
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={openAddProductModal}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#FEF08A] hover:bg-[#FDE047] text-[#1E293B] border border-[#FDE047] text-xs sm:text-sm font-bold shadow-sm transition active:scale-95 cursor-pointer shrink-0"
-        >
-          <Plus className="w-4 h-4 stroke-[2.5]" />
-          <span>{t('bp_add_product', 'Add Product')}</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => setIsBillSystemOpen(false)}
+            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#242424] hover:bg-white/10 text-[#A3A3A3] hover:text-white border border-white/10 text-xs font-bold transition cursor-pointer"
+          >
+            <span>← Back</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={openAddProductModal}
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#FEF08A] hover:bg-[#FDE047] text-[#1E293B] border border-[#FDE047] text-xs sm:text-sm font-bold shadow-sm transition active:scale-95 cursor-pointer"
+          >
+            <Plus className="w-4 h-4 stroke-[2.5]" />
+            <span>{t('bp_add_product', 'Add Product')}</span>
+          </button>
+        </div>
       </div>
 
       {/* Top KPI Summary Row (4 Equal-Height Cards) */}

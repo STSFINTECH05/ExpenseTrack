@@ -224,7 +224,12 @@ export default function Sidebar({ activeTab, setActiveTab, backendHealth, curren
             <button
               key={item.id}
               type="button"
-              onClick={() => setActiveTab(item.id)}
+              onClick={() => {
+                if (item.id === 'business_plan') {
+                  window.dispatchEvent(new CustomEvent('sts_business_plan_reset'));
+                }
+                setActiveTab(item.id);
+              }}
               className={`w-full text-left px-3.5 py-2.5 rounded-xl transition flex items-center justify-between group cursor-pointer ${
                 isActive
                   ? 'bg-[#FEF08A] hover:bg-[#FDE047] text-[#1E293B] border border-[#FDE047] font-bold shadow-xs'
