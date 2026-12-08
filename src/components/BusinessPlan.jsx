@@ -1148,7 +1148,7 @@ export default function BusinessPlan() {
               width: 100%;
               max-width: 794px;
               margin: 0 auto;
-              border: 1.5px solid #14452F;
+              border: 1.5px solid #000000;
               background: #ffffff;
               display: flex;
               flex-direction: column;
@@ -1186,16 +1186,16 @@ export default function BusinessPlan() {
               font-size: 28px;
               font-weight: 900;
               letter-spacing: 0.14em;
-              color: #14452F;
+              color: #000000;
               line-height: 1;
               padding-bottom: 6px;
-              border-bottom: 2.5px solid #14452F;
+              border-bottom: 2.5px solid #000000;
               margin-bottom: 8px;
             }
             .company-name {
               font-size: 14px;
               font-weight: 800;
-              color: #14452F;
+              color: #000000;
               letter-spacing: 0.03em;
             }
             .company-meta {
@@ -1209,7 +1209,7 @@ export default function BusinessPlan() {
               gap: 10px;
               background: #f4f8f6;
               border: 1px solid #cbd5e1;
-              border-left: 4px solid #14452F;
+              border-left: 4px solid #000000;
               padding: 8px 12px;
               margin-bottom: 12px;
             }
@@ -1218,7 +1218,7 @@ export default function BusinessPlan() {
               font-weight: 800;
               text-transform: uppercase;
               letter-spacing: 0.06em;
-              color: #14452F;
+              color: #000000;
             }
             .meta-value {
               font-size: 11px;
@@ -1236,14 +1236,14 @@ export default function BusinessPlan() {
               margin-bottom: 12px;
             }
             table.items-table thead th {
-              background: #14452F;
+              background: #000000;
               color: #ffffff;
               font-size: 10.5px;
               font-weight: 800;
               text-transform: uppercase;
               letter-spacing: 0.04em;
               padding: 7px 8px;
-              border: 1px solid #14452F;
+              border: 1px solid #000000;
             }
             table.items-table tbody td {
               padding: 6.5px 8px;
@@ -1277,7 +1277,7 @@ export default function BusinessPlan() {
               font-weight: 800;
               text-transform: uppercase;
               letter-spacing: 0.06em;
-              color: #14452F;
+              color: #000000;
               margin-bottom: 4px;
             }
             .words-text {
@@ -1303,7 +1303,7 @@ export default function BusinessPlan() {
               display: flex;
               justify-content: space-between;
               align-items: center;
-              background: #14452F;
+              background: #000000;
               color: #ffffff;
               padding: 7px 10px;
               font-size: 13px;
@@ -1357,7 +1357,7 @@ export default function BusinessPlan() {
             .signatory-for {
               font-size: 11px;
               font-weight: 800;
-              color: #14452F;
+              color: #000000;
             }
             .signatory-space {
               height: 36px;
@@ -1370,7 +1370,7 @@ export default function BusinessPlan() {
               color: #334155;
             }
             .footer-strip {
-              background: #14452F;
+              background: #000000;
               color: #ffffff;
               text-align: center;
               font-size: 10px;
@@ -2763,7 +2763,7 @@ export default function BusinessPlan() {
               </div>
 
               {/* A4 Printable Corporate Invoice Sheet */}
-              <div className="sts-invoice-sheet bg-white text-[#0f172a] w-full max-w-[794px] mx-auto border-[1.5px] border-[#14452F] shadow-xl overflow-hidden">
+              <div className="sts-invoice-sheet bg-white text-[#0f172a] w-full max-w-[794px] mx-auto border-[1.5px] border-[#000000] shadow-xl overflow-hidden">
                 <div className="p-4 sm:p-6 space-y-3.5">
                   {/* Top Corporate Header */}
                   <div className="flex flex-col sm:flex-row items-start justify-between gap-4">
@@ -2776,11 +2776,11 @@ export default function BusinessPlan() {
                     </div>
 
                     <div className="flex-1 w-full sm:text-right">
-                      <div className="text-2xl sm:text-3xl font-black tracking-[0.14em] text-[#14452F] pb-1.5 border-b-[2.5px] border-[#14452F]">
+                      <div className="text-2xl sm:text-3xl font-black tracking-[0.14em] text-[#000000] pb-1.5 border-b-[2.5px] border-[#000000]">
                         BILL
                       </div>
                       <div className="mt-2 space-y-0.5">
-                        <p className="text-sm font-extrabold text-[#14452F] tracking-wide">
+                        <p className="text-sm font-extrabold text-[#000000] tracking-wide">
                           {STS_COMPANY_INFO.legalName}
                         </p>
                         <p className="text-[11px] text-[#334155]">
@@ -2801,9 +2801,9 @@ export default function BusinessPlan() {
                   </div>
 
                   {/* Invoice & Customer Metadata Strip */}
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-[#f4f8f6] border border-[#cbd5e1] border-l-4 border-l-[#14452F] px-3 py-2">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-[#f4f8f6] border border-[#cbd5e1] border-l-4 border-l-[#000000] px-3 py-2">
                     <div>
-                      <p className="text-[9px] font-extrabold uppercase tracking-wider text-[#14452F]">
+                      <p className="text-[9px] font-extrabold uppercase tracking-wider text-[#000000]">
                         Invoice No.
                       </p>
                       <p className="text-xs font-extrabold text-[#0f172a] mt-0.5">
@@ -2811,7 +2811,7 @@ export default function BusinessPlan() {
                       </p>
                     </div>
                     <div>
-                      <p className="text-[9px] font-extrabold uppercase tracking-wider text-[#14452F]">
+                      <p className="text-[9px] font-extrabold uppercase tracking-wider text-[#000000]">
                         Date &amp; Time
                       </p>
                       <p className="text-xs font-bold text-[#0f172a] mt-0.5">
@@ -2819,7 +2819,7 @@ export default function BusinessPlan() {
                       </p>
                     </div>
                     <div>
-                      <p className="text-[9px] font-extrabold uppercase tracking-wider text-[#14452F]">
+                      <p className="text-[9px] font-extrabold uppercase tracking-wider text-[#000000]">
                         Customer Name / Phone
                       </p>
                       <p className="text-xs font-bold text-[#0f172a] mt-0.5">
@@ -2841,20 +2841,20 @@ export default function BusinessPlan() {
                   <div className="overflow-x-auto">
                     <table className="w-full border-collapse text-xs">
                       <thead>
-                        <tr className="bg-[#14452F] text-white text-[10.5px] font-extrabold uppercase tracking-wider">
-                          <th className="py-2 px-2 border border-[#14452F] text-center w-[7%]">
+                        <tr className="bg-[#000000] text-white text-[10.5px] font-extrabold uppercase tracking-wider">
+                          <th className="py-2 px-2 border border-[#000000] text-center w-[7%]">
                             S.No
                           </th>
-                          <th className="py-2 px-2.5 border border-[#14452F] text-left w-[45%]">
+                          <th className="py-2 px-2.5 border border-[#000000] text-left w-[45%]">
                             Description
                           </th>
-                          <th className="py-2 px-2 border border-[#14452F] text-center w-[11%]">
+                          <th className="py-2 px-2 border border-[#000000] text-center w-[11%]">
                             Qty
                           </th>
-                          <th className="py-2 px-2.5 border border-[#14452F] text-right w-[17%]">
+                          <th className="py-2 px-2.5 border border-[#000000] text-right w-[17%]">
                             Rate (₹)
                           </th>
-                          <th className="py-2 px-2.5 border border-[#14452F] text-right w-[20%]">
+                          <th className="py-2 px-2.5 border border-[#000000] text-right w-[20%]">
                             Amount (₹)
                           </th>
                         </tr>
@@ -2906,7 +2906,7 @@ export default function BusinessPlan() {
                   {/* Amount in Words + Right-Aligned Totals Stack */}
                   <div className="grid grid-cols-1 sm:grid-cols-12 gap-3.5 items-start">
                     <div className="sm:col-span-7 border border-[#cbd5e1] bg-[#f8fafc] p-2.5 min-h-[80px]">
-                      <p className="text-[9.5px] font-extrabold uppercase tracking-wider text-[#14452F] mb-1">
+                      <p className="text-[9.5px] font-extrabold uppercase tracking-wider text-[#000000] mb-1">
                         Amount in words
                       </p>
                       <p className="text-xs font-bold text-[#0f172a] leading-snug">
@@ -2933,7 +2933,7 @@ export default function BusinessPlan() {
                         <span className="text-[#334155]">Tax (if applicable)</span>
                         <span className="font-bold text-[#0f172a]">NIL</span>
                       </div>
-                      <div className="flex items-center justify-between px-2.5 py-2 bg-[#14452F] text-white text-xs font-black tabular-nums">
+                      <div className="flex items-center justify-between px-2.5 py-2 bg-[#000000] text-white text-xs font-black tabular-nums">
                         <span>TOTAL (₹)</span>
                         <span>{formatInvoiceCurrency(activeReceipt.grandTotal)}</span>
                       </div>
@@ -2943,7 +2943,7 @@ export default function BusinessPlan() {
                   {/* Optional Attached Photo / Proof Frame */}
                   {activeReceipt.attachedPhoto && (
                     <div className="border border-[#cbd5e1] bg-[#f8fafc] p-2.5">
-                      <p className="text-[9.5px] font-extrabold uppercase tracking-wider text-[#14452F] mb-1.5">
+                      <p className="text-[9.5px] font-extrabold uppercase tracking-wider text-[#000000] mb-1.5">
                         ATTACHED PHOTO / PROOF
                       </p>
                       <div className="flex justify-center">
@@ -2959,7 +2959,7 @@ export default function BusinessPlan() {
                   {/* Two-Column Payment Details & Terms/Notes */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div className="border border-[#cbd5e1] p-2.5 text-[10.5px] space-y-0.5">
-                      <p className="text-[9.5px] font-extrabold uppercase tracking-wider text-[#14452F] mb-1">
+                      <p className="text-[9.5px] font-extrabold uppercase tracking-wider text-[#000000] mb-1">
                         PAYMENT DETAILS
                       </p>
                       <p className="text-[#334155]">
@@ -2985,7 +2985,7 @@ export default function BusinessPlan() {
                     </div>
 
                     <div className="border border-[#cbd5e1] p-2.5 text-[10.5px] space-y-1">
-                      <p className="text-[9.5px] font-extrabold uppercase tracking-wider text-[#14452F] mb-1">
+                      <p className="text-[9.5px] font-extrabold uppercase tracking-wider text-[#000000] mb-1">
                         TERMS &amp; NOTES
                       </p>
                       <p className="text-[#334155]">
@@ -3003,7 +3003,7 @@ export default function BusinessPlan() {
                   {/* Authorised Signatory */}
                   <div className="flex justify-end pt-1">
                     <div className="text-right min-w-[220px]">
-                      <p className="text-[11px] font-extrabold text-[#14452F]">
+                      <p className="text-[11px] font-extrabold text-[#000000]">
                         For {STS_COMPANY_INFO.legalName}
                       </p>
                       <div className="h-9 border-b border-dashed border-[#94a3b8] my-1" />
@@ -3015,7 +3015,7 @@ export default function BusinessPlan() {
                 </div>
 
                 {/* Full-Width Deep Green Footer Strip */}
-                <div className="bg-[#14452F] text-white text-center text-[10px] font-semibold tracking-wide px-3 py-2">
+                <div className="bg-[#000000] text-white text-center text-[10px] font-semibold tracking-wide px-3 py-2">
                   {STS_COMPANY_INFO.legalName} | CIN: {STS_COMPANY_INFO.cin} |{' '}
                   {STS_COMPANY_INFO.footerAddress}
                 </div>
