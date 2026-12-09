@@ -63,7 +63,15 @@ function CheckStatusBadge({ status }) {
     return (
       <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
         <CheckCircle2 className="w-3 h-3" />
-        <span>PASSED</span>
+        <span>{status === 'verified' ? 'VERIFIED' : 'PASSED'}</span>
+      </span>
+    );
+  }
+  if (status === 'chain_verified') {
+    return (
+      <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
+        <AlertTriangle className="w-3 h-3" />
+        <span>CHAIN VERIFIED</span>
       </span>
     );
   }
@@ -71,7 +79,7 @@ function CheckStatusBadge({ status }) {
     return (
       <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30">
         <AlertCircle className="w-3 h-3" />
-        <span>FAILED</span>
+        <span>{status === 'mismatch' ? 'MISMATCH' : 'FAILED'}</span>
       </span>
     );
   }
@@ -203,6 +211,7 @@ export default function BankStatementUploadCard({ onNavigate }) {
 
   // Phase 4B dry-run posting preview, atomic post & confirmed undo state
   const [postPreview, setPostPreview] = useState(null);
+  const [acknowledgeChainVerified, setAcknowledgeChainVerified] = useState(false);
   const [postPreviewBusy, setPostPreviewBusy] = useState(false);
   const [postBusy, setPostBusy] = useState(false);
   const [postError, setPostError] = useState('');
@@ -566,6 +575,7 @@ export default function BankStatementUploadCard({ onNavigate }) {
       setActivePreview(data);
       setPreviewFilter('all');
       setPostPreview(null);
+      setAcknowledgeChainVerified(false);
       setUndoPreview(null);
       setPostError('');
       if (data && !data.classificationAvailable && data.statement?.status === 'ready_for_review') {
@@ -585,6 +595,7 @@ export default function BankStatementUploadCard({ onNavigate }) {
     if (!statementId) return;
     setPostPreviewBusy(true);
     setPostError('');
+    setAcknowledgeChainVerified(false);
     setUndoPreview(null);
     try {
       const res = await apiClient.get(`/api/statements/${statementId}/post-preview`);
@@ -606,7 +617,10 @@ export default function BankStatementUploadCard({ onNavigate }) {
     setPostBusy(true);
     setPostError('');
     try {
-      const res = await apiClient.post(`/api/statements/${statementId}/post`, {});
+      const payload = postPreview?.requiresChainAcknowledgement
+        ? { acknowledgeChainVerified: Boolean(acknowledgeChainVerified) }
+        : {};
+      const res = await apiClient.post(`/api/statements/${statementId}/post`, payload);
       const json = await res.json().catch(() => ({}));
       if (!res.ok) {
         setPostError(json.message || 'Could not post statement to ledger.');
@@ -614,6 +628,7 @@ export default function BankStatementUploadCard({ onNavigate }) {
       }
       setUploadBanner(json.message || 'Statement posted to ledger.');
       setPostPreview(null);
+      setAcknowledgeChainVerified(false);
       setUndoPreview(null);
       const prevRes = await apiClient.get(`/api/statements/${statementId}/preview`);
       const prevJson = await prevRes.json().catch(() => ({}));
@@ -1264,16 +1279,21 @@ export default function BankStatementUploadCard({ onNavigate }) {
                           stmt.status === 'confirmed' ||
                           stmt.status === 'partially_confirmed') && (
                           <span
-                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
                               stmt.reconciliationStatus === 'verified'
-                                ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                                ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
+                                : stmt.reconciliationStatus === 'chain_verified'
+                                ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30'
                                 : stmt.reconciliationStatus === 'mismatch'
-                                ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
-                                : 'bg-slate-500/15 text-slate-700 dark:text-slate-300'
+                                ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30'
+                                : 'bg-slate-500/15 text-slate-700 dark:text-slate-300 border-slate-500/30'
                             }`}
+                            title={stmt.tailVerificationNote || stmt.openingVerificationNote || undefined}
                           >
                             {stmt.reconciliationStatus === 'verified'
                               ? 'Verified'
+                              : stmt.reconciliationStatus === 'chain_verified'
+                              ? 'Chain Verified'
                               : stmt.reconciliationStatus === 'mismatch'
                               ? 'Mismatch'
                               : 'Not Verifiable'}
@@ -1484,6 +1504,17 @@ export default function BankStatementUploadCard({ onNavigate }) {
                     ? `${activePreview.statement.periodStart} to ${activePreview.statement.periodEnd}`
                     : 'Not declared in file metadata'}
                 </p>
+                {(activePreview.statement.tailVerificationNote ||
+                  activePreview.statement.openingVerificationNote) && (
+                  <p className="text-[11px] text-amber-700 dark:text-amber-300 font-semibold mt-0.5">
+                    {[
+                      activePreview.statement.openingVerificationNote,
+                      activePreview.statement.tailVerificationNote,
+                    ]
+                      .filter(Boolean)
+                      .join(' • ')}
+                  </p>
+                )}
               </div>
               <div className="flex items-center gap-2">
                 <button
@@ -1630,7 +1661,11 @@ export default function BankStatementUploadCard({ onNavigate }) {
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
-                      disabled={!postPreview.canPost || postBusy}
+                      disabled={
+                        !postPreview.canPost ||
+                        (postPreview.requiresChainAcknowledgement && !acknowledgeChainVerified) ||
+                        postBusy
+                      }
                       onClick={() => handlePostToLedger(activePreview.statement.id)}
                       className="inline-flex items-center space-x-1 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                     >
@@ -1645,7 +1680,10 @@ export default function BankStatementUploadCard({ onNavigate }) {
                     </button>
                     <button
                       type="button"
-                      onClick={() => setPostPreview(null)}
+                      onClick={() => {
+                        setPostPreview(null);
+                        setAcknowledgeChainVerified(false);
+                      }}
                       className="p-1 text-slate-400 hover:text-slate-600 cursor-pointer"
                       aria-label="Close posting preview"
                     >
@@ -1653,6 +1691,30 @@ export default function BankStatementUploadCard({ onNavigate }) {
                     </button>
                   </div>
                 </div>
+
+                {postPreview.requiresChainAcknowledgement && (
+                  <div className="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-[11px] text-amber-800 dark:text-amber-200 space-y-1.5">
+                    <p className="font-bold flex items-center space-x-1.5">
+                      <AlertTriangle className="w-3.5 h-3.5 flex-shrink-0" />
+                      <span>
+                        Chain Verified — {postPreview.tailVerificationNote || 'tail not independently verified'}
+                        {postPreview.openingVerificationNote ? ` (${postPreview.openingVerificationNote})` : ''}
+                      </span>
+                    </p>
+                    <p>
+                      Every row&apos;s running balance chains mathematically, but nothing printed in this file independently confirms the final balance. Confirm the last row matches your bank statement before posting.
+                    </p>
+                    <label className="inline-flex items-center space-x-2 font-bold text-slate-900 dark:text-slate-100 cursor-pointer select-none pt-0.5">
+                      <input
+                        type="checkbox"
+                        checked={acknowledgeChainVerified}
+                        onChange={(e) => setAcknowledgeChainVerified(e.target.checked)}
+                        className="rounded border-amber-400 text-amber-600"
+                      />
+                      <span>{postPreview.chainAcknowledgementLabel || 'I checked the last transaction'}</span>
+                    </label>
+                  </div>
+                )}
 
                 {Array.isArray(postPreview.blockingReasons) && postPreview.blockingReasons.length > 0 && (
                   <div className="p-2.5 rounded-lg bg-rose-500/10 border border-rose-500/30 text-[11px] text-rose-700 dark:text-rose-300 space-y-1">
