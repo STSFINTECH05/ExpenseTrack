@@ -218,6 +218,12 @@ export default function BankStatementUploadCard({ onNavigate }) {
   const [undoPreview, setUndoPreview] = useState(null);
   const [undoBusy, setUndoBusy] = useState(false);
 
+  // Per-card delete & inline undo state
+  const [deleteBusyId, setDeleteBusyId] = useState(null);
+  const [deleteErrors, setDeleteErrors] = useState({});
+  const [cardUndoPreview, setCardUndoPreview] = useState(null);
+  const [cardUndoBusyId, setCardUndoBusyId] = useState(null);
+
   const loadBankAccountsAndStatements = async () => {
     try {
       const [acctRes, stmtRes, rulesRes] = await Promise.all([
@@ -680,6 +686,15 @@ export default function BankStatementUploadCard({ onNavigate }) {
       setUploadBanner(json.message || 'Posted import undone.');
       setUndoPreview(null);
       setPostPreview(null);
+      setDeleteErrors((prev) => {
+        if (!prev[statementId]) return prev;
+        const next = { ...prev };
+        delete next[statementId];
+        return next;
+      });
+      if (cardUndoPreview?.statementId === statementId) {
+        setCardUndoPreview(null);
+      }
       const prevRes = await apiClient.get(`/api/statements/${statementId}/preview`);
       const prevJson = await prevRes.json().catch(() => ({}));
       if (prevRes.ok && prevJson.data) {
@@ -940,17 +955,158 @@ export default function BankStatementUploadCard({ onNavigate }) {
     }
   };
 
-  const handleDeleteStatement = async (statementId) => {
+  const handleCardLoadUndoPreview = async (statementId) => {
+    if (!statementId) return;
+    setCardUndoBusyId(statementId);
     try {
-      const res = await apiClient.delete(`/api/statements/${statementId}`);
-      if (res.ok) {
-        setStatements((prev) => prev.filter((s) => s.id !== statementId));
-        if (activePreview?.statement?.id === statementId) {
-          setActivePreview(null);
+      const res = await apiClient.get(`/api/statements/${statementId}/undo-preview`);
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const msg =
+          res.status >= 400 && res.status < 500 && typeof json.message === 'string'
+            ? json.message
+            : 'Could not check undo details right now. Please try again.';
+        setDeleteErrors((prev) => ({
+          ...prev,
+          [statementId]: { message: msg, canUndo: false },
+        }));
+        return;
+      }
+      const data = json.data || {};
+      if (!data.canUndo) {
+        setDeleteErrors((prev) => ({
+          ...prev,
+          [statementId]: {
+            message: 'No active posted import found to undo for this statement.',
+            canUndo: false,
+          },
+        }));
+        return;
+      }
+      setCardUndoPreview({ statementId, ...data });
+    } catch {
+      setDeleteErrors((prev) => ({
+        ...prev,
+        [statementId]: {
+          message: 'Network error while checking undo details.',
+          canUndo: false,
+        },
+      }));
+    } finally {
+      setCardUndoBusyId(null);
+    }
+  };
+
+  const handleCardConfirmUndo = async (statementId) => {
+    if (!statementId) return;
+    setCardUndoBusyId(statementId);
+    try {
+      const res = await apiClient.post(`/api/statements/${statementId}/undo`, {
+        confirm: true,
+        importJobId:
+          cardUndoPreview?.statementId === statementId ? cardUndoPreview.importJobId || null : null,
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const msg =
+          res.status >= 400 && res.status < 500 && typeof json.message === 'string'
+            ? json.message
+            : 'Could not undo posted import right now. Please try again.';
+        setDeleteErrors((prev) => ({
+          ...prev,
+          [statementId]: { message: msg, canUndo: true },
+        }));
+        return;
+      }
+      setCardUndoPreview(null);
+      setDeleteErrors((prev) => {
+        const next = { ...prev };
+        delete next[statementId];
+        return next;
+      });
+      setUploadBanner(json.message || 'Posted import undone. You can now delete this statement.');
+      if (activePreview?.statement?.id === statementId) {
+        setUndoPreview(null);
+        setPostPreview(null);
+        const prevRes = await apiClient.get(`/api/statements/${statementId}/preview`);
+        const prevJson = await prevRes.json().catch(() => ({}));
+        if (prevRes.ok && prevJson.data) {
+          setActivePreview(prevJson.data);
         }
       }
+      await loadBankAccountsAndStatements();
+      window.dispatchEvent(new Event('sts_data_updated'));
     } catch {
-      // Ignore transient delete error
+      setDeleteErrors((prev) => ({
+        ...prev,
+        [statementId]: {
+          message: 'Network error while undoing posted import.',
+          canUndo: true,
+        },
+      }));
+    } finally {
+      setCardUndoBusyId(null);
+    }
+  };
+
+  const handleDeleteStatement = async (statementId) => {
+    setDeleteBusyId(statementId);
+    setDeleteErrors((prev) => {
+      if (!prev[statementId]) return prev;
+      const next = { ...prev };
+      delete next[statementId];
+      return next;
+    });
+    try {
+      const res = await apiClient.delete(`/api/statements/${statementId}`);
+      const json = await res.json().catch(() => ({}));
+      if (res.ok) {
+        setStatements((prev) => prev.filter((s) => s.id !== statementId));
+        if (cardUndoPreview?.statementId === statementId) {
+          setCardUndoPreview(null);
+        }
+        if (activePreview?.statement?.id === statementId) {
+          setActivePreview(null);
+          setPostPreview(null);
+          setUndoPreview(null);
+          setPostError('');
+        }
+        setUploadBanner('Statement deleted.');
+        return;
+      }
+
+      if (res.status === 409 && json.error === 'STATEMENT_HAS_POSTED_ROWS') {
+        setDeleteErrors((prev) => ({
+          ...prev,
+          [statementId]: {
+            message:
+              json.message ||
+              'This statement was posted to your ledger. Undo the import first, then delete it.',
+            canUndo: Boolean(json.details?.canUndo ?? true),
+            postedRowsCount: Number(json.details?.postedRowsCount || 0),
+          },
+        }));
+        return;
+      }
+
+      const safeMessage =
+        res.status >= 400 && res.status < 500 && typeof json.message === 'string' && json.message.trim()
+          ? json.message
+          : 'Could not delete statement right now. Please try again.';
+      setDeleteErrors((prev) => ({
+        ...prev,
+        [statementId]: { message: safeMessage, canUndo: false },
+      }));
+    } catch {
+      setDeleteErrors((prev) => ({
+        ...prev,
+        [statementId]: {
+          message: 'Network error while deleting statement.',
+          canUndo: false,
+        },
+      }));
+    } finally {
+      setDeleteBusyId(null);
     }
   };
 
@@ -1393,16 +1549,108 @@ export default function BankStatementUploadCard({ onNavigate }) {
                           </button>
                         )}
 
+                        {(stmt.status === 'confirmed' ||
+                          stmt.status === 'partially_confirmed' ||
+                          stmt.rowCountConfirmed > 0) && (
+                          <button
+                            type="button"
+                            onClick={() => handleCardLoadUndoPreview(stmt.id)}
+                            disabled={cardUndoBusyId === stmt.id || deleteBusyId === stmt.id}
+                            className="inline-flex items-center space-x-1 px-2 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-[10px] font-bold cursor-pointer disabled:opacity-50"
+                            title="Undo posted ledger rows from this statement"
+                          >
+                            <RotateCcw className="w-3 h-3" />
+                            <span>{cardUndoBusyId === stmt.id ? 'Checking...' : 'Undo Import'}</span>
+                          </button>
+                        )}
+
                         <button
                           type="button"
                           onClick={() => handleDeleteStatement(stmt.id)}
-                          className="p-1 text-slate-400 hover:text-rose-500 cursor-pointer"
+                          disabled={deleteBusyId === stmt.id}
+                          className="p-1 text-slate-400 hover:text-rose-500 cursor-pointer disabled:opacity-50"
                           title="Delete uploaded statement"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
                       </div>
                     </div>
+
+                    {deleteErrors[stmt.id] && (
+                      <div className="p-2.5 rounded-lg bg-rose-500/10 border border-rose-500/30 flex flex-wrap items-center justify-between gap-2 text-[11px] text-rose-700 dark:text-rose-300">
+                        <div className="flex items-start space-x-1.5 min-w-0 flex-1">
+                          <AlertCircle className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" />
+                          <span>{deleteErrors[stmt.id].message}</span>
+                        </div>
+                        <div className="flex items-center space-x-1.5 flex-shrink-0">
+                          {deleteErrors[stmt.id].canUndo && (
+                            <button
+                              type="button"
+                              onClick={() => handleCardLoadUndoPreview(stmt.id)}
+                              disabled={cardUndoBusyId === stmt.id}
+                              className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-[10px] font-bold cursor-pointer disabled:opacity-50"
+                            >
+                              <RotateCcw className="w-3 h-3" />
+                              <span>{cardUndoBusyId === stmt.id ? 'Checking...' : 'Undo Import'}</span>
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setDeleteErrors((prev) => {
+                                const next = { ...prev };
+                                delete next[stmt.id];
+                                return next;
+                              })
+                            }
+                            className="p-0.5 text-rose-500 hover:text-rose-700 dark:hover:text-rose-200 cursor-pointer"
+                            aria-label="Dismiss delete error"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    )}
+
+                    {cardUndoPreview?.statementId === stmt.id && cardUndoPreview.canUndo && (
+                      <div className="p-2.5 rounded-lg bg-rose-500/10 border border-rose-500/30 flex flex-wrap items-center justify-between gap-2 text-[11px] text-rose-900 dark:text-rose-200">
+                        <div className="space-y-0.5 min-w-0 flex-1">
+                          <p className="font-bold">
+                            Confirm Undo: remove {cardUndoPreview.rowsToRemove} posted row(s)
+                            {cardUndoPreview.affectedMonths?.length > 0
+                              ? ` across ${cardUndoPreview.affectedMonths.join(', ')}`
+                              : ''}.
+                          </p>
+                          {cardUndoPreview.editedAfterPostingCount > 0 && (
+                            <p className="font-semibold text-rose-700 dark:text-rose-300">
+                              Warning: {cardUndoPreview.editedAfterPostingCount} edited row(s) will also be removed.
+                            </p>
+                          )}
+                          {cardUndoPreview.linkedExternalRefundsCount > 0 && (
+                            <p className="font-semibold text-amber-800 dark:text-amber-300">
+                              Warning: {cardUndoPreview.linkedExternalRefundsCount} external refund(s) will be unlinked and flagged for review.
+                            </p>
+                          )}
+                        </div>
+                        <div className="flex items-center space-x-1.5 flex-shrink-0">
+                          <button
+                            type="button"
+                            disabled={cardUndoBusyId === stmt.id}
+                            onClick={() => handleCardConfirmUndo(stmt.id)}
+                            className="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-[10px] font-bold cursor-pointer disabled:opacity-50"
+                          >
+                            {cardUndoBusyId === stmt.id ? 'Undoing...' : 'Confirm Undo'}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setCardUndoPreview(null)}
+                            className="px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-[10px] font-bold cursor-pointer"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      </div>
+                    )}
 
                     {stmt.status === 'ai_extraction_not_available' && (
                       <p className="text-[11px] text-amber-700 dark:text-amber-300 flex items-center space-x-1">
