@@ -775,7 +775,7 @@ export default function App() {
 
   return (
     <div
-      className="h-screen overflow-hidden overflow-x-hidden max-w-full w-full bg-white dark:bg-[#171717] text-slate-900 dark:text-white flex flex-col font-sans selection:bg-[#FEF08A] selection:text-[#1E293B] relative transition-colors duration-200"
+      className="h-screen overflow-hidden overflow-x-hidden max-w-full w-full bg-[#FCFBF7] dark:bg-[#171717] text-slate-900 dark:text-white flex flex-col font-sans selection:bg-[#F5E1A4] selection:text-[#1E293B] relative transition-colors duration-200"
       style={{ height: '100vh', overflow: 'hidden' }}
     >
       {/* Top Navbar Header Component */}
@@ -841,7 +841,7 @@ export default function App() {
               className="fixed inset-0 bg-black/70 backdrop-blur-sm transition-opacity"
               onClick={() => setIsMobileMenuOpen(false)}
             />
-            <div className="relative z-10 w-64 max-w-[80vw] bg-[#F2FBF7] dark:bg-[#171717] h-full shadow-2xl overflow-y-auto transform transition-transform duration-300 ease-in-out">
+            <div className="relative z-10 w-64 max-w-[80vw] bg-[#F3F8F4] dark:bg-[#171717] h-full shadow-2xl overflow-y-auto transform transition-transform duration-300 ease-in-out">
               <Sidebar
                 activeTab={activeTab}
                 setActiveTab={(tab) => {
@@ -866,7 +866,7 @@ export default function App() {
         <main
           className={`flex-1 overflow-y-auto h-full w-full min-w-0 overflow-x-hidden max-w-full px-3 sm:px-4 md:px-6 py-4 md:py-6 ${
             isSidebarOpen ? 'max-w-7xl' : 'w-full max-w-full'
-          } mx-auto bg-white dark:bg-[#171717] text-slate-900 dark:text-white transition-all duration-300 ${
+          } mx-auto bg-[#FCFBF7] dark:bg-[#171717] text-slate-900 dark:text-white transition-all duration-300 ${
             activeUtilityTab
               ? 'md:mr-[416px]'
               : isUtilityDockOpen

@@ -448,7 +448,7 @@ export default function Header({
 
   return (
     <header
-      className="sticky top-0 z-40 bg-[#F2FBF7] dark:bg-[#171717] backdrop-blur-xl border-b border-emerald-100 dark:border-white/10 shadow-xs w-full max-w-full transition-colors duration-200"
+      className="sticky top-0 z-40 bg-white dark:bg-[#171717] backdrop-blur-xl border-b border-[#F3E8C8] dark:border-white/10 shadow-[0_2px_12px_rgba(212,175,55,0.05)] w-full max-w-full transition-colors duration-200"
       style={{
         width: '100%',
         maxWidth: '100%',
@@ -473,11 +473,11 @@ export default function Header({
           <button
             type="button"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="md:hidden p-1.5 sm:p-2 rounded-xl text-slate-700 dark:text-[#A3A3A3] hover:text-slate-900 dark:hover:text-white bg-white dark:bg-[#1f1f1f] hover:bg-emerald-50 dark:hover:bg-[#242424] border border-emerald-200/80 dark:border-white/10 hover:border-emerald-300 dark:hover:border-[#a66bff]/60 transition cursor-pointer flex-shrink-0"
+            className="md:hidden p-1.5 sm:p-2 rounded-xl text-slate-700 dark:text-[#A3A3A3] hover:text-slate-900 dark:hover:text-white bg-white dark:bg-[#1f1f1f] hover:bg-[#FDF9EC] dark:hover:bg-[#242424] border border-[#F3E8C8] dark:border-white/10 hover:border-[#E8C973] dark:hover:border-[#a66bff]/60 transition cursor-pointer flex-shrink-0"
             aria-label="Toggle Navigation Menu"
             title="Open Menu"
           >
-            {isMobileMenuOpen ? <X className="w-5 h-5 text-slate-900 dark:text-[#FEF08A]" /> : <Menu className="w-5 h-5" />}
+            {isMobileMenuOpen ? <X className="w-5 h-5 text-[#9A7318] dark:text-[#FEF08A]" /> : <Menu className="w-5 h-5" />}
           </button>
 
           {/* Clickable Logo that toggles the sidebar */}
@@ -487,7 +487,7 @@ export default function Header({
             className="flex items-center text-left focus:outline-none group cursor-pointer select-none py-1"
             title="Toggle Sidebar"
           >
-            <div className="h-9 w-9 sm:h-11 sm:w-11 md:h-12 md:w-12 rounded-full overflow-hidden border border-amber-300/70 dark:border-[#FEF08A]/40 bg-white shadow-xs group-hover:scale-105 transition-transform flex-shrink-0">
+            <div className="h-9 w-9 sm:h-11 sm:w-11 md:h-12 md:w-12 rounded-full overflow-hidden border border-[#E8C973] dark:border-[#FEF08A]/40 bg-white shadow-xs group-hover:scale-105 transition-transform flex-shrink-0">
               <img
                 src={stsLogo}
                 alt="STS FINTECH PVT LTD"
@@ -502,7 +502,7 @@ export default function Header({
         {/* ========================================================= */}
         <div className="flex items-center justify-center mx-1 sm:mx-2 md:mx-4">
           <nav
-            className="flex items-center space-x-0.5 sm:space-x-1 bg-white/90 dark:bg-[#1f1f1f] p-0.5 sm:p-1 rounded-xl border border-emerald-200/70 dark:border-white/10 shadow-xs"
+            className="flex items-center space-x-0.5 sm:space-x-1 bg-[#FAF9F5] dark:bg-[#1f1f1f] p-0.5 sm:p-1 rounded-xl border border-[#F3E8C8] dark:border-white/10 shadow-xs"
             aria-label="Primary Navigation"
           >
             {/* Expense Tab */}
@@ -511,8 +511,8 @@ export default function Header({
               onClick={() => setActiveMainTab && setActiveMainTab('Expense')}
               className={`px-2 sm:px-3 md:px-4 py-1 sm:py-1.5 rounded-lg text-xs transition-all duration-200 cursor-pointer ${
                 activeMainTab === 'Expense'
-                  ? 'bg-[#FEF08A] hover:bg-[#FDE047] text-[#1E293B] shadow-xs font-bold ring-1 ring-[#FDE047]'
-                  : 'font-semibold text-slate-700 dark:text-[#A3A3A3] hover:text-slate-900 dark:hover:text-white hover:bg-emerald-50 dark:hover:bg-[#242424]'
+                  ? 'bg-[linear-gradient(135deg,#FBF0C9_0%,#F5E1A4_100%)] hover:bg-[linear-gradient(135deg,#F7E7B0_0%,#EED382_100%)] text-[#1E293B] shadow-xs font-bold border border-[#E8C973] dark:bg-none dark:bg-[#FEF08A] dark:border-[#FDE047]'
+                  : 'font-semibold text-slate-700 dark:text-[#A3A3A3] hover:text-slate-900 dark:hover:text-white hover:bg-white dark:hover:bg-[#242424]'
               }`}
             >
               {t('expense_tab', 'Expense')}
@@ -524,8 +524,8 @@ export default function Header({
               onClick={() => setActiveMainTab && setActiveMainTab('Wallet')}
               className={`px-2 sm:px-3 md:px-4 py-1 sm:py-1.5 rounded-lg text-xs transition-all duration-200 cursor-pointer ${
                 activeMainTab === 'Wallet'
-                  ? 'bg-[#FEF08A] hover:bg-[#FDE047] text-[#1E293B] shadow-xs font-bold ring-1 ring-[#FDE047]'
-                  : 'font-semibold text-slate-700 dark:text-[#A3A3A3] hover:text-slate-900 dark:hover:text-white hover:bg-emerald-50 dark:hover:bg-[#242424]'
+                  ? 'bg-[linear-gradient(135deg,#FBF0C9_0%,#F5E1A4_100%)] hover:bg-[linear-gradient(135deg,#F7E7B0_0%,#EED382_100%)] text-[#1E293B] shadow-xs font-bold border border-[#E8C973] dark:bg-none dark:bg-[#FEF08A] dark:border-[#FDE047]'
+                  : 'font-semibold text-slate-700 dark:text-[#A3A3A3] hover:text-slate-900 dark:hover:text-white hover:bg-white dark:hover:bg-[#242424]'
               }`}
             >
               {t('wallet_tab', 'Wallet')}
@@ -537,8 +537,8 @@ export default function Header({
               onClick={() => setActiveMainTab && setActiveMainTab('Social')}
               className={`px-2 sm:px-3 md:px-4 py-1 sm:py-1.5 rounded-lg text-xs transition-all duration-200 cursor-pointer ${
                 activeMainTab === 'Social'
-                  ? 'bg-[#FEF08A] hover:bg-[#FDE047] text-[#1E293B] shadow-xs font-bold ring-1 ring-[#FDE047]'
-                  : 'font-semibold text-slate-700 dark:text-[#A3A3A3] hover:text-slate-900 dark:hover:text-white hover:bg-emerald-50 dark:hover:bg-[#242424]'
+                  ? 'bg-[linear-gradient(135deg,#FBF0C9_0%,#F5E1A4_100%)] hover:bg-[linear-gradient(135deg,#F7E7B0_0%,#EED382_100%)] text-[#1E293B] shadow-xs font-bold border border-[#E8C973] dark:bg-none dark:bg-[#FEF08A] dark:border-[#FDE047]'
+                  : 'font-semibold text-slate-700 dark:text-[#A3A3A3] hover:text-slate-900 dark:hover:text-white hover:bg-white dark:hover:bg-[#242424]'
               }`}
             >
               {t('social_tab', 'Social')}
@@ -559,16 +559,16 @@ export default function Header({
                   setIsSearchOpen(true);
                   setIsDropdownDismissed(false);
                 }}
-                className="w-8 h-8 rounded-full bg-white dark:bg-[#1f1f1f] hover:bg-emerald-50 dark:hover:bg-[#242424] border border-emerald-200/80 dark:border-white/10 hover:border-emerald-300 dark:hover:border-[#a66bff]/60 flex items-center justify-center text-slate-700 dark:text-[#A3A3A3] hover:text-slate-900 dark:hover:text-white transition shadow-xs cursor-pointer group"
+                className="w-8 h-8 rounded-full bg-white dark:bg-[#1f1f1f] hover:bg-[#FDF9EC] dark:hover:bg-[#242424] border border-[#F3E8C8] dark:border-white/10 hover:border-[#E8C973] dark:hover:border-[#a66bff]/60 flex items-center justify-center text-slate-700 dark:text-[#A3A3A3] hover:text-slate-900 dark:hover:text-white transition shadow-xs cursor-pointer group"
                 title="Search transactions"
                 aria-label="Open search"
               >
-                <Search className="w-4 h-4 text-slate-700 dark:text-[#A3A3A3] group-hover:text-emerald-700 dark:group-hover:text-[#FEF08A] transition-colors" />
+                <Search className="w-4 h-4 text-slate-700 dark:text-[#A3A3A3] group-hover:text-[#9A7318] dark:group-hover:text-[#FEF08A] transition-colors" />
               </button>
             ) : (
               /* Desktop inline search or Mobile full-width overlay bar */
-              <div className="fixed md:relative inset-x-2 top-2 md:inset-auto md:top-auto z-50 md:z-auto flex items-center animate-fadeIn bg-white dark:bg-[#1f1f1f] md:bg-transparent md:dark:bg-transparent p-1.5 md:p-0 rounded-2xl md:rounded-none border border-emerald-200 dark:border-white/10 md:border-transparent shadow-2xl md:shadow-none">
-                <Search className="w-3.5 h-3.5 text-emerald-600 dark:text-[#a66bff] absolute left-4 md:left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <div className="fixed md:relative inset-x-2 top-2 md:inset-auto md:top-auto z-50 md:z-auto flex items-center animate-fadeIn bg-white dark:bg-[#1f1f1f] md:bg-transparent md:dark:bg-transparent p-1.5 md:p-0 rounded-2xl md:rounded-none border border-[#F3E8C8] dark:border-white/10 md:border-transparent shadow-2xl md:shadow-none">
+                <Search className="w-3.5 h-3.5 text-[#9A7318] dark:text-[#a66bff] absolute left-4 md:left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   ref={searchInputRef}
                   type="text"
@@ -582,7 +582,7 @@ export default function Header({
                   }}
                   onKeyDown={handleSearchKeyDown}
                   placeholder={t('search_placeholder', 'Search transactions...')}
-                  className="w-full md:w-44 md:sm:w-56 md:lg:w-64 bg-white dark:bg-[#242424] border border-emerald-200 dark:border-white/10 rounded-xl pl-9 md:pl-8 pr-8 py-2 md:py-1.5 text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-[#A3A3A3] focus:outline-none focus:ring-2 focus:ring-emerald-400/50 dark:focus:ring-[#a66bff]/50 focus:border-emerald-400 dark:focus:border-[#a66bff] transition-all shadow-xs"
+                  className="w-full md:w-44 md:sm:w-56 md:lg:w-64 bg-white dark:bg-[#242424] border border-[#F3E8C8] dark:border-white/10 rounded-xl pl-9 md:pl-8 pr-8 py-2 md:py-1.5 text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-[#A3A3A3] focus:outline-none focus:ring-2 focus:ring-[#E8C973]/60 dark:focus:ring-[#a66bff]/50 focus:border-[#E8C973] dark:focus:border-[#a66bff] transition-all shadow-xs"
                 />
                 <button
                   type="button"
@@ -696,31 +696,31 @@ export default function Header({
             <button
               type="button"
               onClick={() => setShowNotifications(!showNotifications)}
-              className="relative p-1.5 sm:p-2 rounded-xl text-slate-700 dark:text-[#A3A3A3] hover:text-slate-900 dark:hover:text-white bg-white dark:bg-[#1f1f1f] hover:bg-emerald-50 dark:hover:bg-[#242424] border border-emerald-200/80 dark:border-white/10 hover:border-emerald-300 dark:hover:border-[#a66bff]/60 transition shadow-xs cursor-pointer"
+              className="relative p-1.5 sm:p-2 rounded-xl text-slate-700 dark:text-[#A3A3A3] hover:text-slate-900 dark:hover:text-white bg-white dark:bg-[#1f1f1f] hover:bg-[#FDF9EC] dark:hover:bg-[#242424] border border-[#F3E8C8] dark:border-white/10 hover:border-[#E8C973] dark:hover:border-[#a66bff]/60 transition shadow-xs cursor-pointer"
               title="Notifications"
               aria-label="View notifications"
             >
               <Bell className="w-4 h-4 text-slate-800 dark:text-white" />
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-500 dark:bg-[#FEF08A] shadow-xs animate-pulse" />
+              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#C89D28] dark:bg-[#FEF08A] shadow-xs animate-pulse" />
             </button>
 
             {/* Notification Popover */}
             {showNotifications && (
-              <div className="absolute right-0 mt-2 w-72 rounded-2xl bg-white dark:bg-[#1f1f1f] border border-slate-200 dark:border-white/10 shadow-2xl py-3 px-4 z-50 animate-fadeIn">
-                <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-white/10">
+              <div className="absolute right-0 mt-2 w-72 rounded-2xl bg-white dark:bg-[#1f1f1f] border border-[#F3E8C8] dark:border-white/10 shadow-2xl py-3 px-4 z-50 animate-fadeIn">
+                <div className="flex items-center justify-between pb-2 border-b border-[#F3E8C8] dark:border-white/10">
                   <span className="text-xs font-bold text-slate-900 dark:text-white">Notifications</span>
-                  <span className="text-[10px] text-emerald-700 dark:text-[#a66bff] font-semibold bg-emerald-50 dark:bg-[#a66bff]/15 border border-emerald-200 dark:border-[#a66bff]/30 px-1.5 py-0.5 rounded">
+                  <span className="text-[10px] text-[#6B4F12] dark:text-[#a66bff] font-semibold bg-[#FAF3DC] dark:bg-[#a66bff]/15 border border-[#E8D296] dark:border-[#a66bff]/30 px-1.5 py-0.5 rounded">
                     Alert
                   </span>
                 </div>
                 <div className="mt-2.5 space-y-2">
-                  <div className="p-2 rounded-lg bg-slate-50 dark:bg-[#242424] border border-slate-200/80 dark:border-white/10 text-[11px]">
+                  <div className="p-2 rounded-lg bg-[#FAF9F5] dark:bg-[#242424] border border-[#F3E8C8] dark:border-white/10 text-[11px]">
                     <p className="font-semibold text-slate-900 dark:text-white">System Ledger Online</p>
                     <p className="text-[10px] text-slate-600 dark:text-[#A3A3A3] mt-0.5">
                       STS FINTECH database sync connected successfully.
                     </p>
                   </div>
-                  <div className="p-2 rounded-lg bg-slate-50 dark:bg-[#242424] border border-slate-200/80 dark:border-white/10 text-[11px]">
+                  <div className="p-2 rounded-lg bg-[#FAF9F5] dark:bg-[#242424] border border-[#F3E8C8] dark:border-white/10 text-[11px]">
                     <p className="font-semibold text-slate-900 dark:text-white">Payment Audit</p>
                     <p className="text-[10px] text-slate-600 dark:text-[#A3A3A3] mt-0.5">
                       Segregation ledger auto-balanced for current cycle.
@@ -733,22 +733,22 @@ export default function Header({
 
 
           {/* 3. Login Details / User Profile with Floating Dropdown Menu */}
-          <div className="relative pl-1 sm:pl-2 border-l border-emerald-200/80 dark:border-white/10" ref={profileMenuRef}>
+          <div className="relative pl-1 sm:pl-2 border-l border-[#F3E8C8] dark:border-white/10" ref={profileMenuRef}>
             <button
               type="button"
               onClick={() => setShowProfileMenu((prev) => !prev)}
-              className="flex items-center space-x-2.5 p-1 rounded-xl hover:bg-white/80 dark:hover:bg-[#242424] transition group cursor-pointer text-left"
+              className="flex items-center space-x-2.5 p-1 rounded-xl hover:bg-[#FDF9EC] dark:hover:bg-[#242424] transition group cursor-pointer text-left"
               aria-label="User account menu"
             >
               {userAvatar ? (
                 <img
                   src={userAvatar}
                   alt={userName}
-                  className="w-8 h-8 rounded-full object-cover border border-emerald-300 dark:border-[#a66bff]/60 shadow-sm flex-shrink-0"
+                  className="w-8 h-8 rounded-full object-cover border border-[#E8C973] dark:border-[#a66bff]/60 shadow-sm flex-shrink-0"
                 />
               ) : (
-                <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-emerald-500 via-[#FEF08A] to-[#a66bff] p-[1.5px] shadow-sm flex-shrink-0">
-                  <div className="w-full h-full rounded-full bg-white dark:bg-[#1f1f1f] flex items-center justify-center font-bold text-[11px] text-slate-900 dark:text-[#FEF08A]">
+                <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-[#E8C973] via-[#FBF0C9] to-[#C89D28] p-[1.5px] shadow-sm flex-shrink-0">
+                  <div className="w-full h-full rounded-full bg-white dark:bg-[#1f1f1f] flex items-center justify-center font-bold text-[11px] text-[#6B4F12] dark:text-[#FEF08A]">
                     {userInitials}
                   </div>
                 </div>
@@ -760,14 +760,14 @@ export default function Header({
               </div>
               <ChevronDown
                 className={`w-3.5 h-3.5 text-slate-600 dark:text-[#A3A3A3] transition-transform hidden sm:block ${
-                  showProfileMenu ? 'rotate-180 text-emerald-700 dark:text-[#FEF08A]' : 'group-hover:text-slate-900 dark:group-hover:text-white'
+                  showProfileMenu ? 'rotate-180 text-[#9A7318] dark:text-[#FEF08A]' : 'group-hover:text-slate-900 dark:group-hover:text-white'
                 }`}
               />
             </button>
 
             {/* Floating Profile Dropdown Menu Popup */}
             {showProfileMenu && (
-              <div className="absolute right-0 mt-2 w-64 rounded-2xl bg-white dark:bg-[#1f1f1f] border border-slate-200 dark:border-white/10 shadow-2xl p-2 z-50 animate-fadeIn divide-y divide-slate-200 dark:divide-white/10">
+              <div className="absolute right-0 mt-2 w-64 rounded-2xl bg-white dark:bg-[#1f1f1f] border border-[#F3E8C8] dark:border-white/10 shadow-2xl p-2 z-50 animate-fadeIn divide-y divide-[#F3E8C8] dark:divide-white/10">
                 {/* Account Details Header */}
                 <div className="p-3">
                   <div className="flex items-center space-x-3">
@@ -775,11 +775,11 @@ export default function Header({
                       <img
                         src={userAvatar}
                         alt={userName}
-                        className="w-12 h-12 rounded-full object-cover border-2 border-emerald-300 dark:border-[#a66bff]/60 shadow-md flex-shrink-0"
+                        className="w-12 h-12 rounded-full object-cover border-2 border-[#E8C973] dark:border-[#a66bff]/60 shadow-md flex-shrink-0"
                       />
                     ) : (
-                      <div className="w-12 h-12 rounded-full bg-gradient-to-tr from-emerald-500 to-[#a66bff] p-[1.5px] shadow-md flex-shrink-0">
-                        <div className="w-full h-full rounded-full bg-[#F2FBF7] dark:bg-[#171717] flex items-center justify-center font-bold text-sm text-slate-900 dark:text-[#FEF08A]">
+                      <div className="w-12 h-12 rounded-full bg-gradient-to-tr from-[#E8C973] to-[#C89D28] p-[1.5px] shadow-md flex-shrink-0">
+                        <div className="w-full h-full rounded-full bg-[#FDF9EC] dark:bg-[#171717] flex items-center justify-center font-bold text-sm text-[#6B4F12] dark:text-[#FEF08A]">
                           {userInitials}
                         </div>
                       </div>
@@ -790,8 +790,8 @@ export default function Header({
                         {userEmail}
                       </p>
                       <div className="mt-1 flex items-center space-x-1">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-[#FEF08A] animate-pulse" />
-                        <span className="text-[9px] font-semibold uppercase tracking-wider text-emerald-700 dark:text-[#a66bff]">
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#C89D28] dark:bg-[#FEF08A] animate-pulse" />
+                        <span className="text-[9px] font-semibold uppercase tracking-wider text-[#9A7318] dark:text-[#a66bff]">
                           Active Session
                         </span>
                       </div>
@@ -807,9 +807,9 @@ export default function Header({
                       setShowProfileMenu(false);
                       if (onOpenSettings) onOpenSettings();
                     }}
-                    className="w-full px-3 py-2.5 rounded-xl text-left text-xs text-slate-800 dark:text-white hover:bg-emerald-50 dark:hover:bg-[#242424] flex items-center space-x-2.5 transition group cursor-pointer"
+                    className="w-full px-3 py-2.5 rounded-xl text-left text-xs text-slate-800 dark:text-white hover:bg-[#FDF9EC] dark:hover:bg-[#242424] flex items-center space-x-2.5 transition group cursor-pointer"
                   >
-                    <div className="p-1.5 rounded-lg bg-emerald-100 dark:bg-[#a66bff]/15 text-emerald-700 dark:text-[#a66bff] group-hover:bg-emerald-200/70 dark:group-hover:bg-[#a66bff]/25 transition">
+                    <div className="p-1.5 rounded-lg bg-[#FAF0D1] border border-[#EAD18A] dark:border-transparent dark:bg-[#a66bff]/15 text-[#9A7318] dark:text-[#a66bff] group-hover:bg-[#F5E1A4] dark:group-hover:bg-[#a66bff]/25 transition">
                       <SettingsIcon className="w-4 h-4" />
                     </div>
                     <div>
@@ -859,8 +859,8 @@ export default function Header({
               }}
               className={`p-2 rounded-xl transition shadow-xs cursor-pointer ${
                 isUtilityDockOpen
-                  ? 'bg-[#FEF08A] hover:bg-[#FDE047] text-[#1E293B] border border-[#FDE047]'
-                  : 'text-slate-700 dark:text-[#A3A3A3] hover:text-slate-900 dark:hover:text-white bg-white dark:bg-[#1f1f1f] hover:bg-emerald-50 dark:hover:bg-[#242424] border border-emerald-200/80 dark:border-white/10 hover:border-emerald-300 dark:hover:border-[#a66bff]/60'
+                  ? 'bg-[linear-gradient(135deg,#FBF0C9_0%,#F5E1A4_100%)] hover:bg-[linear-gradient(135deg,#F7E7B0_0%,#EED382_100%)] text-[#1E293B] border border-[#E8C973] dark:bg-none dark:bg-[#FEF08A] dark:border-[#FDE047]'
+                  : 'text-slate-700 dark:text-[#A3A3A3] hover:text-slate-900 dark:hover:text-white bg-white dark:bg-[#1f1f1f] hover:bg-[#FDF9EC] dark:hover:bg-[#242424] border border-[#F3E8C8] dark:border-white/10 hover:border-[#E8C973] dark:hover:border-[#a66bff]/60'
               }`}
               title="Toggle Utility Sidebar (⋮)"
               aria-label="Toggle Utility Sidebar"
