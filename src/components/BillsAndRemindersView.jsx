@@ -11,6 +11,7 @@ import {
   Tag,
   Wallet,
   Pencil,
+  Trash2,
   X,
   Check,
 } from 'lucide-react';
@@ -133,6 +134,41 @@ export default function BillsAndRemindersView() {
     setToastMessage(`"${updatedBill.name || updatedBill.title}" successfully updated in Bills & Reminders.`);
     setTimeout(() => setToastMessage(null), 4000);
     fetchBills(true);
+  };
+
+  const handleDeleteBill = async (bill) => {
+    if (!window.confirm('Delete this bill reminder?')) return;
+
+    const targetId = bill.id;
+    const targetName = bill.name || bill.title;
+
+    setBills((prev) => {
+      const updated = prev.filter((item) =>
+        targetId ? item.id !== targetId : (item.name || item.title) !== targetName
+      );
+      try {
+        localStorage.setItem('sts_bills', JSON.stringify(updated));
+      } catch (e) {}
+      return updated;
+    });
+
+    setToastMessage(`"${targetName || 'Bill reminder'}" deleted from Bills & Reminders.`);
+    setTimeout(() => setToastMessage(null), 4000);
+
+    if (targetId) {
+      try {
+        const res = await apiClient.delete(`/api/segregation/${targetId}`);
+        if (!res.ok) {
+          console.warn(`Failed to delete bill on backend (HTTP ${res.status})`);
+        }
+      } catch (err) {
+        console.warn('API error deleting bill reminder:', err);
+      }
+    }
+
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new Event('sts_data_updated'));
+    }
   };
 
   const handleClearAllReminders = () => {
@@ -288,20 +324,34 @@ export default function BillsAndRemindersView() {
                         {bill.category || 'Utilities & Bills'}
                       </p>
                     </div>
-                    {/* Clean Edit Button */}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setEditingBill(bill);
-                        setIsEditModalOpen(true);
-                      }}
-                      className="text-xs font-medium text-white hover:text-[#1E293B] bg-[#1f1f1f] hover:bg-[#FEF08A] hover:border-[#FDE047] border border-white/10 px-2.5 py-1 rounded-lg transition-colors flex items-center space-x-1 cursor-pointer"
-                      title={`Edit ${bill.name || bill.title}`}
-                      aria-label={`Edit ${bill.name || bill.title}`}
-                    >
-                      <Pencil className="w-3.5 h-3.5" />
-                      <span>Edit</span>
-                    </button>
+                    <div className="flex items-center gap-2">
+                      {/* Clean Edit Button */}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingBill(bill);
+                          setIsEditModalOpen(true);
+                        }}
+                        className="text-xs font-medium text-white hover:text-[#1E293B] bg-[#1f1f1f] hover:bg-[#FEF08A] hover:border-[#FDE047] border border-white/10 px-2.5 py-1 rounded-lg transition-colors flex items-center space-x-1 cursor-pointer"
+                        title={`Edit ${bill.name || bill.title}`}
+                        aria-label={`Edit ${bill.name || bill.title}`}
+                      >
+                        <Pencil className="w-3.5 h-3.5" />
+                        <span>Edit</span>
+                      </button>
+
+                      {/* Compact Delete Button */}
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteBill(bill)}
+                        className="bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100 dark:bg-rose-500/15 dark:text-rose-400 dark:border-rose-500/30 dark:hover:bg-rose-500/25 rounded-lg px-2.5 py-1 text-xs font-medium transition-colors flex items-center space-x-1 cursor-pointer"
+                        title={`Delete ${bill.name || bill.title}`}
+                        aria-label={`Delete ${bill.name || bill.title}`}
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        <span>Delete</span>
+                      </button>
+                    </div>
                   </div>
                 </div>
               ))}
