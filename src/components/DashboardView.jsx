@@ -59,14 +59,145 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
   };
 
   // =========================================================================
-  // 1. File Upload State (Card 1)
+  // 1. File Upload & Backend Statement Rehydration State (Card 1)
   // =========================================================================
   const [dragActive, setDragActive] = useState(false);
-  const [selectedFile, setSelectedFile] = useState(null);
-  const [uploadStatus, setUploadStatus] = useState('idle'); // 'idle' | 'uploading' | 'success' | 'error'
+  const [selectedStatement, setSelectedStatement] = useState(null);
+  const [uploadStatus, setUploadStatus] = useState('idle'); // 'idle' | 'uploading' | 'uploaded' | 'needs_password' | 'success' | 'error'
   const [uploadProgress, setUploadProgress] = useState(0);
   const [errorMessage, setErrorMessage] = useState('');
+  const [pdfPassword, setPdfPassword] = useState('');
+  const [unlocking, setUnlocking] = useState(false);
+  const [deletingStatement, setDeletingStatement] = useState(false);
   const fileInputRef = useRef(null);
+  const isMutatingStatementRef = useRef(false);
+
+  const toStatementCardModel = (stmt) => {
+    if (!stmt) return null;
+    return {
+      id: stmt.id || null,
+      name: stmt.originalFilename || stmt.name || 'Bank Statement',
+      size: Number(stmt.fileSizeBytes ?? stmt.size ?? 0) || 0,
+      status: stmt.status || null,
+      reconciliationStatus: stmt.reconciliationStatus || null,
+      rowCountExtracted: Number(stmt.rowCountExtracted || 0),
+    };
+  };
+
+  const applyBackendStatement = (stmt) => {
+    if (!stmt) {
+      setSelectedStatement(null);
+      setUploadStatus('idle');
+      setUploadProgress(0);
+      setErrorMessage('');
+      setPdfPassword('');
+      return;
+    }
+
+    setSelectedStatement(toStatementCardModel(stmt));
+    if (['ready_for_review', 'partially_confirmed', 'confirmed'].includes(stmt.status)) {
+      setUploadStatus('success');
+      setUploadProgress(100);
+      setErrorMessage('');
+      setPdfPassword('');
+    } else if (stmt.status === 'needs_password') {
+      setUploadStatus('needs_password');
+      setUploadProgress(100);
+      setErrorMessage(stmt.errorMessage || '');
+    } else if (stmt.status === 'uploaded') {
+      setUploadStatus('uploaded');
+      setUploadProgress(100);
+      setErrorMessage('');
+    } else {
+      setUploadStatus('error');
+      setUploadProgress(0);
+      setErrorMessage(stmt.errorMessage || 'Statement extraction failed.');
+    }
+  };
+
+  const refreshLatestStatement = async (preferredId = null) => {
+    try {
+      const res = await apiClient.get('/api/statements');
+      if (!res.ok) return null;
+      const json = await res.json();
+      const list = Array.isArray(json.data) ? json.data : [];
+      const preferred = preferredId ? list.find((s) => s.id === preferredId) : null;
+      const latest =
+        preferred ||
+        list.find((s) =>
+          ['ready_for_review', 'partially_confirmed', 'confirmed', 'needs_password', 'uploaded'].includes(
+            s.status
+          )
+        ) ||
+        list[0] ||
+        null;
+      applyBackendStatement(latest);
+      return latest;
+    } catch {
+      return null;
+    }
+  };
+
+  const extractStatementById = async (statementId, explicitPassword) => {
+    if (!statementId) return false;
+    const wasMutating = isMutatingStatementRef.current;
+    isMutatingStatementRef.current = true;
+    setUploadStatus('uploading');
+    setUploadProgress(75);
+    setErrorMessage('');
+
+    try {
+      const body =
+        typeof explicitPassword === 'string' && explicitPassword.length > 0
+          ? { password: explicitPassword }
+          : {};
+      const extractRes = await apiClient.post(`/api/statements/${statementId}/extract`, body);
+      const extractJson = await extractRes.json().catch(() => ({}));
+
+      if (!extractRes.ok) {
+        if (
+          extractJson.error === 'PASSWORD_REQUIRED' ||
+          extractJson.error === 'INVALID_PDF_PASSWORD'
+        ) {
+          setUploadStatus('needs_password');
+          setUploadProgress(100);
+          setErrorMessage(extractJson.message || 'Enter the PDF password to extract this statement.');
+          return false;
+        }
+        const isRetryable =
+          extractRes.status >= 500 ||
+          extractJson.error === 'CONNECTION_FAILED' ||
+          extractJson.error === 'REQUEST_TIMEOUT';
+        if (isRetryable) {
+          setUploadStatus('uploaded');
+          setUploadProgress(100);
+          setErrorMessage(
+            extractJson.message || 'Extraction service is temporarily unavailable. Click "Parse now" to retry.'
+          );
+          return false;
+        }
+        setUploadStatus('error');
+        setUploadProgress(0);
+        setErrorMessage(extractJson.message || 'Failed to parse bank statement.');
+        return false;
+      }
+
+      if (extractJson.statement) {
+        applyBackendStatement(extractJson.statement);
+      } else {
+        await refreshLatestStatement(statementId);
+      }
+      window.dispatchEvent(new CustomEvent('sts_data_updated'));
+      return true;
+    } catch (err) {
+      setUploadStatus('uploaded');
+      setUploadProgress(100);
+      setErrorMessage(err?.message || 'Unable to parse bank statement. Click "Parse now" to retry.');
+      return false;
+    } finally {
+      isMutatingStatementRef.current = wasMutating;
+    }
+  };
 
   const handleDrag = (e) => {
     e.preventDefault();
@@ -78,7 +209,7 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
     }
   };
 
-  const validateAndProcessFile = (file) => {
+  const validateAndProcessFile = async (file) => {
     if (!file) return;
 
     const validExtensions = ['.pdf', '.csv'];
@@ -88,26 +219,95 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
     if (!isValid) {
       setErrorMessage('Invalid file type. Please upload a PDF or CSV bank statement.');
       setUploadStatus('error');
-      setSelectedFile(null);
+      setSelectedStatement(null);
       return;
     }
 
+    isMutatingStatementRef.current = true;
     setErrorMessage('');
-    setSelectedFile(file);
+    setPdfPassword('');
+    setSelectedStatement({ id: null, name: file.name, size: file.size, status: 'uploading', rowCountExtracted: 0 });
     setUploadStatus('uploading');
-    setUploadProgress(10);
+    setUploadProgress(25);
 
-    let current = 10;
-    const interval = setInterval(() => {
-      current += 25;
-      if (current >= 100) {
-        clearInterval(interval);
-        setUploadProgress(100);
-        setUploadStatus('success');
-      } else {
-        setUploadProgress(current);
+    try {
+      const formData = new FormData();
+      formData.append('files', file);
+
+      const uploadRes = await apiClient.post('/api/statements/upload', formData);
+      const uploadJson = await uploadRes.json().catch(() => ({}));
+
+      if (!uploadRes.ok) {
+        if (uploadRes.status === 409 && uploadJson.error === 'DUPLICATE_STATEMENT_FILE') {
+          const existingId = uploadJson.details?.existingStatementId || null;
+          const target = await refreshLatestStatement(existingId);
+          if (target && target.status === 'uploaded') {
+            await extractStatementById(target.id);
+          }
+          return;
+        }
+        setUploadStatus('error');
+        setUploadProgress(0);
+        setSelectedStatement(null);
+        setErrorMessage(uploadJson.message || 'Failed to upload bank statement.');
+        return;
       }
-    }, 180);
+
+      const uploadedStmt = Array.isArray(uploadJson.statements) ? uploadJson.statements[0] : null;
+      if (!uploadedStmt) {
+        await refreshLatestStatement();
+        return;
+      }
+
+      setSelectedStatement(toStatementCardModel(uploadedStmt));
+      setUploadProgress(60);
+
+      if (uploadedStmt.status === 'needs_password') {
+        setUploadStatus('needs_password');
+        setUploadProgress(100);
+        setErrorMessage(uploadedStmt.errorMessage || '');
+        window.dispatchEvent(new CustomEvent('sts_data_updated'));
+        return;
+      }
+
+      await extractStatementById(uploadedStmt.id);
+    } catch (err) {
+      setUploadStatus('error');
+      setUploadProgress(0);
+      setErrorMessage(err?.message || 'Unable to upload bank statement. Please try again.');
+    } finally {
+      isMutatingStatementRef.current = false;
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
+    }
+  };
+
+  const handleUnlockAndExtract = async (e) => {
+    e?.preventDefault();
+    if (!selectedStatement?.id || !pdfPassword) return;
+
+    isMutatingStatementRef.current = true;
+    setUnlocking(true);
+    setErrorMessage('');
+    try {
+      const unlockRes = await apiClient.post(`/api/statements/${selectedStatement.id}/unlock`, {
+        password: pdfPassword,
+      });
+      const unlockJson = await unlockRes.json().catch(() => ({}));
+      if (!unlockRes.ok) {
+        setErrorMessage(unlockJson.message || 'Incorrect PDF password.');
+        return;
+      }
+      const pwd = pdfPassword;
+      setPdfPassword('');
+      await extractStatementById(selectedStatement.id, pwd);
+    } catch (err) {
+      setErrorMessage(err?.message || 'Unable to unlock PDF statement.');
+    } finally {
+      setUnlocking(false);
+      isMutatingStatementRef.current = false;
+    }
   };
 
   const handleDrop = (e) => {
@@ -125,12 +325,36 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
     }
   };
 
-  const removeFile = (e) => {
+  const removeFile = async (e) => {
     e?.stopPropagation();
-    setSelectedFile(null);
-    setUploadStatus('idle');
-    setUploadProgress(0);
-    setErrorMessage('');
+    if (deletingStatement) return;
+
+    if (selectedStatement?.id) {
+      isMutatingStatementRef.current = true;
+      setDeletingStatement(true);
+      setErrorMessage('');
+      try {
+        const res = await apiClient.delete(`/api/statements/${selectedStatement.id}`);
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          setErrorMessage(json.message || 'Could not remove statement.');
+          return;
+        }
+        await refreshLatestStatement();
+        window.dispatchEvent(new CustomEvent('sts_data_updated'));
+      } catch (err) {
+        setErrorMessage(err?.message || 'Could not remove statement.');
+      } finally {
+        setDeletingStatement(false);
+        isMutatingStatementRef.current = false;
+      }
+    } else {
+      setSelectedStatement(null);
+      setUploadStatus('idle');
+      setUploadProgress(0);
+      setErrorMessage('');
+    }
+
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
     }
@@ -186,10 +410,13 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
     // Also fetch initial data from backend APIs if available
     const fetchApiBacking = async () => {
       try {
-        const [billsRes, walletsRes, splitsRes] = await Promise.allSettled([
+        const [billsRes, walletsRes, splitsRes, statementsRes] = await Promise.allSettled([
           apiClient.get('/api/segregation?type=bill'),
           apiClient.get('/api/wallets'),
           apiClient.get('/api/splits/groups'),
+          isMutatingStatementRef.current
+            ? Promise.resolve(null)
+            : apiClient.get('/api/statements'),
         ]);
 
         if (billsRes.status === 'fulfilled' && billsRes.value.ok) {
@@ -208,6 +435,25 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
           const json = await splitsRes.value.json();
           const items = json.data || (Array.isArray(json) ? json : []);
           setSplitsData(Array.isArray(items) ? items : []);
+        }
+
+        if (
+          !isMutatingStatementRef.current &&
+          statementsRes.status === 'fulfilled' &&
+          statementsRes.value &&
+          statementsRes.value.ok
+        ) {
+          const json = await statementsRes.value.json();
+          const items = Array.isArray(json.data) ? json.data : [];
+          const latest =
+            items.find((s) =>
+              ['ready_for_review', 'partially_confirmed', 'confirmed', 'needs_password', 'uploaded'].includes(
+                s.status
+              )
+            ) ||
+            items[0] ||
+            null;
+          applyBackendStatement(latest);
         }
       } catch (e) {}
     };
@@ -453,7 +699,7 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
                 id="bank-statement-upload"
               />
 
-              {!selectedFile ? (
+              {!selectedStatement ? (
                 <div
                   onDragEnter={handleDrag}
                   onDragLeave={handleDrag}
@@ -491,18 +737,18 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center space-x-3 overflow-hidden">
                       <div className="p-2.5 rounded-xl bg-[#FAF0D1] dark:bg-[#a66bff]/15 text-[#9A7318] dark:text-[#a66bff] border border-[#EAD18A] dark:border-[#a66bff]/30 flex-shrink-0">
-                        {selectedFile.name.endsWith('.csv') ? (
+                        {selectedStatement.name.toLowerCase().endsWith('.csv') ? (
                           <FileSpreadsheet className="w-6 h-6" />
                         ) : (
                           <FileText className="w-6 h-6" />
                         )}
                       </div>
                       <div className="min-w-0">
-                        <p className="text-sm font-bold text-slate-900 dark:text-white truncate" title={selectedFile.name}>
-                          {selectedFile.name}
+                        <p className="text-sm font-bold text-slate-900 dark:text-white truncate" title={selectedStatement.name}>
+                          {selectedStatement.name}
                         </p>
                         <p className="text-xs text-slate-500 dark:text-[#A3A3A3] mt-0.5">
-                          {formatFileSize(selectedFile.size)} • Statement Ready
+                          {formatFileSize(selectedStatement.size)} • Statement Ready
                         </p>
                       </div>
                     </div>
@@ -510,14 +756,15 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
                     <button
                       type="button"
                       onClick={removeFile}
-                      className="p-1.5 rounded-lg text-slate-400 dark:text-[#A3A3A3] hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/15 transition cursor-pointer"
+                      disabled={deletingStatement}
+                      className="p-1.5 rounded-lg text-slate-400 dark:text-[#A3A3A3] hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/15 transition cursor-pointer disabled:opacity-50"
                       title="Remove file"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
                   </div>
 
-                  {/* Progress Bar / Success */}
+                  {/* Progress Bar / Unlock / Success */}
                   {uploadStatus === 'uploading' && (
                     <div className="space-y-1.5">
                       <div className="flex justify-between text-xs text-slate-600 dark:text-[#A3A3A3]">
@@ -533,12 +780,66 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
                     </div>
                   )}
 
-                  {uploadStatus === 'success' && (
-                    <div className="p-3 rounded-xl bg-[#FAF3DC] dark:bg-[#a66bff]/15 border border-[#E8D296] dark:border-[#a66bff]/30 text-[#9A7318] dark:text-[#a66bff] text-xs flex items-center space-x-2">
-                      <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
+                  {uploadStatus === 'needs_password' && (
+                    <form onSubmit={handleUnlockAndExtract} className="flex items-center gap-2">
+                      <input
+                        type="password"
+                        value={pdfPassword}
+                        onChange={(e) => setPdfPassword(e.target.value)}
+                        placeholder="Enter PDF password to unlock"
+                        className="flex-1 px-3 py-1.5 rounded-lg border border-[#E2C675] dark:border-white/15 bg-white dark:bg-[#171717] text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-[#9A7318]"
+                      />
+                      <button
+                        type="submit"
+                        disabled={unlocking || !pdfPassword}
+                        className="px-3 py-1.5 rounded-lg bg-[linear-gradient(135deg,#FBF0C9_0%,#F5E1A4_100%)] dark:bg-none dark:bg-[#FEF08A] border border-[#E8C973] dark:border-[#FDE047] text-[#1E293B] text-xs font-semibold cursor-pointer disabled:opacity-50"
+                      >
+                        {unlocking ? 'Unlocking...' : 'Unlock & Parse'}
+                      </button>
+                    </form>
+                  )}
+
+                  {uploadStatus === 'uploaded' && (
+                    <div className="p-3 rounded-xl bg-[#FAF3DC] dark:bg-[#a66bff]/15 border border-[#E8D296] dark:border-[#a66bff]/30 text-xs flex items-center justify-between gap-2">
                       <span className="font-medium text-[#6B4F12] dark:text-white">
-                        Statement parsed successfully! Ready for ledger synchronization.
+                        Statement uploaded. Ready to parse.
                       </span>
+                      <button
+                        type="button"
+                        onClick={() => extractStatementById(selectedStatement.id)}
+                        disabled={!selectedStatement?.id}
+                        className="px-2.5 py-1 rounded-md bg-white dark:bg-[#171717] border border-[#E8C973] dark:border-[#a66bff]/40 text-[#9A7318] dark:text-[#FEF08A] font-semibold cursor-pointer disabled:opacity-50"
+                      >
+                        Parse now
+                      </button>
+                    </div>
+                  )}
+
+                  {uploadStatus === 'error' && selectedStatement?.id && selectedStatement.status !== 'ai_extraction_not_available' && (
+                    <div className="flex justify-end">
+                      <button
+                        type="button"
+                        onClick={() => extractStatementById(selectedStatement.id)}
+                        className="px-2.5 py-1 rounded-md bg-white dark:bg-[#171717] border border-[#E8C973] dark:border-[#a66bff]/40 text-[#9A7318] dark:text-[#FEF08A] text-xs font-semibold cursor-pointer"
+                      >
+                        Retry parse
+                      </button>
+                    </div>
+                  )}
+
+                  {uploadStatus === 'success' && (
+                    <div className="p-3 rounded-xl bg-[#FAF3DC] dark:bg-[#a66bff]/15 border border-[#E8D296] dark:border-[#a66bff]/30 text-[#9A7318] dark:text-[#a66bff] text-xs flex items-center justify-between gap-2">
+                      <div className="flex items-center space-x-2">
+                        <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
+                        <span className="font-medium text-[#6B4F12] dark:text-white">
+                          Statement parsed successfully! Ready for ledger synchronization.
+                        </span>
+                      </div>
+                      {selectedStatement.rowCountExtracted > 0 && (
+                        <span className="px-2 py-0.5 rounded-full bg-white/80 dark:bg-[#171717] border border-[#E8D296] dark:border-white/10 text-[11px] font-mono font-bold text-[#6B4F12] dark:text-[#FEF08A] whitespace-nowrap">
+                          {selectedStatement.rowCountExtracted} rows
+                        </span>
+                      )}
                     </div>
                   )}
 

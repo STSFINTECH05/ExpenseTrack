@@ -24,6 +24,10 @@ import {
   Copy,
   Sparkles,
   Flame,
+  FileText,
+  Send,
+  ShieldCheck,
+  AlertTriangle,
 } from 'lucide-react';
 import AddIncomeModal from './AddIncomeModal';
 import EditIncomeModal from './EditIncomeModal';
@@ -72,6 +76,16 @@ export default function SegregationView() {
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [editingRecord, setEditingRecord] = useState(null);
   const [toastMessage, setToastMessage] = useState(null);
+
+  // Extracted Bank Statement Review & Ledger Sync State
+  const [statementLoading, setStatementLoading] = useState(false);
+  const [activeStatement, setActiveStatement] = useState(null);
+  const [extractedRows, setExtractedRows] = useState([]);
+  const [postPreview, setPostPreview] = useState(null);
+  const [statementActionBusy, setStatementActionBusy] = useState(false);
+  const [statementError, setStatementError] = useState(null);
+  const [acknowledgeChainVerified, setAcknowledgeChainVerified] = useState(false);
+  const [showExtractedRows, setShowExtractedRows] = useState(true);
 
   // Individual Analytics Filter States ('all' | 'income' | 'expense')
   const [fixedAnalyticsFilter, setFixedAnalyticsFilter] = useState('all');
@@ -393,12 +407,161 @@ export default function SegregationView() {
     }
   }, []);
 
+  const fetchStatementLedger = useCallback(async () => {
+    setStatementLoading(true);
+    setStatementError(null);
+    try {
+      const listRes = await apiClient.get('/api/statements');
+      if (!listRes.ok) {
+        setActiveStatement(null);
+        setExtractedRows([]);
+        setPostPreview(null);
+        return;
+      }
+      const listJson = await listRes.json().catch(() => ({}));
+      const list = Array.isArray(listJson.data) ? listJson.data : [];
+      const target =
+        list.find((s) => ['ready_for_review', 'partially_confirmed', 'uploaded'].includes(s.status)) ||
+        list.find((s) => s.status === 'confirmed') ||
+        null;
+
+      if (!target) {
+        setActiveStatement(null);
+        setExtractedRows([]);
+        setPostPreview(null);
+        return;
+      }
+
+      if (target.status === 'uploaded') {
+        setActiveStatement(target);
+        setExtractedRows([]);
+        setPostPreview(null);
+        return;
+      }
+
+      let previewData = null;
+      const previewRes = await apiClient.get(`/api/statements/${target.id}/preview`);
+      if (previewRes.ok) {
+        const previewJson = await previewRes.json().catch(() => ({}));
+        previewData = previewJson.data || null;
+      }
+
+      // Automatically run deterministic classification if not yet classified
+      if (
+        previewData?.statement &&
+        ['ready_for_review', 'partially_confirmed'].includes(previewData.statement.status) &&
+        !previewData.statement.classifiedAt
+      ) {
+        const classifyRes = await apiClient.post(`/api/statements/${target.id}/classify`, {});
+        if (classifyRes.ok) {
+          const classifyJson = await classifyRes.json().catch(() => ({}));
+          if (classifyJson.preview) {
+            previewData = classifyJson.preview;
+          }
+        }
+      }
+
+      const stmt = previewData?.statement || target;
+      const rows = Array.isArray(previewData?.rows) ? previewData.rows : [];
+      setActiveStatement(stmt);
+      setExtractedRows(rows);
+      setShowExtractedRows(stmt.status !== 'confirmed');
+
+      if (['ready_for_review', 'partially_confirmed'].includes(stmt.status)) {
+        const ppRes = await apiClient.get(`/api/statements/${stmt.id}/post-preview`);
+        if (ppRes.ok) {
+          const ppJson = await ppRes.json().catch(() => ({}));
+          setPostPreview(ppJson.data || null);
+        } else {
+          setPostPreview(null);
+        }
+      } else {
+        setPostPreview(null);
+      }
+    } catch (err) {
+      console.warn('Failed to load extracted statement ledger:', err);
+      setStatementError('Unable to load extracted bank statement preview.');
+    } finally {
+      setStatementLoading(false);
+    }
+  }, []);
+
+  const handleExtractPendingStatement = async () => {
+    if (!activeStatement?.id || statementActionBusy) return;
+    setStatementActionBusy(true);
+    setStatementError(null);
+    try {
+      const res = await apiClient.post(`/api/statements/${activeStatement.id}/extract`, {});
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setStatementError(json.message || 'Failed to parse bank statement.');
+        return;
+      }
+      await fetchStatementLedger();
+      window.dispatchEvent(new CustomEvent('sts_data_updated'));
+      setToastMessage('Statement parsed successfully! Ready for ledger synchronization.');
+      setTimeout(() => setToastMessage(null), 4000);
+    } catch (err) {
+      setStatementError(err?.message || 'Unable to parse bank statement.');
+    } finally {
+      setStatementActionBusy(false);
+    }
+  };
+
+  const handleUpdateExtractedRow = async (row, patchPayload) => {
+    if (!activeStatement?.id || !row?.id || statementActionBusy) return;
+    setStatementActionBusy(true);
+    setStatementError(null);
+    try {
+      const res = await apiClient.patch(`/api/statements/${activeStatement.id}/rows/${row.id}`, patchPayload);
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setStatementError(json.message || 'Could not update row.');
+        return;
+      }
+      await fetchStatementLedger();
+    } catch (err) {
+      setStatementError(err?.message || 'Could not update row.');
+    } finally {
+      setStatementActionBusy(false);
+    }
+  };
+
+  const handlePostStatementToLedger = async () => {
+    if (!activeStatement?.id || statementActionBusy) return;
+    setStatementActionBusy(true);
+    setStatementError(null);
+    try {
+      const res = await apiClient.post(`/api/statements/${activeStatement.id}/post`, {
+        acknowledgeChainVerified,
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setStatementError(json.message || 'Could not sync extracted transactions to ledger.');
+        return;
+      }
+      setAcknowledgeChainVerified(false);
+      await Promise.all([fetchRecords(true), fetchStatementLedger()]);
+      window.dispatchEvent(new CustomEvent('sts_data_updated'));
+      setToastMessage(json.message || 'Extracted ledger synced successfully.');
+      setTimeout(() => setToastMessage(null), 4500);
+    } catch (err) {
+      setStatementError(err?.message || 'Could not sync extracted transactions to ledger.');
+    } finally {
+      setStatementActionBusy(false);
+    }
+  };
+
   useEffect(() => {
     fetchRecords();
-    const handleUpdate = () => fetchRecords(true);
+    fetchStatementLedger();
+    const handleUpdate = () => {
+      fetchRecords(true);
+      fetchStatementLedger();
+    };
     window.addEventListener('sts_data_updated', handleUpdate);
     return () => window.removeEventListener('sts_data_updated', handleUpdate);
-  }, [fetchRecords]);
+  }, [fetchRecords, fetchStatementLedger]);
 
   const openAddModal = (type) => {
     setModalType(type);
@@ -601,6 +764,253 @@ export default function SegregationView() {
             Retry
           </button>
         </div>
+      )}
+
+      {/* ========================================================================= */}
+      {/* EXTRACTED BANK STATEMENT LEDGER & SYNC SECTION                            */}
+      {/* ========================================================================= */}
+      {activeStatement && (
+        <section className="bg-[#1f1f1f] rounded-2xl border border-white/10 p-5 sm:p-6 shadow-sm space-y-4">
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 pb-3 border-b border-white/10">
+            <div className="flex items-start space-x-3">
+              <div className="p-2.5 rounded-xl bg-[#a66bff]/15 text-[#a66bff] border border-[#a66bff]/30 flex-shrink-0">
+                <FileText className="w-5 h-5" />
+              </div>
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h3 className="text-base sm:text-lg font-bold text-white">
+                    Extracted Statement Ledger
+                  </h3>
+                  <span className="text-[11px] font-mono text-[#FEF08A] bg-[#FEF08A]/15 border border-[#FDE047]/30 px-2 py-0.5 rounded-full">
+                    {activeStatement.originalFilename}
+                  </span>
+                  {activeStatement.reconciliationStatus === 'verified' && (
+                    <span className="inline-flex items-center space-x-1 text-[11px] font-semibold text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 rounded-full">
+                      <ShieldCheck className="w-3.5 h-3.5" />
+                      <span>Verified</span>
+                    </span>
+                  )}
+                  {activeStatement.reconciliationStatus === 'chain_verified' && (
+                    <span className="inline-flex items-center space-x-1 text-[11px] font-semibold text-amber-300 bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 rounded-full">
+                      <AlertTriangle className="w-3.5 h-3.5" />
+                      <span>Chain Verified (tail not independently verified)</span>
+                    </span>
+                  )}
+                  {['mismatch', 'not_verifiable'].includes(activeStatement.reconciliationStatus) && (
+                    <span className="inline-flex items-center space-x-1 text-[11px] font-semibold text-rose-300 bg-rose-500/15 border border-rose-500/30 px-2 py-0.5 rounded-full">
+                      <AlertCircle className="w-3.5 h-3.5" />
+                      <span>{activeStatement.reconciliationStatus}</span>
+                    </span>
+                  )}
+                </div>
+                <p className="text-xs text-[#A3A3A3] mt-0.5">
+                  {activeStatement.status === 'uploaded'
+                    ? 'Statement is uploaded and awaiting extraction.'
+                    : `${extractedRows.length} extracted transaction(s)${
+                        activeStatement.periodStart && activeStatement.periodEnd
+                          ? ` • ${formatDate(activeStatement.periodStart)} to ${formatDate(activeStatement.periodEnd)}`
+                          : ''
+                      }${activeStatement.status === 'confirmed' ? ' • Synced to ledger' : ' • Ready for review & ledger sync'}`}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {activeStatement.status === 'uploaded' && (
+                <button
+                  type="button"
+                  onClick={handleExtractPendingStatement}
+                  disabled={statementActionBusy}
+                  className="px-3.5 py-2 rounded-xl text-xs font-bold text-[#1E293B] bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] transition cursor-pointer disabled:opacity-50"
+                >
+                  {statementActionBusy ? 'Parsing...' : 'Parse now'}
+                </button>
+              )}
+
+              {extractedRows.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setShowExtractedRows((v) => !v)}
+                  className="px-3 py-1.5 rounded-xl text-xs font-semibold text-white bg-[#242424] hover:bg-white/10 border border-white/10 transition cursor-pointer"
+                >
+                  {showExtractedRows ? 'Hide Rows' : `Show Rows (${extractedRows.length})`}
+                </button>
+              )}
+
+              {['ready_for_review', 'partially_confirmed'].includes(activeStatement.status) && (
+                <button
+                  type="button"
+                  onClick={handlePostStatementToLedger}
+                  disabled={
+                    statementActionBusy ||
+                    !postPreview?.canPost ||
+                    (postPreview?.requiresChainAcknowledgement && !acknowledgeChainVerified)
+                  }
+                  className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl text-xs font-bold text-[#1E293B] bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  <Send className="w-3.5 h-3.5" />
+                  <span>
+                    {statementActionBusy
+                      ? 'Syncing...'
+                      : `Sync to Ledger (${postPreview?.rowsToPostCount ?? extractedRows.length})`}
+                  </span>
+                </button>
+              )}
+            </div>
+          </div>
+
+          {statementError && (
+            <div className="p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs flex items-center space-x-2">
+              <AlertCircle className="w-4 h-4 flex-shrink-0" />
+              <span>{statementError}</span>
+            </div>
+          )}
+
+          {postPreview?.requiresChainAcknowledgement && (
+            <label className="flex items-center space-x-2 text-xs text-amber-200 bg-amber-500/10 border border-amber-500/30 rounded-xl p-3 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={acknowledgeChainVerified}
+                onChange={(e) => setAcknowledgeChainVerified(e.target.checked)}
+                className="rounded border-amber-400"
+              />
+              <span>
+                {postPreview.chainAcknowledgementLabel || 'I checked the last transaction'} (running balance chain is continuous; tail not independently verified)
+              </span>
+            </label>
+          )}
+
+          {Array.isArray(postPreview?.blockingReasons) && postPreview.blockingReasons.length > 0 && (
+            <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-xs space-y-1">
+              {postPreview.blockingReasons.map((reason, idx) => (
+                <div key={idx}>• {reason}</div>
+              ))}
+            </div>
+          )}
+
+          {statementLoading && extractedRows.length === 0 && (
+            <div className="py-4 text-xs text-[#A3A3A3]">Loading extracted transactions...</div>
+          )}
+
+          {showExtractedRows && extractedRows.length > 0 && (
+            <div className="overflow-x-auto max-h-96 overflow-y-auto rounded-xl border border-white/10">
+              <table className="w-full text-left text-xs min-w-[680px]">
+                <thead className="sticky top-0 bg-[#242424] text-[11px] uppercase tracking-wider text-[#A3A3A3] border-b border-white/10">
+                  <tr>
+                    <th className="py-2.5 px-3 font-semibold">Date</th>
+                    <th className="py-2.5 px-3 font-semibold">Payee / Description</th>
+                    <th className="py-2.5 px-3 font-semibold">Flow</th>
+                    <th className="py-2.5 px-3 font-semibold">Category</th>
+                    <th className="py-2.5 px-3 font-semibold text-right">Amount</th>
+                    <th className="py-2.5 px-3 font-semibold text-right">Status</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-white/10 font-medium">
+                  {extractedRows.map((row) => (
+                    <tr key={row.id} className="hover:bg-[#242424]/70 transition">
+                      <td className="py-2.5 px-3 text-[#A3A3A3] whitespace-nowrap">
+                        {formatDate(row.txnDate)}
+                      </td>
+                      <td className="py-2.5 px-3 text-white max-w-[240px]">
+                        <div className="font-semibold truncate" title={row.rawDescription}>
+                          {row.counterpartyDisplay || row.cleanMerchant || 'Transaction'}
+                        </div>
+                        {row.detectedChannel && (
+                          <span className="text-[10px] text-[#A3A3A3]">{row.detectedChannel}</span>
+                        )}
+                      </td>
+                      <td className="py-2.5 px-3 whitespace-nowrap">
+                        {row.postedSegregationId || row.isSkipped ? (
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/10 text-[#A3A3A3]">
+                            {row.suggestedType || '—'}
+                          </span>
+                        ) : (
+                          <select
+                            value={row.suggestedType || (row.direction === 'credit' ? 'additional_income' : 'additional_expense')}
+                            onChange={(e) =>
+                              handleUpdateExtractedRow(row, {
+                                suggestedType: e.target.value,
+                                suggestedCategory: row.suggestedCategory || 'General',
+                              })
+                            }
+                            disabled={statementActionBusy}
+                            className="bg-[#171717] border border-white/15 rounded-lg px-2 py-1 text-[11px] text-white cursor-pointer"
+                          >
+                            <option value="fixed_income">Fixed Income</option>
+                            <option value="additional_income">Additional Income</option>
+                            <option value="fixed_expense">Fixed Expense</option>
+                            <option value="bill">Bill (Variable)</option>
+                            <option value="additional_expense">Additional Expense</option>
+                            <option value="self_transfer">Self Transfer (Neutral)</option>
+                            <option value="refund">Refund (Neutral)</option>
+                            <option value="investment">Investment (Neutral)</option>
+                            <option value="cc_bill_payment">CC Bill Payment (Neutral)</option>
+                          </select>
+                        )}
+                      </td>
+                      <td className="py-2.5 px-3 text-[#A3A3A3] whitespace-nowrap">
+                        {row.suggestedCategory || 'General'}
+                      </td>
+                      <td
+                        className={`py-2.5 px-3 text-right font-mono font-bold whitespace-nowrap ${
+                          row.direction === 'credit' ? 'text-[#FEF08A]' : 'text-rose-400'
+                        }`}
+                      >
+                        {row.direction === 'credit' ? '+' : '-'}
+                        {formatINR(row.amount)}
+                      </td>
+                      <td className="py-2.5 px-3 text-right whitespace-nowrap">
+                        {row.postedSegregationId ? (
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                            Synced
+                          </span>
+                        ) : row.isSkipped ? (
+                          <button
+                            type="button"
+                            onClick={() => handleUpdateExtractedRow(row, { isSkipped: false })}
+                            disabled={statementActionBusy}
+                            className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/10 text-[#A3A3A3] hover:text-white cursor-pointer"
+                          >
+                            Skipped (Undo)
+                          </button>
+                        ) : row.needsReview ? (
+                          <div className="inline-flex items-center space-x-1">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handleUpdateExtractedRow(row, {
+                                  confirmRow: true,
+                                  suggestedType: row.suggestedType,
+                                  suggestedCategory: row.suggestedCategory,
+                                })
+                              }
+                              disabled={statementActionBusy}
+                              className="px-2 py-0.5 rounded bg-emerald-600/80 hover:bg-emerald-500 text-white text-[10px] font-semibold cursor-pointer"
+                            >
+                              Confirm
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleUpdateExtractedRow(row, { isSkipped: true })}
+                              disabled={statementActionBusy}
+                              className="px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-[#A3A3A3] text-[10px] font-semibold cursor-pointer"
+                            >
+                              Skip
+                            </button>
+                          </div>
+                        ) : (
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#a66bff]/15 text-[#a66bff] border border-[#a66bff]/30">
+                            {row.duplicateStatus && row.duplicateStatus !== 'none' ? row.duplicateStatus : 'Ready'}
+                          </span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
       )}
 
       {/* ========================================================================= */}
