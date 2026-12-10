@@ -9,19 +9,7 @@ import {
   Trash2,
   AlertCircle,
   Sparkles,
-  Layers,
-  PieChart,
-  Target,
-  Flag,
-  Bell,
-  Clock,
-  Users,
-  Split,
   Lock,
-  Wallet,
-  TrendingUp,
-  ExternalLink,
-  Trophy,
   Eye,
   RotateCcw,
   Send,
@@ -37,16 +25,6 @@ import {
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import apiClient, { API_BASE_URL } from '../apiClient';
-
-const formatINR = (value) => {
-  const num = Number(value) || 0;
-  return new Intl.NumberFormat('en-IN', {
-    style: 'currency',
-    currency: 'INR',
-    maximumFractionDigits: 0,
-    minimumFractionDigits: 0,
-  }).format(num);
-};
 
 function formatInrString(decimalStr) {
   if (decimalStr === null || decimalStr === undefined || decimalStr === '') return '—';
@@ -893,81 +871,15 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
   };
 
   // =========================================================================
-  // 2. Dynamic Financial Data Hooks & Synchronization (Card 2)
+  // 2. Statement Synchronization
   // =========================================================================
-  const [billsList, setBillsList] = useState([]);
-  const [splitsData, setSplitsData] = useState(null);
-  const [goalsList, setGoalsList] = useState([]);
-
   useEffect(() => {
-    const loadLocalData = () => {
-      // 1. Bills
+    const fetchLatestStatement = async () => {
       try {
-        const storedBills = localStorage.getItem('sts_bills');
-        if (storedBills) {
-          const parsed = JSON.parse(storedBills);
-          if (Array.isArray(parsed) && parsed.length > 0) setBillsList(parsed);
-        }
-      } catch (e) {}
-
-      // 2. Splits
-      try {
-        const storedSplits = localStorage.getItem('sts_splits');
-        if (storedSplits) {
-          const parsed = JSON.parse(storedSplits);
-          if (parsed) setSplitsData(parsed);
-        }
-      } catch (e) {}
-
-      // 3. Goals
-      try {
-        const storedGoals = localStorage.getItem('sts_goals');
-        if (storedGoals) {
-          const parsed = JSON.parse(storedGoals);
-          if (Array.isArray(parsed) && parsed.length > 0) setGoalsList(parsed);
-        }
-      } catch (e) {}
-    };
-
-    loadLocalData();
-
-    // Also fetch initial data from backend APIs if available
-    const fetchApiBacking = async () => {
-      try {
-        const [billsRes, walletsRes, splitsRes, statementsRes] = await Promise.allSettled([
-          apiClient.get('/api/segregation?type=bill'),
-          apiClient.get('/api/wallets'),
-          apiClient.get('/api/splits/groups'),
-          isMutatingStatementRef.current
-            ? Promise.resolve(null)
-            : apiClient.get('/api/statements'),
-        ]);
-
-        if (billsRes.status === 'fulfilled' && billsRes.value.ok) {
-          const json = await billsRes.value.json();
-          const items = json.data || (Array.isArray(json) ? json : []);
-          setBillsList(Array.isArray(items) ? items : []);
-        }
-
-        if (walletsRes.status === 'fulfilled' && walletsRes.value.ok) {
-          const json = await walletsRes.value.json();
-          const items = json.data || (Array.isArray(json) ? json : []);
-          setGoalsList(Array.isArray(items) ? items : []);
-        }
-
-        if (splitsRes.status === 'fulfilled' && splitsRes.value.ok) {
-          const json = await splitsRes.value.json();
-          const items = json.data || (Array.isArray(json) ? json : []);
-          setSplitsData(Array.isArray(items) ? items : []);
-        }
-
-        if (
-          !isMutatingStatementRef.current &&
-          statementsRes.status === 'fulfilled' &&
-          statementsRes.value &&
-          statementsRes.value.ok
-        ) {
-          const json = await statementsRes.value.json();
+        if (isMutatingStatementRef.current) return;
+        const res = await apiClient.get('/api/statements');
+        if (!isMutatingStatementRef.current && res && res.ok) {
+          const json = await res.json();
           const items = Array.isArray(json.data) ? json.data : [];
           const latest =
             items.find((s) =>
@@ -982,11 +894,10 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
       } catch (e) {}
     };
 
-    fetchApiBacking();
+    fetchLatestStatement();
 
     const handleUpdate = () => {
-      loadLocalData();
-      fetchApiBacking();
+      fetchLatestStatement();
     };
 
     window.addEventListener('storage', handleUpdate);
@@ -997,171 +908,6 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
     };
   }, []);
 
-  // Compute: Earliest Bill to Pay
-  const earliestBill = useMemo(() => {
-    if (!Array.isArray(billsList) || billsList.length === 0) {
-      return null;
-    }
-
-    // Filter unpaid bills
-    const unpaidBills = billsList.filter((b) => {
-      const status = (b.status || '').toUpperCase();
-      return status !== 'PAID';
-    });
-
-    if (unpaidBills.length === 0) {
-      return null;
-    }
-
-    const parsed = unpaidBills.map((b) => {
-      const rawDate = b.date || b.dueDate || b.due_date || '';
-      let d = rawDate ? new Date(rawDate) : null;
-      if (!d || isNaN(d.getTime())) {
-        d = null;
-      }
-      return {
-        name: b.name || b.title || 'Scheduled Bill',
-        amount: Number(b.amount) || 0,
-        dateObj: d,
-        rawDate,
-      };
-    });
-
-    // Sort by due date (earliest first, null dates at the end)
-    parsed.sort((a, b) => {
-      if (!a.dateObj && !b.dateObj) return 0;
-      if (!a.dateObj) return 1;
-      if (!b.dateObj) return -1;
-      return a.dateObj.getTime() - b.dateObj.getTime();
-    });
-
-    const item = parsed[0];
-    if (!item) return null;
-
-    const dateStr = item.dateObj
-      ? item.dateObj.toLocaleDateString('en-IN', {
-          day: 'numeric',
-          month: 'short',
-          year: 'numeric',
-        })
-      : 'No date';
-
-    return {
-      name: item.name,
-      amount: item.amount,
-      dateStr,
-    };
-  }, [billsList]);
-
-  // Compute: Settlement Balances (Split & Collect)
-  const settlementBalances = useMemo(() => {
-    let owedToYou = 0;
-    let youOwe = 0;
-
-    if (Array.isArray(splitsData) && splitsData.length > 0) {
-      splitsData.forEach((item) => {
-        if (typeof item.owedToYou === 'number') owedToYou += item.owedToYou;
-        if (typeof item.youOwe === 'number') youOwe += item.youOwe;
-
-        if (Array.isArray(item.debts)) {
-          item.debts.forEach((debt) => {
-            const amt = Number(debt.amount) || 0;
-            const toLower = (debt.to || '').toLowerCase();
-            const fromLower = (debt.from || '').toLowerCase();
-            if (toLower === 'you' || toLower.includes('sts')) owedToYou += amt;
-            if (fromLower === 'you' || fromLower.includes('sts')) youOwe += amt;
-          });
-        }
-
-        if (Array.isArray(item.expenses) && Array.isArray(item.participants) && item.participants.length > 0) {
-          const total = item.expenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
-          const share = total / item.participants.length;
-          const paidByYou = item.expenses
-            .filter((e) => (e.paidBy || '').toLowerCase() === 'you')
-            .reduce((s, e) => s + (Number(e.amount) || 0), 0);
-          const net = paidByYou - share;
-          if (net > 0) owedToYou += net;
-          else if (net < 0) youOwe += Math.abs(net);
-        }
-      });
-    } else if (splitsData && typeof splitsData === 'object') {
-      if (typeof splitsData.owedToYou === 'number') {
-        owedToYou = splitsData.owedToYou;
-      }
-      if (typeof splitsData.youOwe === 'number') {
-        youOwe = splitsData.youOwe;
-      }
-    }
-
-    return {
-      owedToYou: Math.round(owedToYou),
-      youOwe: Math.round(youOwe),
-    };
-  }, [splitsData]);
-
-  // Compute: Highest Progress Goal (Goal Target)
-  const highestProgressGoal = useMemo(() => {
-    if (!Array.isArray(goalsList) || goalsList.length === 0) {
-      return null;
-    }
-
-    const computed = goalsList.map((g) => {
-      const saved = Number(g.saved || g.saved_amount || g.currentAmount || 0);
-      const target = Number(g.target || g.target_amount || g.targetCap || 0);
-      const percentage = target > 0 ? Math.min(100, Math.round((saved / target) * 100)) : 0;
-      return {
-        name: g.name || g.purpose || g.title || 'Goal',
-        saved,
-        target,
-        percentage,
-      };
-    });
-
-    computed.sort((a, b) => b.percentage - a.percentage);
-
-    return computed[0] || null;
-  }, [goalsList]);
-
-  // Quick Action Modules definition (Light Gold & Light White / Dark Mode fallback)
-  const quickModules = [
-    {
-      id: 'segregation',
-      title: 'Segregation',
-      subtitle: 'Income & Expense',
-      icon: Layers,
-      accentBg: 'bg-[#FAF0D1] dark:bg-[#a66bff]/15 border border-[#EAD18A] dark:border-[#a66bff]/30',
-      accentColor: 'text-[#9A7318] dark:text-[#a66bff]',
-      borderHover: 'hover:border-[#E2C675] dark:hover:border-[#a66bff]/60',
-    },
-    {
-      id: 'goal-target',
-      title: 'Goal Target',
-      subtitle: 'Savings & Ceilings',
-      icon: Target,
-      accentBg: 'bg-[#FAF0D1] dark:bg-[#FEF08A]/15 border border-[#EAD18A] dark:border-[#FEF08A]/30',
-      accentColor: 'text-[#9A7318] dark:text-[#FEF08A]',
-      borderHover: 'hover:border-[#E2C675] dark:hover:border-[#a66bff]/60',
-    },
-    {
-      id: 'bill-reminder',
-      title: 'Bill & Reminder',
-      subtitle: 'Recurring Dues',
-      icon: Bell,
-      accentBg: 'bg-[#FAF0D1] dark:bg-[#a66bff]/15 border border-[#EAD18A] dark:border-[#a66bff]/30',
-      accentColor: 'text-[#9A7318] dark:text-[#a66bff]',
-      borderHover: 'hover:border-[#E2C675] dark:hover:border-[#a66bff]/60',
-    },
-    {
-      id: 'split-collect',
-      title: 'Split & Collect',
-      subtitle: 'Shared Balances',
-      icon: Users,
-      accentBg: 'bg-[#FAF0D1] dark:bg-[#FEF08A]/15 border border-[#EAD18A] dark:border-[#FEF08A]/30',
-      accentColor: 'text-[#9A7318] dark:text-[#FEF08A]',
-      borderHover: 'hover:border-[#E2C675] dark:hover:border-[#a66bff]/60',
-    },
-  ];
-
   return (
     <div className="space-y-8 animate-fadeIn pb-12">
       {/* Header bar */}
@@ -1171,12 +917,12 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
         </h1>
       </div>
 
-      {/* Main Two Cards Layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+      {/* Main Full-Width Bank Statement Card Layout */}
+      <div className="grid grid-cols-1 w-full gap-6">
         {/* ========================================================================= */}
         {/* CARD 1: Upload Last 12 Months Bank Statement                              */}
         {/* ========================================================================= */}
-        <div className="min-w-0 rounded-2xl bg-[linear-gradient(180deg,#FDF9EC_0%,#FFFFFF_45%)] dark:bg-none dark:bg-[#1f1f1f] border border-[#F3E8C8] dark:border-white/10 p-6 sm:p-7 shadow-[0_4px_20px_rgba(212,175,55,0.06)] flex flex-col justify-between hover:border-[#E2C675] dark:hover:border-[#a66bff]/60 transition-all duration-200 relative overflow-hidden group">
+        <div className="w-full min-w-0 rounded-2xl bg-[linear-gradient(180deg,#FDF9EC_0%,#FFFFFF_45%)] dark:bg-none dark:bg-[#1f1f1f] border border-[#F3E8C8] dark:border-white/10 p-6 sm:p-7 shadow-[0_4px_20px_rgba(212,175,55,0.06)] flex flex-col justify-between hover:border-[#E2C675] dark:hover:border-[#a66bff]/60 transition-all duration-200 relative overflow-hidden group">
           <div className="hidden dark:block absolute top-0 right-0 w-32 h-32 bg-[#a66bff]/10 rounded-full blur-2xl pointer-events-none" />
 
           <div>
@@ -2179,180 +1925,6 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
             ) : (
               <span className="text-[11px] text-slate-500 dark:text-[#A3A3A3]">100% Confidential</span>
             )}
-          </div>
-        </div>
-
-        {/* ========================================================================= */}
-        {/* CARD 2: I Will Enter Manually (Enhanced with Live Widgets & 4-Button Grid)*/}
-        {/* ========================================================================= */}
-        <div className="rounded-2xl bg-[linear-gradient(180deg,#FDF9EC_0%,#FFFFFF_45%)] dark:bg-none dark:bg-[#1f1f1f] border border-[#F3E8C8] dark:border-white/10 p-6 sm:p-7 shadow-[0_4px_20px_rgba(212,175,55,0.06)] flex flex-col justify-between hover:border-[#E2C675] dark:hover:border-[#a66bff]/60 transition-all duration-200 relative overflow-hidden group">
-          <div className="hidden dark:block absolute top-0 right-0 w-32 h-32 bg-[#FEF08A]/10 rounded-full blur-2xl pointer-events-none" />
-
-          <div className="space-y-5">
-            {/* Card Header */}
-            <div className="flex items-start justify-between gap-4 pb-4 border-b border-[#F3E8C8] dark:border-white/10">
-              <div className="flex items-center space-x-3.5">
-                <div className="p-3 rounded-xl bg-[#FAF0D1] dark:bg-[#a66bff]/15 text-[#9A7318] dark:text-[#a66bff] border border-[#EAD18A] dark:border-[#a66bff]/30 flex-shrink-0">
-                  <Layers className="w-6 h-6" />
-                </div>
-                <div>
-                  <h3 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white tracking-tight">
-                    I Will Enter Manually
-                  </h3>
-                  <p className="text-xs text-slate-500 dark:text-[#A3A3A3] mt-0.5">
-                    Real-time financial widgets & instant module shortcuts
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* =================================================================== */}
-            {/* LIVE DYNAMIC HIGHLIGHTS SECTION                                     */}
-            {/* =================================================================== */}
-            <div className="space-y-3">
-              {/* Highlight 1: Earliest Bill to Pay (Bill & Reminder) */}
-              <div
-                onClick={() => handleNavigate('bill-reminder')}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => e.key === 'Enter' && handleNavigate('bill-reminder')}
-                className="p-3 sm:p-3.5 rounded-xl bg-[#FEFCF6] dark:bg-[#242424] border border-rose-200 dark:border-rose-500/30 hover:border-[#E2C675] dark:hover:border-[#a66bff]/60 transition-all duration-200 cursor-pointer flex items-center justify-between group shadow-sm"
-                title="Click to view Bill & Reminder"
-              >
-                <div className="flex items-center space-x-2.5 min-w-0 pr-2">
-                  <span className="flex h-2.5 w-2.5 relative flex-shrink-0">
-                    {earliestBill && (
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
-                    )}
-                    <span className={`relative inline-flex rounded-full h-2.5 w-2.5 ${earliestBill ? 'bg-rose-500' : 'bg-slate-400 dark:bg-[#A3A3A3]'}`}></span>
-                  </span>
-                  <p className="text-xs font-semibold text-slate-800 dark:text-white truncate">
-                    <span className="font-black text-rose-600 dark:text-rose-400">Earliest Due:</span>{' '}
-                    {earliestBill ? (
-                      `${earliestBill.name} (${formatINR(earliestBill.amount)}) • Due ${earliestBill.dateStr}`
-                    ) : (
-                      'No upcoming bills'
-                    )}
-                  </p>
-                </div>
-                {earliestBill && (
-                  <div className="flex items-center space-x-1 flex-shrink-0 text-[10px] font-semibold uppercase tracking-wider text-[#1E293B] bg-[linear-gradient(135deg,#FBF0C9_0%,#F5E1A4_100%)] hover:brightness-95 dark:bg-none dark:bg-[#FEF08A] dark:hover:bg-[#FDE047] border border-[#E8C973] dark:border-[#FDE047] px-2 py-0.5 rounded transition">
-                    <span>Pay</span>
-                    <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
-                  </div>
-                )}
-              </div>
-
-              {/* Highlight 2: Settlement Balances (Split & Collect) */}
-              <div
-                onClick={() => handleNavigate('split-collect')}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => e.key === 'Enter' && handleNavigate('split-collect')}
-                className="p-3 sm:p-3.5 rounded-xl bg-[#FEFCF6] dark:bg-[#242424] border border-[#F3E8C8] dark:border-white/10 hover:border-[#E2C675] dark:hover:border-[#a66bff]/60 transition-all duration-200 cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shadow-sm group"
-                title="Click to view Split & Collect"
-              >
-                <div className="flex items-center space-x-2">
-                  <div className="p-1.5 rounded bg-[#FAF0D1] dark:bg-[#a66bff]/15 text-[#9A7318] dark:text-[#a66bff] border border-[#EAD18A] dark:border-transparent">
-                    <Users className="w-3.5 h-3.5" />
-                  </div>
-                  <span className="text-xs font-bold text-slate-800 dark:text-white">
-                    Settlement Balances:
-                  </span>
-                </div>
-
-                <div className="flex items-center space-x-2 flex-wrap gap-y-1.5">
-                  {/* Emerald / Dark Violet Pill: Owed to you */}
-                  <span className="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 dark:bg-[#a66bff]/15 text-emerald-700 dark:text-[#a66bff] border border-emerald-200 dark:border-[#a66bff]/30 group-hover:border-emerald-300 dark:group-hover:border-[#a66bff]/60 transition">
-                    <span className="w-2 h-2 rounded-full bg-emerald-500 dark:bg-[#a66bff] flex-shrink-0 animate-pulse" />
-                    <span>Owed to you: {formatINR(settlementBalances.owedToYou)}</span>
-                  </span>
-
-                  {/* Rose Pill: You owe */}
-                  <span className="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-500/30 group-hover:border-rose-300 dark:group-hover:border-rose-500/50 transition">
-                    <span className="w-2 h-2 rounded-full bg-rose-500 flex-shrink-0" />
-                    <span>You owe: {formatINR(settlementBalances.youOwe)}</span>
-                  </span>
-                </div>
-              </div>
-
-              {/* Highlight 3: Highest Progress Goal (Goal Target) */}
-              <div
-                onClick={() => handleNavigate('goal-target')}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => e.key === 'Enter' && handleNavigate('goal-target')}
-                className="p-3.5 rounded-xl bg-[#FEFCF6] dark:bg-[#242424] border border-[#F3E8C8] dark:border-white/10 hover:border-[#E2C675] dark:hover:border-[#a66bff]/60 transition-all duration-200 cursor-pointer space-y-2 shadow-sm group"
-                title="Click to view Goal Target"
-              >
-                <div className="flex items-center justify-between text-xs gap-2">
-                  <div className="flex items-center space-x-2 min-w-0">
-                    <span className="p-1.5 rounded-lg bg-[#FAF0D1] dark:bg-[#a66bff]/15 text-[#9A7318] dark:text-[#FEF08A] border border-[#EAD18A] dark:border-[#a66bff]/30 flex-shrink-0">
-                      <Trophy className="w-3.5 h-3.5" />
-                    </span>
-                    <span className="font-bold text-slate-800 dark:text-white truncate">
-                      Leading Goal: {highestProgressGoal ? highestProgressGoal.name : 'No active goals'}
-                    </span>
-                  </div>
-                  <span className="text-[11px] font-mono font-bold text-[#6B4F12] dark:text-[#a66bff] bg-[#FAF3DC] dark:bg-[#a66bff]/15 px-2 py-0.5 rounded border border-[#E8D296] dark:border-[#a66bff]/30 flex-shrink-0">
-                    {highestProgressGoal ? highestProgressGoal.percentage : 0}% completed
-                  </span>
-                </div>
-
-                {/* Progress bar */}
-                <div className="w-full bg-[#FAF3DC] dark:bg-[#171717] rounded-full h-2 overflow-hidden">
-                  <div
-                    className="bg-[linear-gradient(90deg,#E8C973_0%,#C89D28_100%)] dark:bg-none dark:bg-[#FEF08A] h-2 rounded-full transition-all duration-500"
-                    style={{ width: `${Math.min(100, Math.max(0, highestProgressGoal ? highestProgressGoal.percentage : 0))}%` }}
-                  />
-                </div>
-
-                <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-[#A3A3A3] font-mono">
-                  <span>Saved: {formatINR(highestProgressGoal ? highestProgressGoal.saved : 0)}</span>
-                  <span>Target: {formatINR(highestProgressGoal ? highestProgressGoal.target : 0)}</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* =================================================================== */}
-          {/* MODULE QUICK-ACTION BUTTONS (Structured 4-Button Grid)             */}
-          {/* =================================================================== */}
-          <div className="mt-6 pt-5 border-t border-[#F3E8C8] dark:border-white/10">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-[#A3A3A3] mb-3">
-              Quick Launch Modules
-            </p>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
-              {quickModules.map((mod) => {
-                const Icon = mod.icon;
-                return (
-                  <button
-                    key={mod.id}
-                    type="button"
-                    onClick={() => handleNavigate(mod.id)}
-                    className={`p-3 sm:p-3.5 rounded-xl text-left bg-[#FEFCF6] dark:bg-[#242424] border border-[#F3E8C8] dark:border-white/10 ${mod.borderHover} hover:bg-white dark:hover:bg-[#242424] hover:shadow-[0_4px_16px_rgba(212,175,55,0.08)] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 cursor-pointer flex flex-col justify-between group`}
-                  >
-                    <div className="flex items-center justify-between w-full mb-2">
-                      <div
-                        className={`p-2 rounded-lg ${mod.accentBg} ${mod.accentColor} transition-transform group-hover:scale-105`}
-                      >
-                        <Icon className="w-4 h-4" />
-                      </div>
-                      <ArrowRight className="w-3.5 h-3.5 text-slate-400 dark:text-[#A3A3A3] group-hover:text-[#9A7318] dark:group-hover:text-[#FEF08A] group-hover:translate-x-0.5 transition-all" />
-                    </div>
-                    <div>
-                      <span className="block text-xs font-bold text-slate-900 dark:text-white group-hover:text-[#9A7318] dark:group-hover:text-[#FEF08A] transition-colors">
-                        {mod.title}
-                      </span>
-                      <span className="block text-[10px] text-slate-500 dark:text-[#A3A3A3] truncate mt-0.5 font-medium">
-                        {mod.subtitle}
-                      </span>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
           </div>
         </div>
       </div>
