@@ -22,6 +22,18 @@ import {
   TrendingUp,
   ExternalLink,
   Trophy,
+  Eye,
+  RotateCcw,
+  Send,
+  Tag,
+  Edit3,
+  Check,
+  SkipForward,
+  AlertTriangle,
+  HelpCircle,
+  Info,
+  X,
+  RefreshCw,
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import apiClient, { API_BASE_URL } from '../apiClient';
@@ -35,6 +47,102 @@ const formatINR = (value) => {
     minimumFractionDigits: 0,
   }).format(num);
 };
+
+function formatInrString(decimalStr) {
+  if (decimalStr === null || decimalStr === undefined || decimalStr === '') return '—';
+  const str = String(decimalStr).trim();
+  const neg = str.startsWith('-');
+  const clean = neg ? str.slice(1) : str;
+  const [intPart, fracPart = '00'] = clean.split('.');
+  const lastThree = intPart.slice(-3);
+  const rest = intPart.slice(0, -3);
+  const formattedInt = rest
+    ? rest.replace(/\B(?=(\d{2})+(?!\d))/g, ',') + ',' + lastThree
+    : lastThree;
+  return `${neg ? '-' : ''}₹${formattedInt}.${fracPart.padEnd(2, '0')}`;
+}
+
+const FLOW_TYPE_OPTIONS = [
+  { value: 'fixed_income', label: 'Fixed Income (FE/FI • Fixed)' },
+  { value: 'additional_income', label: 'Additional Income (AI • Additional)' },
+  { value: 'fixed_expense', label: 'Fixed Expense (FE • Fixed)' },
+  { value: 'bill', label: 'Fixed, variable amount (Bill • Fixed)' },
+  { value: 'additional_expense', label: 'Additional Expense (AE • Additional)' },
+  { value: 'self_transfer', label: 'Self Transfer (Neutral • Excluded)' },
+  { value: 'refund', label: 'Refund (Neutral • Excluded)' },
+  { value: 'investment', label: 'Investment / SIP (Neutral • Excluded)' },
+  { value: 'cc_bill_payment', label: 'CC Bill Payment (Neutral • Excluded)' },
+];
+
+const REVIEW_CATEGORIES = [
+  'Consulting',
+  'Retainer',
+  'Software Subscription',
+  'Investment & Yield',
+  'Infrastructure & Cloud',
+  'Office Rent',
+  'House Rent',
+  'Payroll & Salaries',
+  'Utilities & Bills',
+  'Loans & EMI',
+  'Insurance',
+  'Credit Card Bill',
+  'Food & Dining',
+  'Shopping',
+  'Operations & Travel',
+  'Legal & Compliance',
+  'Cash Withdrawal',
+  'General',
+  'Uncategorised',
+];
+
+function formatFlowAndNatureBadge(row) {
+  const st = row.suggestedType;
+  if (!st) return { label: 'Unclassified', cls: 'bg-slate-500/15 text-slate-600 dark:text-slate-300' };
+  if (st === 'fixed_income') return { label: 'Fixed Income', cls: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' };
+  if (st === 'additional_income') return { label: 'Additional Income', cls: 'bg-teal-500/15 text-teal-700 dark:text-teal-300' };
+  if (st === 'fixed_expense') return { label: 'Fixed Expense', cls: 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300' };
+  if (st === 'bill') return { label: 'Fixed, variable amount', cls: 'bg-violet-500/15 text-violet-700 dark:text-violet-300' };
+  if (st === 'additional_expense') return { label: 'Additional Expense', cls: 'bg-rose-500/15 text-rose-700 dark:text-rose-300' };
+  if (st === 'self_transfer') return { label: 'Self Transfer (Neutral)', cls: 'bg-sky-500/15 text-sky-700 dark:text-sky-300' };
+  if (st === 'refund') return { label: 'Refund (Neutral)', cls: 'bg-cyan-500/15 text-cyan-700 dark:text-cyan-300' };
+  if (st === 'investment') return { label: 'Investment (Neutral)', cls: 'bg-amber-500/15 text-amber-700 dark:text-amber-300' };
+  if (st === 'cc_bill_payment') return { label: 'CC Bill Pay (Neutral)', cls: 'bg-slate-500/15 text-slate-700 dark:text-slate-300' };
+  return { label: st, cls: 'bg-slate-500/15 text-slate-600 dark:text-slate-300' };
+}
+
+function ReconciliationStatusBadge({ status }) {
+  if (status === 'verified' || status === 'passed') {
+    return (
+      <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+        <CheckCircle2 className="w-3 h-3" />
+        <span>VERIFIED</span>
+      </span>
+    );
+  }
+  if (status === 'chain_verified') {
+    return (
+      <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
+        <AlertTriangle className="w-3 h-3" />
+        <span>CHAIN VERIFIED</span>
+      </span>
+    );
+  }
+  if (status === 'mismatch' || status === 'failed') {
+    return (
+      <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30">
+        <AlertCircle className="w-3 h-3" />
+        <span>MISMATCH</span>
+      </span>
+    );
+  }
+  return (
+    <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-500/15 text-slate-700 dark:text-slate-300 border border-slate-500/30">
+      <HelpCircle className="w-3 h-3" />
+      <span>NOT VERIFIABLE</span>
+    </span>
+  );
+}
 
 export default function DashboardView({ setActiveTab, onNavigateToSegregation, onNavigate }) {
   let t = (key, fallback) => fallback || key;
@@ -72,6 +180,68 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
   const fileInputRef = useRef(null);
   const isMutatingStatementRef = useRef(false);
 
+  // Inline Classified Transactions Review & Posting Gate State
+  const [activePreview, setActivePreview] = useState(null);
+  const [previewBusy, setPreviewBusy] = useState(false);
+  const [classifyBusy, setClassifyBusy] = useState(false);
+  const [previewFilter, setPreviewFilter] = useState('all');
+  const [postPreview, setPostPreview] = useState(null);
+  const [postPreviewBusy, setPostPreviewBusy] = useState(false);
+  const [postBusy, setPostBusy] = useState(false);
+  const [postError, setPostError] = useState('');
+  const [postBanner, setPostBanner] = useState('');
+  const [acknowledgeChainVerified, setAcknowledgeChainVerified] = useState(false);
+  const [undoPreview, setUndoPreview] = useState(null);
+  const [undoBusy, setUndoBusy] = useState(false);
+  const [editingRowId, setEditingRowId] = useState(null);
+  const [editFlowType, setEditFlowType] = useState('additional_expense');
+  const [editCategory, setEditCategory] = useState('General');
+  const [rememberPayee, setRememberPayee] = useState(false);
+  const [rowSaveBusy, setRowSaveBusy] = useState(false);
+  const [rowSaveError, setRowSaveError] = useState('');
+  const [ruleDeleteBusyId, setRuleDeleteBusyId] = useState(null);
+  const [groupEdits, setGroupEdits] = useState({});
+  const [groupBusyKey, setGroupBusyKey] = useState(null);
+  const previewLoadedKeyRef = useRef('');
+
+  const filterCounts = useMemo(() => {
+    const rows = activePreview?.rows || [];
+    return {
+      all: rows.length,
+      needs_review: rows.filter((r) => r.needsReview && !r.isSkipped).length,
+      uncategorised: rows.filter((r) => r.suggestedCategory === 'Uncategorised').length,
+      flagged: rows.filter((r) => r.accuracyStatus === 'failed' || r.precisionFlagged).length,
+      duplicates: rows.filter((r) => r.duplicateStatus !== 'unique').length,
+      skipped: rows.filter((r) => r.isSkipped).length,
+    };
+  }, [activePreview]);
+
+  const filteredPreviewRows = useMemo(() => {
+    const rows = activePreview?.rows || [];
+    if (previewFilter === 'needs_review') {
+      return rows.filter((r) => r.needsReview && !r.isSkipped);
+    }
+    if (previewFilter === 'uncategorised') {
+      return rows.filter((r) => r.suggestedCategory === 'Uncategorised');
+    }
+    if (previewFilter === 'flagged') {
+      return rows.filter((r) => r.accuracyStatus === 'failed' || r.precisionFlagged);
+    }
+    if (previewFilter === 'duplicates') {
+      return rows.filter((r) => r.duplicateStatus !== 'unique');
+    }
+    if (previewFilter === 'skipped') {
+      return rows.filter((r) => r.isSkipped);
+    }
+    return rows;
+  }, [activePreview, previewFilter]);
+
+  const categoryOptions = useMemo(() => {
+    return Array.isArray(activePreview?.canonicalCategories) && activePreview.canonicalCategories.length > 0
+      ? activePreview.canonicalCategories
+      : REVIEW_CATEGORIES;
+  }, [activePreview]);
+
   const toStatementCardModel = (stmt) => {
     if (!stmt) return null;
     return {
@@ -81,6 +251,7 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
       status: stmt.status || null,
       reconciliationStatus: stmt.reconciliationStatus || null,
       rowCountExtracted: Number(stmt.rowCountExtracted || 0),
+      rowCountConfirmed: Number(stmt.rowCountConfirmed || 0),
     };
   };
 
@@ -138,6 +309,345 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
     }
   };
 
+  const handleClassifyStatement = async (statementId, { keepFilter = false } = {}) => {
+    if (!statementId) return null;
+    setClassifyBusy(true);
+    setRowSaveError('');
+    try {
+      const res = await apiClient.post(`/api/statements/${statementId}/classify`, {});
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setRowSaveError(json.message || 'Classification failed.');
+        return null;
+      }
+      if (json.preview) {
+        setActivePreview(json.preview);
+        if (!keepFilter) setPreviewFilter('all');
+      }
+      return json.preview || null;
+    } catch {
+      setRowSaveError('Network error while classifying statement.');
+      return null;
+    } finally {
+      setClassifyBusy(false);
+    }
+  };
+
+  const loadPreviewForStatement = async (statementId, { keepFilter = true } = {}) => {
+    if (!statementId) return null;
+    setPreviewBusy(true);
+    setRowSaveError('');
+    try {
+      const res = await apiClient.get(`/api/statements/${statementId}/preview`);
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setRowSaveError(json.message || 'Could not load classified transactions preview.');
+        return null;
+      }
+      const data = json.data || null;
+      setActivePreview(data);
+      if (!keepFilter) {
+        setPreviewFilter('all');
+        setPostPreview(null);
+        setUndoPreview(null);
+        setPostError('');
+        setAcknowledgeChainVerified(false);
+      }
+      if (data && !data.classificationAvailable && data.statement?.status === 'ready_for_review') {
+        return await handleClassifyStatement(statementId, { keepFilter: true });
+      }
+      return data;
+    } catch {
+      setRowSaveError('Network error while loading classified transactions.');
+      return null;
+    } finally {
+      setPreviewBusy(false);
+    }
+  };
+
+  useEffect(() => {
+    const stmtId = selectedStatement?.id || null;
+    const stmtStatus = selectedStatement?.status || null;
+    const rowCount = Number(selectedStatement?.rowCountExtracted || 0);
+    const confirmedCount = Number(selectedStatement?.rowCountConfirmed || 0);
+
+    if (stmtId && ['ready_for_review', 'partially_confirmed', 'confirmed'].includes(stmtStatus)) {
+      const key = `${stmtId}:${stmtStatus}:${rowCount}:${confirmedCount}`;
+      if (previewLoadedKeyRef.current !== key) {
+        previewLoadedKeyRef.current = key;
+        const sameStmt = activePreview?.statement?.id === stmtId;
+        loadPreviewForStatement(stmtId, { keepFilter: sameStmt });
+      }
+    } else {
+      previewLoadedKeyRef.current = '';
+      setActivePreview(null);
+      setPostPreview(null);
+      setUndoPreview(null);
+      setPostError('');
+      setPostBanner('');
+      setAcknowledgeChainVerified(false);
+      setEditingRowId(null);
+      setRowSaveError('');
+    }
+  }, [
+    selectedStatement?.id,
+    selectedStatement?.status,
+    selectedStatement?.rowCountExtracted,
+    selectedStatement?.rowCountConfirmed,
+  ]);
+
+  const handleLoadPostPreview = async (statementId) => {
+    if (!statementId) return;
+    setPostPreviewBusy(true);
+    setPostError('');
+    setUndoPreview(null);
+    try {
+      const res = await apiClient.get(`/api/statements/${statementId}/post-preview`);
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setPostError(json.message || 'Could not compute dry-run posting preview.');
+        return;
+      }
+      setPostPreview(json.data || null);
+      setAcknowledgeChainVerified(false);
+    } catch {
+      setPostError('Network error while loading dry-run posting preview.');
+    } finally {
+      setPostPreviewBusy(false);
+    }
+  };
+
+  const handlePostToLedger = async (statementId) => {
+    if (!statementId) return;
+    setPostBusy(true);
+    setPostError('');
+    setPostBanner('');
+    try {
+      const body =
+        postPreview?.requiresChainAcknowledgement ||
+        activePreview?.statement?.reconciliationStatus === 'chain_verified'
+          ? { acknowledgeChainVerified: Boolean(acknowledgeChainVerified) }
+          : {};
+      const res = await apiClient.post(`/api/statements/${statementId}/post`, body);
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setPostError(json.message || 'Could not post statement to ledger.');
+        return;
+      }
+      setPostBanner(json.message || 'Statement posted to ledger.');
+      setPostPreview(null);
+      setUndoPreview(null);
+      setAcknowledgeChainVerified(false);
+      await loadPreviewForStatement(statementId, { keepFilter: true });
+      await refreshLatestStatement(statementId);
+      window.dispatchEvent(new CustomEvent('sts_data_updated'));
+    } catch {
+      setPostError('Network error while posting statement to ledger.');
+    } finally {
+      setPostBusy(false);
+    }
+  };
+
+  const handleLoadUndoPreview = async (statementId) => {
+    if (!statementId) return;
+    setUndoBusy(true);
+    setPostError('');
+    try {
+      const res = await apiClient.get(`/api/statements/${statementId}/undo-preview`);
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setPostError(json.message || 'Could not load undo impact preview.');
+        return;
+      }
+      setUndoPreview(json.data || null);
+    } catch {
+      setPostError('Network error while checking undo impact.');
+    } finally {
+      setUndoBusy(false);
+    }
+  };
+
+  const handleConfirmUndoImport = async (statementId) => {
+    if (!statementId) return;
+    setUndoBusy(true);
+    setPostError('');
+    setPostBanner('');
+    try {
+      const res = await apiClient.post(`/api/statements/${statementId}/undo`, {
+        confirm: true,
+        importJobId: undoPreview?.importJobId || null,
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setPostError(json.message || 'Could not undo posted import.');
+        return;
+      }
+      setPostBanner(json.message || 'Posted import undone.');
+      setUndoPreview(null);
+      setPostPreview(null);
+      await loadPreviewForStatement(statementId, { keepFilter: true });
+      await refreshLatestStatement(statementId);
+      window.dispatchEvent(new CustomEvent('sts_data_updated'));
+    } catch {
+      setPostError('Network error while undoing posted import.');
+    } finally {
+      setUndoBusy(false);
+    }
+  };
+
+  const handleRowQuickAction = async (row, body) => {
+    const statementId = activePreview?.statement?.id;
+    if (!statementId) return;
+    setRowSaveBusy(true);
+    setRowSaveError('');
+    setPostPreview(null);
+    try {
+      const res = await apiClient.patch(`/api/statements/${statementId}/rows/${row.id}`, body);
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setRowSaveError(json.message || 'Could not update row.');
+        return;
+      }
+      if (json.preview) {
+        setActivePreview(json.preview);
+      }
+    } catch {
+      setRowSaveError('Network error while updating row.');
+    } finally {
+      setRowSaveBusy(false);
+    }
+  };
+
+  const handleStartRowEdit = (row) => {
+    setEditingRowId(row.id);
+    setEditFlowType(
+      row.suggestedType || (row.direction === 'credit' ? 'additional_income' : 'additional_expense')
+    );
+    setEditCategory(row.suggestedCategory || 'General');
+    setRememberPayee(false);
+    setRowSaveError('');
+  };
+
+  const handleSaveRowEdit = async (row) => {
+    const statementId = activePreview?.statement?.id;
+    if (!statementId) return;
+    const applyToSimilar = Boolean(rememberPayee);
+    const confirmSaveRule = Boolean(rememberPayee);
+
+    setRowSaveBusy(true);
+    setRowSaveError('');
+    setPostPreview(null);
+    try {
+      const res = await apiClient.patch(`/api/statements/${statementId}/rows/${row.id}`, {
+        suggestedType: editFlowType,
+        suggestedCategory: editCategory,
+        applyToSimilar,
+        confirmSaveRule,
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setRowSaveError(json.message || 'Could not update row classification.');
+        return;
+      }
+      if (json.preview) {
+        setActivePreview(json.preview);
+      }
+      if (json.savedRule) {
+        setPostBanner(
+          `Remembered "${json.savedRule.displayLabel || json.savedRule.patternValue}" → ${json.savedRule.assignedCategory} (applied to ${json.updatedSimilarCount} additional row(s)).`
+        );
+      }
+      setEditingRowId(null);
+      setRememberPayee(false);
+    } catch {
+      setRowSaveError('Network error while saving row edit.');
+    } finally {
+      setRowSaveBusy(false);
+    }
+  };
+
+  const handleApplyUncategorisedGroup = async (group) => {
+    const statementId = activePreview?.statement?.id;
+    if (!statementId || !group?.sampleRowId) return;
+    const defaultType = group.direction === 'credit' ? 'additional_income' : 'additional_expense';
+    const current = groupEdits[group.groupKey] || {};
+    const suggestedType = current.suggestedType || defaultType;
+    const suggestedCategory = current.suggestedCategory || 'General';
+    const remember = Boolean(current.rememberPayee);
+
+    setGroupBusyKey(group.groupKey);
+    setRowSaveError('');
+    setPostPreview(null);
+    try {
+      const payload = remember
+        ? {
+            suggestedType,
+            suggestedCategory,
+            applyToSimilar: true,
+            confirmSaveRule: true,
+          }
+        : {
+            suggestedType,
+            suggestedCategory,
+            applyToRowIds: group.rowIds,
+            applyToSimilar: false,
+          };
+
+      const res = await apiClient.patch(
+        `/api/statements/${statementId}/rows/${group.sampleRowId}`,
+        payload
+      );
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setRowSaveError(json.message || 'Could not update payee group.');
+        return;
+      }
+      if (json.preview) {
+        setActivePreview(json.preview);
+      }
+      setPostBanner(
+        json.savedRule
+          ? `Remembered "${json.savedRule.displayLabel}" → ${suggestedCategory}.`
+          : `Updated ${group.rowCount} row(s) for ${group.displayName} → ${suggestedCategory}.`
+      );
+      setGroupEdits((prev) => {
+        const next = { ...prev };
+        delete next[group.groupKey];
+        return next;
+      });
+    } catch {
+      setRowSaveError('Network error while updating payee group.');
+    } finally {
+      setGroupBusyKey(null);
+    }
+  };
+
+  const handleDeleteCategoryRule = async (rule) => {
+    if (!rule?.id) return;
+    setRuleDeleteBusyId(rule.id);
+    setRowSaveError('');
+    setPostPreview(null);
+    try {
+      const res = await apiClient.delete(`/api/statements/rules/${rule.id}`);
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setRowSaveError(json.message || 'Could not delete rule.');
+        return;
+      }
+      if (activePreview?.statement?.id) {
+        await loadPreviewForStatement(activePreview.statement.id, { keepFilter: true });
+      }
+      setPostBanner(
+        json.message ||
+          `Rule deleted (${json.data?.revertedRowCount || 0} row(s) returned to Uncategorised).`
+      );
+    } catch {
+      setRowSaveError('Network error while deleting rule.');
+    } finally {
+      setRuleDeleteBusyId(null);
+    }
+  };
+
   const extractStatementById = async (statementId, explicitPassword) => {
     if (!statementId) return false;
     const wasMutating = isMutatingStatementRef.current;
@@ -183,10 +693,24 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
       }
 
       if (extractJson.statement) {
+        previewLoadedKeyRef.current = `${extractJson.statement.id}:${extractJson.statement.status}:${Number(extractJson.statement.rowCountExtracted || 0)}:${Number(extractJson.statement.rowCountConfirmed || 0)}`;
         applyBackendStatement(extractJson.statement);
       } else {
         await refreshLatestStatement(statementId);
       }
+
+      if (extractJson.preview) {
+        setActivePreview(extractJson.preview);
+        setPreviewFilter('all');
+        setPostPreview(null);
+        setUndoPreview(null);
+        setPostError('');
+        setAcknowledgeChainVerified(false);
+        if (!extractJson.preview.classificationAvailable) {
+          await handleClassifyStatement(statementId, { keepFilter: false });
+        }
+      }
+
       window.dispatchEvent(new CustomEvent('sts_data_updated'));
       return true;
     } catch (err) {
@@ -652,7 +1176,7 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
         {/* ========================================================================= */}
         {/* CARD 1: Upload Last 12 Months Bank Statement                              */}
         {/* ========================================================================= */}
-        <div className="rounded-2xl bg-[linear-gradient(180deg,#FDF9EC_0%,#FFFFFF_45%)] dark:bg-none dark:bg-[#1f1f1f] border border-[#F3E8C8] dark:border-white/10 p-6 sm:p-7 shadow-[0_4px_20px_rgba(212,175,55,0.06)] flex flex-col justify-between hover:border-[#E2C675] dark:hover:border-[#a66bff]/60 transition-all duration-200 relative overflow-hidden group">
+        <div className="min-w-0 rounded-2xl bg-[linear-gradient(180deg,#FDF9EC_0%,#FFFFFF_45%)] dark:bg-none dark:bg-[#1f1f1f] border border-[#F3E8C8] dark:border-white/10 p-6 sm:p-7 shadow-[0_4px_20px_rgba(212,175,55,0.06)] flex flex-col justify-between hover:border-[#E2C675] dark:hover:border-[#a66bff]/60 transition-all duration-200 relative overflow-hidden group">
           <div className="hidden dark:block absolute top-0 right-0 w-32 h-32 bg-[#a66bff]/10 rounded-full blur-2xl pointer-events-none" />
 
           <div>
@@ -828,17 +1352,774 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
                   )}
 
                   {uploadStatus === 'success' && (
-                    <div className="p-3 rounded-xl bg-[#FAF3DC] dark:bg-[#a66bff]/15 border border-[#E8D296] dark:border-[#a66bff]/30 text-[#9A7318] dark:text-[#a66bff] text-xs flex items-center justify-between gap-2">
-                      <div className="flex items-center space-x-2">
-                        <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
-                        <span className="font-medium text-[#6B4F12] dark:text-white">
-                          Statement parsed successfully! Ready for ledger synchronization.
-                        </span>
+                    <div className="space-y-4">
+                      <div className="p-3 rounded-xl bg-[#FAF3DC] dark:bg-[#a66bff]/15 border border-[#E8D296] dark:border-[#a66bff]/30 text-[#9A7318] dark:text-[#a66bff] text-xs flex items-center justify-between gap-2">
+                        <div className="flex items-center space-x-2">
+                          <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
+                          <span className="font-medium text-[#6B4F12] dark:text-white">
+                            Statement parsed successfully! Ready for ledger synchronization.
+                          </span>
+                        </div>
+                        {selectedStatement.rowCountExtracted > 0 && (
+                          <span className="px-2 py-0.5 rounded-full bg-white/80 dark:bg-[#171717] border border-[#E8D296] dark:border-white/10 text-[11px] font-mono font-bold text-[#6B4F12] dark:text-[#FEF08A] whitespace-nowrap">
+                            {selectedStatement.rowCountExtracted} rows
+                          </span>
+                        )}
                       </div>
-                      {selectedStatement.rowCountExtracted > 0 && (
-                        <span className="px-2 py-0.5 rounded-full bg-white/80 dark:bg-[#171717] border border-[#E8D296] dark:border-white/10 text-[11px] font-mono font-bold text-[#6B4F12] dark:text-[#FEF08A] whitespace-nowrap">
-                          {selectedStatement.rowCountExtracted} rows
-                        </span>
+
+                      {/* Inline Classified Transactions Review & Confirmation Gate */}
+                      {previewBusy && !activePreview && (
+                        <div className="p-3 rounded-xl bg-white dark:bg-[#171717] border border-[#F3E8C8] dark:border-white/10 text-xs text-slate-600 dark:text-[#A3A3A3] flex items-center space-x-2">
+                          <RefreshCw className="w-4 h-4 animate-spin text-[#9A7318] dark:text-[#FEF08A]" />
+                          <span>Loading classified transactions for review...</span>
+                        </div>
+                      )}
+
+                      {activePreview && (
+                        <div className="p-3.5 rounded-xl bg-white dark:bg-[#171717] border border-[#E8D296] dark:border-white/10 space-y-3.5">
+                          {/* Review Gate & Action Bar */}
+                          <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#F3E8C8] dark:border-white/10">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <ReconciliationStatusBadge status={activePreview.statement.reconciliationStatus} />
+                              {activePreview.statement.reconciliationStatus === 'chain_verified' && (
+                                <span className="text-[10px] font-semibold text-amber-700 dark:text-amber-300">
+                                  tail not independently verified
+                                </span>
+                              )}
+                              {activePreview.statement.status === 'confirmed' && (
+                                <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">
+                                  Posted - {activePreview.statement.rowCountConfirmed || 0} rows
+                                </span>
+                              )}
+                              {activePreview.statement.status === 'partially_confirmed' && (
+                                <span className="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10px] font-bold">
+                                  Partially Posted - {activePreview.statement.rowCountConfirmed || 0} rows
+                                </span>
+                              )}
+                            </div>
+
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <button
+                                type="button"
+                                disabled={classifyBusy || previewBusy}
+                                onClick={() =>
+                                  handleClassifyStatement(activePreview.statement.id, { keepFilter: true })
+                                }
+                                className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-[#FAF3DC] hover:bg-[#F5E1A4] dark:bg-amber-500/15 dark:hover:bg-amber-500/25 border border-[#E8D296] dark:border-amber-500/30 text-[#6B4F12] dark:text-amber-300 text-[11px] font-bold cursor-pointer disabled:opacity-50"
+                              >
+                                <Sparkles className="w-3 h-3" />
+                                <span>{classifyBusy ? 'Reclassifying...' : 'Reclassify'}</span>
+                              </button>
+
+                              {activePreview.statement.status !== 'confirmed' && (
+                                <button
+                                  type="button"
+                                  disabled={postPreviewBusy || postBusy}
+                                  onClick={() => handleLoadPostPreview(activePreview.statement.id)}
+                                  className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold cursor-pointer disabled:opacity-50"
+                                >
+                                  <Eye className="w-3.5 h-3.5" />
+                                  <span>{postPreviewBusy ? 'Loading...' : 'Preview Posting'}</span>
+                                </button>
+                              )}
+
+                              {(activePreview.statement.rowCountConfirmed > 0 ||
+                                activePreview.statement.status === 'confirmed' ||
+                                activePreview.statement.status === 'partially_confirmed') && (
+                                <button
+                                  type="button"
+                                  disabled={undoBusy || postBusy}
+                                  onClick={() => handleLoadUndoPreview(activePreview.statement.id)}
+                                  className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-bold cursor-pointer disabled:opacity-50"
+                                >
+                                  <RotateCcw className="w-3 h-3" />
+                                  <span>{undoBusy ? 'Checking...' : 'Undo Import'}</span>
+                                </button>
+                              )}
+                            </div>
+                          </div>
+
+                          {/* Monthly Summary Pills */}
+                          {Array.isArray(activePreview.monthSummaries) &&
+                            activePreview.monthSummaries.length > 0 && (
+                              <div className="flex flex-wrap gap-1.5">
+                                {activePreview.monthSummaries.map((ms) => (
+                                  <div
+                                    key={ms.month}
+                                    className="px-2.5 py-1 rounded-lg bg-[#FEFCF6] dark:bg-[#242424] border border-[#E8D296] dark:border-white/10 text-[11px]"
+                                  >
+                                    <span className="font-bold text-slate-800 dark:text-slate-200">
+                                      {ms.month}
+                                    </span>{' '}
+                                    <span className="text-slate-500 dark:text-slate-400">
+                                      ({ms.totalCount} rows)
+                                    </span>
+                                    <span className="ml-2 font-mono font-semibold text-emerald-600 dark:text-emerald-400">
+                                      +{formatInrString(ms.totalCredits)}
+                                    </span>
+                                    <span className="ml-1.5 font-mono font-semibold text-rose-600 dark:text-rose-400">
+                                      -{formatInrString(ms.totalDebits)}
+                                    </span>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+
+                          {postBanner && (
+                            <div className="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-[11px] text-emerald-800 dark:text-emerald-200 flex items-center justify-between gap-2">
+                              <span>{postBanner}</span>
+                              <button
+                                type="button"
+                                onClick={() => setPostBanner('')}
+                                className="text-emerald-700 dark:text-emerald-300 cursor-pointer"
+                                aria-label="Dismiss message"
+                              >
+                                <X className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          )}
+
+                          {postError && (
+                            <div className="p-2.5 rounded-lg bg-rose-500/10 border border-rose-500/30 text-[11px] text-rose-700 dark:text-rose-300 flex items-start space-x-2">
+                              <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
+                              <span>{postError}</span>
+                            </div>
+                          )}
+
+                          {/* Undo Confirmation Panel */}
+                          {undoPreview && undoPreview.canUndo && (
+                            <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 space-y-2 text-xs text-rose-900 dark:text-rose-200">
+                              <div className="flex flex-wrap items-start justify-between gap-2">
+                                <div className="space-y-1">
+                                  <p className="font-black text-[11px]">Confirm Undo Posted Import</p>
+                                  <p className="text-[11px]">
+                                    This will remove <strong>{undoPreview.rowsToRemove}</strong> posted row(s) from the ledger
+                                    {undoPreview.affectedMonths?.length > 0
+                                      ? ` across ${undoPreview.affectedMonths.join(', ')}`
+                                      : ''}
+                                    .
+                                  </p>
+                                </div>
+                                <div className="flex items-center gap-2 flex-shrink-0">
+                                  <button
+                                    type="button"
+                                    disabled={undoBusy}
+                                    onClick={() => handleConfirmUndoImport(activePreview.statement.id)}
+                                    className="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-bold cursor-pointer disabled:opacity-50"
+                                  >
+                                    {undoBusy ? 'Undoing...' : 'Confirm Undo'}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => setUndoPreview(null)}
+                                    className="px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-[11px] font-bold cursor-pointer"
+                                  >
+                                    Cancel
+                                  </button>
+                                </div>
+                              </div>
+                            </div>
+                          )}
+
+                          {/* Dry-Run Monthly Posting Preview Panel */}
+                          {postPreview && (
+                            <div className="p-3 rounded-xl bg-[#FEFCF6] dark:bg-[#242424] border border-indigo-500/30 space-y-2.5">
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <div>
+                                  <h5 className="text-xs font-black text-slate-900 dark:text-slate-100">
+                                    Dry-Run Monthly Posting Preview
+                                  </h5>
+                                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                                    {postPreview.rowsToPostCount} row(s) ready to post •{' '}
+                                    {postPreview.duplicatesWillSkipCount} duplicate(s) skipped •{' '}
+                                    {postPreview.skippedReviewCount} user-skipped
+                                  </p>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                  <button
+                                    type="button"
+                                    disabled={
+                                      !postPreview.canPost ||
+                                      postBusy ||
+                                      (postPreview.requiresChainAcknowledgement && !acknowledgeChainVerified)
+                                    }
+                                    onClick={() => handlePostToLedger(activePreview.statement.id)}
+                                    className="inline-flex items-center space-x-1 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                                  >
+                                    <Send className="w-3.5 h-3.5" />
+                                    <span>
+                                      {postBusy
+                                        ? 'Posting...'
+                                        : postPreview.alreadyPostedCount > 0
+                                        ? `Post Remaining (${postPreview.rowsToPostCount})`
+                                        : `Post to Ledger (${postPreview.rowsToPostCount})`}
+                                    </span>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => setPostPreview(null)}
+                                    className="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                                    aria-label="Close posting preview"
+                                  >
+                                    <X className="w-4 h-4" />
+                                  </button>
+                                </div>
+                              </div>
+
+                              {postPreview.requiresChainAcknowledgement && (
+                                <label className="flex items-start space-x-2 p-2 rounded-lg bg-amber-500/10 border border-amber-500/30 text-[11px] text-amber-800 dark:text-amber-200 cursor-pointer select-none">
+                                  <input
+                                    type="checkbox"
+                                    checked={acknowledgeChainVerified}
+                                    onChange={(e) => setAcknowledgeChainVerified(e.target.checked)}
+                                    className="mt-0.5 rounded border-amber-400"
+                                  />
+                                  <span>
+                                    <strong>I checked the last transaction</strong> — running balance chain is continuous, but nothing printed confirms the end of the statement (tail not independently verified).
+                                  </span>
+                                </label>
+                              )}
+
+                              {Array.isArray(postPreview.blockingReasons) &&
+                                postPreview.blockingReasons.length > 0 && (
+                                  <div className="p-2 rounded-lg bg-rose-500/10 border border-rose-500/30 text-[11px] text-rose-700 dark:text-rose-300 space-y-1">
+                                    <p className="font-bold">Posting Blocked:</p>
+                                    <ul className="list-disc pl-4 space-y-0.5">
+                                      {postPreview.blockingReasons.map((reason, idx) => (
+                                        <li key={idx}>{reason}</li>
+                                      ))}
+                                    </ul>
+                                  </div>
+                                )}
+
+                              {postPreview.months?.length > 0 && (
+                                <div className="overflow-x-auto rounded-lg border border-[#F3E8C8] dark:border-white/10">
+                                  <table className="w-full text-left border-collapse text-[11px]">
+                                    <thead className="bg-[#FAF3DC] dark:bg-slate-800/90 text-slate-700 dark:text-slate-300">
+                                      <tr>
+                                        <th className="py-1.5 px-2 font-bold">Month</th>
+                                        <th className="py-1.5 px-2 font-bold text-right">Rows</th>
+                                        <th className="py-1.5 px-2 font-bold text-right">Income</th>
+                                        <th className="py-1.5 px-2 font-bold text-right">Fixed Exp</th>
+                                        <th className="py-1.5 px-2 font-bold text-right">Addl Exp (NET)</th>
+                                        <th className="py-1.5 px-2 font-bold text-right">Neutral Excl</th>
+                                        <th className="py-1.5 px-2 font-bold text-right">Dup Skip</th>
+                                      </tr>
+                                    </thead>
+                                    <tbody className="divide-y divide-[#F3E8C8] dark:divide-white/10">
+                                      {postPreview.months.map((m) => (
+                                        <tr key={m.month}>
+                                          <td className="py-1.5 px-2 font-mono font-bold text-slate-800 dark:text-slate-200">
+                                            {m.month}
+                                          </td>
+                                          <td className="py-1.5 px-2 text-right font-mono text-slate-700 dark:text-slate-300">
+                                            {m.rowsToPost}
+                                          </td>
+                                          <td className="py-1.5 px-2 text-right font-mono text-emerald-600 dark:text-emerald-400">
+                                            {formatInrString(m.income)}
+                                          </td>
+                                          <td className="py-1.5 px-2 text-right font-mono text-rose-600 dark:text-rose-400">
+                                            {formatInrString(m.fixedExpense)}
+                                          </td>
+                                          <td className="py-1.5 px-2 text-right font-mono text-rose-600 dark:text-rose-400">
+                                            {formatInrString(m.additionalExpense)}
+                                          </td>
+                                          <td className="py-1.5 px-2 text-right font-mono text-slate-500">
+                                            {formatInrString(m.neutralExcludedAmount)}
+                                          </td>
+                                          <td className="py-1.5 px-2 text-right font-mono text-slate-500">
+                                            {m.duplicatesWillSkip}
+                                          </td>
+                                        </tr>
+                                      ))}
+                                    </tbody>
+                                  </table>
+                                </div>
+                              )}
+                            </div>
+                          )}
+
+                          {/* Grouped Uncategorised Payees */}
+                          {activePreview.classificationAvailable &&
+                            Array.isArray(activePreview.uncategorisedGroups) &&
+                            activePreview.uncategorisedGroups.length > 0 && (
+                              <div className="p-2.5 rounded-xl bg-[#FEFCF6] dark:bg-[#242424] border border-amber-500/30 space-y-2">
+                                <div className="flex items-center justify-between gap-2">
+                                  <h5 className="text-[11px] font-black text-slate-900 dark:text-slate-100">
+                                    Uncategorised Payees ({activePreview.uncategorisedGroups.length})
+                                  </h5>
+                                  <span className="text-[10px] text-slate-500 dark:text-slate-400">
+                                    Bulk assign by payee
+                                  </span>
+                                </div>
+                                <div className="space-y-1.5 max-h-36 overflow-y-auto">
+                                  {activePreview.uncategorisedGroups.map((group) => {
+                                    const defaultType =
+                                      group.direction === 'credit'
+                                        ? 'additional_income'
+                                        : 'additional_expense';
+                                    const gState = groupEdits[group.groupKey] || {
+                                      suggestedType: defaultType,
+                                      suggestedCategory: 'General',
+                                      rememberPayee: false,
+                                    };
+                                    const isBusy = groupBusyKey === group.groupKey;
+
+                                    return (
+                                      <div
+                                        key={group.groupKey}
+                                        className="p-2 rounded-lg bg-white dark:bg-[#171717] border border-[#F3E8C8] dark:border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px]"
+                                      >
+                                        <div className="min-w-0">
+                                          <div className="font-bold text-slate-900 dark:text-slate-100 truncate">
+                                            {group.displayName} • {group.rowCount} row
+                                            {group.rowCount > 1 ? 's' : ''} •{' '}
+                                            {formatInrString(group.totalAmount)}
+                                          </div>
+                                          {group.vpaHandle && (
+                                            <div className="text-[10px] text-slate-400 font-mono truncate">
+                                              {group.vpaHandle}
+                                            </div>
+                                          )}
+                                        </div>
+
+                                        <div className="flex flex-wrap items-center gap-1.5">
+                                          <select
+                                            value={gState.suggestedType}
+                                            onChange={(e) =>
+                                              setGroupEdits((prev) => ({
+                                                ...prev,
+                                                [group.groupKey]: {
+                                                  ...gState,
+                                                  suggestedType: e.target.value,
+                                                },
+                                              }))
+                                            }
+                                            aria-label={`Flow type for ${group.displayName}`}
+                                            className="rounded-md border border-[#E2C675] dark:border-white/15 bg-white dark:bg-[#1f1f1f] px-1.5 py-1 text-[10px] text-slate-800 dark:text-slate-100"
+                                          >
+                                            {FLOW_TYPE_OPTIONS.map((opt) => (
+                                              <option key={opt.value} value={opt.value}>
+                                                {opt.label}
+                                              </option>
+                                            ))}
+                                          </select>
+
+                                          <select
+                                            value={gState.suggestedCategory}
+                                            onChange={(e) =>
+                                              setGroupEdits((prev) => ({
+                                                ...prev,
+                                                [group.groupKey]: {
+                                                  ...gState,
+                                                  suggestedCategory: e.target.value,
+                                                },
+                                              }))
+                                            }
+                                            aria-label={`Category for ${group.displayName}`}
+                                            className="rounded-md border border-[#E2C675] dark:border-white/15 bg-white dark:bg-[#1f1f1f] px-1.5 py-1 text-[10px] text-slate-800 dark:text-slate-100"
+                                          >
+                                            {categoryOptions.map((cat) => (
+                                              <option key={cat} value={cat}>
+                                                {cat}
+                                              </option>
+                                            ))}
+                                          </select>
+
+                                          <label className="inline-flex items-center space-x-1 text-[10px] font-semibold text-slate-700 dark:text-slate-300 cursor-pointer select-none">
+                                            <input
+                                              type="checkbox"
+                                              checked={Boolean(gState.rememberPayee)}
+                                              onChange={(e) =>
+                                                setGroupEdits((prev) => ({
+                                                  ...prev,
+                                                  [group.groupKey]: {
+                                                    ...gState,
+                                                    rememberPayee: e.target.checked,
+                                                  },
+                                                }))
+                                              }
+                                              className="rounded border-slate-300"
+                                            />
+                                            <span>Remember this payee</span>
+                                          </label>
+
+                                          <button
+                                            type="button"
+                                            disabled={isBusy}
+                                            onClick={() => handleApplyUncategorisedGroup(group)}
+                                            className="px-2 py-1 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold cursor-pointer disabled:opacity-50"
+                                          >
+                                            {isBusy ? 'Saving...' : 'Apply'}
+                                          </button>
+                                        </div>
+                                      </div>
+                                    );
+                                  })}
+                                </div>
+                              </div>
+                            )}
+
+                          {/* My Rules (User-Confirmed Payee Rules) */}
+                          {Array.isArray(activePreview.categoryRules) &&
+                            activePreview.categoryRules.length > 0 && (
+                              <div className="p-2.5 rounded-xl bg-[#FEFCF6] dark:bg-[#242424] border border-[#F3E8C8] dark:border-white/10 space-y-1.5">
+                                <div className="flex items-center justify-between">
+                                  <h5 className="text-[11px] font-black text-slate-900 dark:text-slate-100">
+                                    My rules ({activePreview.categoryRules.length})
+                                  </h5>
+                                  <span className="text-[10px] text-slate-400">
+                                    Applied across statements
+                                  </span>
+                                </div>
+                                <div className="space-y-1 max-h-28 overflow-y-auto">
+                                  {activePreview.categoryRules.map((rule) => (
+                                    <div
+                                      key={rule.id}
+                                      className="flex flex-wrap items-center justify-between gap-2 px-2 py-1 rounded-md bg-white dark:bg-[#171717] border border-[#F3E8C8] dark:border-white/10 text-[10px]"
+                                    >
+                                      <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+                                        <span className="font-bold text-slate-900 dark:text-slate-100 truncate">
+                                          {rule.displayLabel}
+                                        </span>
+                                        <span className="text-slate-400">→</span>
+                                        <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold">
+                                          {rule.assignedCategory}
+                                        </span>
+                                        <span className="text-slate-500">({rule.assignedType})</span>
+                                      </div>
+                                      <button
+                                        type="button"
+                                        disabled={ruleDeleteBusyId === rule.id}
+                                        onClick={() => handleDeleteCategoryRule(rule)}
+                                        className="inline-flex items-center space-x-1 px-1.5 py-0.5 rounded bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 font-bold cursor-pointer disabled:opacity-50"
+                                      >
+                                        <Trash2 className="w-2.5 h-2.5" />
+                                        <span>
+                                          {ruleDeleteBusyId === rule.id ? 'Deleting...' : 'Delete'}
+                                        </span>
+                                      </button>
+                                    </div>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
+
+                          {/* Filter Tabs + Classified Transactions Table */}
+                          <div className="space-y-2">
+                            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                              <span className="font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                Classified Transactions ({filteredPreviewRows.length})
+                              </span>
+                              <div className="flex flex-wrap items-center gap-1">
+                                {[
+                                  { id: 'all', label: `All (${filterCounts.all})` },
+                                  { id: 'needs_review', label: `Needs Review (${filterCounts.needs_review})` },
+                                  { id: 'uncategorised', label: `Uncategorised (${filterCounts.uncategorised})` },
+                                  { id: 'flagged', label: `Flagged (${filterCounts.flagged})` },
+                                  { id: 'duplicates', label: `Duplicates (${filterCounts.duplicates})` },
+                                  { id: 'skipped', label: `Skipped (${filterCounts.skipped})` },
+                                ].map((tab) => (
+                                  <button
+                                    key={tab.id}
+                                    type="button"
+                                    onClick={() => setPreviewFilter(tab.id)}
+                                    className={`px-2 py-0.5 rounded-md font-bold cursor-pointer transition ${
+                                      previewFilter === tab.id
+                                        ? 'bg-emerald-600 text-white'
+                                        : 'bg-[#FEFCF6] dark:bg-[#242424] text-slate-600 dark:text-slate-300 border border-[#E8D296] dark:border-white/10'
+                                    }`}
+                                  >
+                                    {tab.label}
+                                  </button>
+                                ))}
+                              </div>
+                            </div>
+
+                            {rowSaveError && (
+                              <p className="text-[11px] text-rose-600 dark:text-rose-400 font-semibold">
+                                {rowSaveError}
+                              </p>
+                            )}
+
+                            <div className="max-h-96 overflow-auto rounded-xl border border-[#F3E8C8] dark:border-white/10 bg-white dark:bg-[#171717]">
+                              <table className="w-full text-left border-collapse text-[11px]">
+                                <thead className="sticky top-0 bg-[#FAF3DC] dark:bg-[#242424] text-slate-700 dark:text-slate-300 z-10">
+                                  <tr>
+                                    <th className="py-2 px-2.5 font-bold whitespace-nowrap">Date</th>
+                                    <th className="py-2 px-2.5 font-bold whitespace-nowrap">Channel</th>
+                                    <th className="py-2 px-2.5 font-bold whitespace-nowrap">Counterparty</th>
+                                    <th className="py-2 px-2.5 font-bold text-right whitespace-nowrap">Amount</th>
+                                    <th className="py-2 px-2.5 font-bold whitespace-nowrap">Flow &amp; Nature</th>
+                                    <th className="py-2 px-2.5 font-bold whitespace-nowrap">Category</th>
+                                    <th className="py-2 px-2.5 font-bold whitespace-nowrap">Confidence &amp; Reason</th>
+                                    <th className="py-2 px-2.5 font-bold whitespace-nowrap">Action</th>
+                                  </tr>
+                                </thead>
+                                <tbody className="divide-y divide-[#F3E8C8]/70 dark:divide-white/10">
+                                  {filteredPreviewRows.length === 0 ? (
+                                    <tr>
+                                      <td
+                                        colSpan={8}
+                                        className="py-6 px-3 text-center text-slate-500 dark:text-slate-400"
+                                      >
+                                        No transactions match the selected filter.
+                                      </td>
+                                    </tr>
+                                  ) : (
+                                    filteredPreviewRows.map((row) => {
+                                      const flowBadge = formatFlowAndNatureBadge(row);
+                                      const isEditing = editingRowId === row.id;
+                                      const confPct =
+                                        row.classificationConfidence !== null
+                                          ? `${Math.round(Number(row.classificationConfidence) * 100)}%`
+                                          : '—';
+
+                                      return (
+                                        <React.Fragment key={row.id}>
+                                          <tr className="hover:bg-[#FDF9EC] dark:hover:bg-white/5">
+                                            <td className="py-1.5 px-2.5 font-mono whitespace-nowrap text-slate-700 dark:text-slate-300">
+                                              {row.txnDate || row.rawDateText || '—'}
+                                            </td>
+                                            <td className="py-1.5 px-2.5 whitespace-nowrap">
+                                              <span className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-mono text-[10px] font-bold">
+                                                {row.detectedChannel || 'OTHER'}
+                                              </span>
+                                            </td>
+                                            <td className="py-1.5 px-2.5 text-slate-800 dark:text-slate-200 max-w-[190px]">
+                                              <div className="truncate font-semibold">
+                                                {row.counterpartyDisplay ||
+                                                  row.normalizedCounterparty ||
+                                                  row.cleanMerchant ||
+                                                  '—'}
+                                              </div>
+                                              {(row.vpaHandle ||
+                                                (row.cleanMerchant &&
+                                                  row.cleanMerchant.toLowerCase() !==
+                                                    String(
+                                                      row.counterpartyDisplay ||
+                                                        row.normalizedCounterparty ||
+                                                        ''
+                                                    ).toLowerCase()) ||
+                                                row.rawDescription) && (
+                                                <div
+                                                  className="truncate text-[10px] text-slate-400"
+                                                  title={row.rawDescription || ''}
+                                                >
+                                                  {row.vpaHandle || row.cleanMerchant || row.rawDescription}
+                                                </div>
+                                              )}
+                                            </td>
+                                            <td
+                                              className={`py-1.5 px-2.5 text-right font-mono whitespace-nowrap font-bold ${
+                                                row.direction === 'credit'
+                                                  ? 'text-emerald-600 dark:text-emerald-400'
+                                                  : row.direction === 'debit'
+                                                  ? 'text-rose-600 dark:text-rose-400'
+                                                  : 'text-slate-500'
+                                              }`}
+                                            >
+                                              {row.amount
+                                                ? `${row.direction === 'credit' ? '+' : '-'}${formatInrString(row.amount)}`
+                                                : row.rawAmountText || '—'}
+                                            </td>
+                                            <td className="py-1.5 px-2.5 whitespace-nowrap">
+                                              <span
+                                                className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${flowBadge.cls}`}
+                                              >
+                                                {flowBadge.label}
+                                              </span>
+                                              {row.isUserEdited && (
+                                                <span className="ml-1 px-1 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[9px] font-bold">
+                                                  Edited
+                                                </span>
+                                              )}
+                                            </td>
+                                            <td className="py-1.5 px-2.5 whitespace-nowrap">
+                                              <span
+                                                className={`inline-flex items-center space-x-1 px-1.5 py-0.5 rounded text-[10px] font-semibold ${
+                                                  row.suggestedCategory === 'Uncategorised'
+                                                    ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 font-bold'
+                                                    : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
+                                                }`}
+                                              >
+                                                <Tag className="w-2.5 h-2.5" />
+                                                <span>{row.suggestedCategory || 'Uncategorised'}</span>
+                                              </span>
+                                            </td>
+                                            <td className="py-1.5 px-2.5 max-w-[230px]">
+                                              <div className="flex items-center gap-1 flex-wrap">
+                                                <span className="font-mono font-bold text-[10px] text-slate-600 dark:text-slate-300">
+                                                  {confPct}
+                                                </span>
+                                                {row.needsReview && (
+                                                  <span className="px-1 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 font-bold text-[9px]">
+                                                    Review
+                                                  </span>
+                                                )}
+                                                {row.accuracyStatus === 'failed' && (
+                                                  <span className="inline-flex items-center space-x-0.5 px-1 py-0.5 rounded bg-rose-500/15 text-rose-600 dark:text-rose-300 font-bold text-[9px]">
+                                                    <AlertTriangle className="w-2.5 h-2.5" />
+                                                    <span>
+                                                      {Array.isArray(row.accuracyErrors)
+                                                        ? row.accuracyErrors.join(', ')
+                                                        : 'Flagged'}
+                                                    </span>
+                                                  </span>
+                                                )}
+                                                {row.duplicateStatus === 'exact_statement_duplicate' && (
+                                                  <span className="px-1 py-0.5 rounded bg-slate-500/15 text-slate-600 dark:text-slate-300 font-bold text-[9px]">
+                                                    Overlap
+                                                  </span>
+                                                )}
+                                                {row.duplicateStatus === 'potential_manual_duplicate' && (
+                                                  <span className="px-1 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 font-bold text-[9px]">
+                                                    Manual Match
+                                                  </span>
+                                                )}
+                                                {row.isSkipped && (
+                                                  <span className="px-1 py-0.5 rounded bg-slate-500/20 text-slate-600 dark:text-slate-300 font-bold text-[9px]">
+                                                    Skipped
+                                                  </span>
+                                                )}
+                                                {row.postedSegregationId !== null && (
+                                                  <span className="px-1 py-0.5 rounded bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-bold text-[9px]">
+                                                    Posted
+                                                  </span>
+                                                )}
+                                              </div>
+                                              <p
+                                                className="truncate text-[10px] text-slate-500 dark:text-slate-400"
+                                                title={row.classificationReason || ''}
+                                              >
+                                                {row.classificationReason || '—'}
+                                              </p>
+                                            </td>
+                                            <td className="py-1.5 px-2.5 whitespace-nowrap">
+                                              {row.postedSegregationId !== null ? (
+                                                <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">
+                                                  In Ledger
+                                                </span>
+                                              ) : (
+                                                <div className="flex items-center gap-1">
+                                                  <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                      isEditing
+                                                        ? setEditingRowId(null)
+                                                        : handleStartRowEdit(row)
+                                                    }
+                                                    className="inline-flex items-center space-x-1 px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-[10px] font-bold cursor-pointer"
+                                                  >
+                                                    <Edit3 className="w-2.5 h-2.5" />
+                                                    <span>{isEditing ? 'Close' : 'Edit'}</span>
+                                                  </button>
+                                                  {row.needsReview && !row.isSkipped && (
+                                                    <button
+                                                      type="button"
+                                                      disabled={rowSaveBusy}
+                                                      onClick={() =>
+                                                        handleRowQuickAction(row, { confirmRow: true })
+                                                      }
+                                                      className="inline-flex items-center space-x-0.5 px-1.5 py-0.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold cursor-pointer disabled:opacity-50"
+                                                      title="Confirm row classification"
+                                                    >
+                                                      <Check className="w-2.5 h-2.5" />
+                                                      <span>Confirm</span>
+                                                    </button>
+                                                  )}
+                                                  {!row.isSkipped ? (
+                                                    <button
+                                                      type="button"
+                                                      disabled={rowSaveBusy}
+                                                      onClick={() =>
+                                                        handleRowQuickAction(row, { isSkipped: true })
+                                                      }
+                                                      className="inline-flex items-center space-x-0.5 px-1.5 py-0.5 rounded bg-slate-500/15 hover:bg-slate-500/25 text-slate-700 dark:text-slate-300 text-[10px] font-bold cursor-pointer disabled:opacity-50"
+                                                      title="Skip for now and post other rows"
+                                                    >
+                                                      <SkipForward className="w-2.5 h-2.5" />
+                                                      <span>Skip</span>
+                                                    </button>
+                                                  ) : (
+                                                    <button
+                                                      type="button"
+                                                      disabled={rowSaveBusy}
+                                                      onClick={() =>
+                                                        handleRowQuickAction(row, { isSkipped: false })
+                                                      }
+                                                      className="inline-flex items-center space-x-0.5 px-1.5 py-0.5 rounded bg-indigo-600 hover:bg-indigo-500 text-white text-[10px] font-bold cursor-pointer disabled:opacity-50"
+                                                      title="Include row back in posting"
+                                                    >
+                                                      <span>Unskip</span>
+                                                    </button>
+                                                  )}
+                                                </div>
+                                              )}
+                                            </td>
+                                          </tr>
+
+                                          {isEditing && (
+                                            <tr className="bg-emerald-500/5">
+                                              <td colSpan={8} className="p-2.5 space-y-2">
+                                                <div className="flex flex-wrap items-center gap-2">
+                                                  <select
+                                                    value={editFlowType}
+                                                    onChange={(e) => setEditFlowType(e.target.value)}
+                                                    aria-label="Edit flow and nature"
+                                                    className="rounded-lg border border-[#E2C675] dark:border-slate-700 bg-white dark:bg-[#1f1f1f] px-2 py-1 text-[11px] text-slate-900 dark:text-slate-100"
+                                                  >
+                                                    {FLOW_TYPE_OPTIONS.map((opt) => (
+                                                      <option key={opt.value} value={opt.value}>
+                                                        {opt.label}
+                                                      </option>
+                                                    ))}
+                                                  </select>
+
+                                                  <select
+                                                    value={editCategory}
+                                                    onChange={(e) => setEditCategory(e.target.value)}
+                                                    aria-label="Edit category"
+                                                    className="rounded-lg border border-[#E2C675] dark:border-slate-700 bg-white dark:bg-[#1f1f1f] px-2 py-1 text-[11px] text-slate-900 dark:text-slate-100"
+                                                  >
+                                                    {categoryOptions.map((cat) => (
+                                                      <option key={cat} value={cat}>
+                                                        {cat}
+                                                      </option>
+                                                    ))}
+                                                  </select>
+
+                                                  <label className="inline-flex items-center space-x-1.5 text-[11px] font-semibold text-slate-700 dark:text-slate-200 cursor-pointer select-none px-1">
+                                                    <input
+                                                      type="checkbox"
+                                                      checked={rememberPayee}
+                                                      onChange={(e) => setRememberPayee(e.target.checked)}
+                                                      className="rounded border-slate-300"
+                                                    />
+                                                    <span>Remember this payee</span>
+                                                  </label>
+
+                                                  <button
+                                                    type="button"
+                                                    disabled={rowSaveBusy}
+                                                    onClick={() => handleSaveRowEdit(row)}
+                                                    className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold cursor-pointer disabled:opacity-50"
+                                                  >
+                                                    {rowSaveBusy ? 'Saving...' : 'Save'}
+                                                  </button>
+                                                </div>
+                                              </td>
+                                            </tr>
+                                          )}
+                                        </React.Fragment>
+                                      );
+                                    })
+                                  )}
+                                </tbody>
+                              </table>
+                            </div>
+                          </div>
+                        </div>
                       )}
                     </div>
                   )}
@@ -874,13 +2155,30 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
             </div>
           </div>
 
-          {/* Card Footer Security Guarantee */}
-          <div className="mt-6 pt-4 border-t border-[#F3E8C8] dark:border-white/10 flex items-center justify-between text-xs text-slate-500 dark:text-[#A3A3A3]">
+          {/* Card Footer Security Guarantee & Ledger Posting Status */}
+          <div className="mt-6 pt-4 border-t border-[#F3E8C8] dark:border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-[#A3A3A3]">
             <div className="flex items-center space-x-1.5">
-              <ShieldCheck className="w-4 h-4 text-[#9A7318] dark:text-[#a66bff]" />
-              <span>256-Bit Bank-Grade Encryption</span>
+              <ShieldCheck className="w-4 h-4 text-[#9A7318] dark:text-[#a66bff] flex-shrink-0" />
+              <span>
+                {activePreview
+                  ? activePreview.ledgerPostingEnabled
+                    ? '256-Bit Bank-Grade Encryption • Ledger posting: Enabled — Review, Preview Posting, and Post to Ledger'
+                    : '256-Bit Bank-Grade Encryption • Ledger posting: Controlled by ENABLE_STATEMENT_LEDGER_POSTING'
+                  : '256-Bit Bank-Grade Encryption'}
+              </span>
             </div>
-            <span className="text-[11px] text-slate-500 dark:text-[#A3A3A3]">100% Confidential</span>
+            {activePreview ? (
+              <button
+                type="button"
+                onClick={() => handleNavigate('segregation')}
+                className="inline-flex items-center space-x-1 text-xs font-semibold text-[#9A7318] dark:text-[#FEF08A] hover:underline cursor-pointer"
+              >
+                <span>Open Manual Ledger</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            ) : (
+              <span className="text-[11px] text-slate-500 dark:text-[#A3A3A3]">100% Confidential</span>
+            )}
           </div>
         </div>
 
