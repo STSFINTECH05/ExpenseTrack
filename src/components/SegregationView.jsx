@@ -529,11 +529,22 @@ export default function SegregationView() {
 
   const handlePostStatementToLedger = async () => {
     if (!activeStatement?.id || statementActionBusy) return;
+    const isMismatch = activeStatement.reconciliationStatus === 'mismatch';
+    const syncCount = postPreview?.rowsToPostCount ?? extractedRows.length;
+    if (
+      isMismatch &&
+      !window.confirm(
+        `This statement has a balance reconciliation mismatch. Sync these ${syncCount} rows to your ledger anyway?`
+      )
+    ) {
+      return;
+    }
     setStatementActionBusy(true);
     setStatementError(null);
     try {
       const res = await apiClient.post(`/api/statements/${activeStatement.id}/post`, {
         acknowledgeChainVerified,
+        ...(isMismatch ? { allowMismatch: true } : {}),
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -843,7 +854,11 @@ export default function SegregationView() {
                   onClick={handlePostStatementToLedger}
                   disabled={
                     statementActionBusy ||
-                    !postPreview?.canPost ||
+                    (!postPreview?.canPost &&
+                      !(
+                        activeStatement.reconciliationStatus === 'mismatch' &&
+                        postPreview?.canPostWithMismatchOverride
+                      )) ||
                     (postPreview?.requiresChainAcknowledgement && !acknowledgeChainVerified)
                   }
                   className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl text-xs font-bold text-[#1E293B] bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
@@ -881,7 +896,7 @@ export default function SegregationView() {
           )}
 
           {Array.isArray(postPreview?.blockingReasons) && postPreview.blockingReasons.length > 0 && (
-            <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-xs space-y-1">
+            <div className="p-3 rounded-xl text-amber-800 bg-amber-50 border border-amber-200 dark:bg-amber-500/10 dark:border-amber-500/30 dark:text-amber-200 text-xs space-y-1 font-medium">
               {postPreview.blockingReasons.map((reason, idx) => (
                 <div key={idx}>• {reason}</div>
               ))}
