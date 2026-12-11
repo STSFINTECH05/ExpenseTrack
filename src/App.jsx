@@ -635,12 +635,19 @@ export default function App() {
     if (currentUser) {
       fetchPayments();
     }
+  }, [currentUser, fetchPayments]);
+
+  // Pause background health polling while viewing Extracted Statement Ledger (Expenses)
+  useEffect(() => {
     checkHealth();
+    if (activeTab === 'segregation') return undefined;
     const interval = setInterval(() => {
-      checkHealth();
-    }, 30000);
+      if (typeof document === 'undefined' || !document.hidden) {
+        checkHealth();
+      }
+    }, 120000);
     return () => clearInterval(interval);
-  }, [currentUser, fetchPayments, checkHealth]);
+  }, [activeTab, checkHealth]);
 
   // Handle Submit Form
   const handleSubmit = async (e) => {

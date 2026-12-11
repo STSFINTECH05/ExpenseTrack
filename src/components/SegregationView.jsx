@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import {
   TrendingUp,
   TrendingDown,
@@ -28,6 +28,10 @@ import {
   Send,
   ShieldCheck,
   AlertTriangle,
+  Search,
+  Check,
+  SkipForward,
+  Filter,
 } from 'lucide-react';
 import AddIncomeModal from './AddIncomeModal';
 import EditIncomeModal from './EditIncomeModal';
@@ -86,6 +90,11 @@ export default function SegregationView() {
   const [statementError, setStatementError] = useState(null);
   const [acknowledgeChainVerified, setAcknowledgeChainVerified] = useState(false);
   const [showExtractedRows, setShowExtractedRows] = useState(true);
+  const [statementSearch, setStatementSearch] = useState('');
+  const [statementStatusFilter, setStatementStatusFilter] = useState('all');
+  const [statementFlowFilter, setStatementFlowFilter] = useState('all');
+  const postPreviewDebounceRef = useRef(null);
+  const lastRowPatchAtRef = useRef(0);
 
   // Individual Analytics Filter States ('all' | 'income' | 'expense')
   const [fixedAnalyticsFilter, setFixedAnalyticsFilter] = useState('all');
@@ -508,8 +517,48 @@ export default function SegregationView() {
     }
   };
 
+  const refreshPostPreview = useCallback(async (stmtObj) => {
+    if (!stmtObj?.id || !['ready_for_review', 'partially_confirmed'].includes(stmtObj.status)) {
+      setPostPreview(null);
+      return;
+    }
+    try {
+      const ppRes = await apiClient.get(`/api/statements/${stmtObj.id}/post-preview`);
+      if (ppRes.ok) {
+        const ppJson = await ppRes.json().catch(() => ({}));
+        setPostPreview(ppJson.data || null);
+      }
+    } catch {
+      // Ignore transient preview refresh failure
+    }
+  }, []);
+
+  const schedulePostPreviewRefresh = useCallback(
+    (stmtObj) => {
+      if (postPreviewDebounceRef.current) {
+        clearTimeout(postPreviewDebounceRef.current);
+      }
+      postPreviewDebounceRef.current = setTimeout(() => {
+        refreshPostPreview(stmtObj);
+      }, 350);
+    },
+    [refreshPostPreview]
+  );
+
+  useEffect(() => {
+    return () => {
+      if (postPreviewDebounceRef.current) {
+        clearTimeout(postPreviewDebounceRef.current);
+      }
+    };
+  }, []);
+
   const handleUpdateExtractedRow = async (row, patchPayload) => {
     if (!activeStatement?.id || !row?.id || statementActionBusy) return;
+    const now = Date.now();
+    if (now - lastRowPatchAtRef.current < 250) return;
+    lastRowPatchAtRef.current = now;
+
     setStatementActionBusy(true);
     setStatementError(null);
     try {
@@ -519,9 +568,54 @@ export default function SegregationView() {
         setStatementError(json.message || 'Could not update row.');
         return;
       }
-      await fetchStatementLedger();
+      if (json.preview?.statement && Array.isArray(json.preview?.rows)) {
+        setActiveStatement(json.preview.statement);
+        setExtractedRows(json.preview.rows);
+        schedulePostPreviewRefresh(json.preview.statement);
+      } else {
+        await fetchStatementLedger();
+      }
     } catch (err) {
       setStatementError(err?.message || 'Could not update row.');
+    } finally {
+      setStatementActionBusy(false);
+    }
+  };
+
+  const handleBulkStatementRowsAction = async (action, targetRowIds = null) => {
+    if (!activeStatement?.id || statementActionBusy) return;
+    setStatementActionBusy(true);
+    setStatementError(null);
+    try {
+      const body = {
+        action,
+        ...(Array.isArray(targetRowIds) && targetRowIds.length > 0 ? { rowIds: targetRowIds } : {}),
+      };
+      const res = await apiClient.patch(
+        `/api/statements/${activeStatement.id}/rows/bulk-action`,
+        body
+      );
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setStatementError(json.message || 'Could not perform bulk row action.');
+        return;
+      }
+      if (json.preview?.statement && Array.isArray(json.preview?.rows)) {
+        setActiveStatement(json.preview.statement);
+        setExtractedRows(json.preview.rows);
+        await refreshPostPreview(json.preview.statement);
+      } else {
+        await fetchStatementLedger();
+      }
+      setToastMessage(
+        json.message ||
+          (action === 'confirm'
+            ? 'All filtered rows confirmed.'
+            : 'All filtered rows skipped.')
+      );
+      setTimeout(() => setToastMessage(null), 4000);
+    } catch (err) {
+      setStatementError(err?.message || 'Could not perform bulk row action.');
     } finally {
       setStatementActionBusy(false);
     }
@@ -551,6 +645,8 @@ export default function SegregationView() {
         setStatementError(json.message || 'Could not sync extracted transactions to ledger.');
         return;
       }
+      setStatementError(null);
+      setPostPreview(null);
       setAcknowledgeChainVerified(false);
       await Promise.all([fetchRecords(true), fetchStatementLedger()]);
       window.dispatchEvent(new CustomEvent('sts_data_updated'));
@@ -562,6 +658,82 @@ export default function SegregationView() {
       setStatementActionBusy(false);
     }
   };
+
+  const statementRowCounts = useMemo(() => {
+    let confirmed = 0;
+    let skipped = 0;
+    let uncategorised = 0;
+    for (const r of extractedRows) {
+      if (r.isSkipped) {
+        skipped++;
+      } else if (r.postedSegregationId || !r.needsReview) {
+        confirmed++;
+      }
+      if (
+        !r.isSkipped &&
+        !r.postedSegregationId &&
+        String(r.suggestedCategory || 'Uncategorised').trim().toLowerCase() === 'uncategorised'
+      ) {
+        uncategorised++;
+      }
+    }
+    return {
+      all: extractedRows.length,
+      confirmed,
+      skipped,
+      uncategorised,
+    };
+  }, [extractedRows]);
+
+  const filteredExtractedRows = useMemo(() => {
+    const query = statementSearch.trim().toLowerCase();
+    return extractedRows.filter((row) => {
+      if (statementStatusFilter === 'confirmed') {
+        if (row.isSkipped || (!row.postedSegregationId && row.needsReview)) return false;
+      } else if (statementStatusFilter === 'skipped') {
+        if (!row.isSkipped) return false;
+      } else if (statementStatusFilter === 'uncategorised') {
+        const cat = String(row.suggestedCategory || 'Uncategorised').trim().toLowerCase();
+        if (row.isSkipped || row.postedSegregationId || cat !== 'uncategorised') return false;
+      }
+
+      if (statementFlowFilter !== 'all') {
+        const flow = String(row.suggestedFlowType || '').toLowerCase();
+        const type = String(row.suggestedType || '').toLowerCase();
+        if (statementFlowFilter === 'expense') {
+          const isExp =
+            flow === 'expense' ||
+            flow === 'bill' ||
+            ['fixed_expense', 'additional_expense', 'bill'].includes(type);
+          if (!isExp) return false;
+        } else if (statementFlowFilter === 'income') {
+          const isInc =
+            flow === 'income' || ['fixed_income', 'additional_income'].includes(type);
+          if (!isInc) return false;
+        } else if (statementFlowFilter === 'refund') {
+          const isRef = flow === 'refund' || type === 'refund';
+          if (!isRef) return false;
+        }
+      }
+
+      if (query) {
+        const haystack = [
+          row.counterpartyDisplay,
+          row.cleanMerchant,
+          row.rawDescription,
+          row.suggestedCategory,
+          row.detectedChannel,
+          row.amount,
+        ]
+          .filter(Boolean)
+          .join(' ')
+          .toLowerCase();
+        if (!haystack.includes(query)) return false;
+      }
+
+      return true;
+    });
+  }, [extractedRows, statementSearch, statementStatusFilter, statementFlowFilter]);
 
   useEffect(() => {
     fetchRecords();
@@ -908,121 +1080,239 @@ export default function SegregationView() {
           )}
 
           {showExtractedRows && extractedRows.length > 0 && (
-            <div className="overflow-x-auto max-h-96 overflow-y-auto rounded-xl border border-white/10">
-              <table className="w-full text-left text-xs min-w-[680px]">
-                <thead className="sticky top-0 bg-[#242424] text-[11px] uppercase tracking-wider text-[#A3A3A3] border-b border-white/10">
-                  <tr>
-                    <th className="py-2.5 px-3 font-semibold">Date</th>
-                    <th className="py-2.5 px-3 font-semibold">Payee / Description</th>
-                    <th className="py-2.5 px-3 font-semibold">Flow</th>
-                    <th className="py-2.5 px-3 font-semibold">Category</th>
-                    <th className="py-2.5 px-3 font-semibold text-right">Amount</th>
-                    <th className="py-2.5 px-3 font-semibold text-right">Status</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-white/10 font-medium">
-                  {extractedRows.map((row) => (
-                    <tr key={row.id} className="hover:bg-[#242424]/70 transition">
-                      <td className="py-2.5 px-3 text-[#A3A3A3] whitespace-nowrap">
-                        {formatDate(row.txnDate)}
-                      </td>
-                      <td className="py-2.5 px-3 text-white max-w-[240px]">
-                        <div className="font-semibold truncate" title={row.rawDescription}>
-                          {row.counterpartyDisplay || row.cleanMerchant || 'Transaction'}
-                        </div>
-                        {row.detectedChannel && (
-                          <span className="text-[10px] text-[#A3A3A3]">{row.detectedChannel}</span>
-                        )}
-                      </td>
-                      <td className="py-2.5 px-3 whitespace-nowrap">
-                        {row.postedSegregationId || row.isSkipped ? (
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/10 text-[#A3A3A3]">
-                            {row.suggestedType || '—'}
-                          </span>
-                        ) : (
-                          <select
-                            value={row.suggestedType || (row.direction === 'credit' ? 'additional_income' : 'additional_expense')}
-                            onChange={(e) =>
-                              handleUpdateExtractedRow(row, {
-                                suggestedType: e.target.value,
-                                suggestedCategory: row.suggestedCategory || 'General',
-                              })
-                            }
-                            disabled={statementActionBusy}
-                            className="bg-[#171717] border border-white/15 rounded-lg px-2 py-1 text-[11px] text-white cursor-pointer"
-                          >
-                            <option value="fixed_income">Fixed Income</option>
-                            <option value="additional_income">Additional Income</option>
-                            <option value="fixed_expense">Fixed Expense</option>
-                            <option value="bill">Bill (Variable)</option>
-                            <option value="additional_expense">Additional Expense</option>
-                            <option value="self_transfer">Self Transfer (Neutral)</option>
-                            <option value="refund">Refund (Neutral)</option>
-                            <option value="investment">Investment (Neutral)</option>
-                            <option value="cc_bill_payment">CC Bill Payment (Neutral)</option>
-                          </select>
-                        )}
-                      </td>
-                      <td className="py-2.5 px-3 text-[#A3A3A3] whitespace-nowrap">
-                        {row.suggestedCategory || 'General'}
-                      </td>
-                      <td
-                        className={`py-2.5 px-3 text-right font-mono font-bold whitespace-nowrap ${
-                          row.direction === 'credit' ? 'text-[#FEF08A]' : 'text-rose-400'
-                        }`}
-                      >
-                        {row.direction === 'credit' ? '+' : '-'}
-                        {formatINR(row.amount)}
-                      </td>
-                      <td className="py-2.5 px-3 text-right whitespace-nowrap">
-                        {row.postedSegregationId ? (
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                            Synced
-                          </span>
-                        ) : row.isSkipped ? (
+            <div className="space-y-3">
+              {/* Compact Action & Filter Toolbar */}
+              {(() => {
+                const unpostedFilteredIds = filteredExtractedRows
+                  .filter((r) => !r.postedSegregationId)
+                  .map((r) => r.id);
+                const hasActiveFilter =
+                  statementSearch.trim() !== '' ||
+                  statementStatusFilter !== 'all' ||
+                  statementFlowFilter !== 'all';
+                return (
+                  <div className="p-3 rounded-xl bg-[#FDF9EC] dark:bg-[#242424] border border-[#F3E8C8] dark:border-white/10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+                    <div className="flex flex-wrap items-center gap-2 flex-1 min-w-0">
+                      <div className="relative flex-1 min-w-[180px] max-w-xs">
+                        <Search className="w-3.5 h-3.5 text-slate-400 dark:text-[#A3A3A3] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <input
+                          type="text"
+                          value={statementSearch}
+                          onChange={(e) => setStatementSearch(e.target.value)}
+                          placeholder="Search payee or description..."
+                          className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-white dark:bg-[#171717] border border-[#EAD18A] dark:border-white/15 text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-[#737373] focus:outline-none focus:ring-1 focus:ring-[#D4AF37] dark:focus:ring-[#a66bff]"
+                        />
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-1">
+                        {[
+                          { id: 'all', label: `All (${statementRowCounts.all})` },
+                          { id: 'confirmed', label: `Confirmed (${statementRowCounts.confirmed})` },
+                          { id: 'skipped', label: `Skipped (${statementRowCounts.skipped})` },
+                          { id: 'uncategorised', label: `Uncategorised (${statementRowCounts.uncategorised})` },
+                        ].map((tab) => (
                           <button
+                            key={tab.id}
                             type="button"
-                            onClick={() => handleUpdateExtractedRow(row, { isSkipped: false })}
-                            disabled={statementActionBusy}
-                            className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/10 text-[#A3A3A3] hover:text-white cursor-pointer"
+                            onClick={() => setStatementStatusFilter(tab.id)}
+                            className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition cursor-pointer ${
+                              statementStatusFilter === tab.id
+                                ? 'bg-[#F5E1A4] text-[#1E293B] border border-[#E2C675] dark:bg-[#FEF08A] dark:text-[#1E293B] dark:border-[#FDE047]'
+                                : 'bg-white dark:bg-[#171717] text-slate-600 dark:text-[#A3A3A3] border border-[#F3E8C8] dark:border-white/10 hover:border-[#E2C675]'
+                            }`}
                           >
-                            Skipped (Undo)
+                            {tab.label}
                           </button>
-                        ) : row.needsReview ? (
-                          <div className="inline-flex items-center space-x-1">
-                            <button
-                              type="button"
-                              onClick={() =>
-                                handleUpdateExtractedRow(row, {
-                                  confirmRow: true,
-                                  suggestedType: row.suggestedType,
-                                  suggestedCategory: row.suggestedCategory,
-                                })
-                              }
-                              disabled={statementActionBusy}
-                              className="px-2 py-0.5 rounded bg-emerald-600/80 hover:bg-emerald-500 text-white text-[10px] font-semibold cursor-pointer"
-                            >
-                              Confirm
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleUpdateExtractedRow(row, { isSkipped: true })}
-                              disabled={statementActionBusy}
-                              className="px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-[#A3A3A3] text-[10px] font-semibold cursor-pointer"
-                            >
-                              Skip
-                            </button>
-                          </div>
-                        ) : (
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#a66bff]/15 text-[#a66bff] border border-[#a66bff]/30">
-                            {row.duplicateStatus && row.duplicateStatus !== 'none' ? row.duplicateStatus : 'Ready'}
+                        ))}
+                      </div>
+
+                      <div className="inline-flex items-center space-x-1.5">
+                        <Filter className="w-3.5 h-3.5 text-slate-500 dark:text-[#A3A3A3]" />
+                        <select
+                          value={statementFlowFilter}
+                          onChange={(e) => setStatementFlowFilter(e.target.value)}
+                          aria-label="Filter by flow"
+                          className="bg-white dark:bg-[#171717] border border-[#EAD18A] dark:border-white/15 rounded-lg px-2.5 py-1 text-[11px] font-semibold text-slate-800 dark:text-white cursor-pointer focus:outline-none"
+                        >
+                          <option value="all">All Flows</option>
+                          <option value="expense">Expense</option>
+                          <option value="income">Income</option>
+                          <option value="refund">Refund</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    {['ready_for_review', 'partially_confirmed'].includes(activeStatement.status) && (
+                      <div className="flex flex-wrap items-center gap-2 flex-shrink-0">
+                        <button
+                          type="button"
+                          disabled={statementActionBusy || unpostedFilteredIds.length === 0}
+                          onClick={() =>
+                            handleBulkStatementRowsAction(
+                              'confirm',
+                              hasActiveFilter ? unpostedFilteredIds : null
+                            )
+                          }
+                          className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/15 dark:hover:bg-emerald-500/25 dark:text-emerald-300 dark:border-emerald-500/30 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                          <Check className="w-3.5 h-3.5" />
+                          <span>
+                            All Confirm
+                            {hasActiveFilter && unpostedFilteredIds.length > 0
+                              ? ` (${unpostedFilteredIds.length})`
+                              : ''}
                           </span>
-                        )}
-                      </td>
+                        </button>
+
+                        <button
+                          type="button"
+                          disabled={statementActionBusy || unpostedFilteredIds.length === 0}
+                          onClick={() =>
+                            handleBulkStatementRowsAction(
+                              'skip',
+                              hasActiveFilter ? unpostedFilteredIds : null
+                            )
+                          }
+                          className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-white hover:bg-amber-50 text-slate-700 border border-[#EAD18A] dark:bg-[#171717] dark:hover:bg-white/10 dark:text-[#A3A3A3] dark:border-white/15 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                          <SkipForward className="w-3.5 h-3.5" />
+                          <span>
+                            All Skip
+                            {hasActiveFilter && unpostedFilteredIds.length > 0
+                              ? ` (${unpostedFilteredIds.length})`
+                              : ''}
+                          </span>
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
+
+              <div className="overflow-x-auto max-h-96 overflow-y-auto rounded-xl border border-white/10">
+                <table className="w-full text-left text-xs min-w-[680px]">
+                  <thead className="sticky top-0 bg-[#242424] text-[11px] uppercase tracking-wider text-[#A3A3A3] border-b border-white/10">
+                    <tr>
+                      <th className="py-2.5 px-3 font-semibold">Date</th>
+                      <th className="py-2.5 px-3 font-semibold">Payee / Description</th>
+                      <th className="py-2.5 px-3 font-semibold">Flow</th>
+                      <th className="py-2.5 px-3 font-semibold">Category</th>
+                      <th className="py-2.5 px-3 font-semibold text-right">Amount</th>
+                      <th className="py-2.5 px-3 font-semibold text-right">Status</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody className="divide-y divide-white/10 font-medium">
+                    {filteredExtractedRows.length === 0 ? (
+                      <tr>
+                        <td colSpan={6} className="py-6 px-3 text-center text-xs text-[#A3A3A3]">
+                          No extracted transactions match the current search or filter.
+                        </td>
+                      </tr>
+                    ) : (
+                      filteredExtractedRows.map((row) => (
+                        <tr key={row.id} className="hover:bg-[#242424]/70 transition">
+                          <td className="py-2.5 px-3 text-[#A3A3A3] whitespace-nowrap">
+                            {formatDate(row.txnDate)}
+                          </td>
+                          <td className="py-2.5 px-3 text-white max-w-[240px]">
+                            <div className="font-semibold truncate" title={row.rawDescription}>
+                              {row.counterpartyDisplay || row.cleanMerchant || 'Transaction'}
+                            </div>
+                            {row.detectedChannel && (
+                              <span className="text-[10px] text-[#A3A3A3]">{row.detectedChannel}</span>
+                            )}
+                          </td>
+                          <td className="py-2.5 px-3 whitespace-nowrap">
+                            {row.postedSegregationId || row.isSkipped ? (
+                              <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/10 text-[#A3A3A3]">
+                                {row.suggestedType || '—'}
+                              </span>
+                            ) : (
+                              <select
+                                value={row.suggestedType || (row.direction === 'credit' ? 'additional_income' : 'additional_expense')}
+                                onChange={(e) =>
+                                  handleUpdateExtractedRow(row, {
+                                    suggestedType: e.target.value,
+                                    suggestedCategory: row.suggestedCategory || 'General',
+                                  })
+                                }
+                                disabled={statementActionBusy}
+                                className="bg-[#171717] border border-white/15 rounded-lg px-2 py-1 text-[11px] text-white cursor-pointer"
+                              >
+                                <option value="fixed_income">Fixed Income</option>
+                                <option value="additional_income">Additional Income</option>
+                                <option value="fixed_expense">Fixed Expense</option>
+                                <option value="bill">Bill (Variable)</option>
+                                <option value="additional_expense">Additional Expense</option>
+                                <option value="self_transfer">Self Transfer (Neutral)</option>
+                                <option value="refund">Refund (Neutral)</option>
+                                <option value="investment">Investment (Neutral)</option>
+                                <option value="cc_bill_payment">CC Bill Payment (Neutral)</option>
+                              </select>
+                            )}
+                          </td>
+                          <td className="py-2.5 px-3 text-[#A3A3A3] whitespace-nowrap">
+                            {row.suggestedCategory || 'General'}
+                          </td>
+                          <td
+                            className={`py-2.5 px-3 text-right font-mono font-bold whitespace-nowrap ${
+                              row.direction === 'credit' ? 'text-[#FEF08A]' : 'text-rose-400'
+                            }`}
+                          >
+                            {row.direction === 'credit' ? '+' : '-'}
+                            {formatINR(row.amount)}
+                          </td>
+                          <td className="py-2.5 px-3 text-right whitespace-nowrap">
+                            {row.postedSegregationId ? (
+                              <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                                Synced
+                              </span>
+                            ) : row.isSkipped ? (
+                              <button
+                                type="button"
+                                onClick={() => handleUpdateExtractedRow(row, { isSkipped: false })}
+                                disabled={statementActionBusy}
+                                className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/10 text-[#A3A3A3] hover:text-white cursor-pointer"
+                              >
+                                Skipped (Undo)
+                              </button>
+                            ) : row.needsReview ? (
+                              <div className="inline-flex items-center space-x-1">
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    handleUpdateExtractedRow(row, {
+                                      confirmRow: true,
+                                      suggestedType: row.suggestedType,
+                                      suggestedCategory: row.suggestedCategory,
+                                    })
+                                  }
+                                  disabled={statementActionBusy}
+                                  className="px-2 py-0.5 rounded bg-emerald-600/80 hover:bg-emerald-500 text-white text-[10px] font-semibold cursor-pointer"
+                                >
+                                  Confirm
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleUpdateExtractedRow(row, { isSkipped: true })}
+                                  disabled={statementActionBusy}
+                                  className="px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-[#A3A3A3] text-[10px] font-semibold cursor-pointer"
+                                >
+                                  Skip
+                                </button>
+                              </div>
+                            ) : (
+                              <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#a66bff]/15 text-[#a66bff] border border-[#a66bff]/30">
+                                {row.duplicateStatus && row.duplicateStatus !== 'none' ? row.duplicateStatus : 'Ready'}
+                              </span>
+                            )}
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
             </div>
           )}
         </section>
