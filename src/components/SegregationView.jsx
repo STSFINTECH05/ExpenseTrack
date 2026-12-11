@@ -122,6 +122,11 @@ export default function SegregationView() {
   // Calendar Heatmap State
   const [selectedCalendarDay, setSelectedCalendarDay] = useState(() => new Date().getDate());
 
+  // Overall Expense & Overall Income Table Filter State
+  const [overallMonthFilter, setOverallMonthFilter] = useState(null);
+  const [salaryCycleEnabled, setSalaryCycleEnabled] = useState(false);
+  const [selectedSalaryId, setSelectedSalaryId] = useState('');
+
   const getDayIntensityClass = (amount, isSelected) => {
     let base = '';
     if (amount === 0) {
@@ -839,6 +844,123 @@ export default function SegregationView() {
       netWorth,
     };
   }, [additionalIncome, fixedIncome, additionalExpense, fixedExpense, bills]);
+
+  // Overall Expense & Overall Income Table Data & Filters
+  const overallAllExpenses = useMemo(() => {
+    return [...fixedExpense, ...additionalExpense, ...bills].sort((a, b) =>
+      (b.date || '').localeCompare(a.date || '')
+    );
+  }, [fixedExpense, additionalExpense, bills]);
+
+  const overallAllIncomes = useMemo(() => {
+    return [...fixedIncome, ...additionalIncome].sort((a, b) =>
+      (b.date || '').localeCompare(a.date || '')
+    );
+  }, [fixedIncome, additionalIncome]);
+
+  const availableOverallMonths = useMemo(() => {
+    const monthSet = new Set();
+    [...overallAllExpenses, ...overallAllIncomes].forEach((item) => {
+      if (item?.date && /^\d{4}-\d{2}/.test(item.date)) {
+        monthSet.add(item.date.slice(0, 7));
+      }
+    });
+    return Array.from(monthSet).sort((a, b) => b.localeCompare(a));
+  }, [overallAllExpenses, overallAllIncomes]);
+
+  const effectiveOverallMonth = useMemo(() => {
+    if (overallMonthFilter !== null) return overallMonthFilter;
+    const now = new Date();
+    const currentMonthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    if (availableOverallMonths.includes(currentMonthKey)) return currentMonthKey;
+    if (availableOverallMonths.length > 0) return availableOverallMonths[0];
+    return 'all';
+  }, [overallMonthFilter, availableOverallMonths]);
+
+  const salaryCreditOptions = useMemo(() => {
+    const isSalaryLike = (item) => {
+      const text = `${item.category || ''} ${item.name || ''} ${item.description || ''}`.toLowerCase();
+      return (
+        item.type === 'fixed_income' ||
+        /salary|payroll|stipend|wages/.test(text)
+      );
+    };
+    return [...overallAllIncomes]
+      .filter((item) => item?.date && /^\d{4}-\d{2}-\d{2}/.test(item.date))
+      .sort((a, b) => {
+        const aScore = isSalaryLike(a) ? 1 : 0;
+        const bScore = isSalaryLike(b) ? 1 : 0;
+        if (aScore !== bScore) return bScore - aScore;
+        return (b.date || '').localeCompare(a.date || '');
+      });
+  }, [overallAllIncomes]);
+
+  const effectiveSelectedSalary = useMemo(() => {
+    if (salaryCreditOptions.length === 0) return null;
+    if (selectedSalaryId) {
+      const found = salaryCreditOptions.find(
+        (item) => String(item.id || `${item.name}-${item.date}-${item.amount}`) === selectedSalaryId
+      );
+      if (found) return found;
+    }
+    return salaryCreditOptions[0];
+  }, [salaryCreditOptions, selectedSalaryId]);
+
+  const salaryCycleRange = useMemo(() => {
+    if (!salaryCycleEnabled || !effectiveSelectedSalary?.date) return null;
+    const parts = effectiveSelectedSalary.date.split('-').map(Number);
+    if (parts.length !== 3 || parts.some(Number.isNaN)) return null;
+    const [year, month, day] = parts;
+    const targetMonthIndex = month; // 0-based index for next month (month is 1-based)
+    const targetYear = year + Math.floor(targetMonthIndex / 12);
+    const normalizedTargetMonth = targetMonthIndex % 12;
+    const daysInTargetMonth = new Date(targetYear, normalizedTargetMonth + 1, 0).getDate();
+    const clampedDay = Math.min(day, daysInTargetMonth);
+    const endDateObj = new Date(targetYear, normalizedTargetMonth, clampedDay - 1);
+    const endStr = `${endDateObj.getFullYear()}-${String(endDateObj.getMonth() + 1).padStart(2, '0')}-${String(endDateObj.getDate()).padStart(2, '0')}`;
+    return {
+      start: effectiveSelectedSalary.date,
+      end: endStr,
+    };
+  }, [salaryCycleEnabled, effectiveSelectedSalary]);
+
+  const filteredOverallExpenses = useMemo(() => {
+    if (salaryCycleEnabled && salaryCycleRange) {
+      return overallAllExpenses.filter(
+        (item) => item.date && item.date >= salaryCycleRange.start && item.date <= salaryCycleRange.end
+      );
+    }
+    if (effectiveOverallMonth !== 'all') {
+      return overallAllExpenses.filter(
+        (item) => item.date && item.date.startsWith(effectiveOverallMonth)
+      );
+    }
+    return overallAllExpenses;
+  }, [overallAllExpenses, salaryCycleEnabled, salaryCycleRange, effectiveOverallMonth]);
+
+  const filteredOverallIncomes = useMemo(() => {
+    if (salaryCycleEnabled && salaryCycleRange) {
+      return overallAllIncomes.filter(
+        (item) => item.date && item.date >= salaryCycleRange.start && item.date <= salaryCycleRange.end
+      );
+    }
+    if (effectiveOverallMonth !== 'all') {
+      return overallAllIncomes.filter(
+        (item) => item.date && item.date.startsWith(effectiveOverallMonth)
+      );
+    }
+    return overallAllIncomes;
+  }, [overallAllIncomes, salaryCycleEnabled, salaryCycleRange, effectiveOverallMonth]);
+
+  const overallComparisonTotals = useMemo(() => {
+    const totalExpense = filteredOverallExpenses.reduce((s, r) => s + (Number(r.amount) || 0), 0);
+    const totalIncome = filteredOverallIncomes.reduce((s, r) => s + (Number(r.amount) || 0), 0);
+    return {
+      totalExpense,
+      totalIncome,
+      balance: totalIncome - totalExpense,
+    };
+  }, [filteredOverallExpenses, filteredOverallIncomes]);
 
   // Monthly Spend Patterns & Calendar Heatmap data
   const calendarSpendData = useMemo(() => {
@@ -2699,6 +2821,268 @@ export default function SegregationView() {
             </div>
           );
         })()}
+      </section>
+
+      {/* Overall Expense & Overall Income 4-Column Comparison Table */}
+      <section className="bg-white dark:bg-[#1f1f1f] border border-neutral-300 dark:border-white/15 rounded-2xl p-5 sm:p-6 shadow-sm">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-4">
+          <div>
+            <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight">
+              Overall Expense &amp; Overall Income
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-[#A3A3A3] mt-0.5">
+              Side-by-side ledger comparison filtered by calendar month or salary credit cycle
+            </p>
+          </div>
+
+          {/* Filter Controls: Monthly Filter + Salary-Credit 1-Month Cycle */}
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex items-center space-x-2">
+              <label
+                htmlFor="overall-month-filter"
+                className="text-xs font-semibold text-slate-600 dark:text-[#A3A3A3] flex items-center space-x-1"
+              >
+                <Calendar className="w-3.5 h-3.5" />
+                <span>Month:</span>
+              </label>
+              <select
+                id="overall-month-filter"
+                value={effectiveOverallMonth}
+                onChange={(e) => {
+                  setOverallMonthFilter(e.target.value);
+                  if (salaryCycleEnabled) setSalaryCycleEnabled(false);
+                }}
+                className={`text-xs font-medium rounded-lg border px-2.5 py-1.5 bg-white dark:bg-[#242424] text-slate-800 dark:text-white border-neutral-300 dark:border-white/15 focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/40 ${
+                  salaryCycleEnabled ? 'opacity-60' : ''
+                }`}
+              >
+                <option value="all">All Months</option>
+                {availableOverallMonths.map((ym) => {
+                  const [y, m] = ym.split('-').map(Number);
+                  const label = new Date(y, m - 1, 1).toLocaleDateString('en-IN', {
+                    month: 'short',
+                    year: 'numeric',
+                  });
+                  return (
+                    <option key={ym} value={ym}>
+                      {label}
+                    </option>
+                  );
+                })}
+              </select>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setSalaryCycleEnabled((prev) => !prev)}
+              disabled={salaryCreditOptions.length === 0}
+              className={`inline-flex items-center space-x-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg border transition ${
+                salaryCycleEnabled
+                  ? 'bg-[#FDF9EC] dark:bg-[#FEF08A]/15 text-amber-900 dark:text-[#FEF08A] border-amber-400 dark:border-[#FDE047]/40'
+                  : 'bg-white dark:bg-[#242424] text-slate-700 dark:text-[#A3A3A3] border-neutral-300 dark:border-white/15 hover:bg-neutral-50 dark:hover:bg-white/10'
+              } disabled:opacity-40 disabled:cursor-not-allowed`}
+            >
+              <Filter className="w-3.5 h-3.5" />
+              <span>Salary Cycle (1 Month)</span>
+            </button>
+
+            {salaryCycleEnabled && salaryCreditOptions.length > 0 && (
+              <select
+                aria-label="Select salary credit entry"
+                value={
+                  effectiveSelectedSalary
+                    ? String(
+                        effectiveSelectedSalary.id ||
+                          `${effectiveSelectedSalary.name}-${effectiveSelectedSalary.date}-${effectiveSelectedSalary.amount}`
+                      )
+                    : ''
+                }
+                onChange={(e) => setSelectedSalaryId(e.target.value)}
+                className="text-xs font-medium rounded-lg border px-2.5 py-1.5 bg-white dark:bg-[#242424] text-slate-800 dark:text-white border-neutral-300 dark:border-white/15 focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/40 max-w-[260px]"
+              >
+                {salaryCreditOptions.map((item) => {
+                  const optVal = String(item.id || `${item.name}-${item.date}-${item.amount}`);
+                  return (
+                    <option key={optVal} value={optVal}>
+                      {item.name || 'Income'} • {formatDate(item.date)} (+{formatINR(item.amount)})
+                    </option>
+                  );
+                })}
+              </select>
+            )}
+          </div>
+        </div>
+
+        {salaryCycleEnabled && salaryCycleRange && (
+          <div className="mb-3 text-xs font-medium text-amber-800 dark:text-[#FEF08A] bg-[#FDF9EC] dark:bg-[#FEF08A]/10 border border-amber-200 dark:border-[#FDE047]/25 rounded-lg px-3 py-1.5 inline-flex items-center space-x-2">
+            <Clock className="w-3.5 h-3.5 flex-shrink-0" />
+            <span>
+              1-Month Salary Cycle Window: {formatDate(salaryCycleRange.start)} – {formatDate(salaryCycleRange.end)}
+            </span>
+          </div>
+        )}
+
+        {/* Exact 4-Column Bordered Table */}
+        <div className="border border-neutral-300 dark:border-white/15 rounded-xl overflow-hidden bg-white dark:bg-[#1f1f1f]">
+          <div className="max-h-[420px] overflow-y-auto overflow-x-auto">
+            <table className="w-full min-w-[680px] table-fixed border-separate border-spacing-0 text-sm">
+              <colgroup>
+                <col className="w-[34%]" />
+                <col className="w-[16%]" />
+                <col className="w-[34%]" />
+                <col className="w-[16%]" />
+              </colgroup>
+
+              <thead className="sticky top-0 z-10 bg-white dark:bg-[#1f1f1f]">
+                <tr>
+                  <th className="text-left font-bold text-slate-900 dark:text-white px-4 py-3 border-b border-r border-neutral-300 dark:border-white/15">
+                    Overall Expense
+                  </th>
+                  <th className="text-right font-bold text-slate-900 dark:text-white px-4 py-3 border-b border-r-2 border-neutral-300 dark:border-white/20">
+                    Amount
+                  </th>
+                  <th className="text-left font-bold text-slate-900 dark:text-white px-4 py-3 border-b border-r border-neutral-300 dark:border-white/15">
+                    Overall Income
+                  </th>
+                  <th className="text-right font-bold text-slate-900 dark:text-white px-4 py-3 border-b border-neutral-300 dark:border-white/15">
+                    Amount
+                  </th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {(() => {
+                  const maxRows = Math.max(
+                    filteredOverallExpenses.length,
+                    filteredOverallIncomes.length
+                  );
+                  if (maxRows === 0) {
+                    return (
+                      <tr>
+                        <td
+                          colSpan={4}
+                          className="text-center text-xs text-slate-500 dark:text-[#A3A3A3] py-10 px-4"
+                        >
+                          No expenses or income entries found for the selected filter.
+                        </td>
+                      </tr>
+                    );
+                  }
+
+                  return Array.from({ length: maxRows }).map((_, idx) => {
+                    const exp = filteredOverallExpenses[idx] || null;
+                    const inc = filteredOverallIncomes[idx] || null;
+                    const expMeta = exp
+                      ? [exp.category, exp.description, formatDate(exp.date)]
+                          .filter(Boolean)
+                          .join(' • ')
+                      : '';
+                    const incMeta = inc
+                      ? [inc.category, inc.description, formatDate(inc.date)]
+                          .filter(Boolean)
+                          .join(' • ')
+                      : '';
+
+                    return (
+                      <tr
+                        key={idx}
+                        className="hover:bg-neutral-50/80 dark:hover:bg-white/[0.03] transition-colors"
+                      >
+                        <td className="align-top px-4 py-2.5 border-b border-r border-neutral-200 dark:border-white/10">
+                          {exp ? (
+                            <div className="min-w-0">
+                              <div className="font-medium text-slate-900 dark:text-white truncate">
+                                {exp.name || 'Expense'}
+                              </div>
+                              {expMeta && (
+                                <div className="text-xs text-slate-500 dark:text-[#A3A3A3] truncate mt-0.5">
+                                  {expMeta}
+                                </div>
+                              )}
+                            </div>
+                          ) : (
+                            <span className="text-transparent select-none">-</span>
+                          )}
+                        </td>
+
+                        <td className="align-top text-right px-4 py-2.5 border-b border-r-2 border-neutral-200 border-r-neutral-300 dark:border-white/10 dark:border-r-white/20 whitespace-nowrap font-mono">
+                          {exp ? (
+                            <span className="text-red-600 dark:text-rose-400 font-semibold">
+                              -{formatINR(Math.abs(Number(exp.amount) || 0))}
+                            </span>
+                          ) : (
+                            <span className="text-transparent select-none">-</span>
+                          )}
+                        </td>
+
+                        <td className="align-top px-4 py-2.5 border-b border-r border-neutral-200 dark:border-white/10">
+                          {inc ? (
+                            <div className="min-w-0">
+                              <div className="font-medium text-slate-900 dark:text-white truncate">
+                                {inc.name || 'Income'}
+                              </div>
+                              {incMeta && (
+                                <div className="text-xs text-slate-500 dark:text-[#A3A3A3] truncate mt-0.5">
+                                  {incMeta}
+                                </div>
+                              )}
+                            </div>
+                          ) : (
+                            <span className="text-transparent select-none">-</span>
+                          )}
+                        </td>
+
+                        <td className="align-top text-right px-4 py-2.5 border-b border-neutral-200 dark:border-white/10 whitespace-nowrap font-mono">
+                          {inc ? (
+                            <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
+                              +{formatINR(Math.abs(Number(inc.amount) || 0))}
+                            </span>
+                          ) : (
+                            <span className="text-transparent select-none">-</span>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  });
+                })()}
+              </tbody>
+
+              <tfoot className="sticky bottom-0 z-10 bg-[#FDF9EC] dark:bg-[#242424] font-bold">
+                <tr>
+                  <td className="text-left text-slate-900 dark:text-white px-4 py-3 border-t-2 border-r border-neutral-300 dark:border-white/20 dark:border-r-white/15">
+                    Total
+                  </td>
+                  <td className="text-right px-4 py-3 border-t-2 border-r-2 border-neutral-300 dark:border-white/20 whitespace-nowrap font-mono text-red-600 dark:text-rose-400">
+                    -{formatINR(Math.abs(overallComparisonTotals.totalExpense))}
+                  </td>
+                  <td className="text-left text-slate-900 dark:text-white px-4 py-3 border-t-2 border-r border-neutral-300 dark:border-white/20 dark:border-r-white/15">
+                    Total
+                  </td>
+                  <td className="text-right px-4 py-3 border-t-2 border-neutral-300 dark:border-white/20 whitespace-nowrap font-mono text-emerald-600 dark:text-emerald-400">
+                    +{formatINR(Math.abs(overallComparisonTotals.totalIncome))}
+                  </td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+
+        {/* Remaining Balance Display */}
+        <div className="mt-3 flex items-center justify-end">
+          <div className="inline-flex items-center space-x-3 px-4 py-2 rounded-xl border border-neutral-300 dark:border-white/15 bg-[#FDF9EC]/60 dark:bg-[#242424]">
+            <span className="text-sm font-bold text-slate-800 dark:text-white">Balance:</span>
+            <span
+              className={`text-sm sm:text-base font-mono font-bold ${
+                overallComparisonTotals.balance >= 0
+                  ? 'text-emerald-600 dark:text-emerald-400'
+                  : 'text-red-600 dark:text-rose-400'
+              }`}
+            >
+              {overallComparisonTotals.balance >= 0 ? '+' : '-'}
+              {formatINR(Math.abs(overallComparisonTotals.balance))}
+            </span>
+          </div>
+        </div>
       </section>
 
       {/* Add Entry Modal */}
