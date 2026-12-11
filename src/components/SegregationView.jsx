@@ -1658,9 +1658,9 @@ export default function SegregationView() {
               </button>
             </div>
 
-            <div className="overflow-x-auto w-full flex-1">
+            <div className="overflow-x-auto overflow-y-auto max-h-[520px] w-full flex-1">
               <table className="w-full text-left text-xs min-w-[520px]">
-                <thead>
+                <thead className="sticky top-0 z-10 bg-white dark:bg-[#1f1f1f]">
                   <tr className="text-[11px] uppercase tracking-wider text-[#A3A3A3] border-b border-white/10">
                     <th className="py-2.5 px-2 font-semibold">{t('name', 'Name')}</th>
                     <th className="py-2.5 px-2 font-semibold">{t('description', 'Description')}</th>
@@ -1741,9 +1741,9 @@ export default function SegregationView() {
               </button>
             </div>
 
-            <div className="overflow-x-auto w-full flex-1">
+            <div className="overflow-x-auto overflow-y-auto max-h-[520px] w-full flex-1">
               <table className="w-full text-left text-xs min-w-[520px]">
-                <thead>
+                <thead className="sticky top-0 z-10 bg-white dark:bg-[#1f1f1f]">
                   <tr className="text-[11px] uppercase tracking-wider text-[#A3A3A3] border-b border-white/10">
                     <th className="py-2.5 px-2 font-semibold">{t('name', 'Name')}</th>
                     <th className="py-2.5 px-2 font-semibold">{t('description', 'Description')}</th>
@@ -1840,9 +1840,9 @@ export default function SegregationView() {
               </button>
             </div>
 
-            <div className="overflow-x-auto w-full flex-1">
+            <div className="overflow-x-auto overflow-y-auto max-h-[520px] w-full flex-1">
               <table className="w-full text-left text-xs min-w-[520px]">
-                <thead>
+                <thead className="sticky top-0 z-10 bg-white dark:bg-[#1f1f1f]">
                   <tr className="text-[11px] uppercase tracking-wider text-[#A3A3A3] border-b border-white/10">
                     <th className="py-2.5 px-2 font-semibold">{t('name', 'Name')}</th>
                     <th className="py-2.5 px-2 font-semibold">{t('description', 'Description')}</th>
@@ -1918,9 +1918,9 @@ export default function SegregationView() {
               </button>
             </div>
 
-            <div className="overflow-x-auto w-full flex-1">
+            <div className="overflow-x-auto overflow-y-auto max-h-[520px] w-full flex-1">
               <table className="w-full text-left text-xs min-w-[520px]">
-                <thead>
+                <thead className="sticky top-0 z-10 bg-white dark:bg-[#1f1f1f]">
                   <tr className="text-[11px] uppercase tracking-wider text-[#A3A3A3] border-b border-white/10">
                     <th className="py-2.5 px-2 font-semibold">{t('name', 'Name')}</th>
                     <th className="py-2.5 px-2 font-semibold">{t('description', 'Description')}</th>
