@@ -128,7 +128,7 @@ export default function Sidebar({ activeTab, setActiveTab, backendHealth, curren
     },
     {
       id: 'segregation',
-      label: t('expenses', 'Expenses'),
+      label: t('sidebar_income_expense', 'Income & Expense'),
     },
     {
       id: 'split_collect',

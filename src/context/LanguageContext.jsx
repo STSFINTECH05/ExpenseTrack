@@ -57,6 +57,7 @@ export const TRANSLATIONS = {
     dashboard: 'Dashboard',
     financial_intelligence: 'Financial Intelligence',
     ai_financial_assistant: 'AI Financial Assistant',
+    sidebar_income_expense: 'Income & Expense',
     expenses: 'Expenses',
     segregation: 'Expenses',
     split_collect: 'Split & Collect',
