@@ -17,6 +17,7 @@ import {
   Save,
   Calendar,
   Check,
+  Phone,
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 
@@ -292,6 +293,7 @@ export default function Settings({ currentUser, setCurrentUser }) {
         name: currentUser?.name || parsed?.name || 'Santhosh Kumar',
         age: currentUser?.age || parsed?.age || 28,
         email: currentUser?.email || parsed?.email || 'santhosh.stsfintech@gmail.com',
+        phone: currentUser?.phone || parsed?.phone || '',
         password: currentUser?.password || parsed?.password || 'StsSecure#2026',
       };
     } catch {
@@ -299,6 +301,7 @@ export default function Settings({ currentUser, setCurrentUser }) {
         name: currentUser?.name || 'Santhosh Kumar',
         age: currentUser?.age || 28,
         email: currentUser?.email || 'santhosh.stsfintech@gmail.com',
+        phone: currentUser?.phone || '',
         password: currentUser?.password || 'StsSecure#2026',
       };
     }
@@ -339,6 +342,7 @@ export default function Settings({ currentUser, setCurrentUser }) {
         name: currentUser.name || prev.name,
         email: currentUser.email || prev.email,
         age: currentUser.age !== undefined ? currentUser.age : prev.age,
+        phone: currentUser.phone !== undefined ? currentUser.phone : prev.phone,
         password: currentUser.password || prev.password,
       }));
     }
@@ -441,6 +445,7 @@ export default function Settings({ currentUser, setCurrentUser }) {
     const cleanName = profileFormData.name.trim();
     const cleanEmail = profileFormData.email.trim();
     const cleanAge = parseInt(profileFormData.age, 10);
+    const cleanPhone = (profileFormData.phone || '').trim();
     const cleanPassword = profileFormData.password;
 
     if (!cleanName) {
@@ -465,6 +470,7 @@ export default function Settings({ currentUser, setCurrentUser }) {
       name: cleanName,
       email: cleanEmail,
       age: cleanAge,
+      phone: cleanPhone,
       password: cleanPassword,
       avatar: userAvatar || undefined,
     };
@@ -479,6 +485,7 @@ export default function Settings({ currentUser, setCurrentUser }) {
       setCurrentUser(updatedUser);
     }
 
+    setProfileFormData((prev) => ({ ...prev, phone: cleanPhone }));
     setIsEditingProfile(false);
     setProfileSuccessMsg('Profile updated successfully! All credentials saved.');
     setTimeout(() => setProfileSuccessMsg(null), 4000);
@@ -489,6 +496,7 @@ export default function Settings({ currentUser, setCurrentUser }) {
       name: currentUser?.name || 'Santhosh Kumar',
       age: currentUser?.age || 28,
       email: currentUser?.email || 'santhosh.stsfintech@gmail.com',
+      phone: currentUser?.phone || '',
       password: currentUser?.password || 'StsSecure#2026',
     });
     setProfileErrorMsg(null);
@@ -700,6 +708,26 @@ export default function Settings({ currentUser, setCurrentUser }) {
                 </div>
               </div>
 
+              {/* Phone Number Input */}
+              <div>
+                <label className="block text-xs font-semibold text-[#A3A3A3] uppercase mb-1.5">
+                  {t('phone_number', 'Phone Number')}
+                </label>
+                <div className="relative">
+                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#A3A3A3]">
+                    <Phone className="w-4 h-4" />
+                  </div>
+                  <input
+                    type="tel"
+                    name="phone"
+                    value={profileFormData.phone}
+                    onChange={handleProfileChange}
+                    placeholder="+91 98765 43210"
+                    className="w-full bg-[#242424] border border-white/10 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-[#737373] focus:outline-none focus:ring-2 focus:ring-[#a66bff]/40 focus:border-[#a66bff] transition"
+                  />
+                </div>
+              </div>
+
               {/* Password Input with show/hide toggle */}
               <div>
                 <label className="block text-xs font-semibold text-[#A3A3A3] uppercase mb-1.5">
@@ -750,7 +778,7 @@ export default function Settings({ currentUser, setCurrentUser }) {
           </form>
         ) : (
           /* View Mode Cards */
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
             {/* 1. Name */}
             <div className="p-4 rounded-xl bg-[#242424] border border-white/10">
               <p className="text-[10px] font-bold uppercase tracking-wider text-[#A3A3A3] mb-1 flex items-center space-x-1.5">
@@ -806,7 +834,26 @@ export default function Settings({ currentUser, setCurrentUser }) {
               </span>
             </div>
 
-            {/* 4. Password */}
+            {/* 4. Phone Number */}
+            <div className="p-4 rounded-xl bg-[#242424] border border-white/10 hover:border-[#a66bff]/50 transition">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-[#A3A3A3] mb-1 flex items-center space-x-1.5">
+                <Phone className="w-3.5 h-3.5 text-[#FEF08A]" />
+                <span>{t('phone_number', 'Phone Number')}</span>
+              </p>
+              <p
+                className={`text-sm font-bold truncate ${
+                  profileFormData.phone ? 'text-white' : 'text-[#A3A3A3]'
+                }`}
+                title={profileFormData.phone || 'Not added'}
+              >
+                {profileFormData.phone || 'Not added'}
+              </p>
+              <span className="inline-block mt-2 text-[10px] font-bold text-[#FEF08A] bg-[#FEF08A]/15 px-2.5 py-0.5 rounded-full border border-[#FDE047]/30 shadow-2xs">
+                {profileFormData.phone ? 'Primary Contact' : 'WhatsApp'}
+              </span>
+            </div>
+
+            {/* 5. Password */}
             <div className="p-4 rounded-xl bg-[#242424] border border-white/10 hover:border-[#a66bff]/50 transition">
               <div className="flex items-center justify-between mb-1">
                 <p className="text-[10px] font-bold uppercase tracking-wider text-[#A3A3A3] flex items-center space-x-1.5">
