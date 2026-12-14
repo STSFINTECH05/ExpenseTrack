@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import apiClient, { API_BASE_URL } from '../apiClient';
+import MonthlyStatementInsights from './MonthlyStatementInsights';
 
 function formatInrString(decimalStr) {
   if (decimalStr === null || decimalStr === undefined || decimalStr === '') return '—';
@@ -181,6 +182,7 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
   const [groupEdits, setGroupEdits] = useState({});
   const [groupBusyKey, setGroupBusyKey] = useState(null);
   const previewLoadedKeyRef = useRef('');
+  const periodCoverageCheck = activePreview?.statement?.reconciliationDetails?.checks?.period_coverage;
 
   const filterCounts = useMemo(() => {
     const rows = activePreview?.rows || [];
@@ -301,6 +303,11 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
       if (json.preview) {
         setActivePreview(json.preview);
         if (!keepFilter) setPreviewFilter('all');
+      }
+      if (json.autoPost?.posted) {
+        setPostBanner(json.autoPost.message || 'Verified statement transactions were posted to your ledger.');
+        window.dispatchEvent(new Event('sts_data_updated'));
+        await refreshLatestStatement(statementId);
       }
       return json.preview || null;
     } catch {
@@ -1144,6 +1151,19 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
                               )}
                             </div>
 
+                          {periodCoverageCheck?.status === 'failed' && (
+                            <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-500/10 border border-rose-300 dark:border-rose-500/30 text-xs text-rose-800 dark:text-rose-200 space-y-1.5">
+                              <p className="font-bold">{periodCoverageCheck.reason}</p>
+                              {Array.isArray(periodCoverageCheck.outOfRangeTransactions) && periodCoverageCheck.outOfRangeTransactions.length > 0 && (
+                                <p>
+                                  Check these extracted rows against the statement: {periodCoverageCheck.outOfRangeTransactions
+                                    .map((row) => `row ${row.rowIndex} (${row.txnDate})`).join(', ')}.
+                                </p>
+                              )}
+                              <p>Keep this statement in review until the dates are confirmed. Mismatched statements are never auto-posted.</p>
+                            </div>
+                          )}
+
                             <div className="flex flex-wrap items-center gap-1.5">
                               <button
                                 type="button"
@@ -1928,6 +1948,7 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
           </div>
         </div>
       </div>
+      <MonthlyStatementInsights onNavigate={handleNavigate} />
     </div>
   );
 }
