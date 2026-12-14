@@ -1238,9 +1238,12 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
     }
   }, [ticketsList]);
 
-  // Modal State: Create / Edit Ticket
+  // Modal State: Create / Edit / Delete Ticket
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [editingTicketId, setEditingTicketId] = useState(null);
+  const [ticketPendingDelete, setTicketPendingDelete] = useState(null);
+  const [isDeletingTicket, setIsDeletingTicket] = useState(false);
+  const [deleteTicketError, setDeleteTicketError] = useState('');
   const [ticketTitle, setTicketTitle] = useState('');
   const [ticketLocation, setTicketLocation] = useState('');
   const [ticketCurrency, setTicketCurrency] = useState('INR (₹)');
@@ -1710,6 +1713,78 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
     setParticipantEmail('');
     setParticipantPhone('');
     setShowCreateModal(true);
+  };
+
+  const handleRequestDeleteTicket = (ticket) => {
+    if (!ticket) return;
+    setDeleteTicketError('');
+    setTicketPendingDelete(ticket);
+  };
+
+  const handleCancelDeleteTicket = () => {
+    if (isDeletingTicket) return;
+    setDeleteTicketError('');
+    setTicketPendingDelete(null);
+  };
+
+  const handleConfirmDeleteTicket = async () => {
+    if (!ticketPendingDelete || isDeletingTicket) return;
+    const targetTicket = ticketPendingDelete;
+    const targetId = targetTicket.id;
+
+    setIsDeletingTicket(true);
+    setDeleteTicketError('');
+
+    try {
+      const res = await apiClient.delete(`/api/splits/groups/${targetId}`);
+      if (!res.ok && res.status !== 404) {
+        const errJson = await res.json().catch(() => ({}));
+        setDeleteTicketError(errJson.message || 'Failed to delete split ticket.');
+        return;
+      }
+    } catch (err) {
+      // Handle gracefully if ticket is local-only or backend is unreachable
+      console.warn('Backend delete failed or local-only ticket, removing locally:', err?.message);
+    } finally {
+      setIsDeletingTicket(false);
+    }
+
+    const remainingTickets = ticketsList.filter((t) => String(t.id) !== String(targetId));
+    setTicketsList(remainingTickets);
+
+    if (activeTicket && String(activeTicket.id) === String(targetId)) {
+      setActiveTicket(null);
+    }
+    if (String(editingTicketId) === String(targetId)) {
+      setShowCreateModal(false);
+      setEditingTicketId(null);
+    }
+
+    try {
+      const ticketKey = String(targetId);
+      [
+        'sts_participant_phones',
+        'sts_participant_details',
+        'sts_trip_reward_claims',
+        'sts_trip_plan_pdf_downloaded',
+      ].forEach((storageKey) => {
+        const raw = localStorage.getItem(storageKey);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object' && ticketKey in parsed) {
+          delete parsed[ticketKey];
+          localStorage.setItem(storageKey, JSON.stringify(parsed));
+        }
+      });
+      if (localStorage.getItem(REOPEN_SPLIT_GROUP_KEY) === ticketKey) {
+        localStorage.removeItem(REOPEN_SPLIT_GROUP_KEY);
+      }
+    } catch (err) {
+      console.warn('Unable to clean up local ticket metadata:', err);
+    }
+
+    syncSplitGroupsToTravelSessions(remainingTickets);
+    setTicketPendingDelete(null);
   };
 
   const handleAddParticipant = () => {
@@ -4618,18 +4693,32 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
                     <p className="text-xs text-[#A3A3A3] line-clamp-1">{ticket.description}</p>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleOpenEditTicket(ticket);
-                    }}
-                    className="p-1.5 rounded-xl text-[#A3A3A3] hover:text-[#FEF08A] hover:bg-white/10 transition cursor-pointer ml-2 flex-shrink-0"
-                    title="Edit Split Ticket"
-                    aria-label="Edit Split Ticket"
-                  >
-                    <Pencil className="w-4 h-4" />
-                  </button>
+                  <div className="flex items-center gap-1 ml-2 flex-shrink-0">
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleOpenEditTicket(ticket);
+                      }}
+                      className="p-1.5 rounded-xl text-[#A3A3A3] hover:text-[#FEF08A] hover:bg-white/10 transition cursor-pointer"
+                      title="Edit Split Ticket"
+                      aria-label="Edit Split Ticket"
+                    >
+                      <Pencil className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleRequestDeleteTicket(ticket);
+                      }}
+                      className="p-1.5 rounded-xl text-neutral-400 hover:text-red-600 hover:bg-red-500/10 transition-colors cursor-pointer"
+                      title="Delete Split Ticket"
+                      aria-label="Delete Split Ticket"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
                 </div>
 
                 <div className="pt-3 border-t border-white/10 flex items-center justify-between text-xs">
@@ -5180,6 +5269,70 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
                 {editingTicketId ? 'Save Changes' : 'Create Ticket'}
               </button>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* ========================================================================= */}
+      {/* STATE 3: "Delete Split Ticket" Confirmation Modal                         */}
+      {/* ========================================================================= */}
+      {ticketPendingDelete && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fadeIn"
+          onClick={handleCancelDeleteTicket}
+        >
+          <div
+            className="bg-[#1f1f1f] rounded-2xl border border-white/10 shadow-2xl w-full max-w-md p-6 space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-red-500/15 border border-red-500/30 text-red-500 flex items-center justify-center shrink-0">
+                  <Trash2 className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-base font-bold text-white">Delete Split Ticket</h3>
+                  <p className="text-xs text-[#A3A3A3] mt-0.5">
+                    Delete &apos;{ticketPendingDelete.title}&apos;? This will remove this split ticket and its group entries.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={handleCancelDeleteTicket}
+                disabled={isDeletingTicket}
+                className="p-1 rounded-lg text-[#A3A3A3] hover:text-white transition cursor-pointer disabled:opacity-50"
+                aria-label="Close delete confirmation"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {deleteTicketError && (
+              <div className="p-3 rounded-xl bg-red-500/15 border border-red-500/30 text-red-400 text-xs font-medium">
+                {deleteTicketError}
+              </div>
+            )}
+
+            <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-white/10">
+              <button
+                type="button"
+                onClick={handleCancelDeleteTicket}
+                disabled={isDeletingTicket}
+                className="px-4 py-2 rounded-xl border border-white/10 bg-[#242424] text-[#A3A3A3] hover:text-white text-xs font-semibold transition cursor-pointer disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmDeleteTicket}
+                disabled={isDeletingTicket}
+                className="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition shadow-sm cursor-pointer disabled:opacity-60 inline-flex items-center gap-1.5"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>{isDeletingTicket ? 'Deleting...' : 'Delete'}</span>
+              </button>
+            </div>
           </div>
         </div>
       )}
