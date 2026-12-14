@@ -34,7 +34,11 @@ import {
   Percent,
   AlertTriangle,
   ArrowLeftRight,
+  Gamepad2,
+  Trophy,
+  Gift,
 } from 'lucide-react';
+import { jsPDF } from 'jspdf';
 import apiClient from '../apiClient';
 import { useLanguage } from '../context/LanguageContext';
 import {
@@ -112,6 +116,41 @@ const saveTicketParticipantsPhones = (ticketId, participantsList) => {
       saveStoredPhone('global', p.name, p.phone);
     }
   });
+};
+
+// LocalStorage helpers for participant emails/names (completed inline for Trip Reward Rule 1)
+const getStoredParticipantDetails = () => {
+  try {
+    const raw = localStorage.getItem('sts_participant_details');
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+};
+
+const saveStoredParticipantDetail = (ticketId, memberKey, detail) => {
+  if (!memberKey) return;
+  try {
+    const current = getStoredParticipantDetails();
+    const cleanId = ticketId || 'global';
+    const key = `${cleanId}_${String(memberKey).trim().toLowerCase()}`;
+    current[key] = { ...(current[key] || {}), ...detail };
+    localStorage.setItem('sts_participant_details', JSON.stringify(current));
+  } catch (e) {
+    console.error('Error saving participant detail:', e);
+  }
+};
+
+const getMemberStoredDetail = (ticketId, participant) => {
+  if (!participant) return {};
+  try {
+    const store = getStoredParticipantDetails();
+    const idKey = ticketId && participant.id ? `${ticketId}_${String(participant.id).trim().toLowerCase()}` : '';
+    const nameKey = ticketId && participant.name ? `${ticketId}_${String(participant.name).trim().toLowerCase()}` : '';
+    return (idKey && store[idKey]) || (nameKey && store[nameKey]) || {};
+  } catch {
+    return {};
+  }
 };
 
 const QUICK_SPLIT_CURRENCIES = [
@@ -198,6 +237,9 @@ const PLACE_PHOTOS = {
   valleyView: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=800&q=80',
   teaHills: 'https://images.unsplash.com/photo-1593693397690-362cb9666fc2?auto=format&fit=crop&w=800&q=80',
   resortBeach: 'https://images.unsplash.com/photo-1590523741831-ab7e8b8f9c7f?auto=format&fit=crop&w=800&q=80',
+  gamingLounge: 'https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=800&q=80',
+  bowlingAlley: 'https://images.unsplash.com/photo-1511882150382-421056c89033?auto=format&fit=crop&w=800&q=80',
+  turfArena: 'https://images.unsplash.com/photo-1518609878373-06d740f60d8b?auto=format&fit=crop&w=800&q=80',
 };
 
 const buildPlaceFallbackImage = (placeName = 'Destination', city = '', category = 'Sightseeing') => {
@@ -228,6 +270,7 @@ const DESTINATION_CATEGORIES = [
   { id: 'Beach', label: 'Beach', emoji: '🏖️' },
   { id: 'Snacks', label: 'Snacks', emoji: '🥨' },
   { id: 'Sightseeing', label: 'Sightseeing', emoji: '🏛️' },
+  { id: 'Gaming', label: 'Gaming', icon: Gamepad2 },
   { id: 'TouristBudget', label: 'Tourist & Travel Budget', emoji: '🧳' },
 ];
 
@@ -320,6 +363,22 @@ const FAMOUS_DESTINATIONS = {
       desc: '17th-century Portuguese sea fort and lighthouse overlooking Sinquerim Beach.',
       image: PLACE_PHOTOS.goodBeach,
     },
+    {
+      name: 'Timezone & Bowling Lounge (Mall De Goa)',
+      categories: ['Gaming'],
+      subTags: [],
+      badge: 'BOWLING & VR ARCADE • GAMING',
+      desc: 'Modern arcade, ten-pin bowling lanes, and multiplayer VR games for groups in Porvorim.',
+      image: PLACE_PHOTOS.bowlingAlley,
+    },
+    {
+      name: 'GameOn Turf & Snooker Arena',
+      categories: ['Gaming'],
+      subTags: [],
+      badge: 'TURF & SNOOKER • GAMING',
+      desc: 'Floodlit box-cricket turf and AC snooker tables ideal for late-evening group sessions.',
+      image: PLACE_PHOTOS.turfArena,
+    },
   ],
   puducherry: [
     {
@@ -385,6 +444,22 @@ const FAMOUS_DESTINATIONS = {
       badge: 'HERITAGE STREETS • SIGHTSEEING',
       desc: 'Pastel colonial villas, boutique galleries, and bougainvillea-lined avenues.',
       image: PLACE_PHOTOS.keralaBackwaters,
+    },
+    {
+      name: 'PlayZone Arcade & Bowling (Providence Mall)',
+      categories: ['Gaming'],
+      subTags: [],
+      badge: 'ARCADE & BOWLING • GAMING',
+      desc: 'Indoor gaming zone with arcade simulators, air hockey, and family bowling alleys.',
+      image: PLACE_PHOTOS.gamingLounge,
+    },
+    {
+      name: 'Pondy Cue Club & Turf Arena',
+      categories: ['Gaming'],
+      subTags: [],
+      badge: 'SNOOKER & TURF • GAMING',
+      desc: 'Chill snooker lounge and rooftop turf court for friendly team tournaments.',
+      image: PLACE_PHOTOS.turfArena,
     },
   ],
   chennai: [
@@ -452,6 +527,22 @@ const FAMOUS_DESTINATIONS = {
       desc: 'Historic 1644 coastal fortress housing museum archives and heritage galleries.',
       image: PLACE_PHOTOS.delhiHeritage,
     },
+    {
+      name: 'Timezone VR & Arcade (Phoenix Marketcity)',
+      categories: ['Gaming'],
+      subTags: [],
+      badge: 'VR & ARCADE ZONE • GAMING',
+      desc: 'Massive Velachery gaming zone packed with VR pods, racing rigs, and bumper cars.',
+      image: PLACE_PHOTOS.gamingLounge,
+    },
+    {
+      name: 'Tiki Taka Turf & Snooker Lounge',
+      categories: ['Gaming'],
+      subTags: [],
+      badge: 'TURF & SNOOKER • GAMING',
+      desc: 'Popular Chennai rooftop turf and cue sports lounge open until midnight.',
+      image: PLACE_PHOTOS.turfArena,
+    },
   ],
   ooty: [
     {
@@ -510,6 +601,22 @@ const FAMOUS_DESTINATIONS = {
       desc: 'Highest peak in the Nilgiris offering sweeping misty valley panoramas.',
       image: PLACE_PHOTOS.hillsLandscape,
     },
+    {
+      name: 'Nilgiri Snooker & Billiards Lounge',
+      categories: ['Gaming'],
+      subTags: [],
+      badge: 'SNOOKER LOUNGE • GAMING',
+      desc: 'Cozy indoor cue-sports and board-gaming lounge near Charring Cross for misty evenings.',
+      image: PLACE_PHOTOS.bowlingAlley,
+    },
+    {
+      name: 'Ooty Indoor Arcade & Gaming Zone',
+      categories: ['Gaming'],
+      subTags: [],
+      badge: 'ARCADE & INDOOR GAMES • GAMING',
+      desc: 'Family entertainment center featuring VR simulators, air hockey, and table tennis.',
+      image: PLACE_PHOTOS.gamingLounge,
+    },
   ],
   munnar: [
     {
@@ -559,6 +666,22 @@ const FAMOUS_DESTINATIONS = {
       badge: 'CLOUD-LINE LOOKOUT • SIGHTSEEING',
       desc: 'Scenic high-altitude ridge overlooking emerald tea plantations and Tamil Nadu valleys.',
       image: PLACE_PHOTOS.valleyView,
+    },
+    {
+      name: 'High Range Snooker & Indoor Games Hub',
+      categories: ['Gaming'],
+      subTags: [],
+      badge: 'SNOOKER & GAMES • GAMING',
+      desc: 'Relaxed indoor snooker, carrom, and foosball hangout in Munnar town.',
+      image: PLACE_PHOTOS.bowlingAlley,
+    },
+    {
+      name: 'Munnar Turf & Adventure Gaming Zone',
+      categories: ['Gaming'],
+      subTags: [],
+      badge: 'TURF & VR ZONE • GAMING',
+      desc: 'Group turf arena and indoor VR gaming spot for evening team recreation.',
+      image: PLACE_PHOTOS.turfArena,
     },
   ],
   bengaluru: [
@@ -610,6 +733,38 @@ const FAMOUS_DESTINATIONS = {
       desc: 'Tudor-style royal estate inspired by Windsor Castle with landscaped grounds.',
       image: PLACE_PHOTOS.valleyView,
     },
+    {
+      name: 'Amoeba Bowling & Arcade (Church Street)',
+      categories: ['Gaming'],
+      subTags: [],
+      badge: 'BOWLING & ARCADE • GAMING',
+      desc: 'Iconic Church Street hangout with ten-pin bowling alleys, pool tables, and arcade games.',
+      image: PLACE_PHOTOS.bowlingAlley,
+    },
+    {
+      name: 'Play Arena (Sarjapur Road)',
+      categories: ['Gaming'],
+      subTags: [],
+      badge: 'TURF, GO-KARTING & VR • GAMING',
+      desc: 'Sprawling Bengaluru adventure & gaming hub with laser tag, go-karting, bowling, and turf.',
+      image: PLACE_PHOTOS.turfArena,
+    },
+    {
+      name: 'Timezone VR & Gaming Zone (Orion Mall)',
+      categories: ['Gaming'],
+      subTags: [],
+      badge: 'VR & GAMING ZONE • GAMING',
+      desc: 'High-energy indoor gaming center featuring VR arenas, racing pods, and bumper cars.',
+      image: PLACE_PHOTOS.gamingLounge,
+    },
+    {
+      name: 'Cue & Cushion Snooker Lounge (Indiranagar)',
+      categories: ['Gaming'],
+      subTags: [],
+      badge: 'SNOOKER LOUNGE • GAMING',
+      desc: 'Pro-grade snooker & billiards lounge in Indiranagar open late for group match nights.',
+      image: PLACE_PHOTOS.bowlingAlley,
+    },
   ],
   kodaikanal: [
     {
@@ -660,6 +815,22 @@ const FAMOUS_DESTINATIONS = {
       desc: 'Towering vertical granite cliffs surrounded by fragrant pine woods and gardens.',
       image: PLACE_PHOTOS.valleyView,
     },
+    {
+      name: 'Kodai Indoor Snooker & Arcade Hub',
+      categories: ['Gaming'],
+      subTags: [],
+      badge: 'SNOOKER & ARCADE • GAMING',
+      desc: 'Cozy indoor billiards, console gaming, and arcade hangout near Kodai Lake.',
+      image: PLACE_PHOTOS.gamingLounge,
+    },
+    {
+      name: 'Valley Turf & Gaming Arena',
+      categories: ['Gaming'],
+      subTags: [],
+      badge: 'TURF & GAMING • GAMING',
+      desc: 'Hilltop 5-a-side turf and indoor table-games arena great for friend groups.',
+      image: PLACE_PHOTOS.turfArena,
+    },
   ],
   mumbai: [
     {
@@ -702,6 +873,22 @@ const FAMOUS_DESTINATIONS = {
       desc: 'Iconic 20th-century basalt monument overlooking the Arabian Sea harbour.',
       image: PLACE_PHOTOS.mumbaiHeritage,
     },
+    {
+      name: 'Smaaash VR & Bowling Arena (Lower Parel)',
+      categories: ['Gaming'],
+      subTags: [],
+      badge: 'VR, CRICKET & BOWLING • GAMING',
+      desc: 'Flagship Mumbai gaming complex with twilight bowling, VR simulations, and arcade games.',
+      image: PLACE_PHOTOS.bowlingAlley,
+    },
+    {
+      name: 'Bandra Cue Club & Rooftop Turf',
+      categories: ['Gaming'],
+      subTags: [],
+      badge: 'SNOOKER & TURF • GAMING',
+      desc: 'Popular Bandra night turf arena and snooker lounge for group hangouts.',
+      image: PLACE_PHOTOS.turfArena,
+    },
   ],
   delhi: [
     {
@@ -743,6 +930,22 @@ const FAMOUS_DESTINATIONS = {
       badge: 'WAR MEMORIAL • SIGHTSEEING',
       desc: 'Monumental sandstone triumphal arch along Kartavya Path.',
       image: PLACE_PHOTOS.delhiHeritage,
+    },
+    {
+      name: 'Smaaash CyberHub VR & Bowling',
+      categories: ['Gaming'],
+      subTags: [],
+      badge: 'BOWLING & VR ZONE • GAMING',
+      desc: 'High-energy NCR gaming lounge with bowling alleys, VR coasters, and arcade simulators.',
+      image: PLACE_PHOTOS.bowlingAlley,
+    },
+    {
+      name: 'Hauz Khas Snooker & E-Sports Lounge',
+      categories: ['Gaming'],
+      subTags: [],
+      badge: 'SNOOKER & E-SPORTS • GAMING',
+      desc: 'Late-evening cue-sports club and PC/console gaming arena in South Delhi.',
+      image: PLACE_PHOTOS.gamingLounge,
     },
   ],
 };
@@ -941,10 +1144,15 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
           const enriched = {
             ...group,
             expenses: Array.isArray(group.expenses) ? group.expenses : [],
-            participants: (Array.isArray(group.participants) ? group.participants : []).map((p) => ({
-              ...p,
-              phone: p.phone || getMemberPhone(group.id, p) || '',
-            })),
+            participants: (Array.isArray(group.participants) ? group.participants : []).map((p) => {
+              const storedDetail = getMemberStoredDetail(group.id, p);
+              return {
+                ...p,
+                name: storedDetail.name || p.name,
+                email: p.email || storedDetail.email || '',
+                phone: p.phone || storedDetail.phone || getMemberPhone(group.id, p) || '',
+              };
+            }),
           };
           setActiveTicket(enriched);
         }
@@ -965,10 +1173,15 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
           const enriched = json.data.map((t) => ({
             ...t,
             expenses: Array.isArray(t.expenses) ? t.expenses : [],
-            participants: (Array.isArray(t.participants) ? t.participants : []).map((p) => ({
-              ...p,
-              phone: p.phone || getMemberPhone(t.id, p) || '',
-            })),
+            participants: (Array.isArray(t.participants) ? t.participants : []).map((p) => {
+              const storedDetail = getMemberStoredDetail(t.id, p);
+              return {
+                ...p,
+                name: storedDetail.name || p.name,
+                email: p.email || storedDetail.email || '',
+                phone: p.phone || storedDetail.phone || getMemberPhone(t.id, p) || '',
+              };
+            }),
           }));
           setTicketsList(enriched);
         }
@@ -1406,6 +1619,40 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
   const [expenseAmount, setExpenseAmount] = useState('');
   const [expensePaidBy, setExpensePaidBy] = useState('You');
   const [expenseSearchQuery, setExpenseSearchQuery] = useState('');
+
+  // Modal State: Trip Reward Rules & Wallet (in Active Ticket Detail View)
+  const [showTripRewardModal, setShowTripRewardModal] = useState(false);
+  const [tripRewardWalletBalance, setTripRewardWalletBalance] = useState(() => {
+    try {
+      const val = Number(localStorage.getItem('sts_trip_reward_wallet') || '0');
+      return Number.isFinite(val) ? val : 0;
+    } catch {
+      return 0;
+    }
+  });
+  const [tripRewardClaimsByTicket, setTripRewardClaimsByTicket] = useState(() => {
+    try {
+      const raw = localStorage.getItem('sts_trip_reward_claims');
+      return raw ? JSON.parse(raw) : {};
+    } catch {
+      return {};
+    }
+  });
+  const [planPdfDownloadedByTicket, setPlanPdfDownloadedByTicket] = useState(() => {
+    try {
+      const raw = localStorage.getItem('sts_trip_plan_pdf_downloaded');
+      return raw ? JSON.parse(raw) : {};
+    } catch {
+      return {};
+    }
+  });
+  const [tripRewardFeedback, setTripRewardFeedback] = useState(null);
+  const [rewardParticipantDrafts, setRewardParticipantDrafts] = useState({});
+
+  useEffect(() => {
+    setTripRewardFeedback(null);
+    setRewardParticipantDrafts({});
+  }, [activeTicket?.id, showTripRewardModal]);
 
   // Modal State: Quick Split (in Active Ticket Detail View - Frontend State Only)
   const [showQuickSplitModal, setShowQuickSplitModal] = useState(false);
@@ -2150,6 +2397,22 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
         desc: `Central exploration hub, heritage streets, and panoramic viewpoint in ${loc}.`,
         image: PLACE_PHOTOS.valleyView,
       },
+      {
+        name: `${loc} StrikeZone Bowling & VR Arcade`,
+        categories: ['Gaming'],
+        subTags: [],
+        badge: 'BOWLING & VR ARCADE • GAMING',
+        desc: `Popular indoor bowling lanes, VR simulators, and arcade gaming zone in ${loc}.`,
+        image: PLACE_PHOTOS.bowlingAlley,
+      },
+      {
+        name: `${loc} Turf Arena & Snooker Lounge`,
+        categories: ['Gaming'],
+        subTags: [],
+        badge: 'TURF & SNOOKER • GAMING',
+        desc: `Evening box-cricket turf and AC snooker lounge in ${loc} ideal for friend groups.`,
+        image: PLACE_PHOTOS.turfArena,
+      },
     ];
   };
 
@@ -2406,6 +2669,7 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
       if (guideCategory === 'Food') return `best restaurants in ${activeDestination}`;
       if (guideCategory === 'Beach') return `beaches in ${activeDestination}`;
       if (guideCategory === 'Snacks') return `cafes bakery snacks in ${activeDestination}`;
+      if (guideCategory === 'Gaming') return `gaming zone bowling snooker turf in ${activeDestination}`;
       return `famous tourist places in ${activeDestination}`;
     };
 
@@ -2414,7 +2678,7 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
     return (
       <div className="space-y-6 animate-fadeIn pb-12">
         {/* Top Bar Navigation */}
-        <div className="flex items-center justify-between pb-2 border-b border-white/10">
+        <div className="flex items-center justify-between gap-2 pb-2 border-b border-white/10">
           <button
             onClick={() => setActiveTicket(null)}
             className="inline-flex items-center space-x-1.5 text-sm font-semibold text-[#A3A3A3] hover:text-[#FEF08A] transition cursor-pointer"
@@ -2423,13 +2687,29 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
             <span>Back to all tickets</span>
           </button>
 
-          <button
-            onClick={() => setShowAddExpenseModal(true)}
-            className="inline-flex items-center space-x-2 px-4 py-2.5 rounded-xl bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] text-[#1E293B] text-xs sm:text-sm font-bold shadow-sm transition active:scale-95 cursor-pointer"
-          >
-            <Plus className="w-4 h-4 stroke-[2.5]" />
-            <span>Add Expense</span>
-          </button>
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setShowTripRewardModal(true)}
+              className="inline-flex items-center space-x-2 px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#242424] hover:bg-[#FDF9EC] dark:hover:bg-white/10 border border-[#E8D296] dark:border-[#a66bff]/40 text-amber-900 dark:text-[#FEF08A] text-xs sm:text-sm font-bold shadow-xs transition active:scale-95 cursor-pointer"
+            >
+              <Trophy className="w-4 h-4 text-amber-600 dark:text-[#FEF08A]" />
+              <span>Trip Reward</span>
+              {tripRewardWalletBalance > 0 && (
+                <span className="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#FEF08A] text-[#1E293B] border border-[#FDE047]">
+                  ₹{tripRewardWalletBalance}
+                </span>
+              )}
+            </button>
+
+            <button
+              onClick={() => setShowAddExpenseModal(true)}
+              className="inline-flex items-center space-x-2 px-4 py-2.5 rounded-xl bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] text-[#1E293B] text-xs sm:text-sm font-bold shadow-sm transition active:scale-95 cursor-pointer"
+            >
+              <Plus className="w-4 h-4 stroke-[2.5]" />
+              <span>Add Expense</span>
+            </button>
+          </div>
         </div>
 
         {/* Ticket Summary Banner */}
@@ -2946,6 +3226,7 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
               <div className="flex flex-wrap items-center gap-2">
                 {DESTINATION_CATEGORIES.map((cat) => {
                   const isActive = guideCategory === cat.id;
+                  const CatIcon = cat.icon;
                   return (
                     <button
                       key={cat.id}
@@ -2957,7 +3238,7 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
                           : 'bg-[#242424] hover:bg-white/10 text-[#A3A3A3] hover:text-white border-white/10'
                       }`}
                     >
-                      {cat.emoji && <span>{cat.emoji}</span>}
+                      {CatIcon ? <CatIcon className="w-3.5 h-3.5" /> : cat.emoji ? <span>{cat.emoji}</span> : null}
                       <span>{cat.label}</span>
                     </button>
                   );
@@ -3686,6 +3967,522 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
                   >
                     <CheckCircle2 className="w-4 h-4" />
                     <span>Save &amp; Apply Quick Split</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          );
+        })()}
+
+        {/* Modal: Trip Reward Rules & Claim */}
+        {showTripRewardModal && (() => {
+          const ticketKey = String(activeTicket.id);
+          const participantsValidation = activeParticipants.map((member) => {
+            const resolvedPhone = (member.phone || getMemberPhone(activeTicket.id, member) || '').trim();
+            const resolvedEmail = (member.email || '').trim();
+            const resolvedName = (member.name || '').trim();
+            const missingFields = [];
+            if (!resolvedName) missingFields.push('Name');
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(resolvedEmail)) missingFields.push('Email');
+            if (resolvedPhone.replace(/\D/g, '').length < 7) missingFields.push('WhatsApp Phone');
+            return {
+              member,
+              resolvedName,
+              resolvedEmail,
+              resolvedPhone,
+              missingFields,
+              isComplete: missingFields.length === 0,
+            };
+          });
+
+          const completedFriendsCount = participantsValidation.filter((p) => p.isComplete).length;
+          const rule1Passed =
+            participantsValidation.length > 0 &&
+            completedFriendsCount === participantsValidation.length;
+          const rule2Passed = Boolean(planPdfDownloadedByTicket[ticketKey]);
+          const rule3Passed = totalOutlay >= 2000;
+
+          const eligibleSlabs = rule3Passed ? Math.floor(totalOutlay / 500) : 0;
+          const totalEligibleReward = eligibleSlabs * 10;
+          const existingClaim = tripRewardClaimsByTicket[ticketKey] || { claimedAmount: 0, claimedSlabs: 0 };
+          const alreadyClaimedReward = Number(existingClaim.claimedAmount) || 0;
+          const claimableReward = Math.max(0, totalEligibleReward - alreadyClaimedReward);
+          const allRulesPassed = rule1Passed && rule2Passed && rule3Passed;
+          const canClaim = allRulesPassed && claimableReward > 0;
+
+          const handleSaveInlineParticipantDetail = (member, idx) => {
+            const draftKey = String(member.id || member.name || idx);
+            const draft = rewardParticipantDrafts[draftKey] || {};
+            const updatedName = String(draft.name ?? member.name ?? '').trim();
+            const updatedEmail = String(draft.email ?? member.email ?? '').trim();
+            const updatedPhone = String(draft.phone ?? member.phone ?? getMemberPhone(activeTicket.id, member) ?? '').trim();
+
+            if (updatedPhone) {
+              saveStoredPhone(activeTicket.id, updatedName || member.name, updatedPhone);
+              if (updatedEmail) saveStoredPhone(activeTicket.id, updatedEmail, updatedPhone);
+              saveStoredPhone('global', updatedName || member.name, updatedPhone);
+            }
+            saveStoredParticipantDetail(activeTicket.id, member.id || member.name, {
+              name: updatedName,
+              email: updatedEmail,
+              phone: updatedPhone,
+            });
+
+            const patchParticipants = (list = []) =>
+              list.map((p) =>
+                p.id === member.id || p.name === member.name
+                  ? {
+                      ...p,
+                      name: updatedName || p.name,
+                      email: updatedEmail,
+                      phone: updatedPhone,
+                    }
+                  : p
+              );
+
+            setActiveTicket((prev) =>
+              prev ? { ...prev, participants: patchParticipants(prev.participants) } : prev
+            );
+            setTicketsList((prev) =>
+              prev.map((t) =>
+                t.id === activeTicket.id
+                  ? { ...t, participants: patchParticipants(t.participants) }
+                  : t
+              )
+            );
+          };
+
+          const handleDownloadTripPlanPdf = () => {
+            try {
+              const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+              const pageWidth = doc.internal.pageSize.getWidth();
+              const margin = 14;
+              const maxWidth = pageWidth - margin * 2;
+              let y = 16;
+
+              doc.setFillColor(253, 249, 236);
+              doc.setDrawColor(232, 210, 150);
+              doc.roundedRect(margin, y, maxWidth, 24, 3, 3, 'FD');
+
+              doc.setFont('helvetica', 'bold');
+              doc.setFontSize(14);
+              doc.setTextColor(30, 41, 59);
+              doc.text(`STS FINTECH - ${activeTicket.title || 'Trip Plan'}`, margin + 5, y + 9);
+
+              doc.setFont('helvetica', 'normal');
+              doc.setFontSize(9.5);
+              doc.setTextColor(71, 85, 105);
+              const destText = activeDestination || activeTicket.location || 'Group Trip';
+              doc.text(
+                `Destination: ${destText}  |  Participants: ${activeParticipants.length}  |  Total Outlay: Rs. ${totalOutlay.toLocaleString('en-IN')}`,
+                margin + 5,
+                y + 17
+              );
+              y += 32;
+
+              doc.setFont('helvetica', 'bold');
+              doc.setFontSize(11);
+              doc.setTextColor(15, 23, 42);
+              doc.text('Participants', margin, y);
+              y += 6;
+
+              doc.setFont('helvetica', 'normal');
+              doc.setFontSize(9.5);
+              activeParticipants.forEach((p, i) => {
+                if (y > 272) {
+                  doc.addPage();
+                  y = 16;
+                }
+                const phone = p.phone || getMemberPhone(activeTicket.id, p) || 'N/A';
+                doc.text(`${i + 1}. ${p.name} | ${p.email || 'No email'} | ${phone}`, margin + 2, y);
+                y += 5.5;
+              });
+
+              y += 4;
+              doc.setFont('helvetica', 'bold');
+              doc.setFontSize(11);
+              doc.text('Logged Expenses', margin, y);
+              y += 6;
+
+              doc.setFont('helvetica', 'normal');
+              doc.setFontSize(9.5);
+              if (activeExpenses.length === 0) {
+                doc.text('No expenses logged yet.', margin + 2, y);
+                y += 6;
+              } else {
+                activeExpenses.forEach((exp, i) => {
+                  if (y > 272) {
+                    doc.addPage();
+                    y = 16;
+                  }
+                  doc.text(
+                    `${i + 1}. ${exp.title || 'Expense'} - Rs. ${(Number(exp.amount) || 0).toLocaleString('en-IN')} (Paid by ${exp.paidBy || 'You'})`,
+                    margin + 2,
+                    y
+                  );
+                  y += 5.5;
+                });
+              }
+
+              if (allDestinationPlaces.length > 0) {
+                y += 4;
+                if (y > 265) {
+                  doc.addPage();
+                  y = 16;
+                }
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(11);
+                doc.text(`Recommended Spots in ${destText}`, margin, y);
+                y += 6;
+
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(9.5);
+                allDestinationPlaces.slice(0, 8).forEach((pl, i) => {
+                  if (y > 272) {
+                    doc.addPage();
+                    y = 16;
+                  }
+                  doc.text(`${i + 1}. ${pl.name} (${pl.badge || (pl.categories || []).join(', ')})`, margin + 2, y);
+                  y += 5.5;
+                });
+              }
+
+              const safeSlug = String(activeTicket.title || 'trip-plan')
+                .toLowerCase()
+                .replace(/[^a-z0-9]+/g, '-')
+                .replace(/^-|-$/g, '');
+              doc.save(`${safeSlug || 'trip-plan'}-plan.pdf`);
+            } catch (err) {
+              console.warn('Error generating Trip Plan PDF:', err);
+            }
+
+            setPlanPdfDownloadedByTicket((prev) => {
+              const next = { ...prev, [ticketKey]: true };
+              try {
+                localStorage.setItem('sts_trip_plan_pdf_downloaded', JSON.stringify(next));
+              } catch (e) {
+                console.warn(e);
+              }
+              return next;
+            });
+          };
+
+          const handleClaimTripReward = () => {
+            if (!canClaim) return;
+            const nextWallet = tripRewardWalletBalance + claimableReward;
+            const nextClaims = {
+              ...tripRewardClaimsByTicket,
+              [ticketKey]: {
+                claimedAmount: alreadyClaimedReward + claimableReward,
+                claimedSlabs: eligibleSlabs,
+                lastClaimedAt: new Date().toISOString(),
+              },
+            };
+
+            setTripRewardWalletBalance(nextWallet);
+            setTripRewardClaimsByTicket(nextClaims);
+            try {
+              localStorage.setItem('sts_trip_reward_wallet', String(nextWallet));
+              localStorage.setItem('sts_trip_reward_claims', JSON.stringify(nextClaims));
+            } catch (e) {
+              console.warn(e);
+            }
+            setTripRewardFeedback(
+              `+₹${claimableReward} credited to your Trip Reward Wallet! Total Wallet Balance: ₹${nextWallet.toLocaleString('en-IN')}.`
+            );
+          };
+
+          return (
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
+              <div className="bg-[#1f1f1f] rounded-3xl border border-white/10 shadow-2xl w-full max-w-2xl mx-4 max-h-[90vh] overflow-y-auto p-6 space-y-5 relative">
+                {/* Modal Header */}
+                <div className="flex items-center justify-between pb-3 border-b border-white/10">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-xl bg-[#FDF9EC] dark:bg-[#FEF08A]/15 border border-[#E8D296] dark:border-[#FDE047]/30 flex items-center justify-center text-amber-700 dark:text-[#FEF08A]">
+                      <Trophy className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <h3 className="text-lg font-black text-white">Trip Reward Rules &amp; Claim</h3>
+                      <p className="text-xs text-[#A3A3A3]">
+                        Complete all 3 rules for &quot;{activeTicket.title}&quot; to unlock ₹10 per ₹500 spent
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowTripRewardModal(false)}
+                    className="p-1.5 rounded-xl text-[#A3A3A3] hover:text-white hover:bg-white/10 transition cursor-pointer"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
+
+                {/* Trip Reward Wallet & Live Reward Summary */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div className="rounded-2xl bg-[#242424] border border-white/10 p-3.5">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-[#A3A3A3]">
+                      Trip Reward Wallet
+                    </p>
+                    <p className="text-xl font-black text-[#FEF08A] mt-0.5 font-mono">
+                      ₹{tripRewardWalletBalance.toLocaleString('en-IN')}
+                    </p>
+                  </div>
+                  <div className="rounded-2xl bg-[#242424] border border-white/10 p-3.5">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-[#A3A3A3]">
+                      Total Trip Reward Earned
+                    </p>
+                    <p className="text-xl font-black text-white mt-0.5 font-mono">
+                      ₹{totalEligibleReward.toLocaleString('en-IN')}
+                    </p>
+                    <p className="text-[10px] text-[#A3A3A3] mt-0.5">
+                      {rule3Passed ? `${eligibleSlabs} × ₹500 slabs` : 'Cross ₹2,000 to unlock'}
+                    </p>
+                  </div>
+                  <div className="rounded-2xl bg-[#242424] border border-[#a66bff]/30 p-3.5">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-[#a66bff]">
+                      Claimable Now
+                    </p>
+                    <p className="text-xl font-black text-emerald-500 dark:text-emerald-400 mt-0.5 font-mono">
+                      ₹{claimableReward.toLocaleString('en-IN')}
+                    </p>
+                    {alreadyClaimedReward > 0 && (
+                      <p className="text-[10px] text-[#A3A3A3] mt-0.5">
+                        Claimed: ₹{alreadyClaimedReward.toLocaleString('en-IN')}
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                {tripRewardFeedback && (
+                  <div className="p-3 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs font-semibold flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 shrink-0" />
+                    <span>{tripRewardFeedback}</span>
+                  </div>
+                )}
+
+                {/* 3 Mandatory Rules Checklist */}
+                <div className="space-y-3">
+                  {/* Rule 1: All Friends' Details Complete */}
+                  <div
+                    className={`rounded-2xl border p-4 space-y-3 ${
+                      rule1Passed
+                        ? 'bg-emerald-500/10 border-emerald-500/30'
+                        : 'bg-[#242424] border-amber-500/30'
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-start gap-2.5">
+                        {rule1Passed ? (
+                          <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0 mt-0.5" />
+                        ) : (
+                          <AlertTriangle className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
+                        )}
+                        <div>
+                          <h4 className="text-sm font-bold text-white">
+                            Rule 1 — All Friends&apos; Details Complete
+                          </h4>
+                          <p className="text-xs text-[#A3A3A3] mt-0.5">
+                            Every participant in Group Splits &amp; Pending Balances must have a valid Name, Email, and WhatsApp Phone Number ({completedFriendsCount}/{participantsValidation.length} complete).
+                          </p>
+                        </div>
+                      </div>
+                      <span
+                        className={`text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full shrink-0 ${
+                          rule1Passed
+                            ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-300'
+                            : 'bg-amber-500/20 text-amber-700 dark:text-amber-300'
+                        }`}
+                      >
+                        {rule1Passed ? 'Passed' : 'Action Needed'}
+                      </span>
+                    </div>
+
+                    {!rule1Passed && (
+                      <div className="space-y-2 pt-1">
+                        {participantsValidation
+                          .filter((p) => !p.isComplete)
+                          .map((item, idx) => {
+                            const draftKey = String(item.member.id || item.member.name || idx);
+                            const draft = rewardParticipantDrafts[draftKey] || {};
+                            return (
+                              <div
+                                key={draftKey}
+                                className="rounded-xl bg-[#171717] border border-white/10 p-3 space-y-2"
+                              >
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                  <span className="text-xs font-bold text-white">
+                                    {item.member.name || 'Unnamed Member'}
+                                    {item.member.isSelf ? ' (You)' : ''}
+                                  </span>
+                                  <span className="text-[10px] font-semibold text-rose-500 dark:text-rose-400">
+                                    Missing: {item.missingFields.join(', ')}
+                                  </span>
+                                </div>
+                                <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                                  <input
+                                    type="text"
+                                    value={draft.name ?? item.resolvedName}
+                                    onChange={(e) =>
+                                      setRewardParticipantDrafts((prev) => ({
+                                        ...prev,
+                                        [draftKey]: { ...prev[draftKey], name: e.target.value },
+                                      }))
+                                    }
+                                    placeholder="Full Name"
+                                    className="sm:col-span-3 bg-[#242424] border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-[#737373] focus:outline-none focus:ring-1 focus:ring-[#a66bff]"
+                                  />
+                                  <input
+                                    type="email"
+                                    value={draft.email ?? item.resolvedEmail}
+                                    onChange={(e) =>
+                                      setRewardParticipantDrafts((prev) => ({
+                                        ...prev,
+                                        [draftKey]: { ...prev[draftKey], email: e.target.value },
+                                      }))
+                                    }
+                                    placeholder="Email address"
+                                    className="sm:col-span-4 bg-[#242424] border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-[#737373] focus:outline-none focus:ring-1 focus:ring-[#a66bff]"
+                                  />
+                                  <input
+                                    type="tel"
+                                    value={draft.phone ?? item.resolvedPhone}
+                                    onChange={(e) =>
+                                      setRewardParticipantDrafts((prev) => ({
+                                        ...prev,
+                                        [draftKey]: { ...prev[draftKey], phone: e.target.value },
+                                      }))
+                                    }
+                                    placeholder="WhatsApp Phone"
+                                    className="sm:col-span-3 bg-[#242424] border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-[#737373] focus:outline-none focus:ring-1 focus:ring-[#a66bff]"
+                                  />
+                                  <button
+                                    type="button"
+                                    onClick={() => handleSaveInlineParticipantDetail(item.member, idx)}
+                                    className="sm:col-span-2 py-1.5 px-2.5 rounded-lg bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] text-[#1E293B] text-xs font-bold transition cursor-pointer"
+                                  >
+                                    Save
+                                  </button>
+                                </div>
+                              </div>
+                            );
+                          })}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Rule 2: Trip Plan PDF Downloaded */}
+                  <div
+                    className={`rounded-2xl border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+                      rule2Passed
+                        ? 'bg-emerald-500/10 border-emerald-500/30'
+                        : 'bg-[#242424] border-amber-500/30'
+                    }`}
+                  >
+                    <div className="flex items-start gap-2.5">
+                      {rule2Passed ? (
+                        <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0 mt-0.5" />
+                      ) : (
+                        <AlertTriangle className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
+                      )}
+                      <div>
+                        <h4 className="text-sm font-bold text-white">
+                          Rule 2 — Trip Plan PDF Downloaded
+                        </h4>
+                        <p className="text-xs text-[#A3A3A3] mt-0.5">
+                          {rule2Passed
+                            ? 'Trip Plan PDF has been downloaded for this split ticket.'
+                            : 'Download the Trip Plan PDF for this split ticket to satisfy Rule 2.'}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={handleDownloadTripPlanPdf}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] text-[#1E293B] text-xs font-bold shadow-xs transition cursor-pointer"
+                      >
+                        <Download className="w-3.5 h-3.5" />
+                        <span>{rule2Passed ? 'Download Again' : 'Download Plan PDF'}</span>
+                      </button>
+                      <span
+                        className={`text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full ${
+                          rule2Passed
+                            ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-300'
+                            : 'bg-amber-500/20 text-amber-700 dark:text-amber-300'
+                        }`}
+                      >
+                        {rule2Passed ? 'Passed' : 'Required'}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Rule 3: Trip Expense Crosses ₹2,000 */}
+                  <div
+                    className={`rounded-2xl border p-4 flex items-start justify-between gap-3 ${
+                      rule3Passed
+                        ? 'bg-emerald-500/10 border-emerald-500/30'
+                        : 'bg-[#242424] border-amber-500/30'
+                    }`}
+                  >
+                    <div className="flex items-start gap-2.5">
+                      {rule3Passed ? (
+                        <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0 mt-0.5" />
+                      ) : (
+                        <AlertTriangle className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
+                      )}
+                      <div>
+                        <h4 className="text-sm font-bold text-white">
+                          Rule 3 — Trip Expense Crosses ₹2,000
+                        </h4>
+                        <p className="text-xs text-[#A3A3A3] mt-0.5">
+                          Total Group Outlay:{' '}
+                          <span className="font-bold text-white font-mono">
+                            {formatCurrency(totalOutlay, activeTicket.currency)}
+                          </span>{' '}
+                          {rule3Passed
+                            ? `• Formula: Math.floor(${Math.floor(totalOutlay)} / 500) × ₹10 = ₹${totalEligibleReward}`
+                            : `• Add ₹${Math.max(0, 2000 - totalOutlay).toLocaleString('en-IN')} more in expenses to unlock ₹10 per ₹500 slab.`}
+                        </p>
+                      </div>
+                    </div>
+
+                    <span
+                      className={`text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full shrink-0 ${
+                        rule3Passed
+                          ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-300'
+                          : 'bg-amber-500/20 text-amber-700 dark:text-amber-300'
+                      }`}
+                    >
+                      {rule3Passed ? 'Passed' : 'Below ₹2,000'}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Claim Action Footer */}
+                <div className="pt-2 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <p className="text-xs text-[#A3A3A3]">
+                    {allRulesPassed
+                      ? claimableReward > 0
+                        ? `Ready to credit ₹${claimableReward} into your Trip Reward Wallet.`
+                        : 'All earned ₹500 slabs for this trip have been claimed. Add more expenses to earn additional slabs.'
+                      : 'Complete all 3 rules above to enable claiming.'}
+                  </p>
+
+                  <button
+                    type="button"
+                    onClick={handleClaimTripReward}
+                    disabled={!canClaim}
+                    className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] disabled:opacity-50 disabled:cursor-not-allowed text-[#1E293B] text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer shrink-0"
+                  >
+                    <Gift className="w-4 h-4" />
+                    <span>
+                      {claimableReward > 0
+                        ? `Claim ₹${claimableReward} to Trip Reward Wallet`
+                        : alreadyClaimedReward > 0
+                          ? `Claimed (₹${alreadyClaimedReward})`
+                          : 'Claim to Trip Reward Wallet'}
+                    </span>
                   </button>
                 </div>
               </div>
