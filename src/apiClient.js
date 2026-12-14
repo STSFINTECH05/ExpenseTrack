@@ -8,6 +8,8 @@ const PRODUCTION_API_URL = 'https://expensetrack1-f37v.onrender.com';
 export const AUTH_TOKEN_STORAGE_KEY = 'sts_auth_token';
 const DEFAULT_REQUEST_TIMEOUT_MS = 30000;
 const AUTH_REQUEST_TIMEOUT_MS = 120000;
+const COLD_START_RETRY_DELAYS_MS = [2000, 3000, 3500, 5000, 6500];
+const TRANSIENT_COLD_START_STATUSES = new Set([502, 503, 504]);
 
 const isLocalHostname = (hostname) => {
   if (!hostname) return false;
@@ -101,6 +103,112 @@ export function clearAuthToken() {
 
 export function setUnauthorizedHandler(handler) {
   unauthorizedHandler = typeof handler === 'function' ? handler : null;
+}
+
+const isTransientColdStartError = (err, externalSignal) => {
+  if (!err || externalSignal?.aborted) return false;
+  const msg = String(err.message || '');
+  return (
+    err.name === 'TypeError' ||
+    /failed to fetch|networkerror|network request failed|load failed|waking up/i.test(msg)
+  );
+};
+
+const sleepWithSignal = (ms, signal) =>
+  new Promise((resolve, reject) => {
+    if (signal?.aborted) {
+      const abortErr = new Error('The operation was aborted.');
+      abortErr.name = 'AbortError';
+      reject(abortErr);
+      return;
+    }
+    let timer = null;
+    const onAbort = () => {
+      if (timer) clearTimeout(timer);
+      const abortErr = new Error('The operation was aborted.');
+      abortErr.name = 'AbortError';
+      reject(abortErr);
+    };
+    timer = setTimeout(() => {
+      if (signal) {
+        signal.removeEventListener('abort', onAbort);
+      }
+      resolve();
+    }, ms);
+    if (signal) {
+      signal.addEventListener('abort', onAbort, { once: true });
+    }
+  });
+
+/**
+ * Health check with exponential backoff on Render 503 / CORS-masked cold-start failures
+ */
+export async function checkHealthWithRetry({
+  maxAttempts = 6,
+  signal,
+  delays = COLD_START_RETRY_DELAYS_MS,
+} = {}) {
+  let lastError = null;
+  let lastStatus = null;
+
+  for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+    if (signal?.aborted) {
+      return { ok: false, aborted: true, status: lastStatus, error: 'Aborted' };
+    }
+
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    let timeoutId = null;
+    const onExternalAbort = () => controller?.abort();
+    if (controller && signal) {
+      signal.addEventListener('abort', onExternalAbort, { once: true });
+    }
+    if (controller) {
+      timeoutId = setTimeout(() => controller.abort(), 12000);
+    }
+
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/health`, {
+        method: 'GET',
+        cache: 'no-store',
+        signal: controller ? controller.signal : signal,
+      });
+
+      if (res.ok) {
+        const data = await res.json().catch(() => ({ status: 'ok' }));
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('sts_backend_ready', { detail: data }));
+        }
+        return { ok: true, data };
+      }
+
+      lastStatus = res.status;
+      lastError = `HTTP ${res.status}`;
+      if (!TRANSIENT_COLD_START_STATUSES.has(res.status)) {
+        return { ok: false, status: res.status, error: lastError };
+      }
+    } catch (err) {
+      if (signal?.aborted) {
+        return { ok: false, aborted: true, status: lastStatus, error: 'Aborted' };
+      }
+      lastError = err?.message || 'Network error';
+    } finally {
+      if (timeoutId) clearTimeout(timeoutId);
+      if (controller && signal) {
+        signal.removeEventListener('abort', onExternalAbort);
+      }
+    }
+
+    if (attempt < maxAttempts - 1) {
+      const delayMs = delays[Math.min(attempt, delays.length - 1)] || 3000;
+      try {
+        await sleepWithSignal(delayMs, signal);
+      } catch {
+        return { ok: false, aborted: true, status: lastStatus, error: 'Aborted' };
+      }
+    }
+  }
+
+  return { ok: false, status: lastStatus, error: lastError || 'Server unavailable' };
 }
 
 /**
@@ -239,45 +347,88 @@ export async function apiFetch(endpoint, options = {}) {
       ? AUTH_REQUEST_TIMEOUT_MS
       : DEFAULT_REQUEST_TIMEOUT_MS;
 
-  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-  let didTimeout = false;
-  let timeoutId = null;
+  const canRetryColdStart = method === 'GET' && options.retryOnColdStart !== false;
+  const maxAttempts = canRetryColdStart ? COLD_START_RETRY_DELAYS_MS.length + 1 : 1;
+  const startedAt = Date.now();
 
-  if (controller && options.signal) {
-    if (options.signal.aborted) {
-      controller.abort();
-    } else {
-      options.signal.addEventListener('abort', () => controller.abort(), { once: true });
+  let response = null;
+
+  for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    let didTimeout = false;
+    let timeoutId = null;
+
+    const onExternalAbort = () => controller?.abort();
+    if (controller && options.signal) {
+      if (options.signal.aborted) {
+        controller.abort();
+      } else {
+        options.signal.addEventListener('abort', onExternalAbort, { once: true });
+      }
     }
-  }
 
-  if (controller && timeoutMs > 0) {
-    timeoutId = setTimeout(() => {
-      didTimeout = true;
-      controller.abort();
-    }, timeoutMs);
-  }
-
-  const fetchOptions = {
-    ...options,
-    method,
-    headers,
-    credentials: 'include', // Ensure session cookies are always included when supported
-    body,
-    signal: controller ? controller.signal : options.signal,
-  };
-  delete fetchOptions.timeout;
-
-  let response;
-  try {
-    response = await fetch(url, fetchOptions);
-  } catch (err) {
-    if (didTimeout) {
-      throw new Error('Server took too long to respond while waking up. Please try again.');
+    if (controller && timeoutMs > 0) {
+      timeoutId = setTimeout(() => {
+        didTimeout = true;
+        controller.abort();
+      }, timeoutMs);
     }
-    throw err;
-  } finally {
-    if (timeoutId) clearTimeout(timeoutId);
+
+    const fetchOptions = {
+      ...options,
+      method,
+      headers,
+      credentials: 'include', // Ensure session cookies are always included when supported
+      body,
+      signal: controller ? controller.signal : options.signal,
+    };
+    delete fetchOptions.timeout;
+    delete fetchOptions.retryOnColdStart;
+
+    try {
+      response = await fetch(url, fetchOptions);
+
+      if (
+        canRetryColdStart &&
+        TRANSIENT_COLD_START_STATUSES.has(response.status) &&
+        attempt < maxAttempts - 1
+      ) {
+        const delayMs = COLD_START_RETRY_DELAYS_MS[attempt] || 3000;
+        await sleepWithSignal(delayMs, options.signal);
+        continue;
+      }
+
+      if (attempt > 0 && response.ok && typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('sts_backend_ready', { detail: { fromRetry: true } }));
+      }
+      break;
+    } catch (err) {
+      if (options.signal?.aborted) {
+        throw err;
+      }
+
+      const elapsed = Date.now() - startedAt;
+      const shouldRetryError =
+        canRetryColdStart &&
+        attempt < maxAttempts - 1 &&
+        ((didTimeout && elapsed < 20000) || (!didTimeout && isTransientColdStartError(err, options.signal)));
+
+      if (shouldRetryError) {
+        const delayMs = COLD_START_RETRY_DELAYS_MS[attempt] || 3000;
+        await sleepWithSignal(delayMs, options.signal);
+        continue;
+      }
+
+      if (didTimeout || (canRetryColdStart && isTransientColdStartError(err, options.signal))) {
+        throw new Error('Server took too long to respond while waking up. Please try again.');
+      }
+      throw err;
+    } finally {
+      if (timeoutId) clearTimeout(timeoutId);
+      if (controller && options.signal) {
+        options.signal.removeEventListener('abort', onExternalAbort);
+      }
+    }
   }
 
   // Check for session invalidation (401 Unauthorized)
@@ -343,6 +494,7 @@ export const apiClient = {
   getAuthToken,
   clearAuthToken,
   warmUpBackend,
+  checkHealthWithRetry,
   setUnauthorizedHandler,
   API_BASE_URL,
 };

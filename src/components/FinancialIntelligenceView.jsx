@@ -40,11 +40,22 @@ export default function FinancialIntelligenceView() {
 
   // Request counter ref to prevent race conditions and outdated responses from overwriting newer ones
   const activeRequestIdRef = useRef(0);
+  const pendingRetryParamsRef = useRef(null);
+  const wakeUpRecoveryAbortRef = useRef(null);
+
+  const stopWakeUpRecovery = useCallback(() => {
+    if (wakeUpRecoveryAbortRef.current) {
+      wakeUpRecoveryAbortRef.current.abort();
+      wakeUpRecoveryAbortRef.current = null;
+    }
+  }, []);
 
   const fetchAnalytics = useCallback(async (period, customRange = null) => {
     const currentReqId = ++activeRequestIdRef.current;
     setIsLoading(true);
     setErrorMessage('');
+    pendingRetryParamsRef.current = null;
+    stopWakeUpRecovery();
 
     try {
       let endpoint = `/api/ai/analytics?period=${encodeURIComponent(period)}`;
@@ -54,7 +65,6 @@ export default function FinancialIntelligenceView() {
 
       // If viewing comparisons, fetch both analytics baseline and comparison
       const isComparisonPeriod = period === 'comparison_monthly' || period === 'comparison_yearly';
-      const actualPeriod = isComparisonPeriod ? 'currentMonth' : period;
       const analyticsEndpoint = isComparisonPeriod
         ? `/api/ai/analytics?period=currentMonth`
         : endpoint;
@@ -72,7 +82,11 @@ export default function FinancialIntelligenceView() {
 
       if (!analyticsRes.ok) {
         const errJson = await analyticsRes.json().catch(() => ({}));
-        throw new Error(errJson.message || `Analytics request failed with status ${analyticsRes.status}`);
+        const statusErr = new Error(
+          errJson.message || `Analytics request failed with status ${analyticsRes.status}`
+        );
+        statusErr.status = analyticsRes.status;
+        throw statusErr;
       }
 
       const analyticsJson = await analyticsRes.json();
@@ -91,14 +105,60 @@ export default function FinancialIntelligenceView() {
     } catch (err) {
       if (currentReqId === activeRequestIdRef.current) {
         console.warn('[FinancialIntelligenceView] Fetch error:', err.message);
-        setErrorMessage(err.message || 'Error communicating with Financial Intelligence Engine.');
+        const msg = err.message || 'Error communicating with Financial Intelligence Engine.';
+        const isWakeUpError =
+          err.status === 502 ||
+          err.status === 503 ||
+          err.status === 504 ||
+          /waking up|failed to fetch|networkerror|502|503|504/i.test(msg);
+
+        setErrorMessage(msg);
+
+        if (isWakeUpError) {
+          pendingRetryParamsRef.current = { period, customRange };
+          const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+          wakeUpRecoveryAbortRef.current = controller;
+
+          apiClient
+            .checkHealthWithRetry({
+              maxAttempts: 6,
+              signal: controller ? controller.signal : undefined,
+            })
+            .then((healthRes) => {
+              if (healthRes?.ok && pendingRetryParamsRef.current) {
+                const pending = pendingRetryParamsRef.current;
+                pendingRetryParamsRef.current = null;
+                setErrorMessage('');
+                fetchAnalytics(pending.period, pending.customRange);
+              }
+            })
+            .catch(() => {});
+        }
       }
     } finally {
       if (currentReqId === activeRequestIdRef.current) {
         setIsLoading(false);
       }
     }
-  }, []);
+  }, [stopWakeUpRecovery]);
+
+  // Automatically clear wake-up error and re-run pending fetch when backend becomes ready
+  useEffect(() => {
+    const handleBackendReady = () => {
+      const pending = pendingRetryParamsRef.current;
+      if (pending) {
+        pendingRetryParamsRef.current = null;
+        setErrorMessage('');
+        fetchAnalytics(pending.period, pending.customRange);
+      }
+    };
+
+    window.addEventListener('sts_backend_ready', handleBackendReady);
+    return () => {
+      window.removeEventListener('sts_backend_ready', handleBackendReady);
+      stopWakeUpRecovery();
+    };
+  }, [fetchAnalytics, stopWakeUpRecovery]);
 
   // Fetch when period changes
   useEffect(() => {

@@ -620,18 +620,13 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
 
-  // Check Backend Health
+  // Check Backend Health (retries transient 503 / cold-start failures automatically)
   const checkHealth = useCallback(async () => {
-    try {
-      const res = await fetch(`${API_BASE_URL}/api/health`);
-      if (res.ok) {
-        const data = await res.json();
-        setBackendHealth(data);
-      } else {
-        setBackendHealth({ status: 'offline', error: 'HTTP error' });
-      }
-    } catch (err) {
-      setBackendHealth({ status: 'offline', error: err.message });
+    const result = await apiClient.checkHealthWithRetry({ maxAttempts: 6 });
+    if (result.ok) {
+      setBackendHealth(result.data);
+    } else {
+      setBackendHealth({ status: 'offline', error: result.error || 'HTTP error' });
     }
   }, []);
 
