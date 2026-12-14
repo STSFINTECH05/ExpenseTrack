@@ -121,11 +121,8 @@ const STARTER_PRODUCTS = [
   },
 ];
 
-const STARTER_FAV_CUSTOMERS = [
-  { id: 'fav-1', name: 'Karthik Enterprises', phone: '9840123456' },
-  { id: 'fav-2', name: 'Priya Retail Mart', phone: '9876543210' },
-  { id: 'fav-3', name: 'Arjun Traders', phone: '9444112233' },
-];
+const STARTER_FAV_CUSTOMERS = [];
+const LEGACY_DEMO_FAV_IDS = new Set(['fav-1', 'fav-2', 'fav-3']);
 
 const formatINR = (val) => {
   const num = Number(val) || 0;
@@ -173,11 +170,10 @@ const escapeHtml = (value) =>
 
 const formatInvoiceCurrency = (val) => {
   const num = Number(val) || 0;
-  const isWhole = Math.abs(num - Math.round(num)) < 0.005;
   return new Intl.NumberFormat('en-IN', {
     style: 'currency',
     currency: 'INR',
-    minimumFractionDigits: isWhole ? 0 : 2,
+    minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(num);
 };
@@ -389,9 +385,11 @@ export default function BusinessPlan() {
     loadFromStorage(PRODUCTS_STORAGE_KEY, STARTER_PRODUCTS)
   );
   const [bills, setBills] = useState(() => loadFromStorage(BILLS_STORAGE_KEY, []));
-  const [favouriteCustomers, setFavouriteCustomers] = useState(() =>
-    loadFromStorage(FAV_CUSTOMERS_STORAGE_KEY, STARTER_FAV_CUSTOMERS)
-  );
+  const [favouriteCustomers, setFavouriteCustomers] = useState(() => {
+    const loaded = loadFromStorage(FAV_CUSTOMERS_STORAGE_KEY, STARTER_FAV_CUSTOMERS);
+    return loaded.filter((c) => !LEGACY_DEMO_FAV_IDS.has(c?.id));
+  });
+  const [productPendingDelete, setProductPendingDelete] = useState(null);
 
   // Catalog Search & Category Filter
   const [productSearch, setProductSearch] = useState('');
@@ -490,9 +488,9 @@ export default function BusinessPlan() {
     }
   }, [favouriteCustomers]);
 
-  // Derived Categories List
+  // Derived Categories List (only categories with active products)
   const availableCategories = useMemo(() => {
-    const set = new Set(DEFAULT_CATEGORIES);
+    const set = new Set();
     products.forEach((p) => {
       if (p?.category && String(p.category).trim()) {
         set.add(String(p.category).trim());
@@ -500,6 +498,12 @@ export default function BusinessPlan() {
     });
     return ['All', ...Array.from(set)];
   }, [products]);
+
+  useEffect(() => {
+    if (categoryFilter !== 'All' && !availableCategories.includes(categoryFilter)) {
+      setCategoryFilter('All');
+    }
+  }, [availableCategories, categoryFilter]);
 
   // Filtered Products Grid
   const filteredProducts = useMemo(() => {
@@ -1976,8 +1980,12 @@ export default function BusinessPlan() {
 
               <button
                 type="button"
+                disabled={
+                  cartSummary.items.length === 0 &&
+                  (!quickItemTitle.trim() || quickItemRate.trim() === '')
+                }
                 onClick={handleQuickSubmitAndGenerateBill}
-                className="py-2 px-3 rounded-xl bg-[#FEF08A] hover:bg-[#FDE047] text-[#1E293B] border border-[#FDE047] text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition cursor-pointer"
+                className="py-2 px-3 rounded-xl bg-[#FEF08A] hover:bg-[#FDE047] text-[#1E293B] border border-[#FDE047] text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 <span>Submit &amp; Generate Bill</span>
@@ -2349,8 +2357,8 @@ export default function BusinessPlan() {
                   className="rounded-2xl bg-[#242424] border border-white/10 overflow-hidden flex flex-col justify-between hover:border-[#a66bff]/50 transition shadow-xs"
                 >
                   <div>
-                    {/* Product Photo */}
-                    <div className="relative h-32 w-full bg-[#171717] overflow-hidden">
+                    {/* Product Photo (clean, unobstructed) */}
+                    <div className="h-32 w-full bg-[#171717] overflow-hidden">
                       <img
                         src={product.image || fallbackImg}
                         alt={product.title}
@@ -2361,34 +2369,35 @@ export default function BusinessPlan() {
                         }}
                         className="h-32 w-full object-cover"
                       />
-                      {/* Category Pill */}
-                      <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#171717]/90 text-[#a66bff] border border-[#a66bff]/30 shadow-xs">
-                        {product.category || 'General'}
-                      </span>
-
-                      {/* Edit / Delete Icons */}
-                      <div className="absolute top-2 right-2 flex items-center gap-1">
-                        <button
-                          type="button"
-                          onClick={() => openEditProductModal(product)}
-                          title="Edit Product"
-                          className="p-1.5 rounded-lg bg-[#171717]/90 text-[#A3A3A3] hover:text-[#FEF08A] border border-white/10 shadow-xs cursor-pointer transition"
-                        >
-                          <Pencil className="w-3.5 h-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteProduct(product.id)}
-                          title="Delete Product"
-                          className="p-1.5 rounded-lg bg-[#171717]/90 text-[#A3A3A3] hover:text-rose-400 border border-white/10 shadow-xs cursor-pointer transition"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
                     </div>
 
                     {/* Product Details */}
                     <div className="p-3.5 space-y-2.5">
+                      {/* Non-overlapping Category Pill & Edit/Delete Actions Row */}
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#171717] text-[#a66bff] border border-[#a66bff]/30 truncate">
+                          {product.category || 'General'}
+                        </span>
+                        <div className="flex items-center gap-1 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => openEditProductModal(product)}
+                            title="Edit Product"
+                            className="p-1.5 rounded-lg bg-[#171717] text-[#A3A3A3] hover:text-[#FEF08A] border border-white/10 cursor-pointer transition"
+                          >
+                            <Pencil className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setProductPendingDelete(product)}
+                            title="Delete Product"
+                            className="p-1.5 rounded-lg bg-[#171717] text-[#A3A3A3] hover:text-rose-400 border border-white/10 cursor-pointer transition"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+
                       <div className="flex items-start justify-between gap-2">
                         <h3 className="text-sm font-bold text-white leading-snug line-clamp-2">
                           {product.title}
@@ -2405,7 +2414,7 @@ export default function BusinessPlan() {
                                 : 'bg-[#FEF08A]/15 text-[#FEF08A] border-[#FDE047]/30'
                             }`}
                           >
-                            Stock: {stockCount} left
+                            Available Stock: {stockCount}
                           </span>
                         )}
                       </div>
@@ -3100,6 +3109,51 @@ export default function BusinessPlan() {
           </div>,
           document.body
         )}
+      {/* Modal: Confirm Delete Product */}
+      {productPendingDelete && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs animate-fadeIn"
+          onClick={() => setProductPendingDelete(null)}
+        >
+          <div
+            className="w-full max-w-sm rounded-2xl bg-[#1f1f1f] border border-white/10 p-6 shadow-2xl space-y-4 text-white"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start gap-3">
+              <div className="p-2.5 rounded-xl bg-rose-500/15 text-rose-400 border border-rose-500/30 shrink-0">
+                <Trash2 className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="text-base font-bold text-white">
+                  Delete Product?
+                </h3>
+                <p className="text-xs text-[#A3A3A3] mt-1 leading-relaxed">
+                  Are you sure you want to remove <span className="font-bold text-white">{productPendingDelete.title}</span> from your inventory catalog? This action cannot be undone.
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setProductPendingDelete(null)}
+                className="px-4 py-2 rounded-xl bg-[#242424] hover:bg-white/10 text-[#A3A3A3] hover:text-white border border-white/10 text-xs font-bold cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  handleDeleteProduct(productPendingDelete.id);
+                  setProductPendingDelete(null);
+                }}
+                className="px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold shadow-xs cursor-pointer"
+              >
+                Delete Product
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

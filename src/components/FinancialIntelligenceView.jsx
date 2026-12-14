@@ -210,9 +210,9 @@ export default function FinancialIntelligenceView() {
 
       {/* Error Alert Banner with Retry Button */}
       {errorMessage && (
-        <div className="p-4 rounded-2xl bg-rose-500/15 border border-rose-500/30 text-rose-300 flex items-center justify-between gap-3 text-xs font-semibold">
+        <div className="p-4 rounded-2xl bg-red-50 border border-red-200 text-red-700 dark:bg-red-950/60 dark:border-red-500/40 dark:text-red-200 flex items-center justify-between gap-3 text-xs font-semibold">
           <div className="flex items-center space-x-2 min-w-0">
-            <AlertCircle className="w-5 h-5 flex-shrink-0" />
+            <AlertCircle className="w-5 h-5 flex-shrink-0 text-red-600 dark:text-red-400" />
             <span className="truncate">{errorMessage}</span>
           </div>
           <button

@@ -11,6 +11,9 @@ import {
   Zap,
   AlertCircle,
   Loader2,
+  Calendar,
+  ShieldCheck,
+  X,
 } from 'lucide-react';
 import stsLogo from '../assets/sts-fintech-logo.png';
 import apiClient from '../apiClient';
@@ -18,11 +21,6 @@ import apiClient from '../apiClient';
 /**
  * Full-screen Black Cursive "Live-Writing" Multilingual Welcome Splash
  * Displays for 10 seconds strictly on new user sign-up completion.
- * Single focal position with seamless letter-by-letter drawing,
- * flat crisp white text (no shadows, halos, cursors, or ghosting):
- * 1. 0.0s - 3.3s: English -> "Welcome" + "Welcome to STS FINTECH, {userName}" (350ms fade-out)
- * 2. 3.3s - 6.6s: Tamil -> "வணக்கம்" (350ms fade-out)
- * 3. 6.6s - 10.0s: Hindi -> "स्वागत है" (350ms fade-out)
  */
 function AppleWelcomeSplash({ user, fallbackName = '', onComplete }) {
   const [elapsed, setElapsed] = useState(0);
@@ -32,7 +30,6 @@ function AppleWelcomeSplash({ user, fallbackName = '', onComplete }) {
   const rawName = user?.name || fallbackName || 'Member';
   const userName = rawName.trim();
 
-  // Letter arrays for letter-by-letter live handwriting
   const englishLetters = useMemo(() => ['W', 'e', 'l', 'c', 'o', 'm', 'e'], []);
   const tamilLetters = useMemo(() => ['வ', 'ண', 'க்', 'க', 'ம்'], []);
   const hindiLetters = useMemo(() => ['स्वा', 'ग', 'त', ' ', 'है'], []);
@@ -46,7 +43,6 @@ function AppleWelcomeSplash({ user, fallbackName = '', onComplete }) {
     }, 500);
   }, [onComplete]);
 
-  // Master 10s timeline
   useEffect(() => {
     const startTime = Date.now();
     const totalDuration = 10000;
@@ -64,7 +60,6 @@ function AppleWelcomeSplash({ user, fallbackName = '', onComplete }) {
     return () => clearInterval(interval);
   }, [triggerFinish]);
 
-  // English: 0.0s – 3.3s (letters type between 200ms and 2200ms)
   const englishTyped = useMemo(() => {
     if (elapsed < 200) return '';
     if (elapsed >= 2200) return 'Welcome';
@@ -73,7 +68,6 @@ function AppleWelcomeSplash({ user, fallbackName = '', onComplete }) {
     return englishLetters.slice(0, count).join('');
   }, [elapsed, englishLetters]);
 
-  // Tamil: 3.3s – 6.6s (letters type between 3500ms and 5600ms)
   const tamilTyped = useMemo(() => {
     if (elapsed < 3500) return '';
     if (elapsed >= 5600) return 'வணக்கம்';
@@ -82,7 +76,6 @@ function AppleWelcomeSplash({ user, fallbackName = '', onComplete }) {
     return tamilLetters.slice(0, count).join('');
   }, [elapsed, tamilLetters]);
 
-  // Hindi: 6.6s – 10.0s (letters type between 6800ms and 8900ms)
   const hindiTyped = useMemo(() => {
     if (elapsed < 6800) return '';
     if (elapsed >= 8900) return 'स्वागत है';
@@ -109,9 +102,7 @@ function AppleWelcomeSplash({ user, fallbackName = '', onComplete }) {
         }
       `}</style>
 
-      {/* Exact Center Single Focal Spot */}
       <div className="flex flex-col items-center justify-center text-center px-6 max-w-3xl min-h-[160px] sm:min-h-[220px]">
-        {/* 1. English Greeting (0.0s – 3.3s, fades out over 350ms from 2950ms) */}
         {elapsed < 3300 && (
           <div
             className={`flex flex-col items-center justify-center transition-opacity duration-350 ease-out ${
@@ -122,7 +113,7 @@ function AppleWelcomeSplash({ user, fallbackName = '', onComplete }) {
               {englishTyped || '\u00A0'}
             </div>
             <div
-              className={`text-xs sm:text-sm md:text-base text-white/50 tracking-wider font-sans mt-1 transition-opacity duration-500 ease-out ${
+              className={`text-xs sm:text-sm md:text-base text-white/60 tracking-wider font-sans mt-1 transition-opacity duration-500 ease-out ${
                 elapsed >= 1000 && elapsed < 2950 ? 'opacity-100' : 'opacity-0'
               }`}
             >
@@ -131,7 +122,6 @@ function AppleWelcomeSplash({ user, fallbackName = '', onComplete }) {
           </div>
         )}
 
-        {/* 2. Tamil Greeting (3.3s – 6.6s, single center spot, fades out over 350ms from 6250ms) */}
         {elapsed >= 3300 && elapsed < 6600 && (
           <div
             className={`flex flex-col items-center justify-center transition-opacity duration-350 ease-out ${
@@ -144,7 +134,6 @@ function AppleWelcomeSplash({ user, fallbackName = '', onComplete }) {
           </div>
         )}
 
-        {/* 3. Hindi Greeting (6.6s – 10.0s, single center spot, fades out over 350ms from 9650ms) */}
         {elapsed >= 6600 && (
           <div
             className={`flex flex-col items-center justify-center transition-opacity duration-350 ease-out ${
@@ -158,7 +147,6 @@ function AppleWelcomeSplash({ user, fallbackName = '', onComplete }) {
         )}
       </div>
 
-      {/* Ultra-Thin Flat Bottom Progress Bar (No Glows) */}
       <div className="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center pointer-events-none">
         <div className="w-32 h-0.5 bg-white/20 rounded-full overflow-hidden">
           <div
@@ -168,11 +156,10 @@ function AppleWelcomeSplash({ user, fallbackName = '', onComplete }) {
         </div>
       </div>
 
-      {/* Subtle Skip Button in Bottom-Right Corner */}
       <button
         type="button"
         onClick={triggerFinish}
-        className="absolute bottom-6 right-6 text-xs text-white/40 hover:text-white transition-colors duration-200 cursor-pointer flex items-center gap-1 font-medium tracking-wide z-10 px-3 py-1.5 rounded-lg hover:bg-white/5"
+        className="absolute bottom-6 right-6 text-xs text-white/50 hover:text-white transition-colors duration-200 cursor-pointer flex items-center gap-1 font-medium tracking-wide z-10 px-3 py-1.5 rounded-lg hover:bg-white/5"
         title="Skip to Dashboard"
       >
         <span>Skip</span>
@@ -185,14 +172,15 @@ function AppleWelcomeSplash({ user, fallbackName = '', onComplete }) {
 export default function Auth({ initialMode = 'signin', onAuthSuccess, onBackToLanding }) {
   const [mode, setMode] = useState(initialMode); // 'signin' | 'signup'
 
-  // Sign In Form States
+  // Sign In Form States (strictly clean defaults; rememberMe defaults to false)
   const [signInEmail, setSignInEmail] = useState('');
   const [signInPassword, setSignInPassword] = useState('');
   const [showSignInPassword, setShowSignInPassword] = useState(false);
-  const [rememberMe, setRememberMe] = useState(true);
+  const [rememberMe, setRememberMe] = useState(false);
 
   // Sign Up Form States
   const [signUpName, setSignUpName] = useState('');
+  const [signUpAge, setSignUpAge] = useState('');
   const [signUpEmail, setSignUpEmail] = useState('');
   const [signUpPassword, setSignUpPassword] = useState('');
   const [signUpConfirmPassword, setSignUpConfirmPassword] = useState('');
@@ -208,18 +196,17 @@ export default function Auth({ initialMode = 'signin', onAuthSuccess, onBackToLa
   const [showForgotModal, setShowForgotModal] = useState(false);
   const [forgotEmail, setForgotEmail] = useState('');
   const [forgotSuccess, setForgotSuccess] = useState(false);
+  const [termsModalTab, setTermsModalTab] = useState(null); // 'terms' | 'privacy' | null
 
-  // New User Welcome Splash Screen States (Apple-Style 10s Splash strictly on Sign-Up)
+  // New User Welcome Splash Screen States
   const [showWelcomeSplash, setShowWelcomeSplash] = useState(false);
   const [signedUpUser, setSignedUpUser] = useState(null);
   const [signedUpToken, setSignedUpToken] = useState(null);
 
-  // Silently wake up Render backend and Neon DB when visiting Auth screen
   useEffect(() => {
     apiClient.warmUpBackend();
   }, []);
 
-  // Show cold-start wakeup indicator if auth takes more than 4 seconds
   useEffect(() => {
     if (!isSubmitting) {
       setIsWakingServer(false);
@@ -231,7 +218,6 @@ export default function Auth({ initialMode = 'signin', onAuthSuccess, onBackToLa
     return () => clearTimeout(timer);
   }, [isSubmitting]);
 
-  // Switch between tabs
   const handleTabChange = (newMode) => {
     setMode(newMode);
     setErrorMsg(null);
@@ -256,7 +242,7 @@ export default function Auth({ initialMode = 'signin', onAuthSuccess, onBackToLa
     }
 
     setIsSubmitting(true);
-    setSuccessMsg('Signing in to STS FINTECH Ledger...');
+    setSuccessMsg('Signing in to STS FINTECH...');
 
     try {
       const res = await apiClient.post(
@@ -264,6 +250,7 @@ export default function Auth({ initialMode = 'signin', onAuthSuccess, onBackToLa
         {
           email,
           password: signInPassword,
+          rememberMe,
         },
         { timeout: 120000 }
       );
@@ -299,10 +286,15 @@ export default function Auth({ initialMode = 'signin', onAuthSuccess, onBackToLa
     setSuccessMsg(null);
 
     const name = signUpName.trim();
+    const numericAge = parseInt(signUpAge, 10);
     const email = signUpEmail.trim().toLowerCase();
 
     if (!name) {
       setErrorMsg('Please provide your full name.');
+      return;
+    }
+    if (isNaN(numericAge) || numericAge < 13 || numericAge > 120) {
+      setErrorMsg('Please enter a valid age between 13 and 120.');
       return;
     }
     if (!email || !email.includes('@')) {
@@ -318,7 +310,7 @@ export default function Auth({ initialMode = 'signin', onAuthSuccess, onBackToLa
       return;
     }
     if (!agreeTerms) {
-      setErrorMsg('You must agree to the STS Fintech terms and privacy policy.');
+      setErrorMsg('Please review and agree to the Terms and Privacy Policy.');
       return;
     }
 
@@ -330,6 +322,7 @@ export default function Auth({ initialMode = 'signin', onAuthSuccess, onBackToLa
         '/api/auth/register',
         {
           name,
+          age: numericAge,
           email,
           password: signUpPassword,
         },
@@ -351,9 +344,15 @@ export default function Auth({ initialMode = 'signin', onAuthSuccess, onBackToLa
         apiClient.setCsrfToken(data.csrfToken);
       }
 
-      // Display 10-second Apple-style multilingual welcome screen strictly on new user sign-up
+      const enrichedUser = {
+        ...(data.user || {}),
+        name: data.user?.name || name,
+        email: data.user?.email || email,
+        age: data.user?.age !== undefined ? data.user.age : numericAge,
+      };
+
       setSignedUpToken(data.token || null);
-      setSignedUpUser(data.user);
+      setSignedUpUser(enrichedUser);
       setShowWelcomeSplash(true);
     } catch (err) {
       setSuccessMsg(null);
@@ -363,17 +362,40 @@ export default function Auth({ initialMode = 'signin', onAuthSuccess, onBackToLa
     }
   };
 
-  // Handle Quick Demo Login (Instant Preview Mode)
-  const handleQuickDemo = () => {
+  // Handle Quick Demo Login (Isolated Preview Mode via /api/auth/demo with safe fallback)
+  const handleQuickDemo = async () => {
     if (isSubmitting) return;
     setErrorMsg(null);
-    setSuccessMsg('Launching Instant Preview...');
+    setIsSubmitting(true);
+    setSuccessMsg('Launching Isolated Preview...');
+
+    try {
+      const res = await apiClient.post('/api/auth/demo', {}, { timeout: 25000 }).catch(() => null);
+      if (res && res.ok) {
+        const data = await res.json().catch(() => null);
+        if (data?.success && data?.user) {
+          if (data.token) apiClient.setAuthToken(data.token);
+          if (data.csrfToken) apiClient.setCsrfToken(data.csrfToken);
+          try {
+            localStorage.setItem('sts_demo_mode', 'true');
+            localStorage.setItem('sts_user', JSON.stringify({ ...data.user, isDemo: true }));
+          } catch (_) {}
+          onAuthSuccess({ ...data.user, isDemo: true }, data.token || null);
+          return;
+        }
+      }
+    } catch (_) {
+      // Fall through to sandboxed local preview
+    } finally {
+      setIsSubmitting(false);
+    }
 
     const demoUser = {
       id: 'demo-user',
-      name: 'Demo User',
-      email: 'demo@stsfintech.com',
-      role: 'user',
+      name: 'Demo Preview',
+      email: 'demo@stsfintech.in',
+      age: 26,
+      role: 'demo',
       plan: 'gold',
       subscription: { id: 'gold', name: 'Gold Plan' },
       isDemo: true,
@@ -390,8 +412,7 @@ export default function Auth({ initialMode = 'signin', onAuthSuccess, onBackToLa
   };
 
   return (
-    <div className="min-h-screen bg-[#171717] text-white font-sans selection:bg-[#FEF08A] selection:text-[#1E293B] flex flex-col relative overflow-hidden">
-      {/* Full-Screen Black Apple-Style Multilingual Welcome Splash (10s strictly on Sign-Up) */}
+    <div className="min-h-screen bg-[#171717] text-white font-sans selection:bg-[#FEF08A] selection:text-[#1E293B] flex flex-col relative overflow-x-hidden">
       {showWelcomeSplash && (
         <AppleWelcomeSplash
           user={signedUpUser}
@@ -409,11 +430,12 @@ export default function Auth({ initialMode = 'signin', onAuthSuccess, onBackToLa
         <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff0a_1px,transparent_1px),linear-gradient(to_bottom,#ffffff0a_1px,transparent_1px)] bg-[size:36px_36px] opacity-70" />
       </div>
 
-      {/* Top Header Bar */}
-      <header className="relative z-10 w-full px-4 sm:px-8 py-5 flex items-center justify-between border-b border-white/10 bg-[#171717]/90 backdrop-blur-md">
+      {/* Compact Top Bar */}
+      <header className="relative z-10 w-full px-4 sm:px-8 py-3.5 flex items-center justify-between border-b border-white/10 bg-[#171717]/95 backdrop-blur-md">
         <button
+          type="button"
           onClick={onBackToLanding}
-          className="flex items-center space-x-2 text-xs sm:text-sm font-semibold text-[#A3A3A3] hover:text-[#FEF08A] transition cursor-pointer"
+          className="flex items-center space-x-2 text-xs sm:text-sm font-semibold text-neutral-200 hover:text-[#FEF08A] transition cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Back to Home</span>
@@ -423,347 +445,382 @@ export default function Auth({ initialMode = 'signin', onAuthSuccess, onBackToLa
           <div className="h-8 w-8 rounded-lg overflow-hidden border border-[#FDE047]/40 bg-[#1f1f1f] p-0.5 flex items-center justify-center shadow-xs">
             <img src={stsLogo} alt="STS FINTECH Logo" className="h-full w-full object-cover rounded" />
           </div>
-          <span className="text-sm font-black tracking-tight text-white hidden sm:inline">
+          <span className="text-sm font-black tracking-tight text-white">
             STS FINTECH
           </span>
         </div>
-
-        <button
-          onClick={handleQuickDemo}
-          disabled={isSubmitting}
-          className="text-xs font-bold text-[#a66bff] bg-[#a66bff]/15 hover:bg-[#a66bff]/25 border border-[#a66bff]/30 px-3 py-1.5 rounded-lg transition flex items-center space-x-1 cursor-pointer shadow-xs disabled:opacity-60 disabled:cursor-not-allowed"
-        >
-          <Zap className="w-3.5 h-3.5 text-[#FEF08A]" />
-          <span>Quick Demo</span>
-        </button>
       </header>
 
-      {/* Main Container: Centered Single-Card View */}
-      <main className="relative z-10 flex-1 w-full px-4 sm:px-6 py-8 sm:py-12 flex items-center justify-center">
-        <div className="w-full max-w-md rounded-3xl bg-[#1f1f1f] border border-white/10 p-6 sm:p-8 shadow-lg relative">
-              {/* Header Branding */}
-              <div className="text-center space-y-3 mb-6">
-                <div className="mx-auto w-14 h-14 rounded-2xl overflow-hidden border border-[#FDE047]/40 bg-[#242424] p-1 shadow-sm flex items-center justify-center">
-                  <img
-                    src={stsLogo}
-                    alt="STS FINTECH"
-                    className="h-full w-full object-cover rounded-xl"
-                  />
-                </div>
-                <div>
-                  <h2 className="text-xl sm:text-2xl font-black text-white">
-                    {mode === 'signin'
-                      ? 'Welcome back to STS FINTECH'
-                      : 'Start tracking and segregating your wealth today'}
-                  </h2>
-                  <p className="text-xs text-[#A3A3A3] mt-1">
-                    {mode === 'signin'
-                      ? 'Access your segregated accounts, active splits & wealth goals'
-                      : 'Join the next generation of financial tracking and expense control'}
-                  </p>
-                </div>
+      {/* Main Container: Centered Single-Card View + Secondary Preview Banner Below */}
+      <main className="relative z-10 flex-1 w-full px-4 sm:px-6 py-6 sm:py-10 flex flex-col items-center justify-center gap-4">
+        <div className="w-full max-w-md min-h-[540px] rounded-3xl bg-[#1f1f1f] border border-white/10 p-6 sm:p-8 shadow-lg relative flex flex-col justify-between">
+          <div>
+            {/* Header Branding */}
+            <div className="text-center space-y-3 mb-6">
+              <div className="mx-auto w-14 h-14 rounded-2xl overflow-hidden border border-[#FDE047]/40 bg-[#242424] p-1 shadow-sm flex items-center justify-center">
+                <img
+                  src={stsLogo}
+                  alt="STS FINTECH"
+                  className="h-full w-full object-cover rounded-xl"
+                />
               </div>
-
-              {/* Segmented Control Switch Pill [ Sign In ] | [ Sign Up ] */}
-              <div className="p-1 rounded-xl bg-[#242424] border border-white/10 grid grid-cols-2 gap-1 mb-6">
-                <button
-                  type="button"
-                  onClick={() => handleTabChange('signin')}
-                  className={`py-2 text-xs font-bold rounded-lg transition-all cursor-pointer ${
-                    mode === 'signin'
-                      ? 'bg-[#FEF08A] border border-[#FDE047] text-[#1E293B] shadow-sm'
-                      : 'text-[#A3A3A3] hover:text-white'
-                  }`}
-                >
-                  Sign In
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleTabChange('signup')}
-                  className={`py-2 text-xs font-bold rounded-lg transition-all cursor-pointer ${
-                    mode === 'signup'
-                      ? 'bg-[#FEF08A] border border-[#FDE047] text-[#1E293B] shadow-sm'
-                      : 'text-[#A3A3A3] hover:text-white'
-                  }`}
-                >
-                  Sign Up
-                </button>
+              <div>
+                <h2 className="text-xl sm:text-2xl font-black text-white">
+                  {mode === 'signin'
+                    ? 'Welcome back to STS FINTECH'
+                    : 'Start tracking and organizing your wealth today'}
+                </h2>
+                <p className="text-xs text-neutral-300 mt-1">
+                  {mode === 'signin'
+                    ? 'Access your personal accounts, shared splits & savings goals'
+                    : 'Join the next generation of financial tracking and expense control'}
+                </p>
               </div>
+            </div>
 
-              {/* Feedback Alerts */}
-              {errorMsg && (
-                <div className="mb-4 p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs flex items-center space-x-2 animate-fadeIn">
-                  <AlertCircle className="w-4 h-4 flex-shrink-0 text-rose-400" />
-                  <span>{errorMsg}</span>
-                </div>
-              )}
-              {successMsg && (
-                <div className="mb-4 p-3 rounded-xl bg-[#FEF08A]/10 border border-[#FDE047]/30 text-[#FEF08A] text-xs flex items-center space-x-2 animate-fadeIn">
-                  <CheckCircle2 className="w-4 h-4 flex-shrink-0 text-[#FEF08A]" />
-                  <span>{successMsg}</span>
-                </div>
-              )}
+            {/* Segmented Control Switch Pill [ Sign In ] | [ Sign Up ] */}
+            <div className="p-1 rounded-xl bg-[#242424] border border-white/10 grid grid-cols-2 gap-1 mb-6">
+              <button
+                type="button"
+                onClick={() => handleTabChange('signin')}
+                className={`py-2 text-xs font-bold rounded-lg transition-all cursor-pointer ${
+                  mode === 'signin'
+                    ? 'bg-[#FEF08A] border border-[#FDE047] text-[#1E293B] shadow-sm'
+                    : 'text-neutral-300 hover:text-white'
+                }`}
+              >
+                Sign In
+              </button>
+              <button
+                type="button"
+                onClick={() => handleTabChange('signup')}
+                className={`py-2 text-xs font-bold rounded-lg transition-all cursor-pointer ${
+                  mode === 'signup'
+                    ? 'bg-[#FEF08A] border border-[#FDE047] text-[#1E293B] shadow-sm'
+                    : 'text-neutral-300 hover:text-white'
+                }`}
+              >
+                Sign Up
+              </button>
+            </div>
 
-              {/* MODE 1: SIGN IN FORM */}
-              {mode === 'signin' && (
-                <form onSubmit={handleSignInSubmit} className="space-y-4">
-                  {/* Email Field */}
-                  <div className="space-y-1.5">
-                    <label className="block text-xs font-semibold text-[#A3A3A3]">
-                      Email address
-                    </label>
-                    <div className="relative">
-                      <Mail className="w-4 h-4 text-[#A3A3A3] absolute left-3 top-1/2 -translate-y-1/2" />
-                      <input
-                        type="email"
-                        value={signInEmail}
-                        onChange={(e) => setSignInEmail(e.target.value)}
-                        placeholder="you@stsfintech.com"
-                        className="w-full bg-[#242424] border border-white/10 rounded-xl pl-9 pr-3 py-2.5 text-xs text-white placeholder-[#737373] focus:outline-none focus:border-[#a66bff] focus:ring-1 focus:ring-[#a66bff] transition shadow-xs"
-                      />
-                    </div>
+            {/* Feedback Alerts */}
+            {errorMsg && (
+              <div className="mb-4 p-3 rounded-xl bg-red-950/70 border border-red-500/50 text-red-100 text-xs flex items-center space-x-2 animate-fadeIn">
+                <AlertCircle className="w-4 h-4 flex-shrink-0 text-red-300" />
+                <span>{errorMsg}</span>
+              </div>
+            )}
+            {successMsg && (
+              <div className="mb-4 p-3 rounded-xl bg-[#FEF08A]/10 border border-[#FDE047]/30 text-[#FEF08A] text-xs flex items-center space-x-2 animate-fadeIn">
+                <CheckCircle2 className="w-4 h-4 flex-shrink-0 text-[#FEF08A]" />
+                <span>{successMsg}</span>
+              </div>
+            )}
+
+            {/* MODE 1: SIGN IN FORM */}
+            {mode === 'signin' && (
+              <form onSubmit={handleSignInSubmit} autoComplete="off" className="space-y-4">
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-semibold text-neutral-300">
+                    Email address
+                  </label>
+                  <div className="relative">
+                    <Mail className="w-4 h-4 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="email"
+                      autoComplete="off"
+                      value={signInEmail}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setSignInEmail(val);
+                        if (!val.trim()) setSignInPassword('');
+                      }}
+                      placeholder="you@stsfintech.in"
+                      className="w-full bg-[#242424] border border-white/15 rounded-xl pl-9 pr-3 py-2.5 text-xs text-white placeholder-neutral-400 focus:outline-none focus:border-[#a66bff] focus:ring-1 focus:ring-[#a66bff] transition shadow-xs"
+                    />
                   </div>
+                </div>
 
-                  {/* Password Field */}
-                  <div className="space-y-1.5">
-                    <label className="block text-xs font-semibold text-[#A3A3A3]">
-                      Password
-                    </label>
-                    <div className="relative">
-                      <Lock className="w-4 h-4 text-[#A3A3A3] absolute left-3 top-1/2 -translate-y-1/2" />
-                      <input
-                        type={showSignInPassword ? 'text' : 'password'}
-                        value={signInPassword}
-                        onChange={(e) => setSignInPassword(e.target.value)}
-                        placeholder="••••••••••••"
-                        className="w-full bg-[#242424] border border-white/10 rounded-xl pl-9 pr-10 py-2.5 text-xs text-white placeholder-[#737373] focus:outline-none focus:border-[#a66bff] focus:ring-1 focus:ring-[#a66bff] transition shadow-xs"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowSignInPassword(!showSignInPassword)}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-[#A3A3A3] hover:text-white"
-                        title={showSignInPassword ? 'Hide password' : 'Show password'}
-                      >
-                        {showSignInPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Utilities Row: Remember me & Forgot Password */}
-                  <div className="flex items-center justify-between text-xs pt-1">
-                    <label className="flex items-center space-x-2 text-[#A3A3A3] cursor-pointer select-none">
-                      <input
-                        type="checkbox"
-                        checked={rememberMe}
-                        onChange={(e) => setRememberMe(e.target.checked)}
-                        className="rounded border-white/20 bg-[#242424] text-[#FEF08A] focus:ring-0 focus:ring-offset-0"
-                      />
-                      <span>Remember me</span>
-                    </label>
-
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-semibold text-neutral-300">
+                    Password
+                  </label>
+                  <div className="relative">
+                    <Lock className="w-4 h-4 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <input
+                      type={showSignInPassword ? 'text' : 'password'}
+                      autoComplete="new-password"
+                      value={signInPassword}
+                      onChange={(e) => setSignInPassword(e.target.value)}
+                      placeholder="••••••••••••"
+                      className="w-full bg-[#242424] border border-white/15 rounded-xl pl-9 pr-10 py-2.5 text-xs text-white placeholder-neutral-400 focus:outline-none focus:border-[#a66bff] focus:ring-1 focus:ring-[#a66bff] transition shadow-xs"
+                    />
                     <button
                       type="button"
-                      onClick={() => setShowForgotModal(true)}
-                      className="text-[#a66bff] hover:underline font-semibold transition cursor-pointer"
+                      onClick={() => setShowSignInPassword(!showSignInPassword)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-white cursor-pointer"
+                      title={showSignInPassword ? 'Hide password' : 'Show password'}
                     >
-                      Forgot Password?
+                      {showSignInPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
                   </div>
+                </div>
 
-                  {/* Submit Button: "Sign In to Ledger" */}
+                <div className="flex items-center justify-between text-xs pt-1">
+                  <label className="flex items-center space-x-2 text-neutral-300 cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={rememberMe}
+                      onChange={(e) => setRememberMe(e.target.checked)}
+                      className="rounded border-white/25 bg-[#242424] accent-amber-400 focus:ring-0 focus:ring-offset-0"
+                    />
+                    <span>Remember me</span>
+                  </label>
+
                   <button
-                    type="submit"
-                    disabled={isSubmitting}
-                    className="w-full py-3 px-4 rounded-xl bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] text-[#1E293B] font-bold text-xs sm:text-sm shadow-md shadow-[#FEF08A]/15 transition-all flex items-center justify-center space-x-2 mt-2 cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed"
+                    type="button"
+                    onClick={() => setShowForgotModal(true)}
+                    className="text-purple-300 hover:text-purple-200 hover:underline font-semibold transition cursor-pointer"
                   >
-                    {isSubmitting ? (
-                      <>
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                        <span>
-                          {isWakingServer
-                            ? 'Waking up secure server, please wait...'
-                            : 'Signing In...'}
-                        </span>
-                      </>
-                    ) : (
-                      <>
-                        <span>Sign In to Ledger</span>
-                        <ArrowRight className="w-4 h-4" />
-                      </>
-                    )}
+                    Forgot Password?
                   </button>
+                </div>
 
-                  {/* Quick Demo Access Button */}
-                  <div className="pt-2">
-                    <button
-                      type="button"
-                      onClick={handleQuickDemo}
-                      disabled={isSubmitting}
-                      className="w-full py-2.5 px-4 rounded-xl bg-[#242424] hover:border-[#a66bff]/50 border border-white/10 text-[#a66bff] font-bold text-xs transition flex items-center justify-center space-x-2 cursor-pointer shadow-xs disabled:opacity-60 disabled:cursor-not-allowed"
-                    >
-                      <Zap className="w-3.5 h-3.5 text-[#FEF08A]" />
-                      <span>Quick Demo Access (Instant Preview)</span>
-                    </button>
-                  </div>
-                </form>
-              )}
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="w-full py-3 px-4 rounded-xl bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] text-[#1E293B] font-bold text-xs sm:text-sm shadow-md shadow-[#FEF08A]/15 transition-all flex items-center justify-center space-x-2 mt-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                >
+                  {isSubmitting ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <span>
+                        {isWakingServer
+                          ? 'Waking up secure server, please wait...'
+                          : 'Signing In...'}
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <span>Sign In</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </>
+                  )}
+                </button>
+              </form>
+            )}
 
-              {/* MODE 2: SIGN UP FORM */}
-              {mode === 'signup' && (
-                <form onSubmit={handleSignUpSubmit} className="space-y-3.5">
+            {/* MODE 2: SIGN UP FORM */}
+            {mode === 'signup' && (
+              <form onSubmit={handleSignUpSubmit} autoComplete="off" className="space-y-3">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   {/* Full Name */}
-                  <div className="space-y-1">
-                    <label className="block text-xs font-semibold text-[#A3A3A3]">
+                  <div className="sm:col-span-2 space-y-1">
+                    <label className="block text-xs font-semibold text-neutral-300">
                       Full Name
                     </label>
                     <div className="relative">
-                      <User className="w-4 h-4 text-[#A3A3A3] absolute left-3 top-1/2 -translate-y-1/2" />
+                      <User className="w-4 h-4 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2" />
                       <input
                         type="text"
+                        autoComplete="name"
                         value={signUpName}
                         onChange={(e) => setSignUpName(e.target.value)}
-                        placeholder="John Doe"
-                        className="w-full bg-[#242424] border border-white/10 rounded-xl pl-9 pr-3 py-2 text-xs text-white placeholder-[#737373] focus:outline-none focus:border-[#a66bff] focus:ring-1 focus:ring-[#a66bff] transition shadow-xs"
+                        placeholder="Sahithya S"
+                        className="w-full bg-[#242424] border border-white/15 rounded-xl pl-9 pr-3 py-2 text-xs text-white placeholder-neutral-400 focus:outline-none focus:border-[#a66bff] focus:ring-1 focus:ring-[#a66bff] transition shadow-xs"
                       />
                     </div>
                   </div>
 
-                  {/* Email */}
+                  {/* Age */}
                   <div className="space-y-1">
-                    <label className="block text-xs font-semibold text-[#A3A3A3]">
-                      Work / Personal Email
+                    <label className="block text-xs font-semibold text-neutral-300">
+                      Age
                     </label>
                     <div className="relative">
-                      <Mail className="w-4 h-4 text-[#A3A3A3] absolute left-3 top-1/2 -translate-y-1/2" />
+                      <Calendar className="w-4 h-4 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2" />
                       <input
-                        type="email"
-                        value={signUpEmail}
-                        onChange={(e) => setSignUpEmail(e.target.value)}
-                        placeholder="you@company.com"
-                        className="w-full bg-[#242424] border border-white/10 rounded-xl pl-9 pr-3 py-2 text-xs text-white placeholder-[#737373] focus:outline-none focus:border-[#a66bff] focus:ring-1 focus:ring-[#a66bff] transition shadow-xs"
+                        type="number"
+                        min="13"
+                        max="120"
+                        required
+                        value={signUpAge}
+                        onChange={(e) => setSignUpAge(e.target.value)}
+                        placeholder="25"
+                        className="w-full bg-[#242424] border border-white/15 rounded-xl pl-9 pr-2.5 py-2 text-xs text-white placeholder-neutral-400 focus:outline-none focus:border-[#a66bff] focus:ring-1 focus:ring-[#a66bff] transition shadow-xs"
                       />
                     </div>
                   </div>
+                </div>
 
-                  {/* Create Password */}
-                  <div className="space-y-1">
-                    <label className="block text-xs font-semibold text-[#A3A3A3]">
-                      Create Password
-                    </label>
-                    <div className="relative">
-                      <Lock className="w-4 h-4 text-[#A3A3A3] absolute left-3 top-1/2 -translate-y-1/2" />
-                      <input
-                        type={showSignUpPassword ? 'text' : 'password'}
-                        value={signUpPassword}
-                        onChange={(e) => setSignUpPassword(e.target.value)}
-                        placeholder="At least 12 characters"
-                        className="w-full bg-[#242424] border border-white/10 rounded-xl pl-9 pr-10 py-2 text-xs text-white placeholder-[#737373] focus:outline-none focus:border-[#a66bff] focus:ring-1 focus:ring-[#a66bff] transition shadow-xs"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowSignUpPassword(!showSignUpPassword)}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-[#A3A3A3] hover:text-white"
-                      >
-                        {showSignUpPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                      </button>
-                    </div>
+                {/* Email */}
+                <div className="space-y-1">
+                  <label className="block text-xs font-semibold text-neutral-300">
+                    Work / Personal Email
+                  </label>
+                  <div className="relative">
+                    <Mail className="w-4 h-4 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="email"
+                      autoComplete="off"
+                      value={signUpEmail}
+                      onChange={(e) => setSignUpEmail(e.target.value)}
+                      placeholder="you@stsfintech.in"
+                      className="w-full bg-[#242424] border border-white/15 rounded-xl pl-9 pr-3 py-2 text-xs text-white placeholder-neutral-400 focus:outline-none focus:border-[#a66bff] focus:ring-1 focus:ring-[#a66bff] transition shadow-xs"
+                    />
                   </div>
+                </div>
 
-                  {/* Confirm Password */}
-                  <div className="space-y-1">
-                    <label className="block text-xs font-semibold text-[#A3A3A3]">
-                      Confirm Password
-                    </label>
-                    <div className="relative">
-                      <Lock className="w-4 h-4 text-[#A3A3A3] absolute left-3 top-1/2 -translate-y-1/2" />
-                      <input
-                        type={showSignUpConfirmPassword ? 'text' : 'password'}
-                        value={signUpConfirmPassword}
-                        onChange={(e) => setSignUpConfirmPassword(e.target.value)}
-                        placeholder="Re-enter password"
-                        className="w-full bg-[#242424] border border-white/10 rounded-xl pl-9 pr-10 py-2 text-xs text-white placeholder-[#737373] focus:outline-none focus:border-[#a66bff] focus:ring-1 focus:ring-[#a66bff] transition shadow-xs"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowSignUpConfirmPassword(!showSignUpConfirmPassword)}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-[#A3A3A3] hover:text-white"
-                      >
-                        {showSignUpConfirmPassword ? (
-                          <EyeOff className="w-4 h-4" />
-                        ) : (
-                          <Eye className="w-4 h-4" />
-                        )}
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Terms Checkbox */}
-                  <div className="pt-1">
-                    <label className="flex items-start space-x-2 text-xs text-[#A3A3A3] cursor-pointer select-none">
-                      <input
-                        type="checkbox"
-                        checked={agreeTerms}
-                        onChange={(e) => setAgreeTerms(e.target.checked)}
-                        className="mt-0.5 rounded border-white/20 bg-[#242424] text-[#FEF08A] focus:ring-0 focus:ring-offset-0"
-                      />
-                      <span>
-                        I agree to STS Fintech terms and privacy policy
-                      </span>
-                    </label>
-                  </div>
-
-                  {/* Submit Button: "Create Free Account" */}
-                  <button
-                    type="submit"
-                    disabled={isSubmitting}
-                    className="w-full py-3 px-4 rounded-xl text-[#1E293B] font-bold text-xs sm:text-sm bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] shadow-md shadow-[#FEF08A]/15 transition-all flex items-center justify-center space-x-2 mt-2 cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed"
-                  >
-                    {isSubmitting ? (
-                      <>
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                        <span>
-                          {isWakingServer
-                            ? 'Waking up secure server, please wait...'
-                            : 'Creating Account...'}
-                        </span>
-                      </>
-                    ) : (
-                      <>
-                        <span>Create Free Account</span>
-                        <ArrowRight className="w-4 h-4" />
-                      </>
-                    )}
-                  </button>
-
-                  {/* Quick Demo Access Button */}
-                  <div className="pt-1">
+                {/* Create Password */}
+                <div className="space-y-1">
+                  <label className="block text-xs font-semibold text-neutral-300">
+                    Create Password
+                  </label>
+                  <div className="relative">
+                    <Lock className="w-4 h-4 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <input
+                      type={showSignUpPassword ? 'text' : 'password'}
+                      autoComplete="new-password"
+                      value={signUpPassword}
+                      onChange={(e) => setSignUpPassword(e.target.value)}
+                      placeholder="At least 12 characters"
+                      className="w-full bg-[#242424] border border-white/15 rounded-xl pl-9 pr-10 py-2 text-xs text-white placeholder-neutral-400 focus:outline-none focus:border-[#a66bff] focus:ring-1 focus:ring-[#a66bff] transition shadow-xs"
+                    />
                     <button
                       type="button"
-                      onClick={handleQuickDemo}
-                      disabled={isSubmitting}
-                      className="w-full py-2 px-4 rounded-xl bg-[#242424] hover:border-[#a66bff]/50 border border-white/10 text-[#a66bff] font-bold text-xs transition flex items-center justify-center space-x-2 cursor-pointer shadow-xs disabled:opacity-60 disabled:cursor-not-allowed"
+                      onClick={() => setShowSignUpPassword(!showSignUpPassword)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-white cursor-pointer"
                     >
-                      <Zap className="w-3.5 h-3.5 text-[#FEF08A]" />
-                      <span>Quick Demo Access (Skip Registration)</span>
+                      {showSignUpPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
                   </div>
-                </form>
-              )}
-            </div>
+                </div>
+
+                {/* Confirm Password */}
+                <div className="space-y-1">
+                  <label className="block text-xs font-semibold text-neutral-300">
+                    Confirm Password
+                  </label>
+                  <div className="relative">
+                    <Lock className="w-4 h-4 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <input
+                      type={showSignUpConfirmPassword ? 'text' : 'password'}
+                      autoComplete="new-password"
+                      value={signUpConfirmPassword}
+                      onChange={(e) => setSignUpConfirmPassword(e.target.value)}
+                      placeholder="Re-enter password"
+                      className="w-full bg-[#242424] border border-white/15 rounded-xl pl-9 pr-10 py-2 text-xs text-white placeholder-neutral-400 focus:outline-none focus:border-[#a66bff] focus:ring-1 focus:ring-[#a66bff] transition shadow-xs"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowSignUpConfirmPassword(!showSignUpConfirmPassword)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-white cursor-pointer"
+                    >
+                      {showSignUpConfirmPassword ? (
+                        <EyeOff className="w-4 h-4" />
+                      ) : (
+                        <Eye className="w-4 h-4" />
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                {/* Terms Checkbox with clickable Terms & Privacy links */}
+                <div className="pt-1">
+                  <div className="flex items-start space-x-2 text-xs text-neutral-300">
+                    <input
+                      id="agree-terms-checkbox"
+                      type="checkbox"
+                      checked={agreeTerms}
+                      onChange={(e) => setAgreeTerms(e.target.checked)}
+                      className="mt-0.5 rounded border-white/25 bg-[#242424] accent-amber-400 focus:ring-0 focus:ring-offset-0 cursor-pointer"
+                    />
+                    <span className="leading-relaxed">
+                      <label htmlFor="agree-terms-checkbox" className="cursor-pointer select-none">
+                        I agree to STS Fintech{' '}
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => setTermsModalTab('terms')}
+                        className="text-[#FEF08A] hover:underline font-semibold cursor-pointer"
+                      >
+                        Terms
+                      </button>
+                      {' '}and{' '}
+                      <button
+                        type="button"
+                        onClick={() => setTermsModalTab('privacy')}
+                        className="text-[#FEF08A] hover:underline font-semibold cursor-pointer"
+                      >
+                        Privacy Policy
+                      </button>
+                    </span>
+                  </div>
+                </div>
+
+                {/* Submit Button disabled until agreeTerms */}
+                <button
+                  type="submit"
+                  disabled={isSubmitting || !agreeTerms}
+                  className="w-full py-3 px-4 rounded-xl text-[#1E293B] font-bold text-xs sm:text-sm bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] shadow-md shadow-[#FEF08A]/15 transition-all flex items-center justify-center space-x-2 mt-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {isSubmitting ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <span>
+                        {isWakingServer
+                          ? 'Waking up secure server, please wait...'
+                          : 'Creating Account...'}
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <span>Create Free Account</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </>
+                  )}
+                </button>
+              </form>
+            )}
+          </div>
+        </div>
+
+        {/* Separate Secondary Preview Banner Below Auth Card */}
+        <div className="w-full max-w-md rounded-2xl bg-[#1f1f1f]/90 border border-white/10 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shadow-sm">
+          <div className="space-y-0.5">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-purple-300">
+              Preview Without Creating an Account
+            </p>
+            <p className="text-xs text-neutral-300">
+              Explore a read-only sandbox using <span className="font-mono text-white">demo@stsfintech.in</span>.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={handleQuickDemo}
+            disabled={isSubmitting}
+            className="px-3.5 py-2 rounded-xl bg-[#242424] hover:border-[#a66bff]/60 border border-white/15 text-purple-200 font-bold text-xs transition flex items-center justify-center space-x-1.5 cursor-pointer shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            <Zap className="w-3.5 h-3.5 text-[#FEF08A]" />
+            <span>Quick Demo Access (Instant Preview)</span>
+          </button>
+        </div>
       </main>
 
       {/* Forgot Password Modal */}
       {showForgotModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs animate-fadeIn">
-          <div className="bg-[#1f1f1f] border border-white/10 rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-2xl text-white">
+          <div className="bg-[#1f1f1f] border border-white/15 rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-2xl text-white">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-bold text-white">Reset Password</h3>
               <button
+                type="button"
                 onClick={() => {
                   setShowForgotModal(false);
                   setForgotSuccess(false);
                 }}
-                className="text-[#A3A3A3] hover:text-white"
+                className="text-neutral-300 hover:text-white cursor-pointer"
               >
                 ✕
               </button>
@@ -774,15 +831,15 @@ export default function Auth({ initialMode = 'signin', onAuthSuccess, onBackToLa
               </div>
             ) : (
               <div className="space-y-3">
-                <p className="text-xs text-[#A3A3A3]">
+                <p className="text-xs text-neutral-300">
                   Enter your registered work or personal email address to receive password reset instructions.
                 </p>
                 <input
                   type="email"
                   value={forgotEmail}
                   onChange={(e) => setForgotEmail(e.target.value)}
-                  placeholder="you@stsfintech.com"
-                  className="w-full bg-[#242424] border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-[#737373] focus:outline-none focus:border-[#a66bff] shadow-xs"
+                  placeholder="you@stsfintech.in"
+                  className="w-full bg-[#242424] border border-white/15 rounded-xl px-3 py-2 text-xs text-white placeholder-neutral-400 focus:outline-none focus:border-[#a66bff] shadow-xs"
                 />
                 <button
                   type="button"
@@ -801,6 +858,109 @@ export default function Auth({ initialMode = 'signin', onAuthSuccess, onBackToLa
                 </button>
               </div>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* Terms & Privacy Policy Modal */}
+      {termsModalTab && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs animate-fadeIn"
+          onClick={() => setTermsModalTab(null)}
+        >
+          <div
+            className="bg-[#1f1f1f] border border-white/15 rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl text-white"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between pb-3 border-b border-white/10">
+              <div className="flex items-center space-x-2">
+                <ShieldCheck className="w-5 h-5 text-[#FEF08A]" />
+                <h3 className="text-sm font-bold text-white">
+                  {termsModalTab === 'terms' ? 'STS FINTECH Terms of Service' : 'STS FINTECH Privacy Policy'}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setTermsModalTab(null)}
+                className="p-1 text-neutral-300 hover:text-white cursor-pointer"
+                aria-label="Close modal"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="flex space-x-2">
+              <button
+                type="button"
+                onClick={() => setTermsModalTab('terms')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${
+                  termsModalTab === 'terms'
+                    ? 'bg-[#FEF08A] text-[#1E293B]'
+                    : 'bg-[#242424] text-neutral-300 hover:text-white'
+                }`}
+              >
+                Terms of Service
+              </button>
+              <button
+                type="button"
+                onClick={() => setTermsModalTab('privacy')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${
+                  termsModalTab === 'privacy'
+                    ? 'bg-[#FEF08A] text-[#1E293B]'
+                    : 'bg-[#242424] text-neutral-300 hover:text-white'
+                }`}
+              >
+                Privacy Policy
+              </button>
+            </div>
+
+            <div className="max-h-60 overflow-y-auto space-y-2.5 text-xs text-neutral-300 leading-relaxed pr-1">
+              {termsModalTab === 'terms' ? (
+                <>
+                  <p>
+                    1. <strong className="text-white">Personal & Household Tracking:</strong> STS FINTECH provides budgeting, expense tracking, split-bill calculation, and goal planning tools for lawful personal and team use.
+                  </p>
+                  <p>
+                    2. <strong className="text-white">Account Responsibility:</strong> You are responsible for maintaining the confidentiality of your credentials and verifying imported bank statement entries before confirming ledger sync.
+                  </p>
+                  <p>
+                    3. <strong className="text-white">Data Ownership:</strong> All transaction entries, goals, and group splits you record remain your property and may be exported or deleted at any time.
+                  </p>
+                </>
+              ) : (
+                <>
+                  <p>
+                    1. <strong className="text-white">Password Security:</strong> Account passwords are irreversibly hashed with bcrypt before storage and are never returned in API responses or plain text.
+                  </p>
+                  <p>
+                    2. <strong className="text-white">User Isolation:</strong> Your financial ledger, uploaded bank statements, and goals are strictly scoped to your authenticated account ID.
+                  </p>
+                  <p>
+                    3. <strong className="text-white">Minimal Data Usage:</strong> We do not sell personal financial data to third parties. Contact <span className="font-mono text-[#FEF08A]">support@stsfintech.in</span> for data export or deletion requests.
+                  </p>
+                </>
+              )}
+            </div>
+
+            <div className="flex items-center justify-end space-x-2 pt-3 border-t border-white/10">
+              <button
+                type="button"
+                onClick={() => setTermsModalTab(null)}
+                className="px-3.5 py-2 rounded-xl bg-[#242424] text-neutral-200 hover:text-white text-xs font-semibold cursor-pointer"
+              >
+                Close
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setAgreeTerms(true);
+                  setTermsModalTab(null);
+                }}
+                className="px-4 py-2 rounded-xl bg-[#FEF08A] hover:bg-[#FDE047] text-[#1E293B] text-xs font-bold cursor-pointer"
+              >
+                Accept & Continue
+              </button>
+            </div>
           </div>
         </div>
       )}

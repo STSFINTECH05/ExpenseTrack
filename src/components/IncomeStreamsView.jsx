@@ -251,7 +251,7 @@ const fetchLiveCommodityRates = async (forceRefresh = false) => {
   }
 
   const updatedTime = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
-  const timeStr = `${new Date().toLocaleDateString('en-IN', { month: 'short', day: 'numeric' })}, ${updatedTime}`;
+  const timeStr = `${new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}, ${updatedTime}`;
   finalRates.updatedAt = timeStr;
   finalRates.source = sourceLabel;
 
@@ -595,15 +595,16 @@ const LOCALITY_BENCHMARKS = [
 // Fallback-safe currency formatter
 const formatINR = (val) => {
   const n = Number(val);
-  if (isNaN(n) || !isFinite(n)) return '₹0';
+  if (isNaN(n) || !isFinite(n)) return '₹0.00';
   try {
     return new Intl.NumberFormat('en-IN', {
       style: 'currency',
       currency: 'INR',
-      maximumFractionDigits: 0,
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
     }).format(n);
   } catch {
-    return `₹${Math.round(n).toLocaleString()}`;
+    return `₹${n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   }
 };
 

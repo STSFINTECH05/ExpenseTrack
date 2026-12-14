@@ -19,7 +19,16 @@ import {
   ChevronRight,
   Info,
 } from 'lucide-react';
+import apiClient from '../apiClient';
 import { useLanguage } from '../context/LanguageContext';
+import { formatINR } from '../utils/formatters';
+import {
+  readUnifiedFinancialTotals,
+  saveCachedGoalWallets,
+  saveCachedRecords,
+  LIVE_WORTH_BASE_KEY,
+  LIVE_WORTH_MANUAL_KEY,
+} from '../utils/financialTotals';
 
 // Seconds in a normal calendar year (365 days * 24 hrs * 3600 sec)
 const SECONDS_PER_YEAR = 365 * 24 * 3600; // 31,536,000 seconds
@@ -44,12 +53,24 @@ export default function LiveWorthView({ currentUser }) {
     console.warn('LiveWorthView LanguageContext fallback:', err);
   }
 
-  // 1. Base Worth / Principal (defaults to 0 or saved value)
+  const [isManualOverride, setIsManualOverride] = useState(() => {
+    try {
+      return localStorage.getItem(LIVE_WORTH_MANUAL_KEY) === 'true';
+    } catch {
+      return false;
+    }
+  });
+
+  // 1. Base Worth / Principal (synced with Ledger & Goals unless manually overridden)
   const [baseWorth, setBaseWorth] = useState(() => {
     try {
-      const saved = localStorage.getItem('sts_live_worth_base');
-      const val = parseFloat(saved);
-      return !isNaN(val) && val >= 0 ? val : 0;
+      const manual = localStorage.getItem(LIVE_WORTH_MANUAL_KEY) === 'true';
+      if (manual) {
+        const saved = localStorage.getItem(LIVE_WORTH_BASE_KEY);
+        const val = parseFloat(saved);
+        if (!isNaN(val) && val >= 0) return val;
+      }
+      return readUnifiedFinancialTotals().liveWorthBase;
     } catch {
       return 0;
     }
@@ -100,23 +121,79 @@ export default function LiveWorthView({ currentUser }) {
     }
   });
 
+  // Subscription plan sync for profile pill
+  const [subVersion, setSubVersion] = useState(0);
+  const activePlanName = useMemo(() => {
+    try {
+      const userPlan = currentUser?.subscription?.name || currentUser?.subscription?.id || currentUser?.subscription || currentUser?.plan;
+      if (typeof userPlan === 'string') {
+        const lower = userPlan.toLowerCase();
+        if (lower.includes('silver')) return 'Silver Plan';
+        if (lower.includes('elite')) return 'Elite Plan';
+        if (lower.includes('gold')) return 'Gold Plan';
+      }
+      const stored = localStorage.getItem('sts_active_subscription');
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        if (parsed?.name) return parsed.name;
+      }
+    } catch {}
+    return 'Gold Plan';
+  }, [currentUser, subVersion]);
+
   // Animation & calculation refs
   const startTimestampRef = useRef(Date.now());
   const baseWorthRef = useRef(baseWorth);
 
-  // Dynamic growth calculations linked to baseWorth (15% annual yield benchmark)
-  const growth = baseWorth * 0.15;
-  const perSecondIncrement = (baseWorth * 0.15) / (365 * 24 * 3600);
+  // Dynamic growth calculations honoring configured rateMode ('income' vs 'percent')
+  const annualGrowthAmount = useMemo(() => {
+    if (rateMode === 'percent') {
+      return (baseWorth * (Number(yieldPercent) || 0)) / 100;
+    }
+    return Number(annualRate) || 0;
+  }, [rateMode, baseWorth, yieldPercent, annualRate]);
+
+  const perSecondIncrement = annualGrowthAmount / SECONDS_PER_YEAR;
   const perHourIncrement = perSecondIncrement * 3600;
   const perDayIncrement = perSecondIncrement * 86400;
 
-  // Velocity aliases for full compatibility
-  const perSecondVelocity = perSecondIncrement;
-  const perHourVelocity = perHourIncrement;
-  const perDayVelocity = perDayIncrement;
-
   // Live display worth value (high precision)
   const [currentWorth, setCurrentWorth] = useState(baseWorth);
+
+  // Refresh ledger & goal wallets from backend on mount so baseWorth is accurate
+  useEffect(() => {
+    let active = true;
+    const hydrateFromApi = async () => {
+      try {
+        const [walletsRes, segRes] = await Promise.all([
+          apiClient.get('/api/wallets').catch(() => null),
+          apiClient.get('/api/segregation').catch(() => null),
+        ]);
+        if (!active) return;
+
+        if (walletsRes && walletsRes.ok) {
+          const wJson = await walletsRes.json().catch(() => null);
+          const wData = Array.isArray(wJson?.data) ? wJson.data : Array.isArray(wJson) ? wJson : null;
+          if (wData) saveCachedGoalWallets(wData);
+        }
+        if (segRes && segRes.ok) {
+          const sJson = await segRes.json().catch(() => null);
+          const sData = Array.isArray(sJson?.data) ? sJson.data : Array.isArray(sJson) ? sJson : null;
+          if (sData) saveCachedRecords(sData);
+        }
+
+        if (!isManualOverride) {
+          setBaseWorth(readUnifiedFinancialTotals().liveWorthBase);
+        }
+      } catch (err) {
+        console.warn('LiveWorthView background sync error:', err);
+      }
+    };
+    hydrateFromApi();
+    return () => {
+      active = false;
+    };
+  }, [isManualOverride]);
 
   // Sync ref when baseWorth changes
   useEffect(() => {
@@ -137,7 +214,25 @@ export default function LiveWorthView({ currentUser }) {
     }, 50);
 
     return () => clearInterval(interval);
-  }, [perSecondIncrement]);
+  }, [perSecondIncrement, baseWorth]);
+
+  // Keep synced with Ledger, Goal Target & Subscription updates
+  useEffect(() => {
+    const syncLedgerWorth = () => {
+      if (isManualOverride) return;
+      const unified = readUnifiedFinancialTotals();
+      setBaseWorth(unified.liveWorthBase);
+    };
+    const handleSubChange = () => setSubVersion((v) => v + 1);
+    window.addEventListener('sts_data_updated', syncLedgerWorth);
+    window.addEventListener('storage', syncLedgerWorth);
+    window.addEventListener('sts_subscription_changed', handleSubChange);
+    return () => {
+      window.removeEventListener('sts_data_updated', syncLedgerWorth);
+      window.removeEventListener('storage', syncLedgerWorth);
+      window.removeEventListener('sts_subscription_changed', handleSubChange);
+    };
+  }, [isManualOverride]);
 
   // Handle setting new base worth from top-right input form
   const handleSetWorth = (e) => {
@@ -150,14 +245,34 @@ export default function LiveWorthView({ currentUser }) {
     }
 
     setBaseWorth(val);
+    setIsManualOverride(true);
     try {
-      localStorage.setItem('sts_live_worth_base', String(val));
+      localStorage.setItem(LIVE_WORTH_BASE_KEY, String(val));
+      localStorage.setItem(LIVE_WORTH_MANUAL_KEY, 'true');
     } catch (err) {
       console.warn(err);
     }
 
     setInputWorth('');
-    setToastMessage(`Base worth updated to ₹${val.toLocaleString('en-IN')}`);
+    setToastMessage(`Base worth updated to ${formatINR(val)}`);
+    setTimeout(() => setToastMessage(null), 3500);
+  };
+
+  const handleSyncFromLedger = () => {
+    try {
+      localStorage.removeItem(LIVE_WORTH_MANUAL_KEY);
+    } catch {
+      // ignore
+    }
+    setIsManualOverride(false);
+    const ledgerBase = readUnifiedFinancialTotals().liveWorthBase;
+    setBaseWorth(ledgerBase);
+    try {
+      localStorage.setItem(LIVE_WORTH_BASE_KEY, String(ledgerBase));
+    } catch {
+      // ignore
+    }
+    setToastMessage(`Synced base worth from ledger (${formatINR(ledgerBase)})`);
     setTimeout(() => setToastMessage(null), 3500);
   };
 
@@ -218,7 +333,7 @@ export default function LiveWorthView({ currentUser }) {
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-4 border-b border-white/10">
         <div>
           <div className="flex items-center space-x-2.5">
-            <h2 className="text-xl sm:text-2xl font-black tracking-wider uppercase bg-gradient-to-r from-[#FEF08A] via-white to-[#a66bff] bg-clip-text text-transparent">
+            <h2 className="text-xl sm:text-2xl font-black tracking-wider uppercase text-slate-900 dark:text-white">
               {t('live_worth', 'LIVE WORTH')}
             </h2>
             <span className="flex items-center space-x-1 px-2.5 py-0.5 rounded-full bg-[#a66bff]/15 border border-[#a66bff]/40 text-[10px] font-bold text-[#a66bff]">
@@ -257,14 +372,27 @@ export default function LiveWorthView({ currentUser }) {
             </button>
           </form>
 
+          {/* Sync from Ledger Trigger */}
+          <button
+            type="button"
+            onClick={handleSyncFromLedger}
+            className="px-3 py-2 rounded-xl bg-[#1f1f1f] border border-white/10 text-[#A3A3A3] hover:text-[#FEF08A] hover:border-[#a66bff]/60 transition cursor-pointer shadow-2xs text-xs font-semibold flex items-center space-x-1.5"
+            title="Sync Base Worth from Income, Expenses & Goal Savings"
+          >
+            <RefreshCw className="w-3.5 h-3.5" />
+            <span>{isManualOverride ? 'Reset to Ledger' : 'Sync Ledger'}</span>
+          </button>
+
           {/* Quick Velocity Configuration Trigger */}
           <button
             type="button"
             onClick={() => setShowConfigModal(true)}
-            className="p-2 rounded-xl bg-[#1f1f1f] border border-white/10 text-[#A3A3A3] hover:text-[#FEF08A] hover:border-[#a66bff]/60 transition cursor-pointer shadow-2xs"
+            className="px-3 py-2 rounded-xl bg-[#1f1f1f] border border-white/10 text-[#A3A3A3] hover:text-[#FEF08A] hover:border-[#a66bff]/60 transition cursor-pointer shadow-2xs text-xs font-semibold flex items-center space-x-1.5"
             title="Configure Inflow & Yield Rates"
+            aria-label="Configure Inflow & Yield Settings"
           >
-            <SlidersHorizontal className="w-4 h-4" />
+            <SlidersHorizontal className="w-3.5 h-3.5" />
+            <span>Settings</span>
           </button>
         </div>
       </div>
@@ -299,18 +427,18 @@ export default function LiveWorthView({ currentUser }) {
             {/* High-tech radial background decoration */}
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(166,107,255,0.10)_0%,transparent_70%)] pointer-events-none" />
 
-            {/* A. Header/Title: "Update Your Profile" with Avatar & Level/Tier */}
+            {/* A. Header/Title: "Update Your Profile" with Avatar & Active Subscription Plan */}
             <button
               type="button"
               onClick={() => setShowProfileModal(true)}
               className="relative z-10 flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-[#242424] border border-white/10 hover:border-[#a66bff] transition-all cursor-pointer group/btn shadow-xs mb-3"
-              title="Click to update profile & tier level"
+              title="Click to update profile & view plan"
             >
               <div className="w-6 h-6 rounded-full bg-gradient-to-tr from-[#a66bff] to-[#FEF08A] text-[#1E293B] flex items-center justify-center text-[10px] font-black shadow-xs">
                 {userInitials}
               </div>
               <span className="text-[11px] font-bold text-white group-hover/btn:text-[#FEF08A] tracking-wide">
-                Update Your Profile • {currentTier.name}
+                Update Your Profile • {activePlanName}
               </span>
               <ChevronRight className="w-3.5 h-3.5 text-[#A3A3A3] group-hover/btn:text-[#FEF08A] transition-transform group-hover/btn:translate-x-0.5" />
             </button>
@@ -333,20 +461,20 @@ export default function LiveWorthView({ currentUser }) {
               </div>
             </div>
 
-            {/* C. Subtext: "Per second worth calculating" with Live Pulsing Indicator */}
+            {/* C. Subtext: "Real-Time Portfolio Snapshot" with Live Pulsing Indicator */}
             <div className="relative z-10 mt-3 flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-[#242424] border border-[#a66bff]/40 text-[#FEF08A] shadow-2xs">
               <span className="relative flex h-2.5 w-2.5">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#FEF08A] opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#FEF08A]"></span>
               </span>
               <span className="text-[11px] sm:text-xs font-bold tracking-tight">
-                Per second worth calculating
+                Real-Time Portfolio Snapshot
               </span>
             </div>
 
             {/* Continuous velocity tag */}
             <div className="relative z-10 mt-2 text-[10px] text-[#A3A3A3] font-semibold font-mono">
-              +₹{perSecondIncrement.toFixed(4)} / sec velocity
+              +₹{perSecondIncrement.toFixed(4)} / sec ({rateMode === 'percent' ? `${yieldPercent}% yield` : `${formatINR(annualRate)}/yr`})
             </div>
           </div>
         </div>
@@ -386,7 +514,7 @@ export default function LiveWorthView({ currentUser }) {
             </div>
           </div>
           <p className="text-xl sm:text-2xl font-black font-mono text-white">
-            +₹{(Math.floor(perHourIncrement * 100) / 100).toLocaleString('en-IN', { maximumFractionDigits: 2, minimumFractionDigits: 2 })}
+            +₹{(Math.round(perHourIncrement * 100) / 100).toLocaleString('en-IN', { maximumFractionDigits: 2, minimumFractionDigits: 2 })}
           </p>
           <div className="mt-2 text-xs text-[#A3A3A3] font-medium">
             Accumulated every 60 minutes
@@ -404,7 +532,7 @@ export default function LiveWorthView({ currentUser }) {
             </div>
           </div>
           <p className="text-xl sm:text-2xl font-black font-mono text-white">
-            +₹{(Math.floor(perDayIncrement * 100) / 100).toLocaleString('en-IN', { maximumFractionDigits: 2, minimumFractionDigits: 2 })}
+            +₹{(Math.round(perDayIncrement * 100) / 100).toLocaleString('en-IN', { maximumFractionDigits: 2, minimumFractionDigits: 2 })}
           </p>
           <div className="mt-2 text-xs text-[#A3A3A3] font-medium">
             24-hour continuous yield rate
@@ -522,7 +650,7 @@ export default function LiveWorthView({ currentUser }) {
                     </span>
                   </div>
                   <p className="text-[11px] text-[#A3A3A3] mt-1">
-                    Compounding on your base worth (₹{(baseWorth * (yieldPercent / 100)).toLocaleString('en-IN')} / year).
+                    Compounding on your base worth ({formatINR(baseWorth * (yieldPercent / 100))} / year).
                   </p>
                 </div>
               )}
@@ -608,17 +736,17 @@ export default function LiveWorthView({ currentUser }) {
 
               <div>
                 <label className="block text-[11px] font-bold text-[#A3A3A3] uppercase tracking-wider mb-1.5">
-                  Current Wealth Tier
+                  Active Subscription &amp; Wealth Tier
                 </label>
                 <div className="p-3 rounded-xl bg-[#242424] border border-white/10 flex items-center justify-between">
                   <div className="flex items-center space-x-2.5">
                     <Award className="w-5 h-5 text-[#FEF08A]" />
                     <div>
                       <p className="text-xs font-bold text-white">
-                        {currentTier.name}
+                        {activePlanName}
                       </p>
                       <p className="text-[10px] text-[#A3A3A3]">
-                        Tier range: ₹{currentTier.min.toLocaleString('en-IN')} – {currentTier.max === Infinity ? 'Uncapped' : `₹${currentTier.max.toLocaleString('en-IN')}`}
+                        {currentTier.name} • ₹{currentTier.min.toLocaleString('en-IN')} – {currentTier.max === Infinity ? 'Uncapped' : `₹${currentTier.max.toLocaleString('en-IN')}`}
                       </p>
                     </div>
                   </div>

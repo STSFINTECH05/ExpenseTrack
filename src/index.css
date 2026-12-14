@@ -149,24 +149,38 @@ html:not(.dark) main .hover\:text-white:hover:not(.bg-\[\#a66bff\]):not(.bg-rose
 }
 
 html:not(.dark) main .text-\[\#A3A3A3\] {
-  color: #475569;
+  color: #334155;
 }
 
-html:not(.dark) main .text-\[\#737373\] {
-  color: #64748b;
+html:not(.dark) main .text-\[\#737373\],
+html:not(.dark) main .text-slate-400 {
+  color: #475569;
 }
 
 html:not(.dark) main .placeholder-\[\#737373\]::placeholder,
 html:not(.dark) main .placeholder-\[\#A3A3A3\]::placeholder {
-  color: #94a3b8;
+  color: #64748b;
 }
 
 html:not(.dark) main .text-\[\#FEF08A\] {
-  color: #9A7318;
+  color: #855e0d;
 }
 
 html:not(.dark) main .text-\[\#a66bff\] {
-  color: #9A7318;
+  color: #7c3aed;
+}
+
+/* High-contrast error & alert states on light cream surfaces (replaces pale pink-on-pink) */
+html:not(.dark) main .bg-rose-500\/15,
+html:not(.dark) main .bg-rose-500\/20,
+html:not(.dark) main .bg-rose-500\/10 {
+  background-color: #fef2f2;
+  border-color: #fecaca;
+}
+
+html:not(.dark) main .text-rose-300,
+html:not(.dark) main .text-rose-400 {
+  color: #b91c1c;
 }
 
 html:not(.dark) main option {

@@ -8,7 +8,7 @@ const CATEGORY_OPTIONS = [
   'Software Subscription',
   'Investment & Yield',
   'Infrastructure & Cloud',
-  'Office Rent',
+  'Home Rent',
   'Payroll & Salaries',
   'Utilities & Bills',
   'Operations & Travel',
@@ -160,7 +160,7 @@ export default function AddIncomeModal({ isOpen, onClose, defaultType, onSuccess
               <h3 className="text-lg font-bold text-white flex items-center space-x-2">
                 <span>{modalTitle}</span>
               </h3>
-              <p className="text-xs text-[#A3A3A3]">STS FINTECH • Segregation Record Entry</p>
+              <p className="text-xs text-[#A3A3A3]">STS FINTECH • Ledger Record Entry</p>
             </div>
           </div>
           <button
@@ -173,8 +173,8 @@ export default function AddIncomeModal({ isOpen, onClose, defaultType, onSuccess
 
         {/* Error notification */}
         {error && (
-          <div className="mt-4 p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs flex items-center space-x-2">
-            <AlertCircle className="w-4 h-4 flex-shrink-0 text-rose-400" />
+          <div className="mt-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 dark:bg-red-950/60 dark:border-red-500/40 dark:text-red-200 text-xs flex items-center space-x-2 font-medium">
+            <AlertCircle className="w-4 h-4 flex-shrink-0 text-red-600 dark:text-red-400" />
             <span>{error}</span>
           </div>
         )}

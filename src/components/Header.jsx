@@ -32,6 +32,7 @@ import NotesModal from './NotesModal';
 import LanguageDropdown from './LanguageDropdown';
 import { useLanguage } from '../context/LanguageContext';
 import { useRewards } from '../context/RewardContext';
+import { formatDisplayUserName, formatINR, formatDateDDMMMYYYY } from '../utils/formatters';
 
 export default function Header({
   isMobileMenuOpen,
@@ -248,7 +249,7 @@ export default function Header({
         { id: 'live_worth', label: 'Live Worth', keywords: ['live worth', 'net worth', 'assets', 'investments', 'stocks', 'gold'] },
         { id: 'organisation_maintainer', label: 'Organisation Maintainer', keywords: ['organisation', 'organization', 'staff', 'maintainer', 'payroll', 'employee'] },
         { id: 'reward', label: t('reward', 'Reward'), keywords: ['reward', 'rewards', 'points', 'gift', 'gift card', 'voucher', 'redeem'] },
-        { id: 'business_plan', label: t('business_plan', 'Business Plan'), keywords: ['business', 'business plan', 'inventory', 'pos', 'billing', 'products', 'stock', 'invoice'] },
+        { id: 'business_plan', label: t('business_plan', 'Billing & POS'), keywords: ['business', 'business plan', 'inventory', 'pos', 'billing', 'products', 'stock', 'invoice'] },
         { id: 'tourist_travel_budget', label: t('tourist_travel_budget', 'Tourist & Travel Budget'), keywords: ['tourist', 'travel', 'budget', 'trip', 'itinerary', 'vacation', 'pdf'] },
         { id: 'contact_us', label: 'Contact Us', keywords: ['contact', 'help', 'support', 'email', 'phone'] },
         { id: 'settings', label: 'Settings', keywords: ['settings', 'preferences', 'profile', 'security', 'account'] },
@@ -292,24 +293,21 @@ export default function Header({
   }, [searchQuery, navigationModules, transactions]);
 
   // Compute initials and identity dynamically based on currentUser
-  const userEmail = currentUser?.email || 'admin@stsfintech.com';
-  const displayEmail = userEmail && userEmail.length > 8 
-    ? `${userEmail.slice(0, 8)}......` 
-    : userEmail;
-  const userName = currentUser?.name || 'Admin STS';
+  const userEmail = currentUser?.email || 'admin@stsfintech.in';
+  const userName = useMemo(() => formatDisplayUserName(currentUser), [currentUser]);
   const userRole = currentUser?.role || 'Finance Lead';
   const userInitials = useMemo(() => {
-    if (currentUser?.name) {
-      const parts = currentUser.name.trim().split(/\s+/);
+    if (userName) {
+      const parts = userName.trim().split(/\s+/);
       if (parts.length >= 2) return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
-      return currentUser.name.slice(0, 2).toUpperCase();
+      return userName.slice(0, 2).toUpperCase();
     }
     if (currentUser?.email) {
       const namePart = currentUser.email.split('@')[0];
       return namePart.slice(0, 2).toUpperCase();
     }
     return 'SA';
-  }, [currentUser]);
+  }, [userName, currentUser]);
 
   // Sync avatar from localStorage or currentUser
   const [userAvatar, setUserAvatar] = useState(() => {
@@ -652,7 +650,7 @@ export default function Header({
                             </p>
                             <div className="flex items-center space-x-2 text-[10px] text-slate-500 dark:text-[#A3A3A3] mt-0.5">
                               <span className="capitalize">{item.category}</span>
-                              {item.date && <span>• {item.date}</span>}
+                              {item.date && <span>• {formatDateDDMMMYYYY(item.date)}</span>}
                             </div>
                           </div>
                           <div className="text-right flex-shrink-0">
@@ -661,10 +659,7 @@ export default function Header({
                                 item.type === 'income' ? 'text-emerald-700 dark:text-[#FEF08A]' : 'text-slate-900 dark:text-white'
                               }`}
                             >
-                              ₹{Number(item.amount).toLocaleString('en-IN', {
-                                minimumFractionDigits: 2,
-                                maximumFractionDigits: 2,
-                              })}
+                              {formatINR(item.amount)}
                             </span>
                           </div>
                         </button>
@@ -753,9 +748,9 @@ export default function Header({
                   </div>
                 </div>
               )}
-              <div className="hidden xl:block text-left">
-                <p className="text-xs font-semibold text-slate-800 dark:text-white leading-tight" title={userEmail}>
-                  {displayEmail}
+              <div className="hidden sm:block text-left max-w-[140px]">
+                <p className="text-xs font-semibold text-slate-800 dark:text-white leading-tight truncate" title={userName}>
+                  {userName}
                 </p>
               </div>
               <ChevronDown

@@ -32,21 +32,29 @@ import {
   Check,
   SkipForward,
   Filter,
+  ArrowLeft,
 } from 'lucide-react';
 import AddIncomeModal from './AddIncomeModal';
 import EditIncomeModal from './EditIncomeModal';
 import { useLanguage } from '../context/LanguageContext';
 import apiClient, { API_BASE_URL } from '../apiClient';
-
-const formatINR = (value) => {
-  const num = Number(value) || 0;
-  return new Intl.NumberFormat('en-IN', {
-    style: 'currency',
-    currency: 'INR',
-    maximumFractionDigits: 2,
-    minimumFractionDigits: 2,
-  }).format(num);
-};
+import { formatINR, formatDateDDMMMYYYY as formatDate } from '../utils/formatters';
+import {
+  computeUnifiedFinancialTotals,
+  readCachedGoalWallets,
+  saveCachedRecords,
+} from '../utils/financialTotals';
+import {
+  toLocalYMD,
+  getIstCurrentTimeLabel,
+  parseSmsTransaction,
+} from '../utils/smsParser';
+import {
+  FLOW_TYPE_OPTIONS,
+  getFlaggedReasonText,
+  computeStatementFilterCounts,
+  matchesStatementStatusFilter,
+} from '../utils/statementReviewHelpers';
 
 const formatCompactINR = (value) => {
   const num = Number(value) || 0;
@@ -57,19 +65,10 @@ const formatCompactINR = (value) => {
   return `₹${Math.round(num)}`;
 };
 
-const formatDate = (dateString) => {
-  if (!dateString) return '-';
-  const parts = dateString.split('-');
-  if (parts.length === 3) {
-    const d = new Date(parts[0], parts[1] - 1, parts[2]);
-    return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
-  }
-  return dateString;
-};
-
-export default function SegregationView() {
+export default function SegregationView({ fromDashboard = false, onBackToDashboard }) {
   const { t } = useLanguage();
   const [records, setRecords] = useState([]);
+  const [goalWalletsVersion, setGoalWalletsVersion] = useState(0);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState(null);
@@ -106,15 +105,12 @@ export default function SegregationView() {
   const [smsRawText, setSmsRawText] = useState('');
   const [parsedAmount, setParsedAmount] = useState('');
   const [parsedMerchant, setParsedMerchant] = useState('');
-  const [parsedDate, setParsedDate] = useState(() => new Date().toISOString().split('T')[0]);
+  const [parsedDate, setParsedDate] = useState(() => toLocalYMD());
   const [parsedCategory, setParsedCategory] = useState('🍔 Food & Dining');
   const [sourceType, setSourceType] = useState('Additional Source');
   const [entryType, setEntryType] = useState('Expense');
   const [parsedDescription, setParsedDescription] = useState('');
-  const [parsedTime, setParsedTime] = useState(() => {
-    const now = new Date();
-    return now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true });
-  });
+  const [parsedTime, setParsedTime] = useState(() => getIstCurrentTimeLabel());
   const [parsedSchedule, setParsedSchedule] = useState('One-Time');
   const [isSubmittingSms, setIsSubmittingSms] = useState(false);
   const [parserFeedback, setParserFeedback] = useState(null);
@@ -145,165 +141,23 @@ export default function SegregationView() {
     return base;
   };
 
-  // Parse SMS text in real-time
+  // Parse SMS text in real-time using shared IST/UPI-aware parser
   const parseSmsContent = useCallback((text) => {
-    const getFormattedTime = () => {
-      const now = new Date();
-      return now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true });
-    };
+    const result = parseSmsTransaction(text);
+    setParsedAmount(result.amount);
+    setParsedMerchant(result.merchant);
+    setParsedDate(result.date);
+    setParsedTime(result.time);
+    setParsedCategory(result.category);
+    setSourceType(result.sourceType);
+    setEntryType(result.entryType);
+    setParsedDescription(result.description);
+    setParsedSchedule(result.schedule);
 
-    if (!text || !text.trim()) {
-      setParsedAmount('');
-      setParsedMerchant('');
-      setParsedDate(new Date().toISOString().split('T')[0]);
-      setParsedCategory('🍔 Food & Dining');
-      setSourceType('Additional Source');
-      setEntryType('Expense');
-      setParsedDescription('');
-      setParsedTime(getFormattedTime());
-      setParsedSchedule('One-Time');
-      setParserFeedback(null);
-      return;
-    }
-
-    let detectedAmount = '';
-    let detectedMerchant = '';
-    let detectedDate = '';
-    let detectedCategory = 'Miscellaneous';
-
-    // 1. Amount matching: (?:INR|₹|Rs\.?)\s*([\d,]+\.?\d*) or (?:debit|credit)(?:ed)?\s*(?:INR|₹|Rs\.?)?\s*([\d,]+\.?\d*)
-    const amtRegex1 = /(?:INR|₹|Rs\.?)\s*([\d,]+\.?\d*)/i;
-    const amtRegex2 = /(?:debit(?:ed)?|credit(?:ed)?)\s*(?:INR|₹|Rs\.?)?\s*([\d,]+\.?\d*)/i;
-    const mAmt1 = text.match(amtRegex1);
-    const mAmt2 = text.match(amtRegex2);
-
-    if (mAmt1 && mAmt1[1]) {
-      detectedAmount = mAmt1[1].replace(/,/g, '');
-    } else if (mAmt2 && mAmt2[1]) {
-      detectedAmount = mAmt2[1].replace(/,/g, '');
-    }
-
-    // 2. Merchant matching: (?:to|at|merchant|from)\s+([A-Za-z0-9\s&]+?)(?=\s+on|\s+at|\s+via|\s+Ref|\.|\d|$)
-    const merchantRegex = /(?:to|at|merchant|from)\s+([A-Za-z0-9\s&]+?)(?=\s+on|\s+at|\s+via|\s+Ref|\.|\d|$)/i;
-    const mMerch = text.match(merchantRegex);
-    if (mMerch && mMerch[1]) {
-      const cleanMerch = mMerch[1].trim().replace(/\s+/g, ' ');
-      // Filter out generic phrases like 'VPA' or 'account'
-      if (!/^(vpa|account|bank|your|the)\b/i.test(cleanMerch)) {
-        detectedMerchant = cleanMerch;
-      } else {
-        detectedMerchant = cleanMerch;
-      }
-    }
-
-    // 3. Date matching: (\d{1,2}[-\/\s](?:[A-Za-z]{3}|\d{1,2})[-\/\s]\d{2,4})
-    const dateRegex = /(\d{1,2}[-\/\s](?:[A-Za-z]{3}|\d{1,2})[-\/\s]\d{2,4})/i;
-    const mDate = text.match(dateRegex);
-    if (mDate && mDate[1]) {
-      const rawDate = mDate[1].trim();
-      const parsedD = new Date(rawDate);
-      if (!isNaN(parsedD.getTime())) {
-        detectedDate = parsedD.toISOString().split('T')[0];
-      } else {
-        detectedDate = new Date().toISOString().split('T')[0];
-      }
-    } else {
-      detectedDate = new Date().toISOString().split('T')[0];
-    }
-
-    // 4. Category matching based on keywords in text or merchant name
-    const lowerText = text.toLowerCase();
-    const lowerMerchant = (detectedMerchant || '').toLowerCase();
-    if (
-      lowerText.includes('zomato') ||
-      lowerText.includes('swiggy') ||
-      lowerText.includes('mcdonald') ||
-      lowerText.includes('domino') ||
-      lowerText.includes('restaurant') ||
-      lowerText.includes('cafe') ||
-      lowerText.includes('food') ||
-      lowerText.includes('dining') ||
-      lowerMerchant.includes('zomato') ||
-      lowerMerchant.includes('swiggy')
-    ) {
-      detectedCategory = '🍔 Food & Dining';
-    } else if (
-      lowerText.includes('uber') ||
-      lowerText.includes('ola') ||
-      lowerText.includes('metro') ||
-      lowerText.includes('petrol') ||
-      lowerText.includes('fuel') ||
-      lowerText.includes('flight') ||
-      lowerText.includes('irctc') ||
-      lowerText.includes('travel') ||
-      lowerMerchant.includes('uber') ||
-      lowerMerchant.includes('ola')
-    ) {
-      detectedCategory = '🚗 Travel';
-    } else if (
-      lowerText.includes('amazon') ||
-      lowerText.includes('flipkart') ||
-      lowerText.includes('myntra') ||
-      lowerText.includes('ajio') ||
-      lowerText.includes('shopping') ||
-      lowerText.includes('store') ||
-      lowerMerchant.includes('amazon') ||
-      lowerMerchant.includes('flipkart')
-    ) {
-      detectedCategory = '🛍️ Shopping';
-    } else {
-      detectedCategory = 'Miscellaneous';
-    }
-
-    // 5. Entry Type detection: credited/received -> Income, debited/spent/paid -> Expense (default: Expense)
-    let detectedEntryType = 'Expense';
-    if (/(credit(?:ed)?|received|deposit(?:ed)?|refund(?:ed)?|cashback)\b/i.test(text)) {
-      detectedEntryType = 'Income';
-    } else if (/(debit(?:ed)?|spent|paid|withdrawal)\b/i.test(text)) {
-      detectedEntryType = 'Expense';
-    }
-
-    // 6. Source Group detection: rent/EMI/salary/subscription -> Fixed Source (default: Additional Source)
-    let detectedSourceType = 'Additional Source';
-    if (/(rent|emi|salary|subscription|sip|insurance|recurring|maintenance|bill)\b/i.test(text)) {
-      detectedSourceType = 'Fixed Source';
-    }
-
-    // 7. Schedule detection: Monthly for Fixed Source, One-Time for Additional Source
-    const detectedSchedule = detectedSourceType === 'Fixed Source' ? 'Monthly' : 'One-Time';
-
-    // 8. Description pre-fill: category + UPI/bank reference (e.g. Travel • UPI Ref 49201847)
-    const refRegex = /(?:upi\s*ref(?:\s*no\.?|erence)?|ref(?:\s*no\.?|erence)?|utr|txn(?:\s*id)?|rrn)[\s:]*([A-Za-z0-9]+)/i;
-    const mRef = text.match(refRegex);
-    const catLabel = detectedCategory.replace(/^[^\w\s]+\s*/, '');
-    let detectedDescription = '';
-    if (mRef && mRef[1]) {
-      detectedDescription = `${catLabel} • UPI Ref ${mRef[1]}`;
-    } else if (detectedMerchant) {
-      detectedDescription = `${catLabel} • ${detectedMerchant}`;
-    } else {
-      detectedDescription = `${catLabel} • SMS Parser`;
-    }
-
-    // 9. Time detection: pre-filled with current time or extracted time
-    const timeRegex = /\b(\d{1,2}:\d{2}(?::\d{2})?\s*(?:AM|PM|am|pm)?)\b/;
-    const mTime = text.match(timeRegex);
-    const detectedTime = mTime ? mTime[1].trim() : getFormattedTime();
-
-    if (detectedAmount) setParsedAmount(detectedAmount);
-    if (detectedMerchant) setParsedMerchant(detectedMerchant);
-    if (detectedDate) setParsedDate(detectedDate);
-    setParsedCategory(detectedCategory);
-    setSourceType(detectedSourceType);
-    setEntryType(detectedEntryType);
-    setParsedDescription(detectedDescription);
-    setParsedTime(detectedTime);
-    setParsedSchedule(detectedSchedule);
-
-    if (detectedAmount || detectedMerchant) {
+    if (result.hasSignal) {
       setParserFeedback({
         type: 'success',
-        message: `Parsed: ${detectedAmount ? '₹' + detectedAmount : ''} ${detectedMerchant ? '• ' + detectedMerchant : ''} [${detectedSourceType} • ${detectedEntryType}]`,
+        message: `Parsed: ${result.amount ? '₹' + result.amount : ''} ${result.merchant ? '• ' + result.merchant : ''} [${result.sourceType} • ${result.entryType}]`,
       });
     } else {
       setParserFeedback(null);
@@ -317,22 +171,21 @@ export default function SegregationView() {
   };
 
   const handleResetParser = () => {
-    const now = new Date();
-    const curTime = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true });
     setSmsRawText('');
     setParsedAmount('');
     setParsedMerchant('');
-    setParsedDate(now.toISOString().split('T')[0]);
+    setParsedDate(toLocalYMD());
     setParsedCategory('🍔 Food & Dining');
     setSourceType('Additional Source');
     setEntryType('Expense');
     setParsedDescription('');
-    setParsedTime(curTime);
+    setParsedTime(getIstCurrentTimeLabel());
     setParsedSchedule('One-Time');
     setParserFeedback(null);
   };
 
   const handleLogSmsExpense = async () => {
+    if (isSubmittingSms) return;
     const numAmount = parseFloat(parsedAmount);
     if (isNaN(numAmount) || numAmount <= 0) {
       alert('Please enter or parse a valid amount.');
@@ -341,9 +194,7 @@ export default function SegregationView() {
     const entryName = (parsedMerchant || `${entryType === 'Income' ? 'Income' : 'Expense'} Entry`).trim();
 
     setIsSubmittingSms(true);
-    const now = new Date();
-    const curTime = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true });
-    const timeStr = (parsedTime || curTime).trim();
+    const timeStr = (parsedTime || getIstCurrentTimeLabel()).trim();
 
     // Map source and entry type directly to the matching ledger section type
     let targetType = 'additional_expense';
@@ -361,7 +212,7 @@ export default function SegregationView() {
       entryType,
       name: entryName,
       description: (parsedDescription || (smsRawText ? `SMS Parser: ${smsRawText.slice(0, 80)}...` : 'Logged via Smart SMS & Clipboard Parser')).trim(),
-      date: parsedDate || now.toISOString().split('T')[0],
+      date: parsedDate || toLocalYMD(),
       time: timeStr,
       schedule: parsedSchedule || (sourceType === 'Fixed Source' ? 'Monthly' : 'One-Time'),
       category: cleanCategory,
@@ -375,7 +226,6 @@ export default function SegregationView() {
       if (res.ok && data?.data) {
         handleModalSuccess(data.data);
       } else {
-        // Fallback optimistic addition
         const fallbackRecord = {
           id: `sms-${Date.now()}`,
           ...payload,
@@ -406,11 +256,19 @@ export default function SegregationView() {
       if (!res.ok) throw new Error(`HTTP ${res.status}: ${res.statusText}`);
       const json = await res.json();
       if (json.success && Array.isArray(json.data)) {
-        // Filter duplicates by unique id or name before saving to state
-        const uniqueEntries = Array.from(new Map(json.data.map((item) => [item.id || item.name, item])).values());
+        const uniqueEntries = Array.from(
+          new Map(
+            json.data.map((item) => [
+              item.id || `${item.type || ''}-${item.name || ''}-${item.date || ''}-${item.amount || ''}-${item.time || ''}`,
+              item,
+            ])
+          ).values()
+        );
         setRecords(uniqueEntries);
+        saveCachedRecords(uniqueEntries);
       } else {
         setRecords([]);
+        saveCachedRecords([]);
       }
     } catch (err) {
       console.error('Failed to load segregation records:', err);
@@ -664,43 +522,17 @@ export default function SegregationView() {
     }
   };
 
-  const statementRowCounts = useMemo(() => {
-    let confirmed = 0;
-    let skipped = 0;
-    let uncategorised = 0;
-    for (const r of extractedRows) {
-      if (r.isSkipped) {
-        skipped++;
-      } else if (r.postedSegregationId || !r.needsReview) {
-        confirmed++;
-      }
-      if (
-        !r.isSkipped &&
-        !r.postedSegregationId &&
-        String(r.suggestedCategory || 'Uncategorised').trim().toLowerCase() === 'uncategorised'
-      ) {
-        uncategorised++;
-      }
-    }
-    return {
-      all: extractedRows.length,
-      confirmed,
-      skipped,
-      uncategorised,
-    };
-  }, [extractedRows]);
+  const isStatementPosted = activeStatement?.status === 'confirmed';
+
+  const statementRowCounts = useMemo(
+    () => computeStatementFilterCounts(extractedRows),
+    [extractedRows]
+  );
 
   const filteredExtractedRows = useMemo(() => {
     const query = statementSearch.trim().toLowerCase();
     return extractedRows.filter((row) => {
-      if (statementStatusFilter === 'confirmed') {
-        if (row.isSkipped || (!row.postedSegregationId && row.needsReview)) return false;
-      } else if (statementStatusFilter === 'skipped') {
-        if (!row.isSkipped) return false;
-      } else if (statementStatusFilter === 'uncategorised') {
-        const cat = String(row.suggestedCategory || 'Uncategorised').trim().toLowerCase();
-        if (row.isSkipped || row.postedSegregationId || cat !== 'uncategorised') return false;
-      }
+      if (!matchesStatementStatusFilter(row, statementStatusFilter)) return false;
 
       if (statementFlowFilter !== 'all') {
         const flow = String(row.suggestedFlowType || '').toLowerCase();
@@ -725,6 +557,7 @@ export default function SegregationView() {
         const haystack = [
           row.counterpartyDisplay,
           row.cleanMerchant,
+          row.vpaHandle,
           row.rawDescription,
           row.suggestedCategory,
           row.detectedChannel,
@@ -744,6 +577,7 @@ export default function SegregationView() {
     fetchRecords();
     fetchStatementLedger();
     const handleUpdate = () => {
+      setGoalWalletsVersion((v) => v + 1);
       fetchRecords(true);
       fetchStatementLedger();
     };
@@ -759,8 +593,16 @@ export default function SegregationView() {
   const handleModalSuccess = (newRecord) => {
     setRecords((prev) => {
       const combined = [newRecord, ...prev];
-      // Filter duplicates by unique id or name before saving to state
-      return Array.from(new Map(combined.map((item) => [item.id || item.name, item])).values());
+      const deduped = Array.from(
+        new Map(
+          combined.map((item) => [
+            item.id || `${item.type || ''}-${item.name || ''}-${item.date || ''}-${item.amount || ''}-${item.time || ''}`,
+            item,
+          ])
+        ).values()
+      );
+      saveCachedRecords(deduped);
+      return deduped;
     });
     setToastMessage(`"${newRecord.name}" successfully added to ${newRecord.type.replace('_', ' ')}.`);
     setTimeout(() => setToastMessage(null), 4000);
@@ -777,7 +619,16 @@ export default function SegregationView() {
       const updated = prev.map((item) =>
         item.id === updatedRecord.id ? updatedRecord : item
       );
-      return Array.from(new Map(updated.map((item) => [item.id || item.name, item])).values());
+      const deduped = Array.from(
+        new Map(
+          updated.map((item) => [
+            item.id || `${item.type || ''}-${item.name || ''}-${item.date || ''}-${item.amount || ''}-${item.time || ''}`,
+            item,
+          ])
+        ).values()
+      );
+      saveCachedRecords(deduped);
+      return deduped;
     });
     setToastMessage(`"${updatedRecord.name}" successfully updated.`);
     setTimeout(() => setToastMessage(null), 4000);
@@ -786,7 +637,11 @@ export default function SegregationView() {
   const handleDelete = async (item) => {
     if (!window.confirm(`Are you sure you want to delete "${item.name}"?`)) return;
 
-    setRecords((prev) => prev.filter((r) => r.id !== item.id));
+    setRecords((prev) => {
+      const next = prev.filter((r) => r.id !== item.id);
+      saveCachedRecords(next);
+      return next;
+    });
     setToastMessage(`"${item.name}" successfully removed.`);
     setTimeout(() => setToastMessage(null), 4000);
 
@@ -797,53 +652,86 @@ export default function SegregationView() {
     }
   };
 
+  const getRecordKey = (item) =>
+    item.id || `${item.type || ''}-${item.name || ''}-${item.date || ''}-${item.amount || ''}-${item.time || ''}`;
+
   // Segregated categories
   const additionalIncome = useMemo(() => {
     const items = records.filter((r) => r.type === 'additional_income');
-    return Array.from(new Map(items.map((item) => [item.id || item.name, item])).values());
+    return Array.from(new Map(items.map((item) => [getRecordKey(item), item])).values());
   }, [records]);
 
   const additionalExpense = useMemo(() => {
     const items = records.filter((r) => r.type === 'additional_expense');
-    return Array.from(new Map(items.map((item) => [item.id || item.name, item])).values());
+    return Array.from(new Map(items.map((item) => [getRecordKey(item), item])).values());
   }, [records]);
 
   const fixedIncome = useMemo(() => {
     const items = records.filter((r) => r.type === 'fixed_income');
-    return Array.from(new Map(items.map((item) => [item.id || item.name, item])).values());
+    return Array.from(new Map(items.map((item) => [getRecordKey(item), item])).values());
   }, [records]);
 
   const fixedExpense = useMemo(() => {
     const items = records.filter((r) => r.type === 'fixed_expense');
-    return Array.from(new Map(items.map((item) => [item.id || item.name, item])).values());
+    return Array.from(new Map(items.map((item) => [getRecordKey(item), item])).values());
   }, [records]);
 
   const bills = useMemo(() => {
     const items = records.filter((r) => r.type === 'bill');
-    return Array.from(new Map(items.map((item) => [item.id || item.name, item])).values());
+    return Array.from(new Map(items.map((item) => [getRecordKey(item), item])).values());
   }, [records]);
 
-  // Financial aggregates
+  // Financial aggregates unified across Ledger + Goal Target Savings
   const totals = useMemo(() => {
-    const totalAdditionalIncome = additionalIncome.reduce((s, r) => s + (Number(r.amount) || 0), 0);
-    const totalFixedIncome = fixedIncome.reduce((s, r) => s + (Number(r.amount) || 0), 0);
-    const totalIncome = totalAdditionalIncome + totalFixedIncome;
+    const unified = computeUnifiedFinancialTotals({
+      records: [
+        ...additionalIncome,
+        ...fixedIncome,
+        ...additionalExpense,
+        ...fixedExpense,
+        ...bills,
+      ],
+      wallets: readCachedGoalWallets(),
+    });
+    return {
+      totalIncome: unified.totalIncome,
+      totalExpenses: unified.totalExpenses,
+      monthlySavings: unified.monthlySavings,
+      netWorth: unified.netWorth,
+    };
+  }, [additionalIncome, fixedIncome, additionalExpense, fixedExpense, bills, goalWalletsVersion]);
 
-    const totalAdditionalExpense = additionalExpense.reduce((s, r) => s + (Number(r.amount) || 0), 0);
-    const totalFixedExpense = fixedExpense.reduce((s, r) => s + (Number(r.amount) || 0), 0);
-    const totalBills = bills.reduce((s, r) => s + (Number(r.amount) || 0), 0);
-    const totalExpenses = totalAdditionalExpense + totalFixedExpense + totalBills;
+  // Active-month Monthly Savings (EX-06) scoped strictly to current YYYY-MM
+  const activeMonthSummary = useMemo(() => {
+    const currentYMD = toLocalYMD();
+    const activeMonthKey = currentYMD.slice(0, 7);
+    const [yr, mo] = activeMonthKey.split('-').map(Number);
+    const monthLabel = new Date(yr, mo - 1, 1).toLocaleDateString('en-US', {
+      month: 'short',
+      year: 'numeric',
+    });
 
-    const monthlySavings = totalIncome - totalExpenses;
-    const netWorth = 0;
+    const monthlyIncome = [...fixedIncome, ...additionalIncome]
+      .filter((r) => (r.date || '').startsWith(activeMonthKey))
+      .reduce((sum, r) => sum + (Number(r.amount) || 0), 0);
+
+    const monthlyExpenses = [...fixedExpense, ...additionalExpense, ...bills]
+      .filter((r) => (r.date || '').startsWith(activeMonthKey))
+      .reduce((sum, r) => sum + (Number(r.amount) || 0), 0);
+
+    const monthlySavings = monthlyIncome - monthlyExpenses;
+    const retentionPct =
+      monthlyIncome > 0 ? ((monthlySavings / monthlyIncome) * 100).toFixed(1) : '0';
 
     return {
-      totalIncome,
-      totalExpenses,
+      activeMonthKey,
+      monthLabel,
+      monthlyIncome,
+      monthlyExpenses,
       monthlySavings,
-      netWorth,
+      retentionPct,
     };
-  }, [additionalIncome, fixedIncome, additionalExpense, fixedExpense, bills]);
+  }, [fixedIncome, additionalIncome, fixedExpense, additionalExpense, bills]);
 
   // Overall Expense & Overall Income Table Data & Filters
   const overallAllExpenses = useMemo(() => {
@@ -1006,17 +894,20 @@ export default function SegregationView() {
       }
     }
 
-    // Low-Spend Days (<₹500): days where totalSpend > 0 and < 500
-    const lowSpendDays = Object.values(dailyMap).filter((d) => d.totalSpend > 0 && d.totalSpend < 500).length;
+    const elapsedDaysList = Object.values(dailyMap).filter((d) => d.day >= 1 && d.day <= todayDay);
 
-    // Peak Spend Days (₹2,000+): days where totalSpend >= 2000
-    const peakSpendDays = Object.values(dailyMap).filter((d) => d.totalSpend >= 2000).length;
+    // Low-Spend Days (<₹500): elapsed days up to today where totalSpend > 0 and < 500
+    const lowSpendDays = elapsedDaysList.filter((d) => d.totalSpend > 0 && d.totalSpend < 500).length;
+
+    // Peak Spend Days (₹2,000+): elapsed days up to today where totalSpend >= 2000
+    const peakSpendDays = elapsedDaysList.filter((d) => d.totalSpend >= 2000).length;
 
     return {
       currentYear,
       currentMonth,
       monthLabel: now.toLocaleDateString('en-US', { month: 'short', year: 'numeric' }),
       todayDay,
+      elapsedDays: todayDay,
       daysInMonth,
       firstDayOfWeek,
       dailyMap,
@@ -1038,7 +929,17 @@ export default function SegregationView() {
 
       {/* Header bar */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
+        <div className="flex items-center gap-3">
+          {onBackToDashboard && (
+            <button
+              type="button"
+              onClick={onBackToDashboard}
+              className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-[#242424] hover:bg-white/10 text-white text-xs font-semibold border border-white/10 transition active:scale-95 cursor-pointer"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>Back to Dashboard</span>
+            </button>
+          )}
           <h2 className="text-2xl font-black tracking-tight text-white">
             {t('expenses', 'Expenses')}
           </h2>
@@ -1057,14 +958,14 @@ export default function SegregationView() {
       </div>
 
       {error && (
-        <div className="p-3.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs flex items-center justify-between">
+        <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 dark:bg-red-950/60 dark:border-red-500/40 dark:text-red-200 text-xs flex items-center justify-between font-medium">
           <div className="flex items-center space-x-2">
-            <AlertCircle className="w-4 h-4 text-rose-400" />
+            <AlertCircle className="w-4 h-4 text-red-600 dark:text-red-400" />
             <span>{error}</span>
           </div>
           <button
             onClick={() => fetchRecords()}
-            className="px-2 py-1 bg-rose-600 rounded text-[11px] font-semibold text-white hover:bg-rose-500 transition"
+            className="px-2.5 py-1 bg-red-600 rounded text-[11px] font-semibold text-white hover:bg-red-700 transition cursor-pointer"
           >
             Retry
           </button>
@@ -1113,9 +1014,9 @@ export default function SegregationView() {
                     ? 'Statement is uploaded and awaiting extraction.'
                     : `${extractedRows.length} extracted transaction(s)${
                         activeStatement.periodStart && activeStatement.periodEnd
-                          ? ` • ${formatDate(activeStatement.periodStart)} to ${formatDate(activeStatement.periodEnd)}`
+                          ? ` • ${formatDate(activeStatement.periodStart)} – ${formatDate(activeStatement.periodEnd)}`
                           : ''
-                      }${activeStatement.status === 'confirmed' ? ' • Synced to ledger' : ' • Ready for review & ledger sync'}`}
+                      }${activeStatement.status === 'confirmed' ? ' • Posted to ledger' : ' • Ready for review & ledger sync'}`}
                 </p>
               </div>
             </div>
@@ -1142,7 +1043,7 @@ export default function SegregationView() {
                 </button>
               )}
 
-              {['ready_for_review', 'partially_confirmed'].includes(activeStatement.status) && (
+              {['ready_for_review', 'partially_confirmed'].includes(activeStatement.status) && !isStatementPosted && (
                 <button
                   type="button"
                   onClick={handlePostStatementToLedger}
@@ -1168,9 +1069,59 @@ export default function SegregationView() {
             </div>
           </div>
 
+          {/* Reconciliation Balances Strip */}
+          {(activeStatement.openingBalance !== null && activeStatement.openingBalance !== undefined) ||
+          (activeStatement.closingBalance !== null && activeStatement.closingBalance !== undefined) ||
+          (activeStatement.computedClosing !== null && activeStatement.computedClosing !== undefined) ||
+          activeStatement.reconciliationDetails?.summary ? (
+            <div
+              className={`p-3 rounded-xl border text-xs space-y-1 ${
+                activeStatement.reconciliationStatus === 'mismatch'
+                  ? 'bg-rose-500/10 border-rose-500/30 text-rose-200'
+                  : activeStatement.reconciliationStatus === 'chain_verified'
+                  ? 'bg-amber-500/10 border-amber-500/30 text-amber-200'
+                  : 'bg-[#242424] border-white/10 text-[#E5E5E5]'
+              }`}
+            >
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
+                <span>
+                  Opening Balance:{' '}
+                  <strong className="font-mono text-white">
+                    {formatINR(activeStatement.openingBalance)}
+                  </strong>
+                </span>
+                <span>
+                  Calculated Closing:{' '}
+                  <strong className="font-mono text-white">
+                    {formatINR(activeStatement.computedClosing)}
+                  </strong>
+                </span>
+                <span>
+                  Statement Closing:{' '}
+                  <strong className="font-mono text-white">
+                    {formatINR(activeStatement.closingBalance)}
+                  </strong>
+                </span>
+                {activeStatement.difference !== null &&
+                  activeStatement.difference !== undefined &&
+                  Number(activeStatement.difference) !== 0 && (
+                    <span className="text-rose-300 font-bold">
+                      Difference:{' '}
+                      <span className="font-mono">{formatINR(activeStatement.difference)}</span>
+                    </span>
+                  )}
+              </div>
+              {activeStatement.reconciliationDetails?.summary && (
+                <p className="text-[11px] text-[#A3A3A3]">
+                  {activeStatement.reconciliationDetails.summary}
+                </p>
+              )}
+            </div>
+          ) : null}
+
           {statementError && (
-            <div className="p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs flex items-center space-x-2">
-              <AlertCircle className="w-4 h-4 flex-shrink-0" />
+            <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 dark:bg-red-950/60 dark:border-red-500/40 dark:text-red-200 text-xs flex items-center space-x-2 font-medium">
+              <AlertCircle className="w-4 h-4 flex-shrink-0 text-red-600 dark:text-red-400" />
               <span>{statementError}</span>
             </div>
           )}
@@ -1229,9 +1180,11 @@ export default function SegregationView() {
                       <div className="flex flex-wrap items-center gap-1">
                         {[
                           { id: 'all', label: `All (${statementRowCounts.all})` },
-                          { id: 'confirmed', label: `Confirmed (${statementRowCounts.confirmed})` },
-                          { id: 'skipped', label: `Skipped (${statementRowCounts.skipped})` },
+                          { id: 'needs_review', label: `Needs Review (${statementRowCounts.needs_review})` },
                           { id: 'uncategorised', label: `Uncategorised (${statementRowCounts.uncategorised})` },
+                          { id: 'flagged', label: `Flagged (${statementRowCounts.flagged})` },
+                          { id: 'duplicates', label: `Duplicates (${statementRowCounts.duplicates})` },
+                          { id: 'skipped', label: `Skipped (${statementRowCounts.skipped})` },
                         ].map((tab) => (
                           <button
                             key={tab.id}
@@ -1264,11 +1217,11 @@ export default function SegregationView() {
                       </div>
                     </div>
 
-                    {['ready_for_review', 'partially_confirmed'].includes(activeStatement.status) && (
+                    {['ready_for_review', 'partially_confirmed'].includes(activeStatement.status) && !isStatementPosted && (
                       <div className="flex flex-wrap items-center gap-2 flex-shrink-0">
                         <button
                           type="button"
-                          disabled={statementActionBusy || unpostedFilteredIds.length === 0}
+                          disabled={statementActionBusy || unpostedFilteredIds.length === 0 || isStatementPosted}
                           onClick={() =>
                             handleBulkStatementRowsAction(
                               'confirm',
@@ -1288,7 +1241,7 @@ export default function SegregationView() {
 
                         <button
                           type="button"
-                          disabled={statementActionBusy || unpostedFilteredIds.length === 0}
+                          disabled={statementActionBusy || unpostedFilteredIds.length === 0 || isStatementPosted}
                           onClick={() =>
                             handleBulkStatementRowsAction(
                               'skip',
@@ -1311,16 +1264,16 @@ export default function SegregationView() {
                 );
               })()}
 
-              <div className="overflow-x-auto max-h-96 overflow-y-auto rounded-xl border border-white/10">
-                <table className="w-full text-left text-xs min-w-[680px]">
-                  <thead className="sticky top-0 bg-[#242424] text-[11px] uppercase tracking-wider text-[#A3A3A3] border-b border-white/10">
+              <div className="overflow-x-auto rounded-xl border border-white/10">
+                <table className="w-full text-left text-xs min-w-[740px]">
+                  <thead className="bg-[#242424] text-[11px] uppercase tracking-wider text-[#A3A3A3] border-b border-white/10">
                     <tr>
                       <th className="py-2.5 px-3 font-semibold">Date</th>
-                      <th className="py-2.5 px-3 font-semibold">Payee / Description</th>
+                      <th className="py-2.5 px-3 font-semibold">Payee / Counterparty</th>
                       <th className="py-2.5 px-3 font-semibold">Flow</th>
                       <th className="py-2.5 px-3 font-semibold">Category</th>
                       <th className="py-2.5 px-3 font-semibold text-right">Amount</th>
-                      <th className="py-2.5 px-3 font-semibold text-right">Status</th>
+                      <th className="py-2.5 px-3 font-semibold text-right">Status &amp; Reason</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-white/10 font-medium">
@@ -1331,106 +1284,142 @@ export default function SegregationView() {
                         </td>
                       </tr>
                     ) : (
-                      filteredExtractedRows.map((row) => (
-                        <tr key={row.id} className="hover:bg-[#242424]/70 transition">
-                          <td className="py-2.5 px-3 text-[#A3A3A3] whitespace-nowrap">
-                            {formatDate(row.txnDate)}
-                          </td>
-                          <td className="py-2.5 px-3 text-white max-w-[240px]">
-                            <div className="font-semibold truncate" title={row.rawDescription}>
-                              {row.counterpartyDisplay || row.cleanMerchant || 'Transaction'}
-                            </div>
-                            {row.detectedChannel && (
-                              <span className="text-[10px] text-[#A3A3A3]">{row.detectedChannel}</span>
-                            )}
-                          </td>
-                          <td className="py-2.5 px-3 whitespace-nowrap">
-                            {row.postedSegregationId || row.isSkipped ? (
-                              <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/10 text-[#A3A3A3]">
-                                {row.suggestedType || '—'}
-                              </span>
-                            ) : (
-                              <select
-                                value={row.suggestedType || (row.direction === 'credit' ? 'additional_income' : 'additional_expense')}
-                                onChange={(e) =>
-                                  handleUpdateExtractedRow(row, {
-                                    suggestedType: e.target.value,
-                                    suggestedCategory: row.suggestedCategory || 'General',
-                                  })
-                                }
-                                disabled={statementActionBusy}
-                                className="bg-[#171717] border border-white/15 rounded-lg px-2 py-1 text-[11px] text-white cursor-pointer"
-                              >
-                                <option value="fixed_income">Fixed Income</option>
-                                <option value="additional_income">Additional Income</option>
-                                <option value="fixed_expense">Fixed Expense</option>
-                                <option value="bill">Bill (Variable)</option>
-                                <option value="additional_expense">Additional Expense</option>
-                                <option value="self_transfer">Self Transfer (Neutral)</option>
-                                <option value="refund">Refund (Neutral)</option>
-                                <option value="investment">Investment (Neutral)</option>
-                                <option value="cc_bill_payment">CC Bill Payment (Neutral)</option>
-                              </select>
-                            )}
-                          </td>
-                          <td className="py-2.5 px-3 text-[#A3A3A3] whitespace-nowrap">
-                            {row.suggestedCategory || 'General'}
-                          </td>
-                          <td
-                            className={`py-2.5 px-3 text-right font-mono font-bold whitespace-nowrap ${
-                              row.direction === 'credit' ? 'text-[#FEF08A]' : 'text-rose-400'
-                            }`}
-                          >
-                            {row.direction === 'credit' ? '+' : '-'}
-                            {formatINR(row.amount)}
-                          </td>
-                          <td className="py-2.5 px-3 text-right whitespace-nowrap">
-                            {row.postedSegregationId ? (
-                              <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                                Synced
-                              </span>
-                            ) : row.isSkipped ? (
-                              <button
-                                type="button"
-                                onClick={() => handleUpdateExtractedRow(row, { isSkipped: false })}
-                                disabled={statementActionBusy}
-                                className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/10 text-[#A3A3A3] hover:text-white cursor-pointer"
-                              >
-                                Skipped (Undo)
-                              </button>
-                            ) : row.needsReview ? (
-                              <div className="inline-flex items-center space-x-1">
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    handleUpdateExtractedRow(row, {
-                                      confirmRow: true,
-                                      suggestedType: row.suggestedType,
-                                      suggestedCategory: row.suggestedCategory,
-                                    })
-                                  }
-                                  disabled={statementActionBusy}
-                                  className="px-2 py-0.5 rounded bg-emerald-600/80 hover:bg-emerald-500 text-white text-[10px] font-semibold cursor-pointer"
-                                >
-                                  Confirm
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => handleUpdateExtractedRow(row, { isSkipped: true })}
-                                  disabled={statementActionBusy}
-                                  className="px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-[#A3A3A3] text-[10px] font-semibold cursor-pointer"
-                                >
-                                  Skip
-                                </button>
+                      filteredExtractedRows.map((row) => {
+                        const flagReasonText = getFlaggedReasonText(row);
+                        const userEdited = Boolean(row.isUserEdited || row.editedByUser);
+                        const isDup =
+                          row.duplicateStatus &&
+                          !['unique', 'none', ''].includes(String(row.duplicateStatus).toLowerCase());
+                        const flowLabel =
+                          FLOW_TYPE_OPTIONS.find((opt) => opt.value === row.suggestedType)?.label ||
+                          row.suggestedType ||
+                          '—';
+
+                        return (
+                          <tr key={row.id} className="hover:bg-[#242424]/70 transition">
+                            <td className="py-2.5 px-3 text-[#A3A3A3] whitespace-nowrap">
+                              {formatDate(row.txnDate)}
+                            </td>
+                            <td className="py-2.5 px-3 text-white min-w-[180px] max-w-[260px] whitespace-normal break-words">
+                              <div className="font-semibold break-words" title={row.rawDescription}>
+                                {row.counterpartyDisplay || row.cleanMerchant || 'Transaction'}
                               </div>
-                            ) : (
-                              <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#a66bff]/15 text-[#a66bff] border border-[#a66bff]/30">
-                                {row.duplicateStatus && row.duplicateStatus !== 'none' ? row.duplicateStatus : 'Ready'}
-                              </span>
-                            )}
-                          </td>
-                        </tr>
-                      ))
+                              {(row.vpaHandle || row.detectedChannel || row.rawDescription) && (
+                                <div className="text-[10px] text-[#A3A3A3] break-all mt-0.5">
+                                  {row.detectedChannel ? `${row.detectedChannel} • ` : ''}
+                                  {row.vpaHandle || row.rawDescription}
+                                </div>
+                              )}
+                            </td>
+                            <td className="py-2.5 px-3 whitespace-nowrap">
+                              {row.postedSegregationId || row.isSkipped || isStatementPosted ? (
+                                <div className="flex flex-wrap items-center gap-1">
+                                  <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/10 text-[#A3A3A3]">
+                                    {flowLabel}
+                                  </span>
+                                  {userEdited && (
+                                    <span className="px-1.5 py-0.5 rounded-full text-[9px] font-semibold bg-emerald-500/15 text-emerald-300">
+                                      Edited by user
+                                    </span>
+                                  )}
+                                </div>
+                              ) : (
+                                <div className="flex flex-col gap-1 items-start">
+                                  <select
+                                    value={row.suggestedType || (row.direction === 'credit' ? 'additional_income' : 'additional_expense')}
+                                    onChange={(e) =>
+                                      handleUpdateExtractedRow(row, {
+                                        suggestedType: e.target.value,
+                                        suggestedCategory: row.suggestedCategory || 'General',
+                                      })
+                                    }
+                                    disabled={statementActionBusy || isStatementPosted}
+                                    className="bg-[#171717] border border-white/15 rounded-lg px-2 py-1 text-[11px] text-white cursor-pointer disabled:opacity-50"
+                                  >
+                                    {FLOW_TYPE_OPTIONS.map((opt) => (
+                                      <option key={opt.value} value={opt.value}>
+                                        {opt.label}
+                                      </option>
+                                    ))}
+                                  </select>
+                                  {userEdited && (
+                                    <span className="px-1.5 py-0.5 rounded-full text-[9px] font-semibold bg-emerald-500/15 text-emerald-300">
+                                      Edited by user
+                                    </span>
+                                  )}
+                                </div>
+                              )}
+                            </td>
+                            <td className="py-2.5 px-3 text-[#A3A3A3] whitespace-nowrap">
+                              {row.suggestedCategory || 'Uncategorised'}
+                            </td>
+                            <td
+                              className={`py-2.5 px-3 text-right font-mono font-bold whitespace-nowrap ${
+                                row.direction === 'credit' ? 'text-[#FEF08A]' : 'text-rose-400'
+                              }`}
+                            >
+                              {row.direction === 'credit' ? '+' : '-'}
+                              {formatINR(row.amount)}
+                            </td>
+                            <td className="py-2.5 px-3 text-right min-w-[160px] max-w-[240px] whitespace-normal break-words">
+                              <div className="flex flex-col items-end gap-1">
+                                {row.postedSegregationId ? (
+                                  <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                                    Synced
+                                  </span>
+                                ) : isStatementPosted ? (
+                                  <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/10 text-[#A3A3A3]">
+                                    Locked (Posted)
+                                  </span>
+                                ) : row.isSkipped ? (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleUpdateExtractedRow(row, { isSkipped: false })}
+                                    disabled={statementActionBusy || isStatementPosted}
+                                    className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/10 text-[#A3A3A3] hover:text-white cursor-pointer disabled:opacity-50"
+                                  >
+                                    Skipped (Undo)
+                                  </button>
+                                ) : row.needsReview ? (
+                                  <div className="inline-flex items-center space-x-1">
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        handleUpdateExtractedRow(row, {
+                                          confirmRow: true,
+                                          suggestedType: row.suggestedType,
+                                          suggestedCategory: row.suggestedCategory,
+                                        })
+                                      }
+                                      disabled={statementActionBusy || isStatementPosted}
+                                      className="px-2 py-0.5 rounded bg-emerald-600/80 hover:bg-emerald-500 text-white text-[10px] font-semibold cursor-pointer disabled:opacity-50"
+                                    >
+                                      Confirm
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => handleUpdateExtractedRow(row, { isSkipped: true })}
+                                      disabled={statementActionBusy || isStatementPosted}
+                                      className="px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-[#A3A3A3] text-[10px] font-semibold cursor-pointer disabled:opacity-50"
+                                    >
+                                      Skip
+                                    </button>
+                                  </div>
+                                ) : (
+                                  <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#a66bff]/15 text-[#a66bff] border border-[#a66bff]/30">
+                                    {isDup ? row.duplicateStatus.replace(/_/g, ' ') : 'Ready'}
+                                  </span>
+                                )}
+                                {flagReasonText && (
+                                  <span className="text-[10px] text-rose-300 text-right leading-snug">
+                                    {flagReasonText}
+                                  </span>
+                                )}
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })
                     )}
                   </tbody>
                 </table>
@@ -1454,7 +1443,7 @@ export default function SegregationView() {
             </p>
           </div>
           <span className="text-xs text-[#a66bff] bg-[#a66bff]/15 border border-[#a66bff]/30 px-2.5 py-0.5 rounded-full font-medium inline-block self-start sm:self-auto">
-            Active OCR & SMS Auto-Parsing
+            Smart SMS &amp; UPI Text Auto-Parsing
           </span>
         </div>
 
@@ -1501,9 +1490,14 @@ export default function SegregationView() {
 
           {/* Date */}
           <div className="bg-[#242424] border border-white/10 rounded-xl p-3">
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-[#A3A3A3] mb-1">
-              Date
-            </label>
+            <div className="flex items-center justify-between mb-1">
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-[#A3A3A3]">
+                Date
+              </label>
+              <span className="text-[10px] font-mono font-semibold text-[#FEF08A]">
+                {formatDate(parsedDate)}
+              </span>
+            </div>
             <input
               type="date"
               value={parsedDate}
@@ -1620,7 +1614,9 @@ export default function SegregationView() {
         <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-white/10">
           <div className="text-xs text-[#A3A3A3] flex items-center space-x-1.5">
             <Sparkles className="w-3.5 h-3.5 text-[#a66bff]" />
-            <span>Regex-powered real-time client-side extraction</span>
+            <span>
+              {parserFeedback?.message || 'Regex-powered real-time client-side extraction'}
+            </span>
           </div>
 
           <div className="flex items-center space-x-2.5">
@@ -1702,13 +1698,19 @@ export default function SegregationView() {
           </div>
         </div>
 
-        {/* Monthly Savings */}
+        {/* Monthly Savings (scoped to active calendar month) */}
         <div className="p-5 rounded-2xl bg-[#1f1f1f] border border-white/10 shadow-sm relative overflow-hidden group hover:border-[#a66bff]/50 hover:shadow-md transition">
           <div className="flex items-start justify-between">
             <div>
-              <p className="text-xs font-semibold tracking-wider uppercase text-[#A3A3A3]">{t('monthly_savings', 'Monthly Savings')}</p>
-              <h3 className="text-2xl font-black text-[#FEF08A] mt-1 tracking-tight">
-                {formatINR(totals.monthlySavings)}
+              <p className="text-xs font-semibold tracking-wider uppercase text-[#A3A3A3]">
+                {t('monthly_savings', 'Monthly Savings')} ({activeMonthSummary.monthLabel})
+              </p>
+              <h3
+                className={`text-2xl font-black mt-1 tracking-tight ${
+                  activeMonthSummary.monthlySavings >= 0 ? 'text-[#FEF08A]' : 'text-rose-400'
+                }`}
+              >
+                {formatINR(activeMonthSummary.monthlySavings)}
               </h3>
             </div>
             <div className="p-2.5 rounded-xl bg-[#a66bff]/15 text-[#a66bff] border border-[#a66bff]/30">
@@ -1717,11 +1719,9 @@ export default function SegregationView() {
           </div>
           <div className="mt-4 flex items-center text-[11px] text-[#A3A3A3]">
             <span className="text-[#FEF08A] font-semibold mr-1">
-              {totals.totalIncome > 0
-                ? `${((totals.monthlySavings / totals.totalIncome) * 100).toFixed(1)}%`
-                : '0%'}
+              {activeMonthSummary.retentionPct}%
             </span>
-            <span>net retention rate</span>
+            <span>net retention rate ({activeMonthSummary.monthLabel})</span>
           </div>
         </div>
 
@@ -1740,7 +1740,7 @@ export default function SegregationView() {
           </div>
           <div className="mt-4 flex items-center text-[11px] text-[#A3A3A3]">
             <span className="text-[#a66bff] font-semibold mr-1">Verified</span>
-            <span>corporate asset standing</span>
+            <span>personal wealth standing</span>
           </div>
         </div>
       </section>
@@ -1754,7 +1754,7 @@ export default function SegregationView() {
             <h3 className="text-lg font-bold text-white">
               {t('fixed_source', 'Fixed Source')}
             </h3>
-            <p className="text-xs text-[#A3A3A3]">Scheduled retainers, office rent, infrastructure, and core payroll</p>
+            <p className="text-xs text-[#A3A3A3]">Scheduled income, home rent, utilities, and recurring expenses</p>
           </div>
         </div>
 
@@ -1795,22 +1795,42 @@ export default function SegregationView() {
                 <tbody className="divide-y divide-white/10 font-medium">
                   {fixedIncome.length === 0 ? (
                     <tr>
-                      <td colSpan={6} className="py-8 text-center text-[#737373] text-xs">
-                        No fixed income entries recorded. Click + Add to record one.
+                      <td colSpan={6} className="py-10 px-4">
+                        <div className="flex flex-col items-center justify-center text-center space-y-2.5">
+                          <div className="w-11 h-11 rounded-2xl bg-[#FEF08A]/10 border border-[#FDE047]/30 flex items-center justify-center text-[#FEF08A]">
+                            <TrendingUp className="w-5 h-5" />
+                          </div>
+                          <div>
+                            <p className="text-xs font-bold text-white">No fixed income entries yet</p>
+                            <p className="text-[11px] text-[#A3A3A3] mt-0.5">
+                              Add your monthly salary, stipend, or recurring rental inflow.
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => openAddModal('fixed_income')}
+                            className="inline-flex items-center space-x-1 px-3 py-1.5 rounded-lg bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] text-[#1E293B] font-bold text-xs transition cursor-pointer"
+                          >
+                            <Plus className="w-3.5 h-3.5 stroke-[3]" />
+                            <span>Add Fixed Income</span>
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ) : (
                     fixedIncome.map((item) => (
-                      <tr key={item.id} className="hover:bg-[#242424] transition">
-                        <td className="py-3 px-2 font-semibold text-white whitespace-nowrap">
-                          <div>{item.name}</div>
+                      <tr key={getRecordKey(item)} className="hover:bg-[#242424] transition">
+                        <td className="py-3 px-2 font-semibold text-white max-w-[170px]">
+                          <div className="truncate" title={item.name}>
+                            {item.name}
+                          </div>
                           <span className="text-[10px] text-[#FEF08A] font-mono font-bold">{formatINR(item.amount)}</span>
                         </td>
                         <td className="py-3 px-2 text-[#A3A3A3] max-w-[150px] truncate" title={item.description}>
-                          {item.description || '-'}
+                          {item.description || '—'}
                         </td>
                         <td className="py-3 px-2 text-[#A3A3A3] whitespace-nowrap">{formatDate(item.date)}</td>
-                        <td className="py-3 px-2 text-[#A3A3A3] font-mono whitespace-nowrap">{item.time || '-'}</td>
+                        <td className="py-3 px-2 text-[#A3A3A3] font-mono whitespace-nowrap">{item.time || '—'}</td>
                         <td className="py-3 px-2 whitespace-nowrap">
                           <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#FEF08A]/15 text-[#FEF08A] border border-[#FDE047]/30">
                             {item.schedule || 'Monthly'}
@@ -1878,22 +1898,42 @@ export default function SegregationView() {
                 <tbody className="divide-y divide-white/10 font-medium">
                   {fixedExpense.length === 0 ? (
                     <tr>
-                      <td colSpan={6} className="py-8 text-center text-[#737373] text-xs">
-                        No fixed expense entries recorded. Click + Add to record one.
+                      <td colSpan={6} className="py-10 px-4">
+                        <div className="flex flex-col items-center justify-center text-center space-y-2.5">
+                          <div className="w-11 h-11 rounded-2xl bg-rose-500/10 border border-rose-500/30 flex items-center justify-center text-rose-400">
+                            <Receipt className="w-5 h-5" />
+                          </div>
+                          <div>
+                            <p className="text-xs font-bold text-white">No fixed expenses yet</p>
+                            <p className="text-[11px] text-[#A3A3A3] mt-0.5">
+                              Track recurring rent, EMIs, subscriptions, and insurance commitments.
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => openAddModal('fixed_expense')}
+                            className="inline-flex items-center space-x-1 px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs transition cursor-pointer"
+                          >
+                            <Plus className="w-3.5 h-3.5 stroke-[3]" />
+                            <span>Add Fixed Expense</span>
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ) : (
                     fixedExpense.map((item) => (
-                      <tr key={item.id} className="hover:bg-[#242424] transition">
-                        <td className="py-3 px-2 font-semibold text-white whitespace-nowrap">
-                          <div>{item.name}</div>
+                      <tr key={getRecordKey(item)} className="hover:bg-[#242424] transition">
+                        <td className="py-3 px-2 font-semibold text-white max-w-[170px]">
+                          <div className="truncate" title={item.name}>
+                            {item.name}
+                          </div>
                           <span className="text-[10px] text-rose-400 font-mono font-bold">{formatINR(item.amount)}</span>
                         </td>
                         <td className="py-3 px-2 text-[#A3A3A3] max-w-[150px] truncate" title={item.description}>
-                          {item.description || '-'}
+                          {item.description || '—'}
                         </td>
                         <td className="py-3 px-2 text-[#A3A3A3] whitespace-nowrap">{formatDate(item.date)}</td>
-                        <td className="py-3 px-2 text-[#A3A3A3] font-mono whitespace-nowrap">{item.time || '-'}</td>
+                        <td className="py-3 px-2 text-[#A3A3A3] font-mono whitespace-nowrap">{item.time || '—'}</td>
                         <td className="py-3 px-2 whitespace-nowrap">
                           <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30">
                             {item.schedule || 'Monthly'}
@@ -1977,19 +2017,39 @@ export default function SegregationView() {
                 <tbody className="divide-y divide-white/10 font-medium">
                   {additionalIncome.length === 0 ? (
                     <tr>
-                      <td colSpan={6} className="py-8 text-center text-[#737373] text-xs">
-                        No additional income entries recorded. Click + Add to record one.
+                      <td colSpan={6} className="py-10 px-4">
+                        <div className="flex flex-col items-center justify-center text-center space-y-2.5">
+                          <div className="w-11 h-11 rounded-2xl bg-[#FEF08A]/10 border border-[#FDE047]/30 flex items-center justify-center text-[#FEF08A]">
+                            <IndianRupee className="w-5 h-5" />
+                          </div>
+                          <div>
+                            <p className="text-xs font-bold text-white">No additional income entries yet</p>
+                            <p className="text-[11px] text-[#A3A3A3] mt-0.5">
+                              Record bonuses, freelance payouts, dividends, or refunds.
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => openAddModal('additional_income')}
+                            className="inline-flex items-center space-x-1 px-3 py-1.5 rounded-lg bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] text-[#1E293B] font-bold text-xs transition cursor-pointer"
+                          >
+                            <Plus className="w-3.5 h-3.5 stroke-[3]" />
+                            <span>Add Additional Income</span>
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ) : (
                     additionalIncome.map((item) => (
-                      <tr key={item.id} className="hover:bg-[#242424] transition">
-                        <td className="py-3 px-2 font-semibold text-white whitespace-nowrap">{item.name}</td>
+                      <tr key={getRecordKey(item)} className="hover:bg-[#242424] transition">
+                        <td className="py-3 px-2 font-semibold text-white max-w-[170px] truncate" title={item.name}>
+                          {item.name}
+                        </td>
                         <td className="py-3 px-2 text-[#A3A3A3] max-w-[160px] truncate" title={item.description}>
-                          {item.description || '-'}
+                          {item.description || '—'}
                         </td>
                         <td className="py-3 px-2 text-[#A3A3A3] whitespace-nowrap">{formatDate(item.date)}</td>
-                        <td className="py-3 px-2 text-[#A3A3A3] font-mono whitespace-nowrap">{item.time || '-'}</td>
+                        <td className="py-3 px-2 text-[#A3A3A3] font-mono whitespace-nowrap">{item.time || '—'}</td>
                         <td className="py-3 px-2 text-right font-mono font-bold text-[#FEF08A] whitespace-nowrap">
                           {formatINR(item.amount)}
                         </td>
@@ -2055,19 +2115,39 @@ export default function SegregationView() {
                 <tbody className="divide-y divide-white/10 font-medium">
                   {additionalExpense.length === 0 ? (
                     <tr>
-                      <td colSpan={6} className="py-8 text-center text-[#737373] text-xs">
-                        No additional expense entries recorded. Click + Add to record one.
+                      <td colSpan={6} className="py-10 px-4">
+                        <div className="flex flex-col items-center justify-center text-center space-y-2.5">
+                          <div className="w-11 h-11 rounded-2xl bg-rose-500/10 border border-rose-500/30 flex items-center justify-center text-rose-400">
+                            <TrendingDown className="w-5 h-5" />
+                          </div>
+                          <div>
+                            <p className="text-xs font-bold text-white">No additional expenses yet</p>
+                            <p className="text-[11px] text-[#A3A3A3] mt-0.5">
+                              Log day-to-day spends via Smart SMS Parser or click + Add.
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => openAddModal('additional_expense')}
+                            className="inline-flex items-center space-x-1 px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs transition cursor-pointer"
+                          >
+                            <Plus className="w-3.5 h-3.5 stroke-[3]" />
+                            <span>Add Additional Expense</span>
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ) : (
                     additionalExpense.map((item) => (
-                      <tr key={item.id} className="hover:bg-[#242424] transition">
-                        <td className="py-3 px-2 font-semibold text-white whitespace-nowrap">{item.name}</td>
+                      <tr key={getRecordKey(item)} className="hover:bg-[#242424] transition">
+                        <td className="py-3 px-2 font-semibold text-white max-w-[170px] truncate" title={item.name}>
+                          {item.name}
+                        </td>
                         <td className="py-3 px-2 text-[#A3A3A3] max-w-[160px] truncate" title={item.description}>
-                          {item.description || '-'}
+                          {item.description || '—'}
                         </td>
                         <td className="py-3 px-2 text-[#A3A3A3] whitespace-nowrap">{formatDate(item.date)}</td>
-                        <td className="py-3 px-2 text-[#A3A3A3] font-mono whitespace-nowrap">{item.time || '-'}</td>
+                        <td className="py-3 px-2 text-[#A3A3A3] font-mono whitespace-nowrap">{item.time || '—'}</td>
                         <td className="py-3 px-2 text-right font-mono font-bold text-rose-400 whitespace-nowrap">
                           {formatINR(item.amount)}
                         </td>
@@ -2133,12 +2213,30 @@ export default function SegregationView() {
             const incDash = (incPct / 100) * circumference;
             const expDash = (expPct / 100) * circumference;
 
+            const centerLabel =
+              fixedAnalyticsFilter === 'all'
+                ? 'Net'
+                : fixedAnalyticsFilter === 'income'
+                ? 'Income'
+                : 'Expense';
+            const netVal = inc - exp;
+            const centerAmount =
+              fixedAnalyticsFilter === 'all'
+                ? `${netVal >= 0 ? '+' : '-'}${formatINR(Math.abs(netVal))}`
+                : formatINR(sum);
+            const centerCls =
+              fixedAnalyticsFilter === 'all'
+                ? netVal >= 0
+                  ? 'text-[#FEF08A]'
+                  : 'text-rose-400'
+                : 'text-white';
+
             return (
               <div className="rounded-2xl bg-[#1f1f1f] border border-white/10 p-4 shadow-sm flex flex-col justify-between">
                 <div>
                   {/* Card Header & Filter */}
-                  <div className="flex items-center justify-between pb-2.5 border-b border-white/10 mb-3 gap-2">
-                    <h4 className="text-xs font-bold text-white uppercase tracking-wide truncate">
+                  <div className="flex flex-wrap items-center justify-between pb-2.5 border-b border-white/10 mb-3 gap-2">
+                    <h4 className="text-xs font-bold text-white uppercase tracking-wide whitespace-nowrap">
                       Fixed Source
                     </h4>
                     <div className="inline-flex rounded-lg bg-[#242424] p-0.5 text-[10px] font-semibold">
@@ -2212,9 +2310,9 @@ export default function SegregationView() {
                       )}
                     </svg>
                     <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
-                      <span className="text-[10px] uppercase font-bold text-[#A3A3A3]">Total</span>
-                      <span className="text-xs font-mono font-bold text-white px-1 truncate max-w-[90px]">
-                        {formatINR(sum)}
+                      <span className="text-[10px] uppercase font-bold text-[#A3A3A3]">{centerLabel}</span>
+                      <span className={`text-[11px] font-mono font-bold px-1 truncate max-w-[92px] ${centerCls}`}>
+                        {centerAmount}
                       </span>
                     </div>
                   </div>
@@ -2260,13 +2358,30 @@ export default function SegregationView() {
             const circumference = 2 * Math.PI * radius;
             const incDash = (incPct / 100) * circumference;
             const expDash = (expPct / 100) * circumference;
+            const centerLabel =
+              additionalAnalyticsFilter === 'all'
+                ? 'Net'
+                : additionalAnalyticsFilter === 'income'
+                ? 'Income'
+                : 'Expense';
+            const netVal = inc - exp;
+            const centerAmount =
+              additionalAnalyticsFilter === 'all'
+                ? `${netVal >= 0 ? '+' : '-'}${formatINR(Math.abs(netVal))}`
+                : formatINR(sum);
+            const centerCls =
+              additionalAnalyticsFilter === 'all'
+                ? netVal >= 0
+                  ? 'text-[#FEF08A]'
+                  : 'text-rose-400'
+                : 'text-white';
 
             return (
               <div className="rounded-2xl bg-[#1f1f1f] border border-white/10 p-4 shadow-sm flex flex-col justify-between">
                 <div>
                   {/* Card Header & Filter */}
-                  <div className="flex items-center justify-between pb-2.5 border-b border-white/10 mb-3 gap-2">
-                    <h4 className="text-xs font-bold text-white uppercase tracking-wide truncate">
+                  <div className="flex flex-wrap items-center justify-between pb-2.5 border-b border-white/10 mb-3 gap-2">
+                    <h4 className="text-xs font-bold text-white uppercase tracking-wide whitespace-nowrap">
                       Additional Source
                     </h4>
                     <div className="inline-flex rounded-lg bg-[#242424] p-0.5 text-[10px] font-semibold">
@@ -2340,9 +2455,9 @@ export default function SegregationView() {
                       )}
                     </svg>
                     <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
-                      <span className="text-[10px] uppercase font-bold text-[#A3A3A3]">Total</span>
-                      <span className="text-xs font-mono font-bold text-white px-1 truncate max-w-[90px]">
-                        {formatINR(sum)}
+                      <span className="text-[10px] uppercase font-bold text-[#A3A3A3]">{centerLabel}</span>
+                      <span className={`text-[11px] font-mono font-bold px-1 truncate max-w-[92px] ${centerCls}`}>
+                        {centerAmount}
                       </span>
                     </div>
                   </div>
@@ -2393,13 +2508,30 @@ export default function SegregationView() {
             const circumference = 2 * Math.PI * radius;
             const incDash = (incPct / 100) * circumference;
             const expDash = (expPct / 100) * circumference;
+            const centerLabel =
+              overallAnalyticsFilter === 'all'
+                ? 'Net'
+                : overallAnalyticsFilter === 'income'
+                ? 'Income'
+                : 'Expense';
+            const netVal = inc - exp;
+            const centerAmount =
+              overallAnalyticsFilter === 'all'
+                ? `${netVal >= 0 ? '+' : '-'}${formatINR(Math.abs(netVal))}`
+                : formatINR(sum);
+            const centerCls =
+              overallAnalyticsFilter === 'all'
+                ? netVal >= 0
+                  ? 'text-[#FEF08A]'
+                  : 'text-rose-400'
+                : 'text-white';
 
             return (
               <div className="rounded-2xl bg-[#1f1f1f] border border-white/10 p-4 shadow-sm flex flex-col justify-between">
                 <div>
                   {/* Card Header & Filter */}
-                  <div className="flex items-center justify-between pb-2.5 border-b border-white/10 mb-3 gap-2">
-                    <h4 className="text-xs font-bold text-white uppercase tracking-wide truncate">
+                  <div className="flex flex-wrap items-center justify-between pb-2.5 border-b border-white/10 mb-3 gap-2">
+                    <h4 className="text-xs font-bold text-white uppercase tracking-wide whitespace-nowrap">
                       Overall Proportion
                     </h4>
                     <div className="inline-flex rounded-lg bg-[#242424] p-0.5 text-[10px] font-semibold">
@@ -2473,9 +2605,9 @@ export default function SegregationView() {
                       )}
                     </svg>
                     <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
-                      <span className="text-[10px] uppercase font-bold text-[#A3A3A3]">Total</span>
-                      <span className="text-xs font-mono font-bold text-white px-1 truncate max-w-[90px]">
-                        {formatINR(sum)}
+                      <span className="text-[10px] uppercase font-bold text-[#A3A3A3]">{centerLabel}</span>
+                      <span className={`text-[11px] font-mono font-bold px-1 truncate max-w-[92px] ${centerCls}`}>
+                        {centerAmount}
                       </span>
                     </div>
                   </div>
@@ -2507,7 +2639,7 @@ export default function SegregationView() {
           })()}
 
           {/* --------------------------------------------------------------------- */}
-          {/* Card 4: Income vs Expense Graph (Bar Chart)                           */}
+          {/* Card 4: Income vs Expense Graph (Bar Chart with Y-Axis Scale)         */}
           {/* --------------------------------------------------------------------- */}
           {(() => {
             const fixedInc = fixedIncome.reduce((s, r) => s + (Number(r.amount) || 0), 0);
@@ -2532,8 +2664,8 @@ export default function SegregationView() {
               <div className="rounded-2xl bg-[#1f1f1f] border border-white/10 p-4 shadow-sm flex flex-col justify-between">
                 <div>
                   {/* Card Header & Filter */}
-                  <div className="flex items-center justify-between pb-2.5 border-b border-white/10 mb-3 gap-2">
-                    <h4 className="text-xs font-bold text-white uppercase tracking-wide truncate">
+                  <div className="flex flex-wrap items-center justify-between pb-2.5 border-b border-white/10 mb-3 gap-2">
+                    <h4 className="text-xs font-bold text-white uppercase tracking-wide whitespace-nowrap">
                       Income vs Expense
                     </h4>
                     <div className="inline-flex rounded-lg bg-[#242424] p-0.5 text-[10px] font-semibold">
@@ -2554,68 +2686,84 @@ export default function SegregationView() {
                     </div>
                   </div>
 
-                  {/* Side-by-Side SVG Bar Chart */}
-                  <div className="h-36 flex items-end justify-around px-2 pt-4 pb-2 border-b border-white/10">
-                    {/* Fixed Source Group */}
-                    <div className="flex flex-col items-center w-1/2">
-                      <div className="flex items-end space-x-1.5 h-24">
-                        {showInc && (
-                          <div
-                            className="w-5 bg-[#FEF08A] rounded-t-md transition-all duration-500 relative group"
-                            style={{ height: `${fixedInc > 0 ? fixedIncHeight : 2}px` }}
-                            title={`Fixed Income: ${formatINR(fixedInc)}`}
-                          >
-                            <span className="opacity-0 group-hover:opacity-100 absolute -top-6 left-1/2 -translate-x-1/2 text-[9px] font-mono font-bold bg-[#171717] text-white border border-white/10 px-1 py-0.5 rounded pointer-events-none transition-opacity whitespace-nowrap z-10">
-                              {formatINR(fixedInc)}
-                            </span>
-                          </div>
-                        )}
-                        {showExp && (
-                          <div
-                            className="w-5 bg-[#a66bff] rounded-t-md transition-all duration-500 relative group"
-                            style={{ height: `${fixedExp > 0 ? fixedExpHeight : 2}px` }}
-                            title={`Fixed Expense: ${formatINR(fixedExp)}`}
-                          >
-                            <span className="opacity-0 group-hover:opacity-100 absolute -top-6 left-1/2 -translate-x-1/2 text-[9px] font-mono font-bold bg-[#171717] text-white border border-white/10 px-1 py-0.5 rounded pointer-events-none transition-opacity whitespace-nowrap z-10">
-                              {formatINR(fixedExp)}
-                            </span>
-                          </div>
-                        )}
-                      </div>
-                      <span className="text-[10px] font-bold text-[#A3A3A3] mt-2 truncate max-w-full">
-                        Fixed
-                      </span>
+                  {/* Side-by-Side Bar Chart with Y-Axis Scale & Gridlines */}
+                  <div className="h-36 flex items-stretch pt-3 pb-2 border-b border-white/10">
+                    {/* Y-Axis Scale */}
+                    <div className="flex flex-col justify-between pr-2 text-[9px] font-mono text-[#737373] h-24 self-start mt-1 select-none text-right min-w-[38px]">
+                      <span>{maxVal > 1 ? formatCompactINR(maxVal) : '₹1k'}</span>
+                      <span>{maxVal > 1 ? formatCompactINR(maxVal / 2) : '₹500'}</span>
+                      <span>₹0</span>
                     </div>
 
-                    {/* Additional Source Group */}
-                    <div className="flex flex-col items-center w-1/2">
-                      <div className="flex items-end space-x-1.5 h-24">
-                        {showInc && (
-                          <div
-                            className="w-5 bg-[#FEF08A] rounded-t-md transition-all duration-500 relative group"
-                            style={{ height: `${addInc > 0 ? addIncHeight : 2}px` }}
-                            title={`Addl Income: ${formatINR(addInc)}`}
-                          >
-                            <span className="opacity-0 group-hover:opacity-100 absolute -top-6 left-1/2 -translate-x-1/2 text-[9px] font-mono font-bold bg-[#171717] text-white border border-white/10 px-1 py-0.5 rounded pointer-events-none transition-opacity whitespace-nowrap z-10">
-                              {formatINR(addInc)}
-                            </span>
-                          </div>
-                        )}
-                        {showExp && (
-                          <div
-                            className="w-5 bg-[#a66bff] rounded-t-md transition-all duration-500 relative group"
-                            style={{ height: `${addExp > 0 ? addExpHeight : 2}px` }}
-                            title={`Addl Expense: ${formatINR(addExp)}`}
-                          >
-                            <span className="opacity-0 group-hover:opacity-100 absolute -top-6 left-1/2 -translate-x-1/2 text-[9px] font-mono font-bold bg-[#171717] text-white border border-white/10 px-1 py-0.5 rounded pointer-events-none transition-opacity whitespace-nowrap z-10">
-                              {formatINR(addExp)}
-                            </span>
-                          </div>
-                        )}
+                    {/* Bars + Dashed Gridlines */}
+                    <div className="relative flex-1 flex items-end justify-around px-1">
+                      <div className="pointer-events-none absolute inset-x-0 top-1 h-24 flex flex-col justify-between">
+                        <div className="border-t border-dashed border-white/10 w-full" />
+                        <div className="border-t border-dashed border-white/10 w-full" />
+                        <div className="border-t border-white/15 w-full" />
                       </div>
-                      <span className="text-[10px] font-bold text-[#A3A3A3] mt-2 truncate max-w-full">
-                        Additional
-                      </span>
+
+                      {/* Fixed Source Group */}
+                      <div className="relative z-10 flex flex-col items-center w-1/2">
+                        <div className="flex items-end space-x-1.5 h-24">
+                          {showInc && (
+                            <div
+                              className="w-5 bg-[#FEF08A] rounded-t-md transition-all duration-500 relative group"
+                              style={{ height: `${fixedInc > 0 ? fixedIncHeight : 2}px` }}
+                              title={`Fixed Income: ${formatINR(fixedInc)}`}
+                            >
+                              <span className="opacity-0 group-hover:opacity-100 absolute -top-6 left-1/2 -translate-x-1/2 text-[9px] font-mono font-bold bg-[#171717] text-white border border-white/10 px-1 py-0.5 rounded pointer-events-none transition-opacity whitespace-nowrap z-10">
+                                {formatINR(fixedInc)}
+                              </span>
+                            </div>
+                          )}
+                          {showExp && (
+                            <div
+                              className="w-5 bg-[#a66bff] rounded-t-md transition-all duration-500 relative group"
+                              style={{ height: `${fixedExp > 0 ? fixedExpHeight : 2}px` }}
+                              title={`Fixed Expense: ${formatINR(fixedExp)}`}
+                            >
+                              <span className="opacity-0 group-hover:opacity-100 absolute -top-6 left-1/2 -translate-x-1/2 text-[9px] font-mono font-bold bg-[#171717] text-white border border-white/10 px-1 py-0.5 rounded pointer-events-none transition-opacity whitespace-nowrap z-10">
+                                {formatINR(fixedExp)}
+                              </span>
+                            </div>
+                          )}
+                        </div>
+                        <span className="text-[10px] font-bold text-[#A3A3A3] mt-2 truncate max-w-full">
+                          Fixed
+                        </span>
+                      </div>
+
+                      {/* Additional Source Group */}
+                      <div className="relative z-10 flex flex-col items-center w-1/2">
+                        <div className="flex items-end space-x-1.5 h-24">
+                          {showInc && (
+                            <div
+                              className="w-5 bg-[#FEF08A] rounded-t-md transition-all duration-500 relative group"
+                              style={{ height: `${addInc > 0 ? addIncHeight : 2}px` }}
+                              title={`Addl Income: ${formatINR(addInc)}`}
+                            >
+                              <span className="opacity-0 group-hover:opacity-100 absolute -top-6 left-1/2 -translate-x-1/2 text-[9px] font-mono font-bold bg-[#171717] text-white border border-white/10 px-1 py-0.5 rounded pointer-events-none transition-opacity whitespace-nowrap z-10">
+                                {formatINR(addInc)}
+                              </span>
+                            </div>
+                          )}
+                          {showExp && (
+                            <div
+                              className="w-5 bg-[#a66bff] rounded-t-md transition-all duration-500 relative group"
+                              style={{ height: `${addExp > 0 ? addExpHeight : 2}px` }}
+                              title={`Addl Expense: ${formatINR(addExp)}`}
+                            >
+                              <span className="opacity-0 group-hover:opacity-100 absolute -top-6 left-1/2 -translate-x-1/2 text-[9px] font-mono font-bold bg-[#171717] text-white border border-white/10 px-1 py-0.5 rounded pointer-events-none transition-opacity whitespace-nowrap z-10">
+                                {formatINR(addExp)}
+                              </span>
+                            </div>
+                          )}
+                        </div>
+                        <span className="text-[10px] font-bold text-[#A3A3A3] mt-2 truncate max-w-full">
+                          Additional
+                        </span>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -2703,11 +2851,16 @@ export default function SegregationView() {
           </div>
           <div className="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#FEF08A]/10 text-[#FEF08A] border border-[#FDE047]/30">
             <CheckCircle2 className="w-3.5 h-3.5 text-[#FEF08A]" />
-            <span>Low-Spend Days (&lt;₹500): <strong className="font-bold text-white">{calendarSpendData.lowSpendDays} / {calendarSpendData.daysInMonth}</strong></span>
+            <span>Low-Spend Days (&lt;₹500): <strong className="font-bold text-white">{calendarSpendData.lowSpendDays} / {calendarSpendData.elapsedDays}</strong></span>
           </div>
-          <div className="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30">
-            <AlertCircle className="w-3.5 h-3.5 text-rose-400" />
-            <span>Peak Spend Days (₹2,000+): <strong className="font-bold text-white">{calendarSpendData.peakSpendDays} / {calendarSpendData.daysInMonth}</strong></span>
+          <div className="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-red-100 text-red-800 border border-red-200 dark:bg-red-950/60 dark:text-red-200 dark:border-red-500/40">
+            <AlertCircle className="w-3.5 h-3.5 text-red-700 dark:text-red-300" />
+            <span>
+              Peak Spend Days (₹2,000+):{' '}
+              <strong className="font-bold text-red-900 dark:text-white">
+                {calendarSpendData.peakSpendDays} / {calendarSpendData.elapsedDays}
+              </strong>
+            </span>
           </div>
         </div>
 
@@ -2735,14 +2888,20 @@ export default function SegregationView() {
               const dayData = calendarSpendData.dailyMap[dayNum] || { totalSpend: 0, items: [] };
               const isSelected = selectedCalendarDay === dayNum;
               const isToday = dayNum === calendarSpendData.todayDay;
+              const isFutureDay = dayNum > calendarSpendData.todayDay;
+              const tileClass = isFutureDay
+                ? `bg-[#1a1a1a] text-[#666666] border-white/5 opacity-60 hover:opacity-80${
+                    isSelected ? ' ring-2 ring-[#FDE047] shadow-md font-bold z-10' : ''
+                  }`
+                : getDayIntensityClass(dayData.totalSpend, isSelected);
 
               return (
                 <button
                   key={dayNum}
                   type="button"
                   onClick={() => setSelectedCalendarDay(dayNum)}
-                  className={`p-1.5 sm:p-2 rounded-xl border flex flex-col justify-between items-center transition cursor-pointer text-center min-h-[50px] sm:min-h-[58px] relative ${getDayIntensityClass(dayData.totalSpend, isSelected)}`}
-                  title={`Day ${dayNum}: ${formatINR(dayData.totalSpend)}`}
+                  className={`p-1.5 sm:p-2 rounded-xl border flex flex-col justify-between items-center transition cursor-pointer text-center min-h-[50px] sm:min-h-[58px] relative ${tileClass}`}
+                  title={isFutureDay ? `Day ${dayNum}: Upcoming` : `Day ${dayNum}: ${formatINR(dayData.totalSpend)}`}
                 >
                   <div className="flex items-center justify-between w-full px-0.5">
                     <span className="text-[11px] sm:text-xs font-bold leading-none">
@@ -2753,7 +2912,7 @@ export default function SegregationView() {
                     )}
                   </div>
                   <span className="text-[9px] sm:text-[10px] font-mono font-bold leading-tight truncate w-full block">
-                    {formatCompactINR(dayData.totalSpend)}
+                    {isFutureDay ? '—' : formatCompactINR(dayData.totalSpend)}
                   </span>
                 </button>
               );
@@ -2764,11 +2923,9 @@ export default function SegregationView() {
         {/* Selected Day Inline Breakdown */}
         {(() => {
           const selectedDayData = calendarSpendData.dailyMap[selectedCalendarDay] || { totalSpend: 0, items: [] };
-          const selectedDateLabel = new Date(calendarSpendData.currentYear, calendarSpendData.currentMonth, selectedCalendarDay).toLocaleDateString('en-IN', {
-            day: 'numeric',
-            month: 'short',
-            year: 'numeric',
-          });
+          const selectedYMD = `${calendarSpendData.currentYear}-${String(calendarSpendData.currentMonth + 1).padStart(2, '0')}-${String(selectedCalendarDay).padStart(2, '0')}`;
+          const selectedDateLabel = formatDate(selectedYMD);
+          const isFutureSelected = selectedCalendarDay > calendarSpendData.todayDay;
 
           return (
             <div className="mt-4 pt-3.5 border-t border-white/10">
@@ -2791,7 +2948,9 @@ export default function SegregationView() {
 
               {selectedDayData.items.length === 0 ? (
                 <div className="p-3.5 rounded-xl bg-[#242424] border border-white/10 text-center text-xs text-[#A3A3A3]">
-                  No expenses logged on this day
+                  {isFutureSelected
+                    ? 'Upcoming day — no expenses recorded yet'
+                    : 'No expenses logged on this day'}
                 </div>
               ) : (
                 <div className="space-y-2 max-h-56 overflow-y-auto pr-1">

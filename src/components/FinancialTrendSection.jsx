@@ -12,6 +12,7 @@ import {
   Info,
 } from 'lucide-react';
 import { formatINR } from './FinancialSummaryCards';
+import { formatDateDDMMMYYYY } from '../utils/formatters';
 
 export default function FinancialTrendSection({
   dailyBreakdown = [],
@@ -137,10 +138,10 @@ export default function FinancialTrendSection({
           </div>
 
           {highestSpendingDay && highestSpendingDay.amount > 0 && (
-            <div className="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-400 text-xs font-semibold">
-              <Flame className="w-3.5 h-3.5" />
+            <div className="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-lg bg-red-50 border border-red-200 text-red-700 dark:bg-red-950/60 dark:border-red-500/40 dark:text-red-200 text-xs font-semibold">
+              <Flame className="w-3.5 h-3.5 text-red-600 dark:text-red-400" />
               <span>
-                Peak: {formatINR(highestSpendingDay.amount)} on {highestSpendingDay.date}
+                Peak: {formatINR(highestSpendingDay.amount)} on {formatDateDDMMMYYYY(highestSpendingDay.date)}
               </span>
             </div>
           )}

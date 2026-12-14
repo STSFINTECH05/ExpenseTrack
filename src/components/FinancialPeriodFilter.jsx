@@ -9,6 +9,7 @@ import {
   CalendarRange,
   GitCompare,
 } from 'lucide-react';
+import { formatDateDDMMMYYYY } from '../utils/formatters';
 
 export const PERIOD_OPTIONS = [
   { id: '10d', label: 'Last 10 Days', shortLabel: '10 Days' },
@@ -61,17 +62,7 @@ export default function FinancialPeriodFilter({
 
   const formatDateDisplay = (dateStr) => {
     if (!dateStr) return '';
-    try {
-      const d = new Date(dateStr);
-      if (isNaN(d.getTime())) return dateStr;
-      return d.toLocaleDateString('en-IN', {
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric',
-      });
-    } catch {
-      return dateStr;
-    }
+    return formatDateDDMMMYYYY(dateStr, dateStr);
   };
 
   return (

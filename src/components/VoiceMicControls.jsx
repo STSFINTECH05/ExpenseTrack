@@ -188,16 +188,16 @@ export function VoiceStatusBanner({
 
   if (status === 'error') {
     return (
-      <div className="mt-1.5 flex items-center justify-between px-3 py-1.5 bg-rose-500/15 border border-rose-500/30 rounded-xl text-xs text-rose-300 animate-fadeIn">
+      <div className="mt-1.5 flex items-center justify-between px-3 py-1.5 bg-red-50 border border-red-200 text-red-700 dark:bg-red-950/60 dark:border-red-500/40 dark:text-red-200 rounded-xl text-xs animate-fadeIn">
         <div className="flex items-center gap-1.5">
-          <AlertCircle className="w-3.5 h-3.5 text-rose-400 shrink-0" />
+          <AlertCircle className="w-3.5 h-3.5 text-red-600 dark:text-red-400 shrink-0" />
           <span className="font-medium break-words">{message}</span>
         </div>
         {onDismiss && (
           <button
             type="button"
             onClick={onDismiss}
-            className="text-rose-300 hover:text-white cursor-pointer ml-2"
+            className="text-red-600 dark:text-red-200 hover:opacity-80 cursor-pointer ml-2"
           >
             ✕
           </button>

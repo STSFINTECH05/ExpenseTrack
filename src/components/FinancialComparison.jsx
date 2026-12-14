@@ -107,8 +107,8 @@ export default function FinancialComparison({ activeComparison = 'monthly' }) {
           <span className="text-xs font-semibold">Comparing period ledgers...</span>
         </div>
       ) : errorMessage ? (
-        <div className="p-4 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-400 text-xs flex items-center space-x-2">
-          <AlertCircle className="w-4 h-4 flex-shrink-0" />
+        <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 dark:bg-red-950/60 dark:border-red-500/40 dark:text-red-200 text-xs flex items-center space-x-2 font-medium">
+          <AlertCircle className="w-4 h-4 flex-shrink-0 text-red-600 dark:text-red-400" />
           <span>{errorMessage}</span>
         </div>
       ) : !data ? (

@@ -833,15 +833,15 @@ export default function AIFinancialChatbot() {
 
             {/* Error Banner */}
             {errorMessage && (
-              <div className="p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-xs text-rose-300 flex items-start gap-2 animate-fadeIn">
-                <AlertCircle className="w-4 h-4 text-rose-400 flex-shrink-0 mt-0.5" />
+              <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 dark:bg-red-950/60 dark:border-red-500/40 dark:text-red-200 text-xs flex items-start gap-2 animate-fadeIn font-medium">
+                <AlertCircle className="w-4 h-4 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
                 <div className="flex-1">
                   <p className="font-semibold">{errorMessage}</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setErrorMessage('')}
-                  className="text-rose-400 hover:text-rose-200 p-0.5"
+                  className="text-red-600 dark:text-red-300 hover:opacity-80 p-0.5"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>

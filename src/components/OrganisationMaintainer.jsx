@@ -1,28 +1,60 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   Building2,
   Users,
   UserCheck,
   Plus,
   Search,
+  Pencil,
   Trash2,
   IndianRupee,
   Phone,
-  Briefcase,
   TrendingUp,
   Receipt,
-  Download,
-  Filter,
-  CheckCircle2,
   AlertCircle
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { toLocalYMD } from '../utils/smsParser';
+
+const ORG_MEMBERS_KEY = 'sts_org_members';
+
+const CATEGORY_OPTIONS = [
+  'Staff',
+  'Manager',
+  'Accountant',
+  'Operations',
+  'Faculty',
+  'Administrative Staff',
+  'Technical Staff',
+  'Support Employee',
+];
+
+const normalizeIndianMobile = (rawPhone) => {
+  const digits = String(rawPhone || '').replace(/\D/g, '');
+  if (digits.length === 12 && digits.startsWith('91')) {
+    return digits.slice(2);
+  }
+  if (digits.length === 11 && digits.startsWith('0')) {
+    return digits.slice(1);
+  }
+  return digits;
+};
+
+const formatRoleTitle = (rawRole, fallback) => {
+  const src = String(rawRole || fallback || '').trim();
+  if (!src) return 'Staff';
+  return src
+    .replace(/\bIn-?Charge\b/gi, 'Incharge')
+    .split(/\s+/)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
+};
 
 export default function OrganisationMaintainer() {
   const { t } = useLanguage();
   const [members, setMembers] = useState(() => {
     try {
-      const stored = localStorage.getItem('sts_org_members');
+      const stored = localStorage.getItem(ORG_MEMBERS_KEY);
       if (stored) {
         const parsed = JSON.parse(stored);
         if (Array.isArray(parsed)) return parsed;
@@ -31,15 +63,23 @@ export default function OrganisationMaintainer() {
     return [];
   });
 
-  // Form states
+  useEffect(() => {
+    try {
+      localStorage.setItem(ORG_MEMBERS_KEY, JSON.stringify(members));
+    } catch (e) {}
+  }, [members]);
+
+  // Form states (shared for Add & Edit)
   const [showAddModal, setShowAddModal] = useState(false);
+  const [editingMemberId, setEditingMemberId] = useState(null);
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
-  const [category, setCategory] = useState('Faculty');
+  const [category, setCategory] = useState('Staff');
   const [role, setRole] = useState('');
   const [baseSalary, setBaseSalary] = useState('');
   const [additionalSalary, setAdditionalSalary] = useState('');
   const [expenses, setExpenses] = useState('');
+  const [formError, setFormError] = useState('');
 
   // Filter & Search states
   const [searchQuery, setSearchQuery] = useState('');
@@ -52,49 +92,125 @@ export default function OrganisationMaintainer() {
     })}`;
   };
 
-  // Add Member Handler
-  const handleAddMember = (e) => {
-    e.preventDefault();
-    if (!name.trim() || !phone.trim() || !baseSalary) return;
-
-    const newMember = {
-      id: `emp-${Date.now()}`,
-      name: name.trim(),
-      phone: phone.trim(),
-      role: role.trim() || category,
-      category,
-      baseSalary: parseFloat(baseSalary) || 0,
-      additionalSalary: parseFloat(additionalSalary) || 0,
-      expenses: parseFloat(expenses) || 0,
-      joinedDate: new Date().toISOString().split('T')[0]
-    };
-
-    setMembers([newMember, ...members]);
-
-    // Reset Form
+  const resetForm = () => {
+    setEditingMemberId(null);
     setName('');
     setPhone('');
+    setCategory('Staff');
     setRole('');
     setBaseSalary('');
     setAdditionalSalary('');
     setExpenses('');
+    setFormError('');
+  };
+
+  const handleOpenAddModal = () => {
+    resetForm();
+    setShowAddModal(true);
+  };
+
+  const handleOpenEditModal = (member) => {
+    setEditingMemberId(member.id);
+    setName(member.name || '');
+    setPhone(member.phone || '');
+    setCategory(member.category || 'Staff');
+    setRole(member.role || '');
+    setBaseSalary(String(member.baseSalary ?? ''));
+    setAdditionalSalary(String(member.additionalSalary ?? ''));
+    setExpenses(String(member.expenses ?? ''));
+    setFormError('');
+    setShowAddModal(true);
+  };
+
+  // Add or Update Member Handler
+  const handleSaveMember = (e) => {
+    e.preventDefault();
+    setFormError('');
+
+    const trimmedName = name.trim();
+    if (!trimmedName || trimmedName.length < 2) {
+      setFormError('Please enter a valid employee / staff name (at least 2 characters).');
+      return;
+    }
+
+    const cleanedMobile = normalizeIndianMobile(phone);
+    if (!/^[6-9]\d{9}$/.test(cleanedMobile)) {
+      setFormError('Please enter a valid 10-digit Indian mobile number starting with 6–9.');
+      return;
+    }
+
+    const base = parseFloat(baseSalary);
+    if (!Number.isFinite(base) || base <= 0 || base > 10000000) {
+      setFormError('Base monthly salary must be between ₹1 and ₹1,00,00,000.');
+      return;
+    }
+
+    const additional = additionalSalary === '' ? 0 : parseFloat(additionalSalary);
+    if (!Number.isFinite(additional) || additional < 0 || additional > 10000000) {
+      setFormError('Additional salary / bonus must be a realistic non-negative amount.');
+      return;
+    }
+
+    const claim = expenses === '' ? 0 : parseFloat(expenses);
+    if (!Number.isFinite(claim) || claim < 0 || claim > 10000000) {
+      setFormError('Expense claim must be a realistic non-negative amount.');
+      return;
+    }
+
+    const formattedPhone = `+91 ${cleanedMobile}`;
+    const formattedRole = formatRoleTitle(role, category);
+
+    if (editingMemberId) {
+      setMembers((prev) =>
+        prev.map((m) =>
+          m.id === editingMemberId
+            ? {
+                ...m,
+                name: trimmedName,
+                phone: formattedPhone,
+                role: formattedRole,
+                category,
+                baseSalary: base,
+                additionalSalary: additional,
+                expenses: claim,
+              }
+            : m
+        )
+      );
+    } else {
+      const newMember = {
+        id: `emp-${Date.now()}`,
+        name: trimmedName,
+        phone: formattedPhone,
+        role: formattedRole,
+        category,
+        baseSalary: base,
+        additionalSalary: additional,
+        expenses: claim,
+        joinedDate: toLocalYMD(),
+      };
+      setMembers((prev) => [newMember, ...prev]);
+    }
+
+    resetForm();
     setShowAddModal(false);
   };
 
   // Delete Member Handler
   const handleDeleteMember = (id) => {
     if (window.confirm('Are you sure you want to remove this employee record?')) {
-      setMembers(members.filter((m) => m.id !== id));
+      setMembers((prev) => prev.filter((m) => m.id !== id));
     }
   };
 
   // Filtered members list
   const filteredMembers = useMemo(() => {
     return members.filter((m) => {
+      const q = searchQuery.toLowerCase();
       const matchesSearch =
-        m.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        m.phone.includes(searchQuery) ||
-        m.role.toLowerCase().includes(searchQuery.toLowerCase());
+        (m.name || '').toLowerCase().includes(q) ||
+        (m.phone || '').includes(searchQuery) ||
+        (m.role || '').toLowerCase().includes(q);
       const matchesCat = categoryFilter === 'All' || m.category === categoryFilter;
       return matchesSearch && matchesCat;
     });
@@ -133,7 +249,8 @@ export default function OrganisationMaintainer() {
         </div>
 
         <button
-          onClick={() => setShowAddModal(true)}
+          type="button"
+          onClick={handleOpenAddModal}
           className="inline-flex items-center space-x-2 px-4 py-2.5 rounded-xl bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] text-[#1E293B] text-xs sm:text-sm font-bold shadow-sm transition active:scale-95 cursor-pointer self-start md:self-auto"
         >
           <Plus className="w-4 h-4 stroke-[2.5]" />
@@ -143,7 +260,6 @@ export default function OrganisationMaintainer() {
 
       {/* 2. Top Financial Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Total Headcount */}
         <div className="p-4 rounded-2xl bg-[#1f1f1f] border border-white/10 shadow-sm flex items-center justify-between">
           <div>
             <p className="text-[11px] font-bold uppercase tracking-wider text-[#A3A3A3]">{t('total_headcount', 'TOTAL HEADCOUNT')}</p>
@@ -156,7 +272,6 @@ export default function OrganisationMaintainer() {
           </div>
         </div>
 
-        {/* Base Monthly Payroll */}
         <div className="p-4 rounded-2xl bg-[#1f1f1f] border border-white/10 shadow-sm flex items-center justify-between">
           <div>
             <p className="text-[11px] font-bold uppercase tracking-wider text-[#A3A3A3]">{t('base_payroll', 'BASE PAYROLL')}</p>
@@ -169,7 +284,6 @@ export default function OrganisationMaintainer() {
           </div>
         </div>
 
-        {/* Additional Salary / Grants */}
         <div className="p-4 rounded-2xl bg-[#1f1f1f] border border-white/10 shadow-sm flex items-center justify-between">
           <div>
             <p className="text-[11px] font-bold uppercase tracking-wider text-[#A3A3A3]">{t('allowances_extra', 'ALLOWANCES & EXTRA')}</p>
@@ -182,7 +296,6 @@ export default function OrganisationMaintainer() {
           </div>
         </div>
 
-        {/* Net Monthly Outflow */}
         <div className="p-4 rounded-2xl bg-[#1f1f1f] border border-[#a66bff]/40 text-white shadow-md flex items-center justify-between">
           <div>
             <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#A3A3A3]">{t('total_net_outflow', 'TOTAL NET OUTFLOW')}</p>
@@ -198,10 +311,13 @@ export default function OrganisationMaintainer() {
 
       {/* 3. Controls: Search, Category Tabs */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        {/* Category Filter Pills */}
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 scrollbar-none">
           {[
             { id: 'All', label: t('cat_all', 'All') },
+            { id: 'Staff', label: 'Staff' },
+            { id: 'Manager', label: 'Manager' },
+            { id: 'Accountant', label: 'Accountant' },
+            { id: 'Operations', label: 'Operations' },
             { id: 'Faculty', label: t('cat_faculty', 'Faculty') },
             { id: 'Administrative Staff', label: t('cat_admin', 'Administrative Staff') },
             { id: 'Technical Staff', label: t('cat_tech', 'Technical Staff') },
@@ -220,8 +336,7 @@ export default function OrganisationMaintainer() {
           ))}
         </div>
 
-        {/* Search Bar */}
-        <div className="relative w-full sm:w-64">
+        <div className="relative w-full sm:w-64 shrink-0">
           <Search className="w-3.5 h-3.5 text-[#A3A3A3] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
@@ -257,7 +372,7 @@ export default function OrganisationMaintainer() {
                 </tr>
               ) : (
                 filteredMembers.map((member) => {
-                  const net = member.baseSalary + member.additionalSalary + member.expenses;
+                  const net = (Number(member.baseSalary) || 0) + (Number(member.additionalSalary) || 0) + (Number(member.expenses) || 0);
 
                   return (
                     <tr
@@ -285,7 +400,7 @@ export default function OrganisationMaintainer() {
                         <span className="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-[#242424] text-[#A3A3A3] border border-white/10">
                           {member.category}
                         </span>
-                        <p className="text-[11px] text-[#A3A3A3] mt-0.5">{member.role}</p>
+                        <p className="text-[11px] text-[#A3A3A3] mt-0.5">{formatRoleTitle(member.role, member.category)}</p>
                       </td>
 
                       {/* Base Salary */}
@@ -308,15 +423,28 @@ export default function OrganisationMaintainer() {
                         {formatINR(net)}
                       </td>
 
-                      {/* Actions */}
+                      {/* Actions: Edit & Delete */}
                       <td className="py-3 text-right pr-4">
-                        <button
-                          onClick={() => handleDeleteMember(member.id)}
-                          title="Remove record"
-                          className="p-1.5 rounded-lg text-[#A3A3A3] hover:text-rose-400 hover:bg-rose-500/15 transition cursor-pointer"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
+                        <div className="inline-flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => handleOpenEditModal(member)}
+                            title="Edit record"
+                            aria-label={`Edit ${member.name}`}
+                            className="p-1.5 rounded-lg text-[#A3A3A3] hover:text-slate-900 dark:hover:text-[#FEF08A] hover:bg-[#FEF08A]/20 transition cursor-pointer"
+                          >
+                            <Pencil className="w-4 h-4" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteMember(member.id)}
+                            title="Remove record"
+                            aria-label={`Delete ${member.name}`}
+                            className="p-1.5 rounded-lg text-[#A3A3A3] hover:text-rose-400 hover:bg-rose-500/15 transition cursor-pointer"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   );
@@ -327,7 +455,7 @@ export default function OrganisationMaintainer() {
         </div>
       </div>
 
-      {/* 5. Add Employee / Staff Modal */}
+      {/* 5. Add / Edit Employee / Staff Modal */}
       {showAddModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
           <div className="bg-[#1f1f1f] rounded-3xl border border-white/10 shadow-2xl w-full max-w-lg mx-4 max-h-[90vh] overflow-y-auto p-6 sm:p-7 space-y-5 relative">
@@ -338,21 +466,31 @@ export default function OrganisationMaintainer() {
                 </div>
                 <div>
                   <h3 className="text-base font-black text-white">
-                    Add New Staff / Employee
+                    {editingMemberId ? 'Edit Staff / Employee' : 'Add New Staff / Employee'}
                   </h3>
                   <p className="text-xs text-[#A3A3A3]">Record salary and compensation structures</p>
                 </div>
               </div>
               <button
                 type="button"
-                onClick={() => setShowAddModal(false)}
-                className="text-[#A3A3A3] hover:text-white p-1 rounded-lg"
+                onClick={() => {
+                  setShowAddModal(false);
+                  resetForm();
+                }}
+                className="text-[#A3A3A3] hover:text-white p-1 rounded-lg cursor-pointer"
               >
                 ✕
               </button>
             </div>
 
-            <form onSubmit={handleAddMember} className="space-y-4">
+            {formError && (
+              <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 dark:bg-red-950/60 dark:border-red-500/40 dark:text-red-200 text-xs flex items-center space-x-2 font-medium">
+                <AlertCircle className="w-4 h-4 shrink-0 text-red-600 dark:text-red-400" />
+                <span>{formError}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleSaveMember} className="space-y-4">
               {/* Name & Phone */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
@@ -371,14 +509,14 @@ export default function OrganisationMaintainer() {
 
                 <div>
                   <label className="block text-[11px] font-bold uppercase tracking-wider text-[#A3A3A3] mb-1">
-                    Contact Number *
+                    Contact Number (10-digit Mobile) *
                   </label>
                   <input
                     type="tel"
                     required
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    placeholder="e.g. +91 98401 23456"
+                    placeholder="e.g. 9840123456"
                     className="w-full bg-[#242424] border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-[#A3A3A3] focus:outline-none focus:ring-2 focus:ring-[#a66bff]/40"
                   />
                 </div>
@@ -395,10 +533,11 @@ export default function OrganisationMaintainer() {
                     onChange={(e) => setCategory(e.target.value)}
                     className="w-full bg-[#242424] border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-[#a66bff]/40"
                   >
-                    <option value="Faculty">Faculty</option>
-                    <option value="Administrative Staff">Administrative Staff</option>
-                    <option value="Technical Staff">Technical Staff</option>
-                    <option value="Support Employee">Support Employee</option>
+                    {CATEGORY_OPTIONS.map((opt) => (
+                      <option key={opt} value={opt}>
+                        {opt}
+                      </option>
+                    ))}
                   </select>
                 </div>
 
@@ -410,7 +549,7 @@ export default function OrganisationMaintainer() {
                     type="text"
                     value={role}
                     onChange={(e) => setRole(e.target.value)}
-                    placeholder="e.g. Lab In-Charge, Asst. Professor"
+                    placeholder="e.g. Lab Incharge, Operations Manager"
                     className="w-full bg-[#242424] border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-[#A3A3A3] focus:outline-none focus:ring-2 focus:ring-[#a66bff]/40"
                   />
                 </div>
@@ -423,7 +562,8 @@ export default function OrganisationMaintainer() {
                 </label>
                 <input
                   type="number"
-                  min="0"
+                  min="1"
+                  max="10000000"
                   step="any"
                   required
                   value={baseSalary}
@@ -442,6 +582,7 @@ export default function OrganisationMaintainer() {
                   <input
                     type="number"
                     min="0"
+                    max="10000000"
                     step="any"
                     value={additionalSalary}
                     onChange={(e) => setAdditionalSalary(e.target.value)}
@@ -458,6 +599,7 @@ export default function OrganisationMaintainer() {
                   <input
                     type="number"
                     min="0"
+                    max="10000000"
                     step="any"
                     value={expenses}
                     onChange={(e) => setExpenses(e.target.value)}
@@ -473,7 +615,7 @@ export default function OrganisationMaintainer() {
                 type="submit"
                 className="w-full py-3 rounded-xl bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] text-[#1E293B] font-bold text-xs shadow-md transition cursor-pointer active:scale-95"
               >
-                Save Record
+                {editingMemberId ? 'Update Record' : 'Save Record'}
               </button>
             </form>
           </div>

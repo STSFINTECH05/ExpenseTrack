@@ -18,28 +18,19 @@ import {
 import AddIncomeModal from './AddIncomeModal';
 import apiClient, { API_BASE_URL } from '../apiClient';
 import { useLanguage } from '../context/LanguageContext';
+import { formatINR, formatDateDDMMMYYYY } from '../utils/formatters';
+import { toLocalYMD } from '../utils/smsParser';
 
-// Currency Formatter for Indian Rupees (₹)
-const formatINR = (value) => {
-  const num = Number(value) || 0;
-  return new Intl.NumberFormat('en-IN', {
-    style: 'currency',
-    currency: 'INR',
-    maximumFractionDigits: 0,
-    minimumFractionDigits: 0,
-  }).format(num);
-};
+const formatDate = (dateString) => formatDateDDMMMYYYY(dateString, 'Pending Date');
 
-// Date Formatter
-const formatDate = (dateString) => {
-  if (!dateString) return 'Pending Date';
-  const date = new Date(dateString);
-  if (isNaN(date.getTime())) return dateString;
-  return new Intl.DateTimeFormat('en-IN', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  }).format(date);
+const getBillYMD = (bill) => {
+  const raw = bill?.date || bill?.dueDate || '';
+  if (!raw) return '';
+  const str = String(raw).trim();
+  const ymdMatch = str.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (ymdMatch) return `${ymdMatch[1]}-${ymdMatch[2]}-${ymdMatch[3]}`;
+  const parsed = new Date(str);
+  return !isNaN(parsed.getTime()) ? toLocalYMD(parsed) : '';
 };
 
 export default function BillsAndRemindersView() {
@@ -106,6 +97,10 @@ export default function BillsAndRemindersView() {
   }, [fetchBills]);
 
   const handleModalSuccess = (newRecord) => {
+    setIsAllCleared(false);
+    try {
+      localStorage.removeItem('sts_reminders_cleared');
+    } catch (e) {}
     setBills((prev) => {
       const combined = [newRecord, ...prev];
       const unique = Array.from(new Map(combined.map((item) => [item.id || item.name, item])).values());
@@ -120,6 +115,10 @@ export default function BillsAndRemindersView() {
   };
 
   const handleEditSuccess = (updatedBill) => {
+    setIsAllCleared(false);
+    try {
+      localStorage.removeItem('sts_reminders_cleared');
+    } catch (e) {}
     setBills((prev) => {
       const updated = prev.map((item) =>
         (item.id && item.id === updatedBill.id) || item.name === updatedBill.name
@@ -265,34 +264,70 @@ export default function BillsAndRemindersView() {
 
         {/* Status Box & Bills List */}
         <div className="mt-6 pt-5 border-t border-white/10 space-y-4">
-          {/* Status Box with Interactive All Clear */}
-          {isAllCleared ? (
-            <div className="flex items-center justify-between p-4 rounded-xl bg-[#242424] border border-[#a66bff]/30 text-xs sm:text-sm text-white shadow-sm transition-all duration-200">
-              <div className="flex items-center space-x-2.5">
-                <CheckCircle2 className="w-5 h-5 text-[#FEF08A] flex-shrink-0" />
-                <span className="font-medium">All bill reminders cleared and up to date.</span>
+          {/* Status Box with Real Due-Today Detection & Interactive All Clear */}
+          {(() => {
+            const todayYmd = toLocalYMD();
+            const dueTodayBills = bills.filter(
+              (b) => !b.acknowledged && b.status !== 'cleared' && getBillYMD(b) === todayYmd
+            );
+
+            if (isAllCleared) {
+              return (
+                <div className="flex items-center justify-between p-4 rounded-xl bg-[#242424] border border-[#a66bff]/30 text-xs sm:text-sm text-white shadow-sm transition-all duration-200">
+                  <div className="flex items-center space-x-2.5">
+                    <CheckCircle2 className="w-5 h-5 text-[#FEF08A] flex-shrink-0" />
+                    <span className="font-medium">All bill reminders cleared and up to date.</span>
+                  </div>
+                  <span className="inline-flex items-center space-x-1 text-xs px-2.5 py-1 rounded-full bg-[#a66bff]/20 text-[#a66bff] border border-[#a66bff]/40 font-bold whitespace-nowrap shadow-xs">
+                    <span>✓ Cleared</span>
+                  </span>
+                </div>
+              );
+            }
+
+            if (dueTodayBills.length > 0) {
+              const summaryText = dueTodayBills
+                .map((b) => `${b.name || b.title} (${formatINR(b.amount)})`)
+                .join(', ');
+              return (
+                <div className="flex items-center justify-between gap-3 p-4 rounded-xl bg-[#FDF9EC] dark:bg-amber-500/15 border border-[#EAD18A] dark:border-amber-500/30 text-xs sm:text-sm text-slate-900 dark:text-[#FEF08A] shadow-sm transition-all duration-200">
+                  <div className="flex items-center space-x-2.5 min-w-0">
+                    <AlertCircle className="w-5 h-5 text-amber-600 dark:text-[#FEF08A] flex-shrink-0" />
+                    <span className="font-semibold">
+                      {dueTodayBills.length === 1
+                        ? `Due Today: ${summaryText}`
+                        : `${dueTodayBills.length} Bills Due Today: ${summaryText}`}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleClearAllReminders}
+                    className="text-xs text-amber-800 dark:text-[#FEF08A] hover:underline font-bold whitespace-nowrap pl-2 cursor-pointer active:scale-95 transition-all shrink-0"
+                    title="Acknowledge and clear all bill reminders"
+                  >
+                    All clear
+                  </button>
+                </div>
+              );
+            }
+
+            return (
+              <div className="flex items-center justify-between p-4 rounded-xl bg-[#242424] border border-white/10 text-xs sm:text-sm text-[#A3A3A3] shadow-sm transition-all duration-200">
+                <div className="flex items-center space-x-2.5">
+                  <Receipt className="w-5 h-5 text-[#A3A3A3] flex-shrink-0" />
+                  <span>No urgent bill reminders due today. All active bills are synchronized.</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleClearAllReminders}
+                  className="text-xs text-[#FEF08A] hover:text-[#FDE047] font-bold whitespace-nowrap pl-2 hover:underline cursor-pointer active:scale-95 transition-all"
+                  title="Acknowledge and clear all bill reminders"
+                >
+                  All clear
+                </button>
               </div>
-              <span className="inline-flex items-center space-x-1 text-xs px-2.5 py-1 rounded-full bg-[#a66bff]/20 text-[#a66bff] border border-[#a66bff]/40 font-bold whitespace-nowrap shadow-xs">
-                <span>✓ Cleared</span>
-              </span>
-            </div>
-          ) : (
-            <div className="flex items-center justify-between p-4 rounded-xl bg-[#242424] border border-white/10 text-xs sm:text-sm text-[#A3A3A3] shadow-sm transition-all duration-200">
-              <div className="flex items-center space-x-2.5">
-                <Receipt className="w-5 h-5 text-[#A3A3A3] flex-shrink-0" />
-                <span>No urgent bill reminders due today. All active bills are synchronized.</span>
-              </div>
-              {/* Interactive "All clear" button */}
-              <button
-                type="button"
-                onClick={handleClearAllReminders}
-                className="text-xs text-[#FEF08A] hover:text-[#FDE047] font-bold whitespace-nowrap pl-2 hover:underline cursor-pointer active:scale-95 transition-all"
-                title="Acknowledge and clear all bill reminders"
-              >
-                All clear
-              </button>
-            </div>
-          )}
+            );
+          })()}
 
           {/* Bills List / Grid */}
           {loading ? (
@@ -305,53 +340,51 @@ export default function BillsAndRemindersView() {
               {bills.map((bill) => (
                 <div
                   key={bill.id || bill.name}
-                  className="p-4 rounded-xl bg-[#242424] border border-white/10 shadow-sm flex items-center justify-between text-xs hover:border-[#a66bff]/50 hover:shadow transition gap-3"
+                  className="p-4 rounded-xl bg-[#242424] border border-white/10 shadow-sm flex flex-col justify-between text-xs hover:border-[#a66bff]/50 hover:shadow transition gap-3"
                 >
-                  <div className="min-w-0 flex-1">
-                    <h5 className="font-bold text-white text-sm truncate">
-                      {bill.name || bill.title}
-                    </h5>
-                    <p className="text-[11px] text-[#A3A3A3] mt-0.5 truncate">
-                      Due: {formatDate(bill.date || bill.dueDate)} • {bill.schedule || bill.frequency || 'Monthly'}
-                    </p>
-                  </div>
-                  <div className="flex items-center space-x-2.5 shrink-0">
-                    <div className="text-right">
-                      <span className="font-mono font-bold text-rose-400 text-sm block">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0 flex-1">
+                      <h5 className="font-bold text-white text-sm break-words">
+                        {bill.name || bill.title}
+                      </h5>
+                      <p className="text-[11px] text-[#A3A3A3] mt-0.5 leading-snug">
+                        Due: {formatDate(bill.date || bill.dueDate)} • {bill.schedule || bill.frequency || 'Monthly'}
+                      </p>
+                    </div>
+                    <div className="text-right shrink-0">
+                      <span className="font-mono font-bold text-slate-900 dark:text-[#FEF08A] text-sm block">
                         {formatINR(bill.amount)}
                       </span>
-                      <p className="text-[10px] text-[#A3A3A3] truncate max-w-[100px]">
+                      <p className="text-[10px] text-[#A3A3A3]">
                         {bill.category || 'Utilities & Bills'}
                       </p>
                     </div>
-                    <div className="flex items-center gap-2">
-                      {/* Clean Edit Button */}
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setEditingBill(bill);
-                          setIsEditModalOpen(true);
-                        }}
-                        className="text-xs font-medium text-white hover:text-[#1E293B] bg-[#1f1f1f] hover:bg-[#FEF08A] hover:border-[#FDE047] border border-white/10 px-2.5 py-1 rounded-lg transition-colors flex items-center space-x-1 cursor-pointer"
-                        title={`Edit ${bill.name || bill.title}`}
-                        aria-label={`Edit ${bill.name || bill.title}`}
-                      >
-                        <Pencil className="w-3.5 h-3.5" />
-                        <span>Edit</span>
-                      </button>
+                  </div>
+                  <div className="flex items-center justify-end gap-2 pt-2 border-t border-white/10">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingBill(bill);
+                        setIsEditModalOpen(true);
+                      }}
+                      className="text-xs font-medium text-white hover:text-[#1E293B] bg-[#1f1f1f] hover:bg-[#FEF08A] hover:border-[#FDE047] border border-white/10 px-2.5 py-1 rounded-lg transition-colors flex items-center space-x-1 cursor-pointer"
+                      title={`Edit ${bill.name || bill.title}`}
+                      aria-label={`Edit ${bill.name || bill.title}`}
+                    >
+                      <Pencil className="w-3.5 h-3.5" />
+                      <span>Edit</span>
+                    </button>
 
-                      {/* Compact Delete Button */}
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteBill(bill)}
-                        className="bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100 dark:bg-rose-500/15 dark:text-rose-400 dark:border-rose-500/30 dark:hover:bg-rose-500/25 rounded-lg px-2.5 py-1 text-xs font-medium transition-colors flex items-center space-x-1 cursor-pointer"
-                        title={`Delete ${bill.name || bill.title}`}
-                        aria-label={`Delete ${bill.name || bill.title}`}
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                        <span>Delete</span>
-                      </button>
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteBill(bill)}
+                      className="bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100 dark:bg-rose-500/15 dark:text-rose-400 dark:border-rose-500/30 dark:hover:bg-rose-500/25 rounded-lg px-2.5 py-1 text-xs font-medium transition-colors flex items-center space-x-1 cursor-pointer"
+                      title={`Delete ${bill.name || bill.title}`}
+                      aria-label={`Delete ${bill.name || bill.title}`}
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span>Delete</span>
+                    </button>
                   </div>
                 </div>
               ))}
@@ -399,7 +432,7 @@ function EditBillModal({ isOpen, onClose, bill, onSuccess }) {
     if (bill) {
       setName(bill.name || bill.title || '');
       setAmount(bill.amount !== undefined ? String(bill.amount) : '');
-      setDueDate(bill.date || bill.dueDate || new Date().toISOString().split('T')[0]);
+      setDueDate(bill.date || bill.dueDate || toLocalYMD());
       setSchedule(bill.schedule || bill.frequency || 'Monthly (1st)');
       setCategory(bill.category || 'Utilities & Bills');
       setNotes(bill.description || bill.notes || '');
@@ -498,8 +531,8 @@ function EditBillModal({ isOpen, onClose, bill, onSuccess }) {
 
         {/* Error Alert */}
         {error && (
-          <div className="p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs flex items-center space-x-2">
-            <AlertCircle className="w-4 h-4 text-rose-400 flex-shrink-0" />
+          <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 dark:bg-red-950/60 dark:border-red-500/40 dark:text-red-200 text-xs flex items-center space-x-2 font-medium">
+            <AlertCircle className="w-4 h-4 text-red-600 dark:text-red-400 flex-shrink-0" />
             <span>{error}</span>
           </div>
         )}
@@ -515,7 +548,7 @@ function EditBillModal({ isOpen, onClose, bill, onSuccess }) {
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="e.g., Office Rent, Electricity Bill, AWS Cloud"
+              placeholder="e.g., Home Rent, Electricity Bill, Internet Plan"
               className="w-full px-3.5 py-2.5 rounded-xl border border-white/10 bg-[#242424] text-xs font-semibold text-white placeholder-[#A3A3A3] focus:outline-none focus:ring-2 focus:ring-[#a66bff]/30 focus:border-[#a66bff] transition"
             />
           </div>
@@ -588,7 +621,7 @@ function EditBillModal({ isOpen, onClose, bill, onSuccess }) {
               className="w-full px-3.5 py-2.5 rounded-xl border border-white/10 bg-[#242424] text-xs font-medium text-white focus:outline-none focus:ring-2 focus:ring-[#a66bff]/30 focus:border-[#a66bff] transition cursor-pointer"
             >
               <option value="Utilities & Bills">Utilities & Bills</option>
-              <option value="Office Rent">Office Rent</option>
+              <option value="Home Rent">Home Rent</option>
               <option value="Software Subscription">Software Subscription</option>
               <option value="Infrastructure & Cloud">Infrastructure & Cloud</option>
               <option value="Credit Card">Credit Card</option>

@@ -71,13 +71,18 @@ function generateItineraryDays(destinationOrLoc, daysCount) {
 }
 
 function formatINR(value) {
-  const num = Math.round(Number(value) || 0);
-  return `₹${num.toLocaleString('en-IN')}`;
+  const num = Number(value) || 0;
+  return new Intl.NumberFormat('en-IN', {
+    style: 'currency',
+    currency: 'INR',
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(num);
 }
 
 function formatPdfCurrency(value) {
-  const num = Math.round(Number(value) || 0);
-  return `Rs. ${num.toLocaleString('en-IN')}`;
+  const num = Number(value) || 0;
+  return `Rs. ${num.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
 function getTravellerLabel(count) {
@@ -466,9 +471,11 @@ function loadInitialSessionStore() {
 export default function TouristTravelBudget({ onBackToSplitCollect }) {
   const { t } = useLanguage();
   const editorRef = useRef(null);
+  const manualEditorSessionsRef = useRef(new Set());
 
   const [sessionStore, setSessionStore] = useState(loadInitialSessionStore);
   const [editingDayNumber, setEditingDayNumber] = useState(null);
+  const [isEditingCustomNotes, setIsEditingCustomNotes] = useState(false);
   const [pdfFeedback, setPdfFeedback] = useState('');
   const [isExportingPdf, setIsExportingPdf] = useState(false);
 
@@ -802,6 +809,28 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
     };
   }, [itineraryDays, memberCount, tierObj]);
 
+  // Keep Custom Itinerary & Notes synced with active trip parameters unless manually edited
+  useEffect(() => {
+    if (manualEditorSessionsRef.current.has(activeSession.id)) return;
+    const syncedText = buildInitialCustomEditorText(
+      `${activeDistrict}, ${activeState}`,
+      memberCount,
+      daysWithBudget,
+      budgetTotals
+    );
+    if (syncedText !== customEditorText) {
+      updateActiveSession({ customEditorText: syncedText });
+    }
+  }, [
+    activeSession.id,
+    activeDistrict,
+    activeState,
+    memberCount,
+    budgetTier,
+    daysWithBudget,
+    budgetTotals,
+  ]);
+
   const applyLocationPrediction = ({
     nextCountry,
     nextState,
@@ -826,6 +855,7 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
       daysCount: targetDays,
     });
     setEditingDayNumber(null);
+    manualEditorSessionsRef.current.delete(activeSession.id);
 
     const mult = tierObj.multiplier;
     const previewDays = days.map((d) => {
@@ -1031,6 +1061,7 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
 
     const updated =
       currentText.slice(0, start) + replacement + currentText.slice(end);
+    manualEditorSessionsRef.current.add(activeSession.id);
     setCustomEditorText(updated);
 
     requestAnimationFrame(() => {
@@ -1043,6 +1074,7 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
   };
 
   const handleResetEditorToPlan = () => {
+    manualEditorSessionsRef.current.delete(activeSession.id);
     setCustomEditorText(
       buildInitialCustomEditorText(
         `${activeDistrict}, ${activeState}`,
@@ -2049,73 +2081,102 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
                 </div>
               </div>
 
-              <button
-                type="button"
-                onClick={handleResetEditorToPlan}
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#242424] hover:bg-white/10 border border-white/10 text-xs font-semibold text-white cursor-pointer transition self-start sm:self-auto"
-              >
-                <RotateCcw className="w-3.5 h-3.5" />
-                <span>Sync Current Plan</span>
-              </button>
+              <div className="flex items-center gap-2 flex-wrap self-start sm:self-auto">
+                <button
+                  type="button"
+                  onClick={() => setIsEditingCustomNotes((prev) => !prev)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] text-[#1E293B] text-xs font-bold cursor-pointer transition"
+                >
+                  <Pencil className="w-3.5 h-3.5" />
+                  <span>{isEditingCustomNotes ? 'Done Editing' : 'Edit Notes'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleResetEditorToPlan}
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#242424] hover:bg-white/10 border border-white/10 text-xs font-semibold text-white cursor-pointer transition"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>Sync Current Plan</span>
+                </button>
+              </div>
             </div>
 
-            {/* Formatting Toolbar */}
-            <div className="flex flex-wrap items-center gap-1.5 p-2 rounded-xl bg-[#242424] border border-white/10">
-              <button
-                type="button"
-                onClick={() => applyEditorFormatting('bold')}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#1f1f1f] hover:bg-white/10 border border-white/10 text-xs font-bold text-white cursor-pointer transition"
-                title="Bold"
-              >
-                <Bold className="w-3.5 h-3.5" />
-                <span>Bold</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => applyEditorFormatting('italic')}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#1f1f1f] hover:bg-white/10 border border-white/10 text-xs font-semibold text-white cursor-pointer transition"
-                title="Italic"
-              >
-                <Italic className="w-3.5 h-3.5" />
-                <span>Italic</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => applyEditorFormatting('bullet')}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#1f1f1f] hover:bg-white/10 border border-white/10 text-xs font-semibold text-white cursor-pointer transition"
-                title="Bullet List"
-              >
-                <List className="w-3.5 h-3.5" />
-                <span>Bullet List</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => applyEditorFormatting('heading')}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#1f1f1f] hover:bg-white/10 border border-white/10 text-xs font-semibold text-white cursor-pointer transition"
-                title="Add Day Heading"
-              >
-                <Heading className="w-3.5 h-3.5" />
-                <span>Add Day Heading</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => applyEditorFormatting('budget')}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] text-[#1E293B] text-xs font-bold cursor-pointer transition ml-auto"
-                title="Insert live budget summary"
-              >
-                <IndianRupee className="w-3.5 h-3.5" />
-                <span>Insert Budget Summary</span>
-              </button>
-            </div>
+            {isEditingCustomNotes ? (
+              <>
+                {/* Formatting Toolbar */}
+                <div className="flex flex-wrap items-center gap-1.5 p-2 rounded-xl bg-[#242424] border border-white/10">
+                  <button
+                    type="button"
+                    onClick={() => applyEditorFormatting('bold')}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#1f1f1f] hover:bg-white/10 border border-white/10 text-xs font-bold text-white cursor-pointer transition"
+                    title="Bold"
+                  >
+                    <Bold className="w-3.5 h-3.5" />
+                    <span>Bold</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => applyEditorFormatting('italic')}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#1f1f1f] hover:bg-white/10 border border-white/10 text-xs font-semibold text-white cursor-pointer transition"
+                    title="Italic"
+                  >
+                    <Italic className="w-3.5 h-3.5" />
+                    <span>Italic</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => applyEditorFormatting('bullet')}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#1f1f1f] hover:bg-white/10 border border-white/10 text-xs font-semibold text-white cursor-pointer transition"
+                    title="Bullet List"
+                  >
+                    <List className="w-3.5 h-3.5" />
+                    <span>Bullet List</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => applyEditorFormatting('heading')}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#1f1f1f] hover:bg-white/10 border border-white/10 text-xs font-semibold text-white cursor-pointer transition"
+                    title="Add Day Heading"
+                  >
+                    <Heading className="w-3.5 h-3.5" />
+                    <span>Add Day Heading</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => applyEditorFormatting('budget')}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] text-[#1E293B] text-xs font-bold cursor-pointer transition ml-auto"
+                    title="Insert live budget summary"
+                  >
+                    <IndianRupee className="w-3.5 h-3.5" />
+                    <span>Insert Budget Summary</span>
+                  </button>
+                </div>
 
-            <textarea
-              ref={editorRef}
-              rows={9}
-              value={customEditorText}
-              onChange={(e) => setCustomEditorText(e.target.value)}
-              placeholder="Write custom trip timings, hotel confirmations, packing checklist, or Day 1/Day 2 edits here..."
-              className="w-full rounded-xl bg-[#171717] border border-white/10 p-4 text-xs sm:text-sm font-mono text-white placeholder-[#737373] leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#a66bff]"
-            />
+                <textarea
+                  ref={editorRef}
+                  rows={9}
+                  value={customEditorText}
+                  onChange={(e) => {
+                    manualEditorSessionsRef.current.add(activeSession.id);
+                    setCustomEditorText(e.target.value);
+                  }}
+                  placeholder="Write custom trip timings, hotel confirmations, packing checklist, or Day 1/Day 2 edits here..."
+                  className="w-full rounded-xl bg-[#171717] border border-white/10 p-4 text-xs sm:text-sm font-mono text-white placeholder-[#737373] leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#a66bff]"
+                />
+              </>
+            ) : (
+              <div className="rounded-xl bg-white text-slate-900 border border-white/20 p-4 space-y-1.5">
+                {customEditorText && customEditorText.trim() ? (
+                  customEditorText
+                    .split('\n')
+                    .map((line, idx) => renderFormattedLine(line, idx))
+                ) : (
+                  <p className="text-xs text-slate-500">
+                    No custom notes yet. Click &ldquo;Edit Notes&rdquo; to add trip reminders or checklists.
+                  </p>
+                )}
+              </div>
+            )}
           </section>
         </div>
 
@@ -2296,7 +2357,7 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
 
               <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[10px] text-slate-400">
                 <span>STS FINTECH • Travel Budget Studio</span>
-                <span>{new Date().toLocaleDateString('en-IN')}</span>
+                <span>{new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).format(new Date())}</span>
               </div>
             </div>
           </div>

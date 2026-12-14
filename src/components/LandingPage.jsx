@@ -1,5 +1,16 @@
-import React, { useState, useEffect } from 'react';
-import { ArrowRight, Play, TrendingUp, ShieldCheck, PieChart, IndianRupee } from 'lucide-react';
+import React, { useState, useEffect, useMemo } from 'react';
+import {
+  ArrowRight,
+  Play,
+  Pause,
+  RotateCcw,
+  TrendingUp,
+  ShieldCheck,
+  PieChart,
+  Users2,
+  SkipForward,
+  SkipBack,
+} from 'lucide-react';
 import stsLogo from '../assets/sts-fintech-logo.png';
 import LanguageDropdown from './LanguageDropdown';
 import { useLanguage } from '../context/LanguageContext';
@@ -11,27 +22,160 @@ const escapeXml = (str) =>
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;');
 
-export default function LandingPage({ onNavigateToAuth, onLaunchDashboard, onNavigateToAbout }) {
+const WALKTHROUGH_CHAPTERS = [
+  {
+    id: 'outflow',
+    durationSec: 8,
+    icon: PieChart,
+    badge: 'STEP 01 • DAILY OUTFLOW TRACKING',
+    title: 'Capture Every Rupee Effortlessly',
+    summary:
+      'Log UPI payments, bank statements, and cash spends in seconds so small everyday leaks never slip through the cracks.',
+    metricLabel: 'Daily Outflow Tracked',
+    metricValue: '₹1,450.00',
+    accent: 'text-[#FEF08A]',
+    chip: '100% Categorised & Verified',
+  },
+  {
+    id: 'segregation',
+    durationSec: 8,
+    icon: ShieldCheck,
+    badge: 'STEP 02 • INCOME & EXPENSE BALANCE',
+    title: 'Separate Fixed Needs From Variable Wants',
+    summary:
+      'Keep home rent, EMIs, and groceries clearly separated from discretionary spending with automatic monthly cycle views.',
+    metricLabel: 'Net Monthly Surplus',
+    metricValue: '+₹24,800.00',
+    accent: 'text-emerald-300',
+    chip: '32% Hidden Leaks Eliminated',
+  },
+  {
+    id: 'splits',
+    durationSec: 8,
+    icon: Users2,
+    badge: 'STEP 03 • COLLABORATIVE SPLITS',
+    title: 'Settle Group Trips & Bills Without Awkwardness',
+    summary:
+      'Split rent, dinners, or family vacations transparently with instant per-person settlement balances.',
+    metricLabel: 'Shared Group Tabs',
+    metricValue: '₹6,400.00',
+    accent: 'text-[#a66bff]',
+    chip: 'Instant Fair Settlement',
+  },
+  {
+    id: 'wealth',
+    durationSec: 8,
+    icon: TrendingUp,
+    badge: 'STEP 04 • LONG-TERM WEALTH',
+    title: 'Turn Everyday Discipline Into Lasting Savings',
+    summary:
+      'Channel monthly surplus into dedicated goal vaults and watch your net worth grow consistently over time.',
+    metricLabel: 'Goal Target Progress',
+    metricValue: '84.50%',
+    accent: 'text-[#FEF08A]',
+    chip: 'Zero Circular Debt',
+  },
+];
+
+export default function LandingPage({ onNavigateToAuth, onNavigateToAbout }) {
+  const [hasStarted, setHasStarted] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [chapterIndex, setChapterIndex] = useState(0);
+  const [elapsedInChapter, setElapsedInChapter] = useState(0);
   const { t } = useLanguage();
 
   useEffect(() => {
     apiClient.warmUpBackend();
   }, []);
 
+  const totalDurationSec = useMemo(
+    () => WALKTHROUGH_CHAPTERS.reduce((sum, ch) => sum + ch.durationSec, 0),
+    []
+  );
+
+  const currentChapter = WALKTHROUGH_CHAPTERS[chapterIndex] || WALKTHROUGH_CHAPTERS[0];
+
+  useEffect(() => {
+    if (!hasStarted || !isPlaying) return undefined;
+
+    const timer = setInterval(() => {
+      setElapsedInChapter((prev) => {
+        const next = prev + 0.1;
+        if (next >= currentChapter.durationSec) {
+          if (chapterIndex < WALKTHROUGH_CHAPTERS.length - 1) {
+            setChapterIndex((idx) => idx + 1);
+            return 0;
+          }
+          setIsPlaying(false);
+          return currentChapter.durationSec;
+        }
+        return next;
+      });
+    }, 100);
+
+    return () => clearInterval(timer);
+  }, [hasStarted, isPlaying, chapterIndex, currentChapter.durationSec]);
+
+  const totalElapsedSec = useMemo(() => {
+    const prior = WALKTHROUGH_CHAPTERS.slice(0, chapterIndex).reduce(
+      (sum, ch) => sum + ch.durationSec,
+      0
+    );
+    return Math.min(totalDurationSec, prior + elapsedInChapter);
+  }, [chapterIndex, elapsedInChapter, totalDurationSec]);
+
+  const progressPct = totalDurationSec > 0 ? (totalElapsedSec / totalDurationSec) * 100 : 0;
+
+  const formatTimer = (sec) => {
+    const whole = Math.max(0, Math.floor(sec));
+    const m = String(Math.floor(whole / 60)).padStart(2, '0');
+    const s = String(whole % 60).padStart(2, '0');
+    return `${m}:${s}`;
+  };
+
+  const handleTogglePlay = () => {
+    if (!hasStarted) {
+      setHasStarted(true);
+      setChapterIndex(0);
+      setElapsedInChapter(0);
+      setIsPlaying(true);
+      return;
+    }
+    if (totalElapsedSec >= totalDurationSec) {
+      setChapterIndex(0);
+      setElapsedInChapter(0);
+      setIsPlaying(true);
+      return;
+    }
+    setIsPlaying((p) => !p);
+  };
+
+  const handleSelectChapter = (idx) => {
+    setHasStarted(true);
+    setChapterIndex(idx);
+    setElapsedInChapter(0);
+    setIsPlaying(true);
+  };
+
+  const handleReplay = () => {
+    setHasStarted(true);
+    setChapterIndex(0);
+    setElapsedInChapter(0);
+    setIsPlaying(true);
+  };
+
   // Curved Arch Calculations for "STS FINTECH" (10 letters)
-  // Indices 0..2 ("STS"), Indices 3..9 ("FINTECH"), Midpoint = 4.5
   const letters = [
-    { char: 'S', word: 1, idx: 0, y: 14, rot: -7.5 },
-    { char: 'T', word: 1, idx: 1, y: 8,  rot: -5.5 },
-    { char: 'S', word: 1, idx: 2, y: 3.5, rot: -3.5 },
-    { char: 'F', word: 2, idx: 3, y: 1,   rot: -2 },
-    { char: 'I', word: 2, idx: 4, y: 0,   rot: -0.7 },
-    { char: 'N', word: 2, idx: 5, y: 0,   rot: 0.7 },
-    { char: 'T', word: 2, idx: 6, y: 1,   rot: 2 },
-    { char: 'E', word: 2, idx: 7, y: 3.5, rot: 3.5 },
-    { char: 'C', word: 2, idx: 8, y: 8,   rot: 5.5 },
-    { char: 'H', word: 2, idx: 9, y: 14, rot: 7.5 },
+    { char: 'S', word: 1, idx: 0, y: 12, rot: -6.5 },
+    { char: 'T', word: 1, idx: 1, y: 7, rot: -4.8 },
+    { char: 'S', word: 1, idx: 2, y: 3, rot: -3.0 },
+    { char: 'F', word: 2, idx: 3, y: 1, rot: -1.8 },
+    { char: 'I', word: 2, idx: 4, y: 0, rot: -0.6 },
+    { char: 'N', word: 2, idx: 5, y: 0, rot: 0.6 },
+    { char: 'T', word: 2, idx: 6, y: 1, rot: 1.8 },
+    { char: 'E', word: 2, idx: 7, y: 3, rot: 3.0 },
+    { char: 'C', word: 2, idx: 8, y: 7, rot: 4.8 },
+    { char: 'H', word: 2, idx: 9, y: 12, rot: 6.5 },
   ];
 
   const word1 = letters.filter((l) => l.word === 1);
@@ -56,10 +200,8 @@ export default function LandingPage({ onNavigateToAuth, onLaunchDashboard, onNav
         </linearGradient>
       </defs>
       
-      <!-- Background -->
       <rect width="1280" height="720" fill="url(#bg)"/>
       
-      <!-- Background Chart Grid Lines -->
       <g stroke="#ffffff" stroke-opacity="0.1" stroke-dasharray="4 6" stroke-width="1">
         <line x1="80" y1="180" x2="1200" y2="180" />
         <line x1="80" y1="280" x2="1200" y2="280" />
@@ -67,43 +209,34 @@ export default function LandingPage({ onNavigateToAuth, onLaunchDashboard, onNav
         <line x1="80" y1="480" x2="1200" y2="480" />
       </g>
 
-      <!-- Financial Growth Area & Curve -->
       <path d="M 100 520 Q 320 480 500 370 T 850 290 T 1180 160 L 1180 560 L 100 560 Z" fill="url(#chartGrad)"/>
       <path d="M 100 520 Q 320 480 500 370 T 850 290 T 1180 160" fill="none" stroke="#FEF08A" stroke-width="4"/>
 
-      <!-- Dashboard Preview Cards Overlay -->
-      <rect x="120" y="220" width="280" height="130" rx="16" fill="#242424" fill-opacity="0.9" stroke="#ffffff" stroke-opacity="0.15" stroke-width="1.5"/>
-      <text x="145" y="255" fill="#A3A3A3" font-family="Inter, sans-serif" font-size="14" font-weight="600" text-transform="uppercase">${escapeXml(t('landing_poster_outflow_label', 'Daily Outflow Tracking'))}</text>
-      <text x="145" y="295" fill="#ffffff" font-family="Inter, sans-serif" font-size="32" font-weight="800">₹1,450.00</text>
-      <text x="145" y="325" fill="#FEF08A" font-family="Inter, sans-serif" font-size="13" font-weight="600">${escapeXml(t('landing_poster_outflow_badge', '✓ 100% Accounted & Segregated'))}</text>
+      <rect x="110" y="220" width="290" height="130" rx="16" fill="#242424" fill-opacity="0.92" stroke="#ffffff" stroke-opacity="0.18" stroke-width="1.5"/>
+      <text x="135" y="255" fill="#D4D4D4" font-family="Inter, sans-serif" font-size="14" font-weight="600">${escapeXml(t('landing_poster_outflow_label', 'Daily Outflow Tracking'))}</text>
+      <text x="135" y="295" fill="#ffffff" font-family="Inter, sans-serif" font-size="32" font-weight="800">₹1,450.00</text>
+      <text x="135" y="325" fill="#FEF08A" font-family="Inter, sans-serif" font-size="13" font-weight="600">${escapeXml(t('landing_poster_outflow_badge', '✓ 100% Accounted & Dedicated'))}</text>
 
-      <rect x="880" y="220" width="280" height="130" rx="16" fill="#242424" fill-opacity="0.9" stroke="#ffffff" stroke-opacity="0.15" stroke-width="1.5"/>
-      <text x="905" y="255" fill="#A3A3A3" font-family="Inter, sans-serif" font-size="14" font-weight="600" text-transform="uppercase">${escapeXml(t('landing_poster_savings_label', 'Net Monthly Savings'))}</text>
+      <rect x="880" y="220" width="290" height="130" rx="16" fill="#242424" fill-opacity="0.92" stroke="#ffffff" stroke-opacity="0.18" stroke-width="1.5"/>
+      <text x="905" y="255" fill="#D4D4D4" font-family="Inter, sans-serif" font-size="14" font-weight="600">${escapeXml(t('landing_poster_savings_label', 'Net Monthly Savings'))}</text>
       <text x="905" y="295" fill="#FEF08A" font-family="Inter, sans-serif" font-size="32" font-weight="800">+₹24,800.00</text>
-      <text x="905" y="325" fill="#a66bff" font-family="Inter, sans-serif" font-size="13" font-weight="600">${escapeXml(t('landing_poster_savings_badge', '↑ 32% Hidden Leaks Eliminated'))}</text>
+      <text x="905" y="325" fill="#c084fc" font-family="Inter, sans-serif" font-size="13" font-weight="600">${escapeXml(t('landing_poster_savings_badge', '↑ 32% Hidden Leaks Eliminated'))}</text>
 
-      <!-- Center Masterclass Badge & Title -->
-      <g transform="translate(640, 260)" text-anchor="middle">
-        <rect x="-170" y="-35" width="340" height="34" rx="17" fill="#242424" stroke="#a66bff" stroke-opacity="0.6" stroke-width="1.5"/>
-        <text y="-13" fill="#a66bff" font-family="Inter, sans-serif" font-size="13" font-weight="700" letter-spacing="1.5">${escapeXml(t('landing_video_badge', 'FINANCIAL LITERACY MASTERCLASS'))}</text>
+      <g transform="translate(640, 255)" text-anchor="middle">
+        <rect x="-180" y="-35" width="360" height="34" rx="17" fill="#242424" stroke="#a66bff" stroke-opacity="0.65" stroke-width="1.5"/>
+        <text y="-13" fill="#c084fc" font-family="Inter, sans-serif" font-size="13" font-weight="700" letter-spacing="1.5">${escapeXml(t('landing_video_badge', 'FINANCIAL LITERACY MASTERCLASS'))}</text>
         
-        <text y="45" fill="#ffffff" font-family="Inter, sans-serif" font-size="36" font-weight="900" letter-spacing="-0.5">${escapeXml(t('landing_video_title_line1', 'How Everyday Expense Tracking'))}</text>
-        <text y="95" fill="url(#emeraldGrad)" font-family="Inter, sans-serif" font-size="36" font-weight="900" letter-spacing="-0.5">${escapeXml(t('landing_video_title_line2', 'Empowers the Common Man'))}</text>
-        <text y="135" fill="#A3A3A3" font-family="Inter, sans-serif" font-size="16" font-weight="500">${escapeXml(t('landing_video_subtitle', 'Simple Day-to-Day Budgeting • Zero Circular Debt • Financial Freedom'))}</text>
-      </g>
-
-      <!-- Center Big Play Button -->
-      <g transform="translate(640, 480)">
-        <circle r="44" fill="#FEF08A" opacity="0.25"/>
-        <circle r="36" fill="#FEF08A"/>
-        <polygon points="-8,-14 -8,14 16,0" fill="#1E293B"/>
+        <text y="45" fill="#ffffff" font-family="Inter, sans-serif" font-size="34" font-weight="900" letter-spacing="-0.5">${escapeXml(t('landing_video_title_line1', 'How Everyday Expense Tracking'))}</text>
+        <text y="92" fill="url(#emeraldGrad)" font-family="Inter, sans-serif" font-size="34" font-weight="900" letter-spacing="-0.5">${escapeXml(t('landing_video_title_line2', 'Empowers the Common Man'))}</text>
+        <text y="132" fill="#D4D4D4" font-family="Inter, sans-serif" font-size="16" font-weight="500">${escapeXml(t('landing_video_subtitle', 'Simple Day-to-Day Budgeting • Zero Circular Debt • Financial Freedom'))}</text>
       </g>
     </svg>
   `)}`;
 
+  const ChapterIcon = currentChapter.icon;
+
   return (
     <div className="min-h-screen bg-[#171717] text-white font-sans selection:bg-[#FEF08A] selection:text-[#1E293B] flex flex-col relative overflow-x-hidden">
-      
       {/* ========================================================= */}
       {/* 1. CONTEXTUAL MONEY TRACKING THEME WATERMARK BACKGROUND   */}
       {/* ========================================================= */}
@@ -129,13 +262,11 @@ export default function LandingPage({ onNavigateToAuth, onLaunchDashboard, onNav
             </linearGradient>
           </defs>
 
-          {/* Reference Ledger Grid Lines */}
           <g stroke="#ffffff" strokeWidth="1.5" strokeDasharray="6 8" opacity="0.15" className="animate-fintech-grid">
             <line x1="80" y1="180" x2="1360" y2="180" />
             <line x1="80" y1="320" x2="1360" y2="320" />
             <line x1="80" y1="460" x2="1360" y2="460" />
             <line x1="80" y1="600" x2="1360" y2="600" />
-            
             <line x1="200" y1="80" x2="200" y2="820" />
             <line x1="480" y1="80" x2="480" y2="820" />
             <line x1="720" y1="80" x2="720" y2="820" />
@@ -143,7 +274,6 @@ export default function LandingPage({ onNavigateToAuth, onLaunchDashboard, onNav
             <line x1="1240" y1="80" x2="1240" y2="820" />
           </g>
 
-          {/* Giant Indian Rupee (₹) Symbol Behind Curved Arch Title */}
           <text
             x="720"
             y="330"
@@ -160,133 +290,17 @@ export default function LandingPage({ onNavigateToAuth, onLaunchDashboard, onNav
             ₹
           </text>
 
-          {/* Distinct Floating Rupee Symbols Across Hero Area */}
-          {/* Top-Left of Arch */}
-          <text
-            x="210"
-            y="230"
-            fontSize="120"
-            fontWeight="800"
-            fill="#a66bff"
-            fillOpacity="0.14"
-            stroke="#a66bff"
-            strokeWidth="3"
-            fontFamily="Inter, sans-serif"
-            className="animate-fintech-float-1"
-          >
-            ₹
-          </text>
+          <text x="210" y="230" fontSize="120" fontWeight="800" fill="#a66bff" fillOpacity="0.14" stroke="#a66bff" strokeWidth="3" fontFamily="Inter, sans-serif" className="animate-fintech-float-1">₹</text>
+          <text x="1230" y="230" fontSize="120" fontWeight="800" fill="#a66bff" fillOpacity="0.14" stroke="#a66bff" strokeWidth="3" fontFamily="Inter, sans-serif" className="animate-fintech-float-2">₹</text>
+          <text x="320" y="380" fontSize="85" fontWeight="800" fill="#FEF08A" fillOpacity="0.14" stroke="#FEF08A" strokeWidth="2.5" fontFamily="Inter, sans-serif" className="animate-fintech-float-3">₹</text>
+          <text x="1120" y="380" fontSize="85" fontWeight="800" fill="#FEF08A" fillOpacity="0.14" stroke="#FEF08A" strokeWidth="2.5" fontFamily="Inter, sans-serif" className="animate-fintech-float-1">₹</text>
+          <text x="150" y="520" fontSize="95" fontWeight="800" fill="#a66bff" fillOpacity="0.14" stroke="#a66bff" strokeWidth="2.5" fontFamily="Inter, sans-serif" className="animate-fintech-float-2">₹</text>
+          <text x="1280" y="520" fontSize="95" fontWeight="800" fill="#a66bff" fillOpacity="0.14" stroke="#a66bff" strokeWidth="2.5" fontFamily="Inter, sans-serif" className="animate-fintech-float-3">₹</text>
 
-          {/* Top-Right of Arch */}
-          <text
-            x="1230"
-            y="230"
-            fontSize="120"
-            fontWeight="800"
-            fill="#a66bff"
-            fillOpacity="0.14"
-            stroke="#a66bff"
-            strokeWidth="3"
-            fontFamily="Inter, sans-serif"
-            className="animate-fintech-float-2"
-          >
-            ₹
-          </text>
-
-          {/* Mid-Left (Flanking Arch Title) */}
-          <text
-            x="320"
-            y="380"
-            fontSize="85"
-            fontWeight="800"
-            fill="#FEF08A"
-            fillOpacity="0.14"
-            stroke="#FEF08A"
-            strokeWidth="2.5"
-            fontFamily="Inter, sans-serif"
-            className="animate-fintech-float-3"
-          >
-            ₹
-          </text>
-
-          {/* Mid-Right (Flanking Arch Title) */}
-          <text
-            x="1120"
-            y="380"
-            fontSize="85"
-            fontWeight="800"
-            fill="#FEF08A"
-            fillOpacity="0.14"
-            stroke="#FEF08A"
-            strokeWidth="2.5"
-            fontFamily="Inter, sans-serif"
-            className="animate-fintech-float-1"
-          >
-            ₹
-          </text>
-
-          {/* Lower-Left (Framing Video Player Top) */}
-          <text
-            x="150"
-            y="520"
-            fontSize="95"
-            fontWeight="800"
-            fill="#a66bff"
-            fillOpacity="0.14"
-            stroke="#a66bff"
-            strokeWidth="2.5"
-            fontFamily="Inter, sans-serif"
-            className="animate-fintech-float-2"
-          >
-            ₹
-          </text>
-
-          {/* Lower-Right (Framing Video Player Top) */}
-          <text
-            x="1280"
-            y="520"
-            fontSize="95"
-            fontWeight="800"
-            fill="#a66bff"
-            fillOpacity="0.14"
-            stroke="#a66bff"
-            strokeWidth="2.5"
-            fontFamily="Inter, sans-serif"
-            className="animate-fintech-float-3"
-          >
-            ₹
-          </text>
-
-          {/* Financial Growth Area, Trendlines & Milestone Nodes Animated */}
           <g className="animate-fintech-trend">
-            {/* Gradient Growth Area Fill Behind Primary Trend */}
-            <path
-              d="M 80 500 Q 360 450 620 310 T 1060 210 T 1380 90 L 1380 620 L 80 620 Z"
-              fill="url(#wmArea)"
-            />
-
-            {/* Financial Upward Trendlines (Bold Distinct Strokes) */}
-            {/* Main Growth Curve */}
-            <path
-              d="M 80 500 Q 360 450 620 310 T 1060 210 T 1380 90"
-              fill="none"
-              stroke="url(#wmTrend)"
-              strokeWidth="4.5"
-              strokeLinecap="round"
-            />
-
-            {/* Secondary Interlacing Ledger Flow Line */}
-            <path
-              d="M 60 430 C 320 400 480 260 720 230 S 1120 180 1380 130"
-              fill="none"
-              stroke="#A3A3A3"
-              strokeWidth="3"
-              strokeDasharray="10 8"
-              strokeLinecap="round"
-              opacity="0.35"
-            />
-
-            {/* Trend Milestone Data Nodes */}
+            <path d="M 80 500 Q 360 450 620 310 T 1060 210 T 1380 90 L 1380 620 L 80 620 Z" fill="url(#wmArea)" />
+            <path d="M 80 500 Q 360 450 620 310 T 1060 210 T 1380 90" fill="none" stroke="url(#wmTrend)" strokeWidth="4.5" strokeLinecap="round" />
+            <path d="M 60 430 C 320 400 480 260 720 230 S 1120 180 1380 130" fill="none" stroke="#A3A3A3" strokeWidth="3" strokeDasharray="10 8" strokeLinecap="round" opacity="0.35" />
             <circle cx="360" cy="425" r="7" fill="#FEF08A" stroke="#a66bff" strokeWidth="3.5" />
             <circle cx="620" cy="310" r="8" fill="#FEF08A" stroke="#a66bff" strokeWidth="4" />
             <circle cx="860" cy="245" r="7" fill="#FEF08A" stroke="#a66bff" strokeWidth="3.5" />
@@ -294,93 +308,71 @@ export default function LandingPage({ onNavigateToAuth, onLaunchDashboard, onNav
             <circle cx="1280" cy="135" r="7" fill="#FEF08A" stroke="#a66bff" strokeWidth="3.5" />
           </g>
 
-          {/* Candlestick Chart Cluster Left (Flanking Title) */}
           <g className="animate-fintech-candlesticks-left">
-            {/* Bar 1 */}
             <line x1="220" y1="360" x2="220" y2="460" stroke="#FEF08A" strokeWidth="3.5" strokeLinecap="round" />
             <rect x="209" y="380" width="22" height="50" rx="3" fill="#FEF08A" fillOpacity="0.35" stroke="#FEF08A" strokeWidth="3.5" />
-            
-            {/* Bar 2 */}
             <line x1="260" y1="320" x2="260" y2="430" stroke="#a66bff" strokeWidth="3.5" strokeLinecap="round" />
             <rect x="249" y="340" width="22" height="60" rx="3" fill="#a66bff" fillOpacity="0.35" stroke="#a66bff" strokeWidth="3.5" />
-
-            {/* Bar 3 */}
             <line x1="300" y1="280" x2="300" y2="400" stroke="#FEF08A" strokeWidth="3.5" strokeLinecap="round" />
             <rect x="289" y="300" width="22" height="70" rx="3" fill="#FEF08A" fillOpacity="0.35" stroke="#FEF08A" strokeWidth="3.5" />
           </g>
 
-          {/* Candlestick Chart Cluster Right (Flanking Title) */}
           <g className="animate-fintech-candlesticks-right">
-            {/* Bar 4 */}
             <line x1="1140" y1="280" x2="1140" y2="400" stroke="#a66bff" strokeWidth="3.5" strokeLinecap="round" />
             <rect x="1129" y="300" width="22" height="70" rx="3" fill="#a66bff" fillOpacity="0.35" stroke="#a66bff" strokeWidth="3.5" />
-            
-            {/* Bar 5 */}
             <line x1="1180" y1="240" x2="1180" y2="360" stroke="#FEF08A" strokeWidth="3.5" strokeLinecap="round" />
             <rect x="1169" y="260" width="22" height="65" rx="3" fill="#FEF08A" fillOpacity="0.35" stroke="#FEF08A" strokeWidth="3.5" />
-
-            {/* Bar 6 */}
             <line x1="1220" y1="190" x2="1220" y2="320" stroke="#a66bff" strokeWidth="3.5" strokeLinecap="round" />
             <rect x="1209" y="210" width="22" height="75" rx="3" fill="#a66bff" fillOpacity="0.35" stroke="#a66bff" strokeWidth="3.5" />
           </g>
-
-          {/* Flow Arrows & Settlement Node Paths */}
-          <g stroke="#a66bff" strokeWidth="3" strokeDasharray="8 6" opacity="0.6">
-            <path d="M 380 260 C 500 190, 620 190, 720 220" />
-            <path d="M 720 220 C 860 260, 980 260, 1080 200" />
-          </g>
-
-          {/* Financial Settlement Nodes */}
-          <circle cx="380" cy="260" r="14" fill="#FEF08A" fillOpacity="0.25" stroke="#FEF08A" strokeWidth="3" />
-          <circle cx="720" cy="220" r="16" fill="#a66bff" fillOpacity="0.25" stroke="#a66bff" strokeWidth="3" />
-          <circle cx="1080" cy="200" r="14" fill="#FEF08A" fillOpacity="0.25" stroke="#FEF08A" strokeWidth="3" />
         </svg>
       </div>
 
       {/* ========================================================= */}
-      {/* 2. TOP NAVBAR (Clean Full-Width, Edge-to-Edge)            */}
+      {/* 2. TOP NAVBAR (Responsive Wrapping, High Contrast)        */}
       {/* ========================================================= */}
-      <header className="sticky top-0 left-0 right-0 z-50 w-full bg-[#171717]/90 backdrop-blur-md border-b border-white/10 shadow-xs">
-        <div className="w-full px-6 sm:px-8 h-20 flex items-center justify-between">
-          {/* Left: Brand Logo & Title Only (No Subtext) */}
+      <header className="sticky top-0 left-0 right-0 z-50 w-full bg-[#171717]/95 backdrop-blur-md border-b border-white/10 shadow-xs">
+        <div className="w-full px-3 sm:px-6 lg:px-8 py-3 min-h-[72px] flex flex-wrap items-center justify-between gap-2">
+          {/* Left: Brand Logo & Title */}
           <div
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            className="flex items-center space-x-3 flex-shrink-0 cursor-pointer group"
+            className="flex items-center space-x-2.5 sm:space-x-3 flex-shrink-0 cursor-pointer group"
           >
-            <div className="h-10 w-10 sm:h-11 sm:w-11 rounded-xl overflow-hidden shadow-xs border border-[#FDE047]/40 bg-[#1f1f1f] p-0.5 group-hover:scale-105 group-hover:border-[#FDE047] transition-all flex items-center justify-center">
+            <div className="h-9 w-9 sm:h-11 sm:w-11 rounded-xl overflow-hidden shadow-xs border border-[#FDE047]/40 bg-[#1f1f1f] p-0.5 group-hover:scale-105 group-hover:border-[#FDE047] transition-all flex items-center justify-center">
               <img
                 src={stsLogo}
                 alt="STS FINTECH Logo"
                 className="h-full w-full object-cover rounded-lg"
               />
             </div>
-            <span className="text-base sm:text-lg font-black tracking-tight text-white group-hover:text-[#FEF08A] transition-colors">
+            <span className="text-sm sm:text-lg font-black tracking-tight text-white group-hover:text-[#FEF08A] transition-colors">
               STS FINTECH
             </span>
           </div>
 
-          {/* Right Action Buttons (Flush to Top Right) */}
-          <div className="flex items-center space-x-2 sm:space-x-3.5 flex-shrink-0">
-            {/* "About" Navigation Link placed immediately to the left of LanguageDropdown */}
+          {/* Right Action Buttons */}
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-3 flex-shrink-0">
             <button
+              type="button"
               onClick={onNavigateToAbout}
-              className="text-xs sm:text-sm font-semibold text-[#A3A3A3] hover:text-white px-2 sm:px-2.5 py-1.5 rounded-lg hover:bg-[#242424] transition cursor-pointer"
+              className="text-xs sm:text-sm font-semibold text-neutral-200 hover:text-white px-2 sm:px-2.5 py-1.5 rounded-lg hover:bg-[#242424] transition cursor-pointer"
             >
               {t('landing_about', 'About')}
             </button>
 
-            {/* Global Language Selector Dropdown [ 🌐 English ▾ ] */}
             <LanguageDropdown variant="dark" />
 
             <button
+              type="button"
               onClick={() => onNavigateToAuth('signin')}
-              className="text-xs sm:text-sm font-semibold text-[#A3A3A3] hover:text-[#FEF08A] px-2.5 sm:px-3 py-2 rounded-lg transition cursor-pointer"
+              className="text-xs sm:text-sm font-semibold text-neutral-200 hover:text-[#FEF08A] px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg hover:bg-[#242424] transition cursor-pointer"
             >
               {t('landing_sign_in', 'Sign In')}
             </button>
             <button
+              type="button"
               onClick={() => onNavigateToAuth('signup')}
-              className="relative inline-flex items-center justify-center px-4 py-2 sm:px-5 sm:py-2.5 text-xs sm:text-sm font-bold text-[#1E293B] bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] rounded-xl shadow-md shadow-[#FEF08A]/15 transition-all transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer"
+              className="relative inline-flex items-center justify-center px-3 py-1.5 sm:px-5 sm:py-2.5 text-xs sm:text-sm font-bold text-[#1E293B] bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] rounded-xl shadow-md shadow-[#FEF08A]/15 transition-all transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer whitespace-nowrap"
             >
               <span>{t('landing_get_started', 'Get Started')}</span>
               <ArrowRight className="w-4 h-4 ml-1.5 hidden sm:inline" />
@@ -392,13 +384,15 @@ export default function LandingPage({ onNavigateToAuth, onLaunchDashboard, onNav
       {/* ========================================================= */}
       {/* 3. MAIN BODY CONTENT                                      */}
       {/* ========================================================= */}
-      <main className="relative z-10 flex-1 w-full flex flex-col items-center justify-center px-4 sm:px-6 lg:px-8 pt-12 sm:pt-16 pb-20">
-        
+      <main className="relative z-10 flex-1 w-full flex flex-col items-center justify-start px-3 sm:px-6 lg:px-8 pt-6 sm:pt-10 pb-16">
         {/* CURVED ARCH TITLE: "STS FINTECH" */}
-        <div className="text-center select-none pt-4 pb-2">
+        <div className="text-center select-none pt-2 pb-2 w-full max-w-full overflow-hidden">
           <h1
-            style={{ fontFamily: "'Syne', 'Plus Jakarta Sans', sans-serif" }}
-            className="text-5xl sm:text-7xl md:text-8xl lg:text-9xl xl:text-[9.5rem] font-black tracking-tight uppercase flex items-center justify-center flex-wrap gap-x-4 sm:gap-x-8 md:gap-x-12 leading-none py-2"
+            style={{
+              fontFamily: "'Syne', 'Plus Jakarta Sans', sans-serif",
+              fontSize: 'clamp(2.25rem, 8.2vw, 8.25rem)',
+            }}
+            className="font-black tracking-tight uppercase flex items-center justify-center flex-wrap gap-x-3 sm:gap-x-6 md:gap-x-10 leading-none py-2 max-w-full px-2"
           >
             {/* Word 1: STS */}
             <span className="inline-flex items-baseline">
@@ -413,13 +407,13 @@ export default function LandingPage({ onNavigateToAuth, onLaunchDashboard, onNav
                     }}
                   >
                     {isT ? (
-                      <span className="inline-block scale-[1.28] sm:scale-[1.35] origin-bottom mx-0.5">
-                        <span className="arch-3d-letter inline-block transform hover:scale-[1.30] hover:-translate-y-3 cursor-default select-none">
+                      <span className="inline-block scale-[1.2] sm:scale-[1.28] origin-bottom mx-0.5">
+                        <span className="arch-3d-letter inline-block transform hover:scale-[1.15] hover:-translate-y-2 cursor-default select-none">
                           {item.char}
                         </span>
                       </span>
                     ) : (
-                      <span className="arch-3d-letter inline-block transform hover:scale-[1.30] hover:-translate-y-3 cursor-default select-none">
+                      <span className="arch-3d-letter inline-block transform hover:scale-[1.15] hover:-translate-y-2 cursor-default select-none">
                         {item.char}
                       </span>
                     )}
@@ -441,13 +435,13 @@ export default function LandingPage({ onNavigateToAuth, onLaunchDashboard, onNav
                     }}
                   >
                     {isT ? (
-                      <span className="inline-block scale-[1.28] sm:scale-[1.35] origin-bottom mx-0.5">
-                        <span className="arch-3d-letter inline-block transform hover:scale-[1.30] hover:-translate-y-3 cursor-default select-none">
+                      <span className="inline-block scale-[1.2] sm:scale-[1.28] origin-bottom mx-0.5">
+                        <span className="arch-3d-letter inline-block transform hover:scale-[1.15] hover:-translate-y-2 cursor-default select-none">
                           {item.char}
                         </span>
                       </span>
                     ) : (
-                      <span className="arch-3d-letter inline-block transform hover:scale-[1.30] hover:-translate-y-3 cursor-default select-none">
+                      <span className="arch-3d-letter inline-block transform hover:scale-[1.15] hover:-translate-y-2 cursor-default select-none">
                         {item.char}
                       </span>
                     )}
@@ -458,41 +452,156 @@ export default function LandingPage({ onNavigateToAuth, onLaunchDashboard, onNav
           </h1>
 
           {/* Tagline */}
-          <p className="text-sm sm:text-base md:text-lg font-medium text-[#A3A3A3] tracking-wide mt-6 sm:mt-8 text-center max-w-xl mx-auto">
+          <p className="text-sm sm:text-base md:text-lg font-medium text-neutral-300 tracking-wide mt-4 sm:mt-6 text-center max-w-xl mx-auto px-2">
             {t('landing_tagline', 'Smart tracking. Collaborative splits. Effortless wealth.')}
           </p>
         </div>
 
         {/* ========================================================= */}
-        {/* 4. EMBEDDED VIDEO PLAYER CONTAINER                        */}
-        {/* (Directly Below Tagline, No Launch Button)                */}
+        {/* 4. INTERACTIVE WALKTHROUGH PLAYER CONTAINER               */}
         {/* ========================================================= */}
         <section
           aria-label={t('landing_video_title', 'How Everyday Expense Tracking Empowers the Common Man')}
-          className="w-full max-w-3xl mx-auto mt-8 sm:mt-10"
+          className="w-full max-w-3xl mx-auto mt-6 sm:mt-8"
         >
-          {/* Video Outer Container: 16:9 Aspect Ratio, Rounded-3xl, Subtle Border, Soft Drop Shadow */}
-          <div className="relative rounded-2xl sm:rounded-3xl border border-white/10 shadow-xl overflow-hidden bg-[#1f1f1f] aspect-video group">
-            
-            {/* HTML5 Video Player with Standard Controls and High-Definition Dashboard Poster */}
-            <video
-              controls
-              playsInline
-              preload="metadata"
-              poster={posterSvg}
-              className="w-full h-full object-cover rounded-2xl sm:rounded-3xl bg-[#1f1f1f] focus:outline-none"
-              onPlay={() => setIsPlaying(true)}
-              onPause={() => setIsPlaying(false)}
-            >
-              <source src="/assets/common-man-expense-guide.mp4" type="video/mp4" />
-              {t('landing_video_unsupported', 'Your browser does not support the video tag.')}
-            </video>
+          <div className="relative rounded-2xl sm:rounded-3xl border border-white/15 shadow-xl overflow-hidden bg-[#1f1f1f] aspect-video flex flex-col justify-between">
+            {!hasStarted ? (
+              /* Clean Poster State (No duplicate floating corner title badge) */
+              <button
+                type="button"
+                onClick={handleTogglePlay}
+                className="relative w-full h-full group cursor-pointer focus:outline-none text-left"
+                aria-label="Play walkthrough preview"
+              >
+                <img
+                  src={posterSvg}
+                  alt={t('landing_video_title', 'How Everyday Expense Tracking Empowers the Common Man')}
+                  className="w-full h-full object-cover"
+                />
+                <div className="absolute inset-0 bg-black/15 group-hover:bg-black/5 transition-colors flex items-end justify-center pb-8 sm:pb-12">
+                  <div className="flex items-center space-x-2.5 px-5 py-2.5 rounded-full bg-[#FEF08A] hover:bg-[#FDE047] text-[#1E293B] font-bold text-xs sm:text-sm shadow-xl transform group-hover:scale-105 transition-transform">
+                    <Play className="w-4 h-4 fill-current" />
+                    <span>Watch Interactive Guide (0:32)</span>
+                  </div>
+                </div>
+              </button>
+            ) : (
+              /* Active Interactive Chapter Player */
+              <div className="relative w-full h-full flex flex-col justify-between bg-gradient-to-br from-[#171717] via-[#1f1f1f] to-[#242424] p-4 sm:p-7">
+                {/* Chapter Header */}
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#a66bff]/20 border border-[#a66bff]/40 text-purple-200 text-[10px] sm:text-xs font-bold tracking-wider">
+                    <ChapterIcon className="w-3.5 h-3.5 text-[#FEF08A]" />
+                    <span>{currentChapter.badge}</span>
+                  </span>
+                  <span className="text-[11px] font-mono text-neutral-300">
+                    {chapterIndex + 1} / {WALKTHROUGH_CHAPTERS.length}
+                  </span>
+                </div>
 
-            {/* Contextual Video Title Floating Badge Bar (Visible when not actively playing) */}
-            {!isPlaying && (
-              <div className="absolute top-3 left-3 sm:top-4 sm:left-4 z-10 pointer-events-none flex items-center space-x-2 bg-[#171717]/90 backdrop-blur-md border border-[#a66bff]/40 rounded-full px-3 py-1 text-[11px] font-semibold text-white shadow-lg">
-                <span className="w-2 h-2 rounded-full bg-[#FEF08A] animate-pulse" />
-                <span>{t('landing_video_title', 'How Everyday Expense Tracking Empowers the Common Man')}</span>
+                {/* Chapter Visual Stage */}
+                <div className="my-auto grid grid-cols-1 sm:grid-cols-12 gap-4 items-center py-2">
+                  <div className="sm:col-span-7 space-y-2">
+                    <h3 className="text-lg sm:text-2xl font-black text-white leading-snug">
+                      {currentChapter.title}
+                    </h3>
+                    <p className="text-xs sm:text-sm text-neutral-300 leading-relaxed">
+                      {currentChapter.summary}
+                    </p>
+                  </div>
+
+                  <div className="sm:col-span-5 rounded-2xl bg-[#242424] border border-white/15 p-4 space-y-1.5 shadow-inner">
+                    <p className="text-[10px] uppercase tracking-wider font-bold text-neutral-400">
+                      {currentChapter.metricLabel}
+                    </p>
+                    <p className={`text-xl sm:text-2xl font-black font-mono ${currentChapter.accent}`}>
+                      {currentChapter.metricValue}
+                    </p>
+                    <p className="text-[11px] font-semibold text-neutral-200">
+                      ✓ {currentChapter.chip}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Controls & Chapter Stepper */}
+                <div className="space-y-2.5 pt-2 border-t border-white/10">
+                  {/* Chapter Pills */}
+                  <div className="grid grid-cols-4 gap-1.5">
+                    {WALKTHROUGH_CHAPTERS.map((ch, idx) => (
+                      <button
+                        key={ch.id}
+                        type="button"
+                        onClick={() => handleSelectChapter(idx)}
+                        className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                          idx < chapterIndex
+                            ? 'bg-[#FEF08A]'
+                            : idx === chapterIndex
+                            ? 'bg-[#a66bff]'
+                            : 'bg-white/15 hover:bg-white/30'
+                        }`}
+                        title={ch.title}
+                        aria-label={`Jump to ${ch.title}`}
+                      />
+                    ))}
+                  </div>
+
+                  {/* Playback Bar */}
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-center space-x-2">
+                      <button
+                        type="button"
+                        onClick={handleTogglePlay}
+                        className="p-2 rounded-xl bg-[#FEF08A] hover:bg-[#FDE047] text-[#1E293B] transition cursor-pointer"
+                        aria-label={isPlaying ? 'Pause' : 'Play'}
+                      >
+                        {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 fill-current" />}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleSelectChapter(Math.max(0, chapterIndex - 1))}
+                        disabled={chapterIndex === 0}
+                        className="p-1.5 rounded-lg bg-[#242424] text-neutral-200 hover:text-white disabled:opacity-40 cursor-pointer"
+                        aria-label="Previous step"
+                      >
+                        <SkipBack className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          handleSelectChapter(Math.min(WALKTHROUGH_CHAPTERS.length - 1, chapterIndex + 1))
+                        }
+                        disabled={chapterIndex === WALKTHROUGH_CHAPTERS.length - 1}
+                        className="p-1.5 rounded-lg bg-[#242424] text-neutral-200 hover:text-white disabled:opacity-40 cursor-pointer"
+                        aria-label="Next step"
+                      >
+                        <SkipForward className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleReplay}
+                        className="p-1.5 rounded-lg bg-[#242424] text-neutral-200 hover:text-white cursor-pointer"
+                        title="Replay from start"
+                        aria-label="Replay"
+                      >
+                        <RotateCcw className="w-3.5 h-3.5" />
+                      </button>
+                      <span className="text-[11px] font-mono text-neutral-300 tabular-nums ml-1">
+                        {formatTimer(totalElapsedSec)} / {formatTimer(totalDurationSec)}
+                      </span>
+                    </div>
+
+                    <div className="hidden sm:flex items-center space-x-2 text-[11px] text-neutral-300">
+                      <span className="tabular-nums">{Math.round(progressPct)}%</span>
+                      <button
+                        type="button"
+                        onClick={() => onNavigateToAuth('signup')}
+                        className="px-3 py-1 rounded-lg bg-[#a66bff]/20 hover:bg-[#a66bff]/30 border border-[#a66bff]/40 text-purple-200 font-bold cursor-pointer"
+                      >
+                        Try Live →
+                      </button>
+                    </div>
+                  </div>
+                </div>
               </div>
             )}
           </div>

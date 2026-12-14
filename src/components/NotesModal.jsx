@@ -12,12 +12,13 @@ import {
   FileText,
   AlertCircle,
 } from 'lucide-react';
+import { formatDateTimeDDMMMYYYY } from '../utils/formatters';
 
 const CATEGORIES = [
   { id: 'General', label: 'General', color: 'bg-[#242424] text-[#A3A3A3] border-white/10' },
   { id: 'Finance', label: 'Finance', color: 'bg-[#FEF08A]/15 text-[#FEF08A] border-[#FDE047]/30' },
   { id: 'Todo', label: 'Todo', color: 'bg-[#a66bff]/15 text-[#a66bff] border-[#a66bff]/30' },
-  { id: 'Important', label: 'Important', color: 'bg-rose-500/15 text-rose-300 border-rose-500/30' },
+  { id: 'Important', label: 'Important', color: 'bg-red-50 text-red-700 border-red-200 dark:bg-red-950/60 dark:text-red-200 dark:border-red-500/40' },
   { id: 'Personal', label: 'Personal', color: 'bg-[#a66bff]/15 text-[#a66bff] border-[#a66bff]/30' },
 ];
 
@@ -90,24 +91,12 @@ export default function NotesModal({ isOpen, onClose }) {
       return;
     }
 
-    const now = new Date();
-    const formattedDate = now.toLocaleDateString('en-IN', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-    });
-    const formattedTime = now.toLocaleTimeString('en-IN', {
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: true,
-    });
-
     const newNote = {
       id: `note_${Date.now()}`,
       title: title.trim(),
       content: content.trim(),
       category,
-      timestamp: `${formattedDate} ${formattedTime}`,
+      timestamp: formatDateTimeDDMMMYYYY(new Date()),
     };
 
     setNotes((prev) => [newNote, ...prev]);

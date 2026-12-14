@@ -1,10 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowDownRight, ArrowUpRight, BarChart3, CalendarDays } from 'lucide-react';
 import apiClient from '../apiClient';
-
-const formatINR = (value) => new Intl.NumberFormat('en-IN', {
-  style: 'currency', currency: 'INR', maximumFractionDigits: 0,
-}).format(Number(value) || 0);
+import { formatINR } from '../utils/formatters';
 
 export default function MonthlyStatementInsights({ onNavigate }) {
   const [history, setHistory] = useState([]);

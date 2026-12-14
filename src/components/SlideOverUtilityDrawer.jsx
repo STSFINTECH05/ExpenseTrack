@@ -20,27 +20,9 @@ import {
   Sparkles,
 } from 'lucide-react';
 import apiClient from '../apiClient';
+import { formatINR, formatDateDDMMMYYYY } from '../utils/formatters';
 
-// Currency Formatter for Indian Rupees (₹)
-const formatINR = (value) => {
-  const num = Number(value) || 0;
-  return new Intl.NumberFormat('en-IN', {
-    style: 'currency',
-    currency: 'INR',
-    maximumFractionDigits: 2,
-    minimumFractionDigits: 2,
-  }).format(num);
-};
-
-const formatINRCurrencyNoDecimals = (value) => {
-  const num = Number(value) || 0;
-  return new Intl.NumberFormat('en-IN', {
-    style: 'currency',
-    currency: 'INR',
-    maximumFractionDigits: 0,
-    minimumFractionDigits: 0,
-  }).format(num);
-};
+const formatINRCurrencyNoDecimals = formatINR;
 
 // Seed scheduled bills matching Bills & Reminders
 const DEFAULT_BILLS = [
@@ -802,7 +784,7 @@ function CalendarDrawerContent({ onClose }) {
                   >
                     <div>
                       <p className="font-semibold text-white truncate">{b.name || b.title}</p>
-                      <p className="text-[10px] text-[#A3A3A3]">Due: {b.date || 'Monthly'}</p>
+                      <p className="text-[10px] text-[#A3A3A3]">Due: {b.date ? formatDateDDMMMYYYY(b.date) : 'Monthly'}</p>
                     </div>
                     <span className="font-mono font-bold text-[#FEF08A]">
                       {formatINRCurrencyNoDecimals(b.amount)}
@@ -891,7 +873,7 @@ function NotesDrawerContent({ onClose }) {
       id: Date.now().toString(),
       title: newTitle.trim() || 'Untitled Quick Note',
       content: newContent.trim(),
-      timestamp: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+      timestamp: formatDateDDMMMYYYY(new Date()),
       category: 'Quick',
     };
 

@@ -44,9 +44,9 @@ export const DAILY_MODULE_QUESTS = [
   {
     id: 'segregation',
     aliases: ['segregation', 'expenses'],
-    name: 'Expenses',
-    nameKey: 'expenses',
-    title: 'Go to Expenses',
+    name: 'Income & Expense',
+    nameKey: 'sidebar_income_expense',
+    title: 'Go to Income & Expense',
     points: POINTS_PER_MODULE_VISIT,
   },
   {
@@ -98,6 +98,22 @@ export const DAILY_MODULE_QUESTS = [
     points: POINTS_PER_MODULE_VISIT,
   },
   {
+    id: 'business_plan',
+    aliases: ['business_plan', 'business-plan'],
+    name: 'Billing & POS',
+    nameKey: 'business_plan',
+    title: 'Go to Billing & POS',
+    points: POINTS_PER_MODULE_VISIT,
+  },
+  {
+    id: 'tourist_travel_budget',
+    aliases: ['tourist_travel_budget', 'tourist-travel-budget'],
+    name: 'Tourist & Travel Budget',
+    nameKey: 'tourist_travel_budget',
+    title: 'Go to Tourist & Travel Budget',
+    points: POINTS_PER_MODULE_VISIT,
+  },
+  {
     id: 'contact_us',
     aliases: ['contact_us', 'contact'],
     name: 'Contact Us',
@@ -115,8 +131,46 @@ export const DAILY_MODULE_QUESTS = [
   },
 ];
 
+export function getVisibleDailyQuests(planOverride) {
+  let activePlan = 'gold';
+  try {
+    let planStr = planOverride;
+    if (!planStr) {
+      const storedSub = localStorage.getItem('sts_active_subscription');
+      if (storedSub) {
+        const parsed = JSON.parse(storedSub);
+        planStr = parsed?.id || parsed?.name || '';
+      }
+    }
+    const lower = String(planStr || '').toLowerCase();
+    if (lower.includes('silver')) activePlan = 'silver';
+    else if (lower.includes('elite')) activePlan = 'elite';
+    else activePlan = 'gold';
+  } catch {}
+
+  return DAILY_MODULE_QUESTS.filter((quest) => {
+    if (activePlan !== 'elite' && (quest.id === 'financial_intelligence' || quest.id === 'income-streams')) {
+      return false;
+    }
+    if (activePlan === 'silver') {
+      return [
+        'dashboard',
+        'segregation',
+        'split_collect',
+        'goal_target',
+        'bills_reminders',
+        'business_plan',
+        'tourist_travel_budget',
+        'contact_us',
+        'settings',
+      ].includes(quest.id);
+    }
+    return true;
+  });
+}
+
 export const MAX_MODULE_POINTS_PER_DAY =
-  DAILY_MODULE_QUESTS.length * POINTS_PER_MODULE_VISIT; // 60
+  DAILY_MODULE_QUESTS.length * POINTS_PER_MODULE_VISIT;
 
 export function resolveModuleQuest(tabId) {
   if (!tabId || typeof tabId !== 'string') return null;
@@ -650,7 +704,10 @@ export function RewardProvider({ children }) {
   const recordSearch = useCallback(
     (rawQuery) => {
       const trimmed = typeof rawQuery === 'string' ? rawQuery.trim() : '';
-      if (trimmed.length < 2) {
+      const validCharCount = (
+        trimmed.match(/[a-zA-Z0-9\u0B80-\u0BFF\u0900-\u097F\u0C00-\u0C7F\u0C80-\u0CFF\u0D00-\u0D7F]/g) || []
+      ).length;
+      if (trimmed.length < 2 || validCharCount < 2) {
         return { awarded: false, reason: 'too_short' };
       }
 
@@ -773,7 +830,7 @@ export function RewardProvider({ children }) {
         showToast(streakToast, 'streak');
       } else {
         showToast(
-          `+${POINTS_PER_MODULE_VISIT} Reward Points! ${quest.name} session bonus earned.`,
+          `+${POINTS_PER_MODULE_VISIT} Reward Points! ${quest.name} daily check-in bonus earned.`,
           'module'
         );
       }

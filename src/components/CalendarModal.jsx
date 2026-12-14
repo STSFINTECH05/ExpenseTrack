@@ -7,17 +7,7 @@ import {
   Receipt,
 } from 'lucide-react';
 import apiClient, { API_BASE_URL } from '../apiClient';
-
-// Currency Formatter for Indian Rupees (₹)
-const formatINR = (value) => {
-  const num = Number(value) || 0;
-  return new Intl.NumberFormat('en-IN', {
-    style: 'currency',
-    currency: 'INR',
-    maximumFractionDigits: 0,
-    minimumFractionDigits: 0,
-  }).format(num);
-};
+import { formatINR } from '../utils/formatters';
 
 // Seed scheduled bills including Nov 10, 11, 15, 22 as requested
 const DEFAULT_BILLS = [

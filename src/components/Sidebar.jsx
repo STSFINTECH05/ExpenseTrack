@@ -160,7 +160,7 @@ export default function Sidebar({ activeTab, setActiveTab, backendHealth, curren
     },
     {
       id: 'business_plan',
-      label: t('business_plan', 'Business Plan'),
+      label: t('business_plan', 'Billing & POS'),
     },
     {
       id: 'tourist_travel_budget',
@@ -206,19 +206,21 @@ export default function Sidebar({ activeTab, setActiveTab, backendHealth, curren
         style={{ scrollbarWidth: 'thin', scrollbarColor: 'rgba(212, 175, 55, 0.3) transparent' }}
       >
         {visibleNavItems.map((item) => {
+          const normalizedActive = (activeTab || '').toLowerCase();
           const isActive =
-            activeTab === item.id ||
-            (item.id === 'financial_intelligence' && (activeTab === 'financial_intelligence' || activeTab === 'financial-intelligence')) ||
-            (item.id === 'ai_financial_assistant' && (activeTab === 'ai_financial_assistant' || activeTab === 'ai-financial-assistant' || activeTab === 'ai_chatbot' || activeTab === 'ai-chatbot')) ||
-            (item.id === 'live_worth' && (activeTab === 'live_worth' || activeTab === 'live-worth')) ||
-            (item.id === 'income-streams' && (activeTab === 'income-streams' || activeTab === 'income_streams')) ||
-            (item.id === 'goal_target' && (activeTab === 'goal-target' || activeTab === 'goal_target')) ||
-            (item.id === 'bills_reminders' && (activeTab === 'bill-reminder' || activeTab === 'bills-reminders')) ||
-            (item.id === 'split_collect' && (activeTab === 'split-collect' || activeTab === 'split_collect')) ||
-            (item.id === 'organisation_maintainer' && (activeTab === 'organisation_maintainer' || activeTab === 'organisation-maintainer')) ||
-            (item.id === 'reward' && (activeTab === 'reward' || activeTab === 'rewards')) ||
-            (item.id === 'business_plan' && (activeTab === 'business_plan' || activeTab === 'business-plan')) ||
-            (item.id === 'tourist_travel_budget' && (activeTab === 'tourist_travel_budget' || activeTab === 'tourist-travel-budget'));
+            normalizedActive === item.id ||
+            (item.id === 'segregation' && (normalizedActive === 'segregation' || normalizedActive === 'expenses')) ||
+            (item.id === 'financial_intelligence' && (normalizedActive === 'financial_intelligence' || normalizedActive === 'financial-intelligence')) ||
+            (item.id === 'ai_financial_assistant' && (normalizedActive === 'ai_financial_assistant' || normalizedActive === 'ai-financial-assistant' || normalizedActive === 'ai_chatbot' || normalizedActive === 'ai-chatbot')) ||
+            (item.id === 'live_worth' && (normalizedActive === 'live_worth' || normalizedActive === 'live-worth')) ||
+            (item.id === 'income-streams' && (normalizedActive === 'income-streams' || normalizedActive === 'income_streams')) ||
+            (item.id === 'goal_target' && (normalizedActive === 'goal-target' || normalizedActive === 'goal_target')) ||
+            (item.id === 'bills_reminders' && (normalizedActive === 'bill-reminder' || normalizedActive === 'bills-reminders' || normalizedActive === 'bills_reminders')) ||
+            (item.id === 'split_collect' && (normalizedActive === 'split-collect' || normalizedActive === 'split_collect')) ||
+            (item.id === 'organisation_maintainer' && (normalizedActive === 'organisation_maintainer' || normalizedActive === 'organisation-maintainer')) ||
+            (item.id === 'reward' && (normalizedActive === 'reward' || normalizedActive === 'rewards')) ||
+            (item.id === 'business_plan' && (normalizedActive === 'business_plan' || normalizedActive === 'business-plan')) ||
+            (item.id === 'tourist_travel_budget' && (normalizedActive === 'tourist_travel_budget' || normalizedActive === 'tourist-travel-budget'));
 
           return (
             <button

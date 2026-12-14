@@ -47,32 +47,7 @@ import RightUtilityDock from './components/RightUtilityDock';
 import SlideOverUtilityDrawer from './components/SlideOverUtilityDrawer';
 import ErrorBoundary from './components/ErrorBoundary';
 import apiClient, { API_BASE_URL } from './apiClient';
-
-// Currency Formatter for Indian Rupees (₹)
-const formatINR = (value) => {
-  const num = Number(value) || 0;
-  return new Intl.NumberFormat('en-IN', {
-    style: 'currency',
-    currency: 'INR',
-    maximumFractionDigits: 2,
-    minimumFractionDigits: 2,
-  }).format(num);
-};
-
-// Date Formatter
-const formatDate = (dateString) => {
-  if (!dateString) return 'Just now';
-  const date = new Date(dateString);
-  if (isNaN(date.getTime())) return dateString;
-  return new Intl.DateTimeFormat('en-IN', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: true,
-  }).format(date);
-};
+import { formatINR, formatDateTimeDDMMMYYYY as formatDate } from './utils/formatters';
 
 // Plan normalizer helper
 const getNormalizedPlan = (user) => {
@@ -524,6 +499,7 @@ export default function App() {
     };
   }, [activeTab, currentUser]);
   const [mainNavTab, setMainNavTab] = useState('Expense');
+  const [segregationSource, setSegregationSource] = useState(null);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
 
@@ -761,10 +737,10 @@ export default function App() {
   }, [payments, searchQuery, statusFilter]);
 
   const presetTitles = [
-    'Cloud Infrastructure (AWS/Render)',
+    'Cloud Infrastructure',
     'Payment Gateway Fees',
-    'PCI-DSS Compliance Audit',
-    'Fintech Core Engine API',
+    'Security & Audit Compliance',
+    'Savings & Tax Reserve',
   ];
 
   // 1. Landing Page Route
@@ -853,9 +829,18 @@ export default function App() {
             style={{ height: 'calc(100vh - 64px)' }}
           >
             <Sidebar
-              activeTab={activeTab}
+              activeTab={
+                mainNavTab === 'Expense'
+                  ? activeTab === 'segregation' && segregationSource === 'dashboard'
+                    ? 'dashboard'
+                    : activeTab
+                  : mainNavTab === 'Subscription'
+                  ? 'subscription'
+                  : ''
+              }
               setActiveTab={(tab) => {
                 setMainNavTab('Expense');
+                setSegregationSource(null);
                 const currentPlan = getNormalizedPlan(currentUser);
                 if (isTabAllowedForPlan(tab, currentPlan)) {
                   setActiveTab(tab);
@@ -879,9 +864,18 @@ export default function App() {
             />
             <div className="relative z-10 w-64 max-w-[80vw] bg-[#F3F8F4] dark:bg-[#171717] h-full shadow-2xl overflow-y-auto transform transition-transform duration-300 ease-in-out">
               <Sidebar
-                activeTab={activeTab}
+                activeTab={
+                  mainNavTab === 'Expense'
+                    ? activeTab === 'segregation' && segregationSource === 'dashboard'
+                      ? 'dashboard'
+                      : activeTab
+                    : mainNavTab === 'Subscription'
+                    ? 'subscription'
+                    : ''
+                }
                 setActiveTab={(tab) => {
                   setMainNavTab('Expense');
+                  setSegregationSource(null);
                   const currentPlan = getNormalizedPlan(currentUser);
                   if (isTabAllowedForPlan(tab, currentPlan)) {
                     setActiveTab(tab);
@@ -927,8 +921,14 @@ export default function App() {
               {/* TAB 0: DASHBOARD (Active Default) */}
               {activeTab === 'dashboard' && (
                 <DashboardView
-                  setActiveTab={setActiveTab}
-                  onNavigateToSegregation={() => setActiveTab('segregation')}
+                  setActiveTab={(tab) => {
+                    setSegregationSource(tab === 'segregation' ? 'dashboard' : null);
+                    setActiveTab(tab);
+                  }}
+                  onNavigateToSegregation={() => {
+                    setSegregationSource('dashboard');
+                    setActiveTab('segregation');
+                  }}
                 />
               )}
 
@@ -943,7 +943,15 @@ export default function App() {
               )}
 
               {/* TAB 1: SEGREGATION */}
-              {activeTab === 'segregation' && <SegregationView />}
+              {activeTab === 'segregation' && (
+                <SegregationView
+                  fromDashboard={segregationSource === 'dashboard'}
+                  onBackToDashboard={() => {
+                    setSegregationSource(null);
+                    setActiveTab('dashboard');
+                  }}
+                />
+              )}
 
               {/* TAB 2: SPLIT & COLLECT */}
               {(activeTab === 'split_collect' || activeTab === 'split-collect') && (

@@ -22,10 +22,27 @@ import {
   Info,
   X,
   RefreshCw,
+  TrendingUp,
+  TrendingDown,
+  Wallet,
+  Calendar,
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import apiClient, { API_BASE_URL } from '../apiClient';
 import MonthlyStatementInsights from './MonthlyStatementInsights';
+import { formatINR, formatDateDDMMMYYYY } from '../utils/formatters';
+import {
+  computeUnifiedFinancialTotals,
+  readCachedRecords,
+  readCachedGoalWallets,
+  saveCachedRecords,
+} from '../utils/financialTotals';
+import {
+  FLOW_TYPE_OPTIONS,
+  getFlaggedReasonText,
+  computeStatementFilterCounts,
+  matchesStatementStatusFilter,
+} from '../utils/statementReviewHelpers';
 
 function formatInrString(decimalStr) {
   if (decimalStr === null || decimalStr === undefined || decimalStr === '') return '—';
@@ -41,25 +58,13 @@ function formatInrString(decimalStr) {
   return `${neg ? '-' : ''}₹${formattedInt}.${fracPart.padEnd(2, '0')}`;
 }
 
-const FLOW_TYPE_OPTIONS = [
-  { value: 'fixed_income', label: 'Fixed Income (FE/FI • Fixed)' },
-  { value: 'additional_income', label: 'Additional Income (AI • Additional)' },
-  { value: 'fixed_expense', label: 'Fixed Expense (FE • Fixed)' },
-  { value: 'bill', label: 'Fixed, variable amount (Bill • Fixed)' },
-  { value: 'additional_expense', label: 'Additional Expense (AE • Additional)' },
-  { value: 'self_transfer', label: 'Self Transfer (Neutral • Excluded)' },
-  { value: 'refund', label: 'Refund (Neutral • Excluded)' },
-  { value: 'investment', label: 'Investment / SIP (Neutral • Excluded)' },
-  { value: 'cc_bill_payment', label: 'CC Bill Payment (Neutral • Excluded)' },
-];
-
 const REVIEW_CATEGORIES = [
   'Consulting',
   'Retainer',
   'Software Subscription',
   'Investment & Yield',
   'Infrastructure & Cloud',
-  'Office Rent',
+  'Home Rent',
   'House Rent',
   'Payroll & Salaries',
   'Utilities & Bills',
@@ -81,7 +86,7 @@ function formatFlowAndNatureBadge(row) {
   if (st === 'fixed_income') return { label: 'Fixed Income', cls: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' };
   if (st === 'additional_income') return { label: 'Additional Income', cls: 'bg-teal-500/15 text-teal-700 dark:text-teal-300' };
   if (st === 'fixed_expense') return { label: 'Fixed Expense', cls: 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300' };
-  if (st === 'bill') return { label: 'Fixed, variable amount', cls: 'bg-violet-500/15 text-violet-700 dark:text-violet-300' };
+  if (st === 'bill') return { label: 'Fixed Variable Bill', cls: 'bg-violet-500/15 text-violet-700 dark:text-violet-300' };
   if (st === 'additional_expense') return { label: 'Additional Expense', cls: 'bg-rose-500/15 text-rose-700 dark:text-rose-300' };
   if (st === 'self_transfer') return { label: 'Self Transfer (Neutral)', cls: 'bg-sky-500/15 text-sky-700 dark:text-sky-300' };
   if (st === 'refund') return { label: 'Refund (Neutral)', cls: 'bg-cyan-500/15 text-cyan-700 dark:text-cyan-300' };
@@ -184,36 +189,74 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
   const previewLoadedKeyRef = useRef('');
   const periodCoverageCheck = activePreview?.statement?.reconciliationDetails?.checks?.period_coverage;
 
-  const filterCounts = useMemo(() => {
-    const rows = activePreview?.rows || [];
+  const [ledgerRecords, setLedgerRecords] = useState(() => readCachedRecords());
+  const isStatementPosted = activePreview?.statement?.status === 'confirmed';
+
+  const dashboardSummary = useMemo(() => {
+    const unified = computeUnifiedFinancialTotals({
+      records: ledgerRecords,
+      wallets: readCachedGoalWallets(),
+    });
+    const now = new Date();
+    const currentMonthPrefix = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    const monthLabel = now.toLocaleDateString('en-IN', { month: 'short', year: 'numeric' });
+    let monthlyIncome = 0;
+    let monthlyExpense = 0;
+    for (const r of ledgerRecords) {
+      if (!r?.date || !String(r.date).startsWith(currentMonthPrefix)) continue;
+      const amt = Number(r.amount) || 0;
+      if (r.type === 'fixed_income' || r.type === 'additional_income') {
+        monthlyIncome += amt;
+      } else if (r.type === 'fixed_expense' || r.type === 'additional_expense' || r.type === 'bill') {
+        monthlyExpense += amt;
+      }
+    }
     return {
-      all: rows.length,
-      needs_review: rows.filter((r) => r.needsReview && !r.isSkipped).length,
-      uncategorised: rows.filter((r) => r.suggestedCategory === 'Uncategorised').length,
-      flagged: rows.filter((r) => r.accuracyStatus === 'failed' || r.precisionFlagged).length,
-      duplicates: rows.filter((r) => r.duplicateStatus !== 'unique').length,
-      skipped: rows.filter((r) => r.isSkipped).length,
+      totalBalance: unified.netWorth,
+      monthlyIncome,
+      monthlyExpense,
+      monthLabel,
     };
-  }, [activePreview]);
+  }, [ledgerRecords]);
+
+  useEffect(() => {
+    let active = true;
+    const syncLedgerSummary = async () => {
+      try {
+        const res = await apiClient.get('/api/segregation');
+        if (res && res.ok && active) {
+          const json = await res.json().catch(() => ({}));
+          if (json.success && Array.isArray(json.data)) {
+            saveCachedRecords(json.data);
+            setLedgerRecords(json.data);
+          }
+        }
+      } catch {
+        if (active) setLedgerRecords(readCachedRecords());
+      }
+    };
+    syncLedgerSummary();
+    const onUpdate = () => {
+      setLedgerRecords(readCachedRecords());
+      syncLedgerSummary();
+    };
+    window.addEventListener('sts_data_updated', onUpdate);
+    window.addEventListener('storage', onUpdate);
+    return () => {
+      active = false;
+      window.removeEventListener('sts_data_updated', onUpdate);
+      window.removeEventListener('storage', onUpdate);
+    };
+  }, []);
+
+  const filterCounts = useMemo(
+    () => computeStatementFilterCounts(activePreview?.rows || []),
+    [activePreview]
+  );
 
   const filteredPreviewRows = useMemo(() => {
     const rows = activePreview?.rows || [];
-    if (previewFilter === 'needs_review') {
-      return rows.filter((r) => r.needsReview && !r.isSkipped);
-    }
-    if (previewFilter === 'uncategorised') {
-      return rows.filter((r) => r.suggestedCategory === 'Uncategorised');
-    }
-    if (previewFilter === 'flagged') {
-      return rows.filter((r) => r.accuracyStatus === 'failed' || r.precisionFlagged);
-    }
-    if (previewFilter === 'duplicates') {
-      return rows.filter((r) => r.duplicateStatus !== 'unique');
-    }
-    if (previewFilter === 'skipped') {
-      return rows.filter((r) => r.isSkipped);
-    }
-    return rows;
+    return rows.filter((row) => matchesStatementStatusFilter(row, previewFilter));
   }, [activePreview, previewFilter]);
 
   const categoryOptions = useMemo(() => {
@@ -454,6 +497,15 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
 
   const handleConfirmUndoImport = async (statementId) => {
     if (!statementId) return;
+    const rowCount = undoPreview?.rowsToRemove ?? activePreview?.statement?.rowCountConfirmed ?? 0;
+    const stmtLabel = activePreview?.statement?.originalFilename || 'this statement';
+    if (
+      !window.confirm(
+        `Undo posted import for "${stmtLabel}"? This will remove ${rowCount} posted transaction(s) from your ledger.`
+      )
+    ) {
+      return;
+    }
     setUndoBusy(true);
     setPostError('');
     setPostBanner('');
@@ -918,16 +970,70 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
   return (
     <div className="space-y-8 animate-fadeIn pb-12">
       {/* Header bar */}
-      <div className="mb-6">
+      <div className="mb-4">
         <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
           {t('dashboard', 'Dashboard')}
         </h1>
       </div>
 
+      {/* Top Financial Summary Strip */}
+      <section className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="rounded-2xl bg-white dark:bg-[#1f1f1f] border border-[#F3E8C8] dark:border-white/10 p-4 shadow-xs flex items-center justify-between gap-3">
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-[#A3A3A3]">
+              Total Balance
+            </p>
+            <p className="text-xl font-black text-slate-900 dark:text-[#FEF08A] mt-0.5 tabular-nums">
+              {formatINR(dashboardSummary.totalBalance)}
+            </p>
+            <p className="text-[11px] text-slate-500 dark:text-[#A3A3A3] mt-0.5">
+              Unified ledger &amp; goal savings
+            </p>
+          </div>
+          <div className="p-2.5 rounded-xl bg-[#FAF0D1] dark:bg-[#FEF08A]/15 text-[#9A7318] dark:text-[#FEF08A] border border-[#EAD18A] dark:border-[#FDE047]/30 flex-shrink-0">
+            <Wallet className="w-5 h-5" />
+          </div>
+        </div>
+
+        <div className="rounded-2xl bg-white dark:bg-[#1f1f1f] border border-[#F3E8C8] dark:border-white/10 p-4 shadow-xs flex items-center justify-between gap-3">
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-[#A3A3A3]">
+              Monthly Income ({dashboardSummary.monthLabel})
+            </p>
+            <p className="text-xl font-black text-emerald-600 dark:text-emerald-400 mt-0.5 tabular-nums">
+              {formatINR(dashboardSummary.monthlyIncome)}
+            </p>
+            <p className="text-[11px] text-slate-500 dark:text-[#A3A3A3] mt-0.5">
+              Active month inflows
+            </p>
+          </div>
+          <div className="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30 flex-shrink-0">
+            <TrendingUp className="w-5 h-5" />
+          </div>
+        </div>
+
+        <div className="rounded-2xl bg-white dark:bg-[#1f1f1f] border border-[#F3E8C8] dark:border-white/10 p-4 shadow-xs flex items-center justify-between gap-3">
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-[#A3A3A3]">
+              Monthly Expense ({dashboardSummary.monthLabel})
+            </p>
+            <p className="text-xl font-black text-rose-600 dark:text-rose-400 mt-0.5 tabular-nums">
+              {formatINR(dashboardSummary.monthlyExpense)}
+            </p>
+            <p className="text-[11px] text-slate-500 dark:text-[#A3A3A3] mt-0.5">
+              Active month outflows
+            </p>
+          </div>
+          <div className="p-2.5 rounded-xl bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-500/30 flex-shrink-0">
+            <TrendingDown className="w-5 h-5" />
+          </div>
+        </div>
+      </section>
+
       {/* Main Full-Width Bank Statement Card Layout */}
       <div className="grid grid-cols-1 w-full gap-6">
         {/* ========================================================================= */}
-        {/* CARD 1: Upload Last 12 Months Bank Statement                              */}
+        {/* CARD 1: Upload Bank Statement (PDF / CSV)                                */}
         {/* ========================================================================= */}
         <div className="w-full min-w-0 rounded-2xl bg-[linear-gradient(180deg,#FDF9EC_0%,#FFFFFF_45%)] dark:bg-none dark:bg-[#1f1f1f] border border-[#F3E8C8] dark:border-white/10 p-6 sm:p-7 shadow-[0_4px_20px_rgba(212,175,55,0.06)] flex flex-col justify-between hover:border-[#E2C675] dark:hover:border-[#a66bff]/60 transition-all duration-200 relative overflow-hidden group">
           <div className="hidden dark:block absolute top-0 right-0 w-32 h-32 bg-[#a66bff]/10 rounded-full blur-2xl pointer-events-none" />
@@ -941,7 +1047,7 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
                 </div>
                 <div>
                   <h3 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white tracking-tight">
-                    Upload Last 12 Months Bank Statement
+                    Upload Bank Statement (PDF / CSV)
                   </h3>
                   <p className="text-xs text-slate-500 dark:text-[#A3A3A3] mt-0.5">
                     Automated transaction extraction for all recognized banks
@@ -1000,7 +1106,7 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
                     or drag & drop your statement here
                   </p>
                   <p className="text-xs text-slate-500 dark:text-[#A3A3A3] mt-1">
-                    Upload your 12-month PDF or CSV statement (up to 25MB)
+                    Upload your PDF or CSV statement (up to 25MB)
                   </p>
 
                   <div className="mt-4 flex items-center space-x-2 text-[11px] text-[#6B4F12] dark:text-[#A3A3A3] bg-[#FAF3DC] dark:bg-[#171717] px-3 py-1.5 rounded-lg border border-[#E8D296] dark:border-white/10">
@@ -1134,6 +1240,20 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
                           <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#F3E8C8] dark:border-white/10">
                             <div className="flex flex-wrap items-center gap-2">
                               <ReconciliationStatusBadge status={activePreview.statement.reconciliationStatus} />
+                              {(activePreview.statement.periodStart || activePreview.statement.periodEnd) && (
+                                <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full bg-[#FAF3DC] dark:bg-[#242424] border border-[#E8D296] dark:border-white/10 text-[10px] font-semibold text-[#6B4F12] dark:text-slate-200">
+                                  <Calendar className="w-3 h-3" />
+                                  <span>
+                                    {activePreview.statement.periodStart
+                                      ? formatDateDDMMMYYYY(activePreview.statement.periodStart)
+                                      : '—'}{' '}
+                                    –{' '}
+                                    {activePreview.statement.periodEnd
+                                      ? formatDateDDMMMYYYY(activePreview.statement.periodEnd)
+                                      : '—'}
+                                  </span>
+                                </span>
+                              )}
                               {activePreview.statement.reconciliationStatus === 'chain_verified' && (
                                 <span className="text-[10px] font-semibold text-amber-700 dark:text-amber-300">
                                   tail not independently verified
@@ -1151,33 +1271,25 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
                               )}
                             </div>
 
-                          {periodCoverageCheck?.status === 'failed' && (
-                            <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-500/10 border border-rose-300 dark:border-rose-500/30 text-xs text-rose-800 dark:text-rose-200 space-y-1.5">
-                              <p className="font-bold">{periodCoverageCheck.reason}</p>
-                              {Array.isArray(periodCoverageCheck.outOfRangeTransactions) && periodCoverageCheck.outOfRangeTransactions.length > 0 && (
-                                <p>
-                                  Check these extracted rows against the statement: {periodCoverageCheck.outOfRangeTransactions
-                                    .map((row) => `row ${row.rowIndex} (${row.txnDate})`).join(', ')}.
-                                </p>
-                              )}
-                              <p>Keep this statement in review until the dates are confirmed. Mismatched statements are never auto-posted.</p>
-                            </div>
-                          )}
-
                             <div className="flex flex-wrap items-center gap-1.5">
                               <button
                                 type="button"
-                                disabled={classifyBusy || previewBusy}
+                                disabled={classifyBusy || previewBusy || isStatementPosted}
+                                title={
+                                  isStatementPosted
+                                    ? 'Reclassify is disabled after statement is posted'
+                                    : 'Re-run deterministic classification'
+                                }
                                 onClick={() =>
                                   handleClassifyStatement(activePreview.statement.id, { keepFilter: true })
                                 }
-                                className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-[#FAF3DC] hover:bg-[#F5E1A4] dark:bg-amber-500/15 dark:hover:bg-amber-500/25 border border-[#E8D296] dark:border-amber-500/30 text-[#6B4F12] dark:text-amber-300 text-[11px] font-bold cursor-pointer disabled:opacity-50"
+                                className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-[#FAF3DC] hover:bg-[#F5E1A4] dark:bg-amber-500/15 dark:hover:bg-amber-500/25 border border-[#E8D296] dark:border-amber-500/30 text-[#6B4F12] dark:text-amber-300 text-[11px] font-bold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                               >
                                 <Sparkles className="w-3 h-3" />
                                 <span>{classifyBusy ? 'Reclassifying...' : 'Reclassify'}</span>
                               </button>
 
-                              {activePreview.statement.status !== 'confirmed' && (
+                              {!isStatementPosted && (
                                 <button
                                   type="button"
                                   disabled={postPreviewBusy || postBusy}
@@ -1204,6 +1316,70 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
                               )}
                             </div>
                           </div>
+
+                          {/* Reconciliation Details Strip (Opening / Calculated / Statement Closing) */}
+                          {(activePreview.statement.openingBalance !== null ||
+                            activePreview.statement.closingBalance !== null ||
+                            activePreview.statement.computedClosing !== null ||
+                            activePreview.statement.reconciliationDetails?.summary) && (
+                            <div
+                              className={`p-2.5 rounded-xl border text-[11px] space-y-1.5 ${
+                                activePreview.statement.reconciliationStatus === 'mismatch'
+                                  ? 'bg-rose-50 dark:bg-rose-500/10 border-rose-200 dark:border-rose-500/30 text-rose-800 dark:text-rose-200'
+                                  : activePreview.statement.reconciliationStatus === 'chain_verified'
+                                  ? 'bg-amber-50 dark:bg-amber-500/10 border-amber-200 dark:border-amber-500/30 text-amber-900 dark:text-amber-200'
+                                  : 'bg-[#FEFCF6] dark:bg-[#242424] border-[#E8D296] dark:border-white/10 text-slate-700 dark:text-slate-200'
+                              }`}
+                            >
+                              <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                                <span>
+                                  Opening:{' '}
+                                  <strong className="font-mono">
+                                    {formatInrString(activePreview.statement.openingBalance)}
+                                  </strong>
+                                </span>
+                                <span>
+                                  Calculated Closing:{' '}
+                                  <strong className="font-mono">
+                                    {formatInrString(activePreview.statement.computedClosing)}
+                                  </strong>
+                                </span>
+                                <span>
+                                  Statement Closing:{' '}
+                                  <strong className="font-mono">
+                                    {formatInrString(activePreview.statement.closingBalance)}
+                                  </strong>
+                                </span>
+                                {activePreview.statement.difference !== null &&
+                                  Number(activePreview.statement.difference) !== 0 && (
+                                    <span className="text-rose-600 dark:text-rose-300 font-bold">
+                                      Difference:{' '}
+                                      <span className="font-mono">
+                                        {formatInrString(activePreview.statement.difference)}
+                                      </span>
+                                    </span>
+                                  )}
+                              </div>
+                              {activePreview.statement.reconciliationDetails?.summary && (
+                                <p className="text-[10px] opacity-90">
+                                  {activePreview.statement.reconciliationDetails.summary}
+                                </p>
+                              )}
+                            </div>
+                          )}
+
+                          {periodCoverageCheck?.status === 'failed' && (
+                            <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-500/10 border border-rose-300 dark:border-rose-500/30 text-xs text-rose-800 dark:text-rose-200 space-y-1.5">
+                              <p className="font-bold">{periodCoverageCheck.reason}</p>
+                              {Array.isArray(periodCoverageCheck.outOfRangeTransactions) && periodCoverageCheck.outOfRangeTransactions.length > 0 && (
+                                <p>
+                                  Check these extracted rows against the statement: {periodCoverageCheck.outOfRangeTransactions
+                                    .map((row) => `row ${row.rowIndex} (${formatDateDDMMMYYYY(row.txnDate)})`).join(', ')}.
+                                </p>
+                              )}
+                              <p>Keep this statement in review until the dates are confirmed. Mismatched statements are never auto-posted.</p>
+                            </div>
+                          )}
 
                           {/* Monthly Summary Pills */}
                           {Array.isArray(activePreview.monthSummaries) &&
@@ -1452,6 +1628,7 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
                                         <div className="flex flex-wrap items-center gap-1.5">
                                           <select
                                             value={gState.suggestedType}
+                                            disabled={isBusy || isStatementPosted}
                                             onChange={(e) =>
                                               setGroupEdits((prev) => ({
                                                 ...prev,
@@ -1462,7 +1639,7 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
                                               }))
                                             }
                                             aria-label={`Flow type for ${group.displayName}`}
-                                            className="rounded-md border border-[#E2C675] dark:border-white/15 bg-white dark:bg-[#1f1f1f] px-1.5 py-1 text-[10px] text-slate-800 dark:text-slate-100"
+                                            className="rounded-md border border-[#E2C675] dark:border-white/15 bg-white dark:bg-[#1f1f1f] px-1.5 py-1 text-[10px] text-slate-800 dark:text-slate-100 disabled:opacity-50"
                                           >
                                             {FLOW_TYPE_OPTIONS.map((opt) => (
                                               <option key={opt.value} value={opt.value}>
@@ -1473,6 +1650,7 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
 
                                           <select
                                             value={gState.suggestedCategory}
+                                            disabled={isBusy || isStatementPosted}
                                             onChange={(e) =>
                                               setGroupEdits((prev) => ({
                                                 ...prev,
@@ -1483,7 +1661,7 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
                                               }))
                                             }
                                             aria-label={`Category for ${group.displayName}`}
-                                            className="rounded-md border border-[#E2C675] dark:border-white/15 bg-white dark:bg-[#1f1f1f] px-1.5 py-1 text-[10px] text-slate-800 dark:text-slate-100"
+                                            className="rounded-md border border-[#E2C675] dark:border-white/15 bg-white dark:bg-[#1f1f1f] px-1.5 py-1 text-[10px] text-slate-800 dark:text-slate-100 disabled:opacity-50"
                                           >
                                             {categoryOptions.map((cat) => (
                                               <option key={cat} value={cat}>
@@ -1495,6 +1673,7 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
                                           <label className="inline-flex items-center space-x-1 text-[10px] font-semibold text-slate-700 dark:text-slate-300 cursor-pointer select-none">
                                             <input
                                               type="checkbox"
+                                              disabled={isBusy || isStatementPosted}
                                               checked={Boolean(gState.rememberPayee)}
                                               onChange={(e) =>
                                                 setGroupEdits((prev) => ({
@@ -1512,9 +1691,9 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
 
                                           <button
                                             type="button"
-                                            disabled={isBusy}
+                                            disabled={isBusy || isStatementPosted}
                                             onClick={() => handleApplyUncategorisedGroup(group)}
-                                            className="px-2 py-1 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold cursor-pointer disabled:opacity-50"
+                                            className="px-2 py-1 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                                           >
                                             {isBusy ? 'Saving...' : 'Apply'}
                                           </button>
@@ -1556,9 +1735,9 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
                                       </div>
                                       <button
                                         type="button"
-                                        disabled={ruleDeleteBusyId === rule.id}
+                                        disabled={ruleDeleteBusyId === rule.id || isStatementPosted}
                                         onClick={() => handleDeleteCategoryRule(rule)}
-                                        className="inline-flex items-center space-x-1 px-1.5 py-0.5 rounded bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 font-bold cursor-pointer disabled:opacity-50"
+                                        className="inline-flex items-center space-x-1 px-1.5 py-0.5 rounded bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 font-bold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                                       >
                                         <Trash2 className="w-2.5 h-2.5" />
                                         <span>
@@ -1608,9 +1787,9 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
                               </p>
                             )}
 
-                            <div className="max-h-96 overflow-auto rounded-xl border border-[#F3E8C8] dark:border-white/10 bg-white dark:bg-[#171717]">
+                            <div className="overflow-x-auto rounded-xl border border-[#F3E8C8] dark:border-white/10 bg-white dark:bg-[#171717]">
                               <table className="w-full text-left border-collapse text-[11px]">
-                                <thead className="sticky top-0 bg-[#FAF3DC] dark:bg-[#242424] text-slate-700 dark:text-slate-300 z-10">
+                                <thead className="bg-[#FAF3DC] dark:bg-[#242424] text-slate-700 dark:text-slate-300">
                                   <tr>
                                     <th className="py-2 px-2.5 font-bold whitespace-nowrap">Date</th>
                                     <th className="py-2 px-2.5 font-bold whitespace-nowrap">Channel</th>
@@ -1640,20 +1819,22 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
                                         row.classificationConfidence !== null
                                           ? `${Math.round(Number(row.classificationConfidence) * 100)}%`
                                           : '—';
+                                      const flagReasonText = getFlaggedReasonText(row);
+                                      const userEdited = Boolean(row.isUserEdited || row.editedByUser);
 
                                       return (
                                         <React.Fragment key={row.id}>
                                           <tr className="hover:bg-[#FDF9EC] dark:hover:bg-white/5">
                                             <td className="py-1.5 px-2.5 font-mono whitespace-nowrap text-slate-700 dark:text-slate-300">
-                                              {row.txnDate || row.rawDateText || '—'}
+                                              {row.txnDate ? formatDateDDMMMYYYY(row.txnDate) : row.rawDateText || '—'}
                                             </td>
                                             <td className="py-1.5 px-2.5 whitespace-nowrap">
                                               <span className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-mono text-[10px] font-bold">
                                                 {row.detectedChannel || 'OTHER'}
                                               </span>
                                             </td>
-                                            <td className="py-1.5 px-2.5 text-slate-800 dark:text-slate-200 max-w-[190px]">
-                                              <div className="truncate font-semibold">
+                                            <td className="py-1.5 px-2.5 text-slate-800 dark:text-slate-200 min-w-[180px] max-w-[260px] whitespace-normal break-words">
+                                              <div className="font-semibold break-words">
                                                 {row.counterpartyDisplay ||
                                                   row.normalizedCounterparty ||
                                                   row.cleanMerchant ||
@@ -1669,7 +1850,7 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
                                                     ).toLowerCase()) ||
                                                 row.rawDescription) && (
                                                 <div
-                                                  className="truncate text-[10px] text-slate-400"
+                                                  className="text-[10px] text-slate-400 break-all mt-0.5"
                                                   title={row.rawDescription || ''}
                                                 >
                                                   {row.vpaHandle || row.cleanMerchant || row.rawDescription}
@@ -1695,9 +1876,9 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
                                               >
                                                 {flowBadge.label}
                                               </span>
-                                              {row.isUserEdited && (
-                                                <span className="ml-1 px-1 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[9px] font-bold">
-                                                  Edited
+                                              {userEdited && (
+                                                <span className="ml-1 px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[9px] font-bold">
+                                                  Edited by user
                                                 </span>
                                               )}
                                             </td>
@@ -1713,7 +1894,7 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
                                                 <span>{row.suggestedCategory || 'Uncategorised'}</span>
                                               </span>
                                             </td>
-                                            <td className="py-1.5 px-2.5 max-w-[230px]">
+                                            <td className="py-1.5 px-2.5 min-w-[200px] max-w-[280px] whitespace-normal break-words">
                                               <div className="flex items-center gap-1 flex-wrap">
                                                 <span className="font-mono font-bold text-[10px] text-slate-600 dark:text-slate-300">
                                                   {confPct}
@@ -1723,11 +1904,14 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
                                                     Review
                                                   </span>
                                                 )}
-                                                {row.accuracyStatus === 'failed' && (
-                                                  <span className="inline-flex items-center space-x-0.5 px-1 py-0.5 rounded bg-rose-500/15 text-rose-600 dark:text-rose-300 font-bold text-[9px]">
-                                                    <AlertTriangle className="w-2.5 h-2.5" />
+                                                {(row.accuracyStatus === 'failed' || row.precisionFlagged) && (
+                                                  <span
+                                                    className="inline-flex items-center space-x-0.5 px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-700 dark:text-rose-300 font-bold text-[9px]"
+                                                    title={flagReasonText || 'Flagged for review'}
+                                                  >
+                                                    <AlertTriangle className="w-2.5 h-2.5 flex-shrink-0" />
                                                     <span>
-                                                      {Array.isArray(row.accuracyErrors)
+                                                      {Array.isArray(row.accuracyErrors) && row.accuracyErrors.length > 0
                                                         ? row.accuracyErrors.join(', ')
                                                         : 'Flagged'}
                                                     </span>
@@ -1755,16 +1939,20 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
                                                 )}
                                               </div>
                                               <p
-                                                className="truncate text-[10px] text-slate-500 dark:text-slate-400"
-                                                title={row.classificationReason || ''}
+                                                className="text-[10px] text-slate-500 dark:text-slate-400 break-words mt-0.5"
+                                                title={flagReasonText || row.classificationReason || ''}
                                               >
-                                                {row.classificationReason || '—'}
+                                                {flagReasonText || row.classificationReason || '—'}
                                               </p>
                                             </td>
                                             <td className="py-1.5 px-2.5 whitespace-nowrap">
                                               {row.postedSegregationId !== null ? (
                                                 <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">
                                                   In Ledger
+                                                </span>
+                                              ) : isStatementPosted ? (
+                                                <span className="px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[10px] font-bold">
+                                                  Locked (Posted)
                                                 </span>
                                               ) : (
                                                 <div className="flex items-center gap-1">
@@ -1825,7 +2013,7 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
                                             </td>
                                           </tr>
 
-                                          {isEditing && (
+                                          {isEditing && !isStatementPosted && (
                                             <tr className="bg-emerald-500/5">
                                               <td colSpan={8} className="p-2.5 space-y-2">
                                                 <div className="flex flex-wrap items-center gap-2">

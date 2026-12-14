@@ -7,6 +7,7 @@ import {
   Search,
   Info,
 } from 'lucide-react';
+import { formatINR } from '../utils/formatters';
 
 const LOCALITY_BENCHMARKS = [
   {
@@ -142,20 +143,6 @@ const LOCALITY_BENCHMARKS = [
     notes: 'IT corridor of Coimbatore; strong plotted development appreciation fueled by tech campus expansion.',
   },
 ];
-
-const formatINR = (val) => {
-  const n = Number(val);
-  if (isNaN(n) || !isFinite(n)) return '₹0';
-  try {
-    return new Intl.NumberFormat('en-IN', {
-      style: 'currency',
-      currency: 'INR',
-      maximumFractionDigits: 0,
-    }).format(n);
-  } catch {
-    return `₹${Math.round(n).toLocaleString()}`;
-  }
-};
 
 function calculateValuation(loc, cit, dist, pType) {
   const locClean = String(loc || '').trim().toLowerCase();

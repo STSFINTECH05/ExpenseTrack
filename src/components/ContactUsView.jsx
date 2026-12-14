@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Headset,
   Mail,
@@ -13,8 +13,76 @@ import {
   Sparkles,
   Building2,
   RefreshCw,
+  Tag,
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+
+const INQUIRY_CATEGORIES = [
+  'General Inquiry',
+  'Statement & OCR Parsing',
+  'Split & Collect / Settlements',
+  'Billing & Subscription',
+  'Technical Bug / Account Security',
+];
+
+function getInitialUserContact(currentUser) {
+  let user = currentUser;
+  if (!user) {
+    try {
+      const raw = localStorage.getItem('sts_user');
+      if (raw) user = JSON.parse(raw);
+    } catch {}
+  }
+  return {
+    name: user?.name || user?.fullName || '',
+    phone: user?.phone || user?.phoneNumber || '',
+    email: user?.email || '',
+  };
+}
+
+function resolveSupportTierInfo(currentUser) {
+  let planStr =
+    currentUser?.subscription?.id ||
+    currentUser?.subscription?.name ||
+    (typeof currentUser?.subscription === 'string' ? currentUser.subscription : '') ||
+    currentUser?.plan ||
+    '';
+  if (!planStr) {
+    try {
+      const raw = localStorage.getItem('sts_active_subscription');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        planStr = parsed?.id || parsed?.name || '';
+      }
+    } catch {}
+  }
+  const lower = String(planStr).toLowerCase();
+  if (lower.includes('silver')) {
+    return {
+      tier: 'silver',
+      headerBadge: 'STS Fintech Standard Email Support (< 24h SLA)',
+      sentSla: 'Our fintech desk typically responds within 24 hours to your registered email.',
+      cardTitle: 'STS Fintech Standard Support',
+      cardSpeed: '< 24 Hours guaranteed email support response',
+    };
+  }
+  if (lower.includes('elite')) {
+    return {
+      tier: 'elite',
+      headerBadge: 'STS Fintech Dedicated Account Manager (< 5 mins SLA)',
+      sentSla: 'Your dedicated account manager typically responds within 5 minutes to your registered email.',
+      cardTitle: 'STS Fintech Elite Concierge SLA',
+      cardSpeed: '< 5 Minutes dedicated account manager & escalation response',
+    };
+  }
+  return {
+    tier: 'gold',
+    headerBadge: 'STS Fintech 24/7 Priority Support (< 15 mins SLA)',
+    sentSla: 'Our fintech desk typically responds within 15 minutes to your registered email.',
+    cardTitle: 'STS Fintech Priority SLA',
+    cardSpeed: '< 15 Minutes guaranteed for active settlement issues',
+  };
+}
 
 export default function ContactUsView({ currentUser }) {
   let t = (key, fallback) => fallback || key;
@@ -27,18 +95,39 @@ export default function ContactUsView({ currentUser }) {
     console.warn('ContactUsView LanguageContext fallback:', err);
   }
 
-  // Default state: empty strings without prefilling
-  const [formData, setFormData] = useState({
-    name: '',
-    phone: '',
-    email: '',
+  // Prefill contact details from currentUser / sts_user while keeping category & description editable
+  const [formData, setFormData] = useState(() => ({
+    ...getInitialUserContact(currentUser),
+    category: 'General Inquiry',
     description: '',
-  });
+  }));
 
+  const [tierInfo, setTierInfo] = useState(() => resolveSupportTierInfo(currentUser));
   const [formErrors, setFormErrors] = useState({});
   const [status, setStatus] = useState('idle'); // 'idle' | 'loading' | 'sent'
   const [ticketId, setTicketId] = useState(null);
   const [toastMessage, setToastMessage] = useState(null);
+
+  useEffect(() => {
+    const contact = getInitialUserContact(currentUser);
+    setFormData((prev) => ({
+      ...prev,
+      name: prev.name || contact.name,
+      phone: prev.phone || contact.phone,
+      email: prev.email || contact.email,
+    }));
+    setTierInfo(resolveSupportTierInfo(currentUser));
+  }, [currentUser]);
+
+  useEffect(() => {
+    const handleSubChange = () => setTierInfo(resolveSupportTierInfo(currentUser));
+    window.addEventListener('sts_subscription_changed', handleSubChange);
+    window.addEventListener('storage', handleSubChange);
+    return () => {
+      window.removeEventListener('sts_subscription_changed', handleSubChange);
+      window.removeEventListener('storage', handleSubChange);
+    };
+  }, [currentUser]);
 
   const handleInputChange = (field, value) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
@@ -82,12 +171,14 @@ export default function ContactUsView({ currentUser }) {
   };
 
   const handleReset = () => {
-    setFormData({
-      name: '',
-      phone: '',
-      email: '',
+    const contact = getInitialUserContact(currentUser);
+    setFormData((prev) => ({
+      name: contact.name || prev.name,
+      phone: contact.phone || prev.phone,
+      email: contact.email || prev.email,
+      category: 'General Inquiry',
       description: '',
-    });
+    }));
     setFormErrors({});
     setStatus('idle');
     setTicketId(null);
@@ -114,10 +205,10 @@ export default function ContactUsView({ currentUser }) {
           </p>
         </div>
 
-        {/* Priority SLA Badge */}
+        {/* Plan-aware SLA Badge */}
         <div className="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-[#a66bff]/15 text-[#a66bff] border border-[#a66bff]/30 text-xs font-bold shadow-sm self-start sm:self-auto">
           <span className="w-2 h-2 rounded-full bg-[#FEF08A] animate-pulse flex-shrink-0" />
-          <span>STS Fintech 24/7 Priority Support • Typical response within 15 mins</span>
+          <span>{tierInfo.headerBadge}</span>
         </div>
       </div>
 
@@ -154,7 +245,7 @@ export default function ContactUsView({ currentUser }) {
 
               <div className="p-3.5 rounded-xl bg-[#a66bff]/10 border border-[#a66bff]/30 max-w-md mx-auto text-xs text-[#a66bff] flex items-center space-x-2">
                 <Clock className="w-4 h-4 flex-shrink-0" />
-                <span>Our fintech desk typically responds within 15 minutes to your registered email.</span>
+                <span>{tierInfo.sentSla}</span>
               </div>
 
               <div className="pt-2">
@@ -256,6 +347,27 @@ export default function ContactUsView({ currentUser }) {
                 )}
               </div>
 
+              {/* Field 3.5: Inquiry Category */}
+              <div>
+                <label className="block text-xs font-bold text-[#A3A3A3] uppercase tracking-wider mb-1.5">
+                  Inquiry Category <span className="text-rose-400">*</span>
+                </label>
+                <div className="relative">
+                  <Tag className="w-4 h-4 text-[#A3A3A3] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <select
+                    value={formData.category}
+                    onChange={(e) => handleInputChange('category', e.target.value)}
+                    className="w-full pl-10 pr-4 py-2.5 rounded-xl text-xs bg-[#242424] border border-white/10 text-white focus:outline-none focus:border-[#a66bff] transition cursor-pointer"
+                  >
+                    {INQUIRY_CATEGORIES.map((cat) => (
+                      <option key={cat} value={cat}>
+                        {cat}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
               {/* Field 4: Description */}
               <div>
                 <label className="block text-xs font-bold text-[#A3A3A3] uppercase tracking-wider mb-1.5">
@@ -312,7 +424,7 @@ export default function ContactUsView({ currentUser }) {
               </div>
               <div>
                 <h4 className="text-sm font-bold text-white">
-                  STS Fintech Priority SLA
+                  {tierInfo.cardTitle}
                 </h4>
                 <p className="text-[11px] text-[#A3A3A3]">
                   Institutional grade customer service
@@ -328,10 +440,10 @@ export default function ContactUsView({ currentUser }) {
                     Direct Email Support
                   </span>
                   <a
-                    href="mailto:support@stsfintech.com"
+                    href="mailto:support@stsfintech.in"
                     className="text-[#FEF08A] hover:underline text-[11px] font-mono"
                   >
-                    support@stsfintech.com
+                    support@stsfintech.in
                   </a>
                 </div>
               </div>
@@ -343,7 +455,7 @@ export default function ContactUsView({ currentUser }) {
                     Response Speed SLA
                   </span>
                   <span className="text-[11px] text-[#A3A3A3]">
-                    &lt; 15 Minutes guaranteed for active settlement issues
+                    {tierInfo.cardSpeed}
                   </span>
                 </div>
               </div>
@@ -352,7 +464,7 @@ export default function ContactUsView({ currentUser }) {
                 <Building2 className="w-4 h-4 text-[#FEF08A] mt-0.5 flex-shrink-0" />
                 <div>
                   <span className="font-bold text-white block">
-                    Corporate Engineering HQ
+                    Engineering & Support Desk
                   </span>
                   <span className="text-[11px] text-[#A3A3A3]">
                     Bengaluru Tech Park, Karnataka, India
@@ -372,7 +484,7 @@ export default function ContactUsView({ currentUser }) {
               <span className="text-[10px] font-mono text-[#A3A3A3]">24/7/365</span>
             </div>
             <p className="text-[11px] text-[#A3A3A3]">
-              All payment rails, OCR parsing services, and dispute escalation queues are operating with optimal response metrics.
+              All OCR parsing services, ledger sync, and support escalation queues are operating with optimal response metrics.
             </p>
           </div>
         </div>

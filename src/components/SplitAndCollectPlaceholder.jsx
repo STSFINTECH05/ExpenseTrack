@@ -53,6 +53,7 @@ import {
   setActiveTravelSessionTarget,
   REOPEN_SPLIT_GROUP_KEY,
 } from '../utils/travelBudgetSessions';
+import { formatDateDDMMMYYYY } from '../utils/formatters';
 import WhatsAppReminderModal from './WhatsAppReminderModal';
 
 const WhatsAppIcon = ({ className = 'w-3.5 h-3.5' }) => (
@@ -210,6 +211,118 @@ const distributeEqualPercentages = (membersList) => {
         : (basisPoints / 100).toFixed(2);
     return { ...m, percentage: pctStr };
   });
+};
+
+const allocateByPercentageCents = (totalAmount, membersList = []) => {
+  const totalCents = Math.round((Number(totalAmount) || 0) * 100);
+  if (!Array.isArray(membersList) || membersList.length === 0 || totalCents <= 0) {
+    return (Array.isArray(membersList) ? membersList : []).map(() => 0);
+  }
+  const items = membersList.map((m, idx) => {
+    const pct = Math.max(0, parseFloat(m?.percentage) || 0);
+    const exactCents = (totalCents * pct) / 100;
+    const floorCents = Math.floor(exactCents);
+    return {
+      idx,
+      pct,
+      cents: floorCents,
+      remainder: exactCents - floorCents,
+    };
+  });
+  let remainingCents = totalCents - items.reduce((s, x) => s + x.cents, 0);
+  if (remainingCents > 0) {
+    const candidates = items
+      .filter((x) => x.pct > 0)
+      .sort((a, b) => b.remainder - a.remainder || a.idx - b.idx);
+    let cursor = 0;
+    while (remainingCents > 0 && candidates.length > 0) {
+      candidates[cursor % candidates.length].cents += 1;
+      remainingCents -= 1;
+      cursor += 1;
+    }
+  } else if (remainingCents < 0) {
+    const candidates = items
+      .filter((x) => x.cents > 0)
+      .sort((a, b) => a.remainder - b.remainder || b.idx - a.idx);
+    let cursor = 0;
+    while (remainingCents < 0 && candidates.length > 0) {
+      const target = candidates[cursor % candidates.length];
+      if (target.cents > 0) {
+        target.cents -= 1;
+        remainingCents += 1;
+      }
+      cursor += 1;
+      if (cursor > candidates.length * 10) break;
+    }
+  }
+  return items.map((x) => x.cents / 100);
+};
+
+const COASTAL_DESTINATIONS = new Set([
+  'goa',
+  'puducherry',
+  'pondicherry',
+  'pondy',
+  'chennai',
+  'mumbai',
+  'bombay',
+  'kerala',
+  'kochi',
+  'cochin',
+  'alleppey',
+  'alappuzha',
+  'kovalam',
+  'vizag',
+  'visakhapatnam',
+  'puri',
+  'gokarna',
+  'varkala',
+  'andaman',
+  'lakshadweep',
+  'diu',
+  'mangalore',
+  'mangaluru',
+  'mahabalipuram',
+  'mamallapuram',
+  'rameswaram',
+  'kanyakumari',
+  'ratnagiri',
+  'karwar',
+]);
+
+const isCoastalDestination = (dest = '') => {
+  const clean = String(dest || '').trim().toLowerCase();
+  if (!clean) return false;
+  const tokens = clean.split(/[^a-z]+/).filter(Boolean);
+  for (const token of tokens) {
+    if (COASTAL_DESTINATIONS.has(token)) return true;
+  }
+  for (const coastal of COASTAL_DESTINATIONS) {
+    if (clean.includes(coastal)) return true;
+  }
+  return false;
+};
+
+const maskEmail = (email = '') => {
+  const clean = String(email || '').trim();
+  if (!clean) return '';
+  const atIdx = clean.indexOf('@');
+  if (atIdx <= 0) return clean;
+  const local = clean.slice(0, atIdx);
+  const domain = clean.slice(atIdx + 1);
+  const visiblePrefix = local.length <= 2 ? local.slice(0, 1) : local.slice(0, 2);
+  return `${visiblePrefix}•••@${domain}`;
+};
+
+const maskPhone = (phone = '') => {
+  const clean = String(phone || '').trim();
+  if (!clean) return '';
+  const digits = clean.replace(/\D/g, '');
+  if (digits.length >= 6) {
+    return `${digits.slice(0, 2)}••••${digits.slice(-4)}`;
+  }
+  if (clean.length <= 3) return '••••';
+  return `${clean.slice(0, 1)}••••${clean.slice(-2)}`;
 };
 
 // Verified high-resolution destination & culinary photography URLs
@@ -1256,6 +1369,8 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
   ]);
   const [editingInlinePhoneMemberId, setEditingInlinePhoneMemberId] = useState(null);
   const [inlinePhoneInput, setInlinePhoneInput] = useState('');
+  const [participantError, setParticipantError] = useState('');
+  const [quickMemberError, setQuickMemberError] = useState('');
 
   // Voice Assistant & AI Voice Recognition Bot States
   const [isListeningTitle, setIsListeningTitle] = useState(false);
@@ -1396,7 +1511,7 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
           .map((name) => ({
             id: `part-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`,
             name,
-            email: `${name.toLowerCase().replace(/\s+/g, '')}@stsfintech.com`,
+            email: `${name.toLowerCase().replace(/\s+/g, '')}@stsfintech.in`,
             isSelf: false,
           }));
         return [...prev, ...toAdd];
@@ -1684,6 +1799,7 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
     setParticipantEmail('');
     setParticipantPhone('');
     setParticipants([{ id: 'user-you', name: 'You', email: '', phone: '', isSelf: true }]);
+    setParticipantError('');
     setShowCreateModal(true);
   };
 
@@ -1712,6 +1828,7 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
     setParticipantName('');
     setParticipantEmail('');
     setParticipantPhone('');
+    setParticipantError('');
     setShowCreateModal(true);
   };
 
@@ -1788,12 +1905,26 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
   };
 
   const handleAddParticipant = () => {
-    if (!participantName.trim()) return;
+    const cleanName = participantName.trim();
+    if (!cleanName) return;
 
+    const resolvedEmail =
+      participantEmail.trim() || `${cleanName.toLowerCase().replace(/\s+/g, '')}@stsfintech.in`;
+    const normalizedEmail = resolvedEmail.toLowerCase();
+
+    const duplicateEmail = participants.some(
+      (p) => (p.email || '').trim().toLowerCase() === normalizedEmail
+    );
+    if (duplicateEmail) {
+      setParticipantError('A participant with this email already exists in this group.');
+      return;
+    }
+
+    setParticipantError('');
     const newParticipant = {
       id: `part-${Date.now()}`,
-      name: participantName.trim(),
-      email: participantEmail.trim() || `${participantName.toLowerCase().replace(/\s+/g, '')}@stsfintech.com`,
+      name: cleanName,
+      email: resolvedEmail,
       phone: participantPhone.trim() || '',
       isSelf: false,
     };
@@ -2122,7 +2253,7 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
     const splitTitle = activeTicket?.title || 'Group';
     const formattedAmount = Number(amount).toLocaleString('en-IN', {
       maximumFractionDigits: 2,
-      minimumFractionDigits: 0,
+      minimumFractionDigits: 2,
     });
     return `Hey ${memberName}, a gentle reminder to settle ₹${formattedAmount} for the '${splitTitle}' split on STS FINTECH. Scan the attached UPI QR code or pay via UPI ID: ${userUpi}. Thanks!`;
   };
@@ -2200,6 +2331,7 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
     setQuickNewMemberName('');
     setQuickNewMemberPhone('');
     setQuickNewMemberEmail('');
+    setQuickMemberError('');
     setShowQuickSplitModal(true);
   };
 
@@ -2231,13 +2363,26 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
   const handleAddQuickSplitMember = () => {
     const cleanName = quickNewMemberName.trim();
     if (!cleanName) return;
+
+    const resolvedEmail =
+      quickNewMemberEmail.trim() ||
+      `${cleanName.toLowerCase().replace(/[^a-z0-9]/g, '')}@stsfintech.in`;
+    const normalizedEmail = resolvedEmail.toLowerCase();
+
+    const duplicateEmail = quickSplitMembers.some(
+      (m) => (m.email || '').trim().toLowerCase() === normalizedEmail
+    );
+    if (duplicateEmail) {
+      setQuickMemberError('A member with this email is already in this split.');
+      return;
+    }
+
+    setQuickMemberError('');
     const newMember = {
       id: `adhoc-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       name: cleanName,
       phone: quickNewMemberPhone.trim(),
-      email:
-        quickNewMemberEmail.trim() ||
-        `${cleanName.toLowerCase().replace(/[^a-z0-9]/g, '')}@stsfintech.com`,
+      email: resolvedEmail,
       isSelf: false,
       isAdHoc: true,
       percentage: '0',
@@ -2292,13 +2437,14 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
       (sum, m) => sum + (parseFloat(m.percentage) || 0),
       0
     );
+    const roundedTotalPct = Math.round(totalPct * 100) / 100;
 
     if (
       !quickSplitTitle.trim() ||
       rawAmount <= 0 ||
       fxRate <= 0 ||
       quickSplitMembers.length === 0 ||
-      Math.abs(totalPct - 100) > 0.02
+      Math.abs(roundedTotalPct - 100) > 0.01
     ) {
       return;
     }
@@ -2333,23 +2479,15 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
     const mergedParticipants = [...existingParticipants, ...newAdHocParticipants];
     saveTicketParticipantsPhones(activeTicket.id, mergedParticipants);
 
-    // Ensure exact sum of shares equals convertedBaseTotal
+    // Ensure exact sum of paise/cents across members equals convertedBaseTotal
     const customShares = {};
-    let runningBase = 0;
-    const nonZeroIndices = normalizedQuickMembers
-      .map((m, i) => (m.percentage > 0 ? i : -1))
-      .filter((i) => i !== -1);
-    const lastNonZeroIdx =
-      nonZeroIndices.length > 0 ? nonZeroIndices[nonZeroIndices.length - 1] : 0;
+    const allocatedBaseShares = allocateByPercentageCents(
+      convertedBaseTotal,
+      normalizedQuickMembers
+    );
 
     const splitPercentages = normalizedQuickMembers.map((m, idx) => {
-      let baseShare = 0;
-      if (idx === lastNonZeroIdx && m.percentage > 0) {
-        baseShare = Math.round((convertedBaseTotal - runningBase) * 100) / 100;
-      } else {
-        baseShare = Math.round(((convertedBaseTotal * m.percentage) / 100) * 100) / 100;
-        runningBase += baseShare;
-      }
+      const baseShare = allocatedBaseShares[idx] || 0;
       customShares[m.name] = (customShares[m.name] || 0) + baseShare;
       return {
         name: m.name,
@@ -2456,14 +2594,18 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
         desc: `Round-the-clock eatery in ${loc} for late-night meals, tea, and quick snacks.`,
         image: PLACE_PHOTOS.nightShack,
       },
-      {
-        name: `${loc} Waterfront / Promenade`,
-        categories: ['Beach', 'Sightseeing'],
-        subTags: ['Good Beach', 'Sunset Beach'],
-        badge: 'GOOD BEACH • SUNSET SPOT',
-        desc: `Scenic coastal or waterfront promenade in ${loc} ideal for sunset team walks.`,
-        image: PLACE_PHOTOS.sunsetBeach,
-      },
+      ...(isCoastalDestination(loc)
+        ? [
+            {
+              name: `${loc} Waterfront / Promenade`,
+              categories: ['Beach', 'Sightseeing'],
+              subTags: ['Good Beach', 'Sunset Beach'],
+              badge: 'GOOD BEACH • SUNSET SPOT',
+              desc: `Scenic coastal or waterfront promenade in ${loc} ideal for sunset team walks.`,
+              image: PLACE_PHOTOS.sunsetBeach,
+            },
+          ]
+        : []),
       {
         name: `${loc} City Center & Viewpoint`,
         categories: ['Sightseeing'],
@@ -2661,17 +2803,44 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
     const currencyTag = activeTicket.currency?.split(' ')[0] || 'INR';
     const allDebtsSettled = simplifiedDebts.length > 0 && simplifiedDebts.every((d) => d.isSettled);
     const activeDestination = resolveActiveDestination(activeTicket);
+    const isCoastal = isCoastalDestination(activeDestination);
+    const visibleCategories = isCoastal
+      ? DESTINATION_CATEGORIES
+      : DESTINATION_CATEGORIES.filter((cat) => cat.id !== 'Beach');
+    const effectiveGuideCategory =
+      !isCoastal && guideCategory === 'Beach' ? 'All' : guideCategory;
+    const isGroupOwner = (() => {
+      if (typeof activeTicket.is_owner === 'boolean') return activeTicket.is_owner;
+      if (typeof activeTicket.isOwner === 'boolean') return activeTicket.isOwner;
+      const creatorEmail = String(
+        activeTicket.creator_email ||
+          activeTicket.createdByEmail ||
+          activeTicket.ownerEmail ||
+          ''
+      )
+        .trim()
+        .toLowerCase();
+      if (!creatorEmail) return true;
+      try {
+        const storedUser = JSON.parse(localStorage.getItem('sts_user') || '{}');
+        const currentEmail = String(storedUser?.email || '').trim().toLowerCase();
+        return !currentEmail || currentEmail === creatorEmail;
+      } catch {
+        return true;
+      }
+    })();
+
     const allDestinationPlaces = activeDestination ? getPlacesForLocation(activeDestination) : [];
-    const availableSubTags = DESTINATION_SUBTAGS[guideCategory] || [];
+    const availableSubTags = DESTINATION_SUBTAGS[effectiveGuideCategory] || [];
 
     const filteredPlaces = allDestinationPlaces.filter((place) => {
       const placeCats = Array.isArray(place.categories) ? place.categories : [place.type || 'Sightseeing'];
       const placeSubTags = Array.isArray(place.subTags) ? place.subTags : [];
-      if (guideCategory !== 'All' && !placeCats.includes(guideCategory)) {
+      if (effectiveGuideCategory !== 'All' && !placeCats.includes(effectiveGuideCategory)) {
         return false;
       }
       if (
-        guideCategory !== 'All' &&
+        effectiveGuideCategory !== 'All' &&
         guideSubTag &&
         !guideSubTag.startsWith('All') &&
         !placeSubTags.includes(guideSubTag)
@@ -2818,11 +2987,7 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
             </div>
             <p className="text-xs text-[#A3A3A3]">
               {activeTicket.description} • Created by You on{' '}
-              {new Date(activeTicket.createdAt).toLocaleDateString('en-IN', {
-                month: 'short',
-                day: 'numeric',
-                year: 'numeric',
-              })}
+              {formatDateDDMMMYYYY(activeTicket.createdAt, 'Recent')}
             </p>
           </div>
 
@@ -2861,7 +3026,7 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
                   LOGGED EXPENSES
                 </h3>
                 <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#a66bff]/15 text-[#a66bff] border border-[#a66bff]/30">
-                  {activeExpenses.length} Sessions
+                  {activeExpenses.length} {activeExpenses.length === 1 ? 'Session' : 'Sessions'}
                 </span>
               </div>
 
@@ -2972,10 +3137,7 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
                         {formatCurrency(exp.amount, activeTicket.currency)}
                       </p>
                       <p className="text-[10px] text-[#A3A3A3]">
-                        {new Date(exp.createdAt).toLocaleDateString('en-IN', {
-                          month: 'short',
-                          day: 'numeric',
-                        })}
+                        {formatDateDDMMMYYYY(exp.createdAt, 'Recent')}
                       </p>
                     </div>
                   </div>
@@ -3002,6 +3164,13 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
                   const isPositive = member.netBalance > 0.01;
                   const unpaidAmount = Math.abs(member.netBalance);
                   const reminderMsg = getWhatsAppReminderMessage(member.name, unpaidAmount);
+                  const canManageMemberContact = isGroupOwner || member.isSelf;
+                  const visibleEmail = canManageMemberContact
+                    ? member.email
+                    : maskEmail(member.email);
+                  const visiblePhone = canManageMemberContact
+                    ? member.phone
+                    : maskPhone(member.phone);
 
                   return (
                     <div key={member.id} className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -3016,10 +3185,10 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
                               <span className="text-[9px] font-semibold text-[#A3A3A3] flex-shrink-0">(You)</span>
                             )}
                           </p>
-                          <p className="text-[10px] text-[#A3A3A3] truncate">{member.email}</p>
+                          <p className="text-[10px] text-[#A3A3A3] truncate">{visibleEmail}</p>
 
-                          {/* Saved Phone Number with quick inline edit */}
-                          {editingInlinePhoneMemberId === member.id ? (
+                          {/* Saved Phone Number with quick inline edit for owner/self */}
+                          {canManageMemberContact && editingInlinePhoneMemberId === member.id ? (
                             <div className="flex items-center gap-1 mt-1">
                               <input
                                 type="tel"
@@ -3052,22 +3221,24 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
                                 <X className="w-3 h-3" />
                               </button>
                             </div>
-                          ) : member.phone ? (
+                          ) : visiblePhone ? (
                             <div className="flex items-center gap-1 mt-0.5 text-[10px] text-[#A3A3A3]">
-                              <span className="font-mono text-[#a66bff] font-medium">📞 {member.phone}</span>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setEditingInlinePhoneMemberId(member.id);
-                                  setInlinePhoneInput(member.phone);
-                                }}
-                                className="text-[#A3A3A3] hover:text-[#FEF08A] transition cursor-pointer p-0.5"
-                                title="Edit phone number"
-                              >
-                                <Pencil className="w-2.5 h-2.5" />
-                              </button>
+                              <span className="font-mono text-[#a66bff] font-medium">📞 {visiblePhone}</span>
+                              {canManageMemberContact && (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setEditingInlinePhoneMemberId(member.id);
+                                    setInlinePhoneInput(member.phone);
+                                  }}
+                                  className="text-[#A3A3A3] hover:text-[#FEF08A] transition cursor-pointer p-0.5"
+                                  title="Edit phone number"
+                                >
+                                  <Pencil className="w-2.5 h-2.5" />
+                                </button>
+                              )}
                             </div>
-                          ) : (
+                          ) : canManageMemberContact ? (
                             <button
                               type="button"
                               onClick={() => {
@@ -3078,7 +3249,7 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
                             >
                               <span>+ Add phone</span>
                             </button>
-                          )}
+                          ) : null}
                         </div>
                       </div>
 
@@ -3096,14 +3267,6 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
                             Owes {formatCurrency(unpaidAmount, activeTicket.currency)}
                           </span>
                         )}
-
-                        <span className="font-mono text-xs font-bold text-white min-w-[50px] text-right">
-                          {isSettled
-                            ? formatCurrency(0, activeTicket.currency)
-                            : isPositive
-                              ? `+${formatCurrency(member.netBalance, activeTicket.currency)}`
-                              : `-${formatCurrency(unpaidAmount, activeTicket.currency)}`}
-                        </span>
 
                         {/* Remind on WhatsApp button for unpaid members */}
                         {!isSettled && !isPositive && (
@@ -3299,8 +3462,8 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
             <div className="space-y-2.5">
               {/* Primary Category Pills */}
               <div className="flex flex-wrap items-center gap-2">
-                {DESTINATION_CATEGORIES.map((cat) => {
-                  const isActive = guideCategory === cat.id;
+                {visibleCategories.map((cat) => {
+                  const isActive = effectiveGuideCategory === cat.id;
                   const CatIcon = cat.icon;
                   return (
                     <button
@@ -3634,7 +3797,15 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
           const roundedTotalPct = Math.round(totalAllocatedPct * 100) / 100;
           const remainingPct = Math.round((100 - roundedTotalPct) * 100) / 100;
           const isPctValid =
-            quickSplitMembers.length > 0 && Math.abs(roundedTotalPct - 100) <= 0.02;
+            quickSplitMembers.length > 0 && Math.abs(roundedTotalPct - 100) <= 0.01;
+          const modalOriginalShares = allocateByPercentageCents(
+            numericAmount,
+            quickSplitMembers
+          );
+          const modalBaseShares = allocateByPercentageCents(
+            convertedBaseTotal,
+            quickSplitMembers
+          );
           const canSubmitQuickSplit =
             quickSplitTitle.trim().length > 0 &&
             numericAmount > 0 &&
@@ -3847,7 +4018,10 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
                           <input
                             type="text"
                             value={quickNewMemberName}
-                            onChange={(e) => setQuickNewMemberName(e.target.value)}
+                            onChange={(e) => {
+                              setQuickNewMemberName(e.target.value);
+                              if (quickMemberError) setQuickMemberError('');
+                            }}
                             placeholder="Name *"
                             className="bg-[#171717] border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-[#737373] focus:outline-none focus:ring-1 focus:ring-[#a66bff]"
                           />
@@ -3861,11 +4035,19 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
                           <input
                             type="email"
                             value={quickNewMemberEmail}
-                            onChange={(e) => setQuickNewMemberEmail(e.target.value)}
+                            onChange={(e) => {
+                              setQuickNewMemberEmail(e.target.value);
+                              if (quickMemberError) setQuickMemberError('');
+                            }}
                             placeholder="Email"
                             className="bg-[#171717] border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-[#737373] focus:outline-none focus:ring-1 focus:ring-[#a66bff]"
                           />
                         </div>
+                        {quickMemberError && (
+                          <p className="text-[11px] font-semibold text-rose-400">
+                            {quickMemberError}
+                          </p>
+                        )}
                         <div className="flex justify-end">
                           <button
                             type="button"
@@ -3881,10 +4063,9 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
 
                     {/* Members Rows */}
                     <div className="space-y-2">
-                      {quickSplitMembers.map((member) => {
-                        const pct = Math.max(0, parseFloat(member.percentage) || 0);
-                        const shareOriginal = Math.round(((numericAmount * pct) / 100) * 100) / 100;
-                        const shareBase = Math.round(((convertedBaseTotal * pct) / 100) * 100) / 100;
+                      {quickSplitMembers.map((member, memberIdx) => {
+                        const shareOriginal = modalOriginalShares[memberIdx] ?? 0;
+                        const shareBase = modalBaseShares[memberIdx] ?? 0;
 
                         return (
                           <div
@@ -5178,7 +5359,10 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
                     <input
                       type="text"
                       value={participantName}
-                      onChange={(e) => setParticipantName(e.target.value)}
+                      onChange={(e) => {
+                        setParticipantName(e.target.value);
+                        if (participantError) setParticipantError('');
+                      }}
                       placeholder="Add participant name..."
                       className={`w-full bg-[#242424] border rounded-xl pl-3 pr-10 py-2 text-xs text-white placeholder-[#737373] focus:outline-none focus:ring-2 ${
                         activeVoiceField === 'participantName'
@@ -5199,7 +5383,10 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
                     <input
                       type="email"
                       value={participantEmail}
-                      onChange={(e) => setParticipantEmail(e.target.value)}
+                      onChange={(e) => {
+                        setParticipantEmail(e.target.value);
+                        if (participantError) setParticipantError('');
+                      }}
                       placeholder="enter mail"
                       className="w-full bg-[#242424] border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-[#737373] focus:outline-none focus:ring-2 focus:ring-[#a66bff]"
                     />
@@ -5223,6 +5410,12 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
                     </button>
                   </div>
                 </div>
+
+                {participantError && (
+                  <p className="text-xs font-semibold text-rose-400">
+                    {participantError}
+                  </p>
+                )}
 
                 <VoiceStatusBanner
                   activeField={activeVoiceField}

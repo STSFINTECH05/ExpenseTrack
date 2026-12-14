@@ -28,14 +28,15 @@ import {
   Compass,
   Flame,
   Trophy,
+  Plane,
 } from 'lucide-react';
 import {
   useRewards,
   CLAIM_THRESHOLD_POINTS,
   MAX_POINTS_PER_DAY,
   MAX_SEARCHES_PER_DAY,
-  DAILY_MODULE_QUESTS,
-  MAX_MODULE_POINTS_PER_DAY,
+  POINTS_PER_MODULE_VISIT,
+  getVisibleDailyQuests,
   WEEKLY_STREAK_DAYS,
   WEEKLY_STREAK_BONUS_POINTS,
   TWELVE_WEEK_MILESTONE,
@@ -43,6 +44,7 @@ import {
   TWELVE_WEEK_MEGA_BONUS_POINTS,
 } from '../context/RewardContext';
 import { useLanguage } from '../context/LanguageContext';
+import { formatDateTimeDDMMMYYYY } from '../utils/formatters';
 
 const MODULE_ICONS = {
   dashboard: LayoutDashboard,
@@ -55,6 +57,8 @@ const MODULE_ICONS = {
   'income-streams': TrendingUp,
   live_worth: LineChart,
   organisation_maintainer: Building2,
+  business_plan: Receipt,
+  tourist_travel_budget: Plane,
   contact_us: PhoneCall,
   settings: SettingsIcon,
 };
@@ -71,17 +75,7 @@ function getTimeUntilMidnight() {
 }
 
 function formatShortDateTime(isoString) {
-  if (!isoString) return '—';
-  const date = new Date(isoString);
-  if (isNaN(date.getTime())) return isoString;
-  return new Intl.DateTimeFormat('en-IN', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: true,
-  }).format(date);
+  return formatDateTimeDDMMMYYYY(isoString, '—');
 }
 
 function formatTimeOnly(isoString) {
@@ -119,10 +113,21 @@ export default function Rewards({ onNavigateModule }) {
   const [claimFeedback, setClaimFeedback] = useState(null);
   const [resetCountdown, setResetCountdown] = useState(getTimeUntilMidnight);
   const [copiedClaimId, setCopiedClaimId] = useState(null);
+  const [visibleQuests, setVisibleQuests] = useState(getVisibleDailyQuests);
 
   useEffect(() => {
     refreshRewards();
   }, [refreshRewards]);
+
+  useEffect(() => {
+    const syncQuests = () => setVisibleQuests(getVisibleDailyQuests());
+    window.addEventListener('sts_subscription_changed', syncQuests);
+    window.addEventListener('storage', syncQuests);
+    return () => {
+      window.removeEventListener('sts_subscription_changed', syncQuests);
+      window.removeEventListener('storage', syncQuests);
+    };
+  }, []);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -131,11 +136,16 @@ export default function Rewards({ onNavigateModule }) {
     return () => clearInterval(timer);
   }, []);
 
+  const visibleQuestIds = new Set(visibleQuests.map((q) => q.id));
+  const claimedVisibleCount = claimedModulesToday.filter((id) => visibleQuestIds.has(id)).length;
+  const visibleMaxModulePoints = visibleQuests.length * POINTS_PER_MODULE_VISIT;
+  const visibleModulePointsToday = claimedVisibleCount * POINTS_PER_MODULE_VISIT;
+
   const progressPct = Math.min(100, (totalPoints / CLAIM_THRESHOLD_POINTS) * 100).toFixed(1);
   const isUnlocked = totalPoints >= CLAIM_THRESHOLD_POINTS;
   const pointsRemaining = Math.max(0, CLAIM_THRESHOLD_POINTS - totalPoints);
-  const totalEarnedToday = (searchPointsToday || 0) + (modulePointsToday || 0);
-  const maxDailyTotal = MAX_POINTS_PER_DAY + MAX_MODULE_POINTS_PER_DAY;
+  const totalEarnedToday = (searchPointsToday || 0) + visibleModulePointsToday;
+  const maxDailyTotal = MAX_POINTS_PER_DAY + visibleMaxModulePoints;
   const isSearchDoneToday = searchesToday >= 1;
   const isVisitDoneToday = claimedModulesToday.length >= 1;
   const isDualConditionDoneToday = isSearchDoneToday && isVisitDoneToday;
@@ -195,7 +205,7 @@ export default function Rewards({ onNavigateModule }) {
           className={`p-3.5 rounded-xl border text-xs flex items-center justify-between shadow-sm animate-fadeIn ${
             claimFeedback.type === 'success'
               ? 'bg-[#FEF08A]/10 border-[#FDE047]/30 text-[#FEF08A]'
-              : 'bg-rose-500/15 border-rose-500/30 text-rose-300'
+              : 'bg-red-50 border-red-200 text-red-700 dark:bg-red-950/60 dark:border-red-500/40 dark:text-red-200'
           }`}
         >
           <div className="flex items-center gap-2">
@@ -306,11 +316,11 @@ export default function Rewards({ onNavigateModule }) {
                     {t('module_visit_points_label', 'Module Visit points')}
                   </p>
                   <p className="text-[10px] text-[#A3A3A3] tabular-nums">
-                    5 pts × {DAILY_MODULE_QUESTS.length} modules ({claimedModulesToday.length}/{DAILY_MODULE_QUESTS.length})
+                    5 pts × {visibleQuests.length} modules ({claimedVisibleCount}/{visibleQuests.length})
                   </p>
                 </div>
                 <span className="font-bold text-[#FEF08A] tabular-nums shrink-0">
-                  {modulePointsToday} / {MAX_MODULE_POINTS_PER_DAY} pts
+                  {visibleModulePointsToday} / {visibleMaxModulePoints} pts
                 </span>
               </div>
             </div>
@@ -550,7 +560,7 @@ export default function Rewards({ onNavigateModule }) {
         )}
       </section>
 
-      {/* Daily Module Check-In Quests (+5 Points Each Per Session) - Vertical "Down by Down" Stack */}
+      {/* Daily Module Check-In Quests (+5 Points Each Per Day) - Vertical "Down by Down" Stack */}
       <section className="bg-[#1f1f1f] border border-white/10 rounded-2xl p-6 shadow-sm">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-5 border-b border-white/10">
           <div className="flex items-center gap-3">
@@ -561,28 +571,28 @@ export default function Rewards({ onNavigateModule }) {
               <h2 className="text-lg font-bold text-white">
                 {t(
                   'daily_module_quests_title',
-                  'Daily Module Check-In Quests (+5 Points Each Per Session)'
+                  'Daily Module Check-In Quests (+5 Points Each Per Day)'
                 )}
               </h2>
               <p className="text-xs text-[#A3A3A3] mt-0.5">
                 {t(
                   'daily_module_quests_subtitle',
-                  'Visit any of the 12 core modules once per session every day to earn +5 reward points'
+                  `Visit any of the ${visibleQuests.length} core modules once per calendar day to earn +5 reward points`
                 )}
               </p>
             </div>
           </div>
           <div className="flex items-center gap-2 self-start sm:self-auto">
             <span className="text-xs font-bold px-3 py-1.5 rounded-xl bg-[#a66bff]/15 border border-[#a66bff]/30 text-[#a66bff] tabular-nums">
-              {claimedModulesToday.length} / {DAILY_MODULE_QUESTS.length}{' '}
+              {claimedVisibleCount} / {visibleQuests.length}{' '}
               {t('modules_claimed_today', 'modules claimed today')}
             </span>
           </div>
         </div>
 
-        {/* Vertical Down-by-Down List of All 12 Core Modules */}
+        {/* Vertical Down-by-Down List of Core Modules */}
         <div className="flex flex-col space-y-2.5 pt-5">
-          {DAILY_MODULE_QUESTS.map((quest, index) => {
+          {visibleQuests.map((quest, index) => {
             const IconComponent = MODULE_ICONS[quest.id] || Compass;
             const isClaimed = claimedModulesToday.includes(quest.id);
             const localizedName = t(quest.nameKey, quest.name);
@@ -620,7 +630,7 @@ export default function Rewards({ onNavigateModule }) {
                       </span>
                     </div>
                     <p className="text-xs text-[#A3A3A3] mt-0.5">
-                      {t('earn_per_session_daily', 'Earn +5 points per session every day')}
+                      {t('earn_per_session_daily', 'Earn +5 points once per calendar day')}
                     </p>
                   </div>
                 </div>
@@ -696,6 +706,9 @@ export default function Rewards({ onNavigateModule }) {
                         </h3>
                       </div>
                     </div>
+                    <span className="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FEF08A]/10 text-[#FEF08A] border border-[#FDE047]/25 tabular-nums">
+                      Redeemable at {required.toLocaleString()} pts
+                    </span>
                   </div>
 
                   <div className="mt-4 flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#171717] border border-white/10">

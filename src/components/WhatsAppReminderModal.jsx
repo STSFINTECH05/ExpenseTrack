@@ -28,7 +28,7 @@ const WhatsAppIcon = ({ className = 'w-4 h-4' }) => (
 const buildDefaultMessage = (memberName, amount, groupName, upiId) => {
   const formattedAmount = Number(amount || 0).toLocaleString('en-IN', {
     maximumFractionDigits: 2,
-    minimumFractionDigits: 0,
+    minimumFractionDigits: 2,
   });
   return `Hey ${memberName}, a gentle reminder to settle ₹${formattedAmount} for the '${groupName}' split on STS FINTECH. Scan the attached UPI QR code or pay via UPI ID: ${upiId}. Thanks!`;
 };

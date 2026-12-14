@@ -18,6 +18,49 @@ import {
   CreditCard,
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { formatDateDDMMMYYYY } from '../utils/formatters';
+
+const PLAN_RANK = { silver: 1, gold: 2, elite: 3 };
+
+function getStoredSubscription() {
+  try {
+    const stored = localStorage.getItem('sts_active_subscription');
+    if (stored) {
+      const parsed = JSON.parse(stored);
+      if (!parsed.activatedAt) {
+        parsed.activatedAt = new Date().toISOString();
+        localStorage.setItem('sts_active_subscription', JSON.stringify(parsed));
+      }
+      return parsed;
+    }
+    const defaultSub = {
+      id: 'gold',
+      name: 'Gold Plan',
+      price: '₹1,299',
+      method: 'Net Banking',
+      activatedAt: new Date().toISOString(),
+    };
+    localStorage.setItem('sts_active_subscription', JSON.stringify(defaultSub));
+    return defaultSub;
+  } catch (e) {
+    console.warn('Error reading sts_active_subscription:', e);
+    return { id: 'gold', name: 'Gold Plan', activatedAt: new Date().toISOString() };
+  }
+}
+
+function getNormalizedPlanId(sub) {
+  const raw = String(sub?.id || sub?.name || 'gold').toLowerCase();
+  if (raw.includes('silver')) return 'silver';
+  if (raw.includes('elite')) return 'elite';
+  return 'gold';
+}
+
+function calculateRenewalDate(sub) {
+  const baseTime = sub?.activatedAt ? new Date(sub.activatedAt).getTime() : NaN;
+  const startMs = !isNaN(baseTime) ? baseTime : Date.now();
+  const renewalMs = startMs + 30 * 24 * 60 * 60 * 1000;
+  return formatDateDDMMMYYYY(new Date(renewalMs));
+}
 
 export default function SubscriptionPlansView({ currentUser }) {
   let t = (key, fallback) => fallback || key;
@@ -31,45 +74,20 @@ export default function SubscriptionPlansView({ currentUser }) {
   }
 
   // Active Plan State (persisted in localStorage)
-  const [activePlan, setActivePlan] = useState(() => {
-    try {
-      const stored = localStorage.getItem('sts_active_subscription');
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        if (!parsed.activatedAt) {
-          parsed.activatedAt = new Date().toISOString();
-          localStorage.setItem('sts_active_subscription', JSON.stringify(parsed));
-        }
-        return parsed?.name || 'Gold Plan';
-      } else {
-        const defaultSub = {
-          id: 'gold',
-          name: 'Gold Plan',
-          price: '₹1,299',
-          method: 'Net Banking',
-          activatedAt: new Date().toISOString(),
-        };
-        localStorage.setItem('sts_active_subscription', JSON.stringify(defaultSub));
-      }
-    } catch (e) {
-      console.warn('Error reading sts_active_subscription:', e);
-    }
-    return 'Gold Plan';
-  });
+  const [activeSub, setActiveSub] = useState(getStoredSubscription);
+  const activePlan = activeSub?.name || 'Gold Plan';
+  const activePlanId = getNormalizedPlanId(activeSub);
+  const renewalDate = calculateRenewalDate(activeSub);
 
   // Calculate remaining days out of 30 days based on 24-hour intervals
-  const calculateDaysLeft = () => {
+  const calculateDaysLeft = (sub = getStoredSubscription()) => {
     try {
-      const stored = localStorage.getItem('sts_active_subscription');
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        if (parsed?.activatedAt) {
-          const activatedTime = new Date(parsed.activatedAt).getTime();
-          if (!isNaN(activatedTime)) {
-            const diffMs = Date.now() - activatedTime;
-            const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
-            return Math.max(0, 30 - diffDays);
-          }
+      if (sub?.activatedAt) {
+        const activatedTime = new Date(sub.activatedAt).getTime();
+        if (!isNaN(activatedTime)) {
+          const diffMs = Date.now() - activatedTime;
+          const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+          return Math.max(0, 30 - diffDays);
         }
       }
     } catch (e) {
@@ -78,23 +96,14 @@ export default function SubscriptionPlansView({ currentUser }) {
     return 30;
   };
 
-  const [daysLeft, setDaysLeft] = useState(calculateDaysLeft);
+  const [daysLeft, setDaysLeft] = useState(() => calculateDaysLeft(activeSub));
 
   // Sync state if subscription changes elsewhere
   useEffect(() => {
     const handleSubChange = () => {
-      try {
-        const stored = localStorage.getItem('sts_active_subscription');
-        if (stored) {
-          const parsed = JSON.parse(stored);
-          if (parsed?.name) {
-            setActivePlan(parsed.name);
-          }
-        }
-      } catch (e) {
-        console.warn(e);
-      }
-      setDaysLeft(calculateDaysLeft());
+      const sub = getStoredSubscription();
+      setActiveSub(sub);
+      setDaysLeft(calculateDaysLeft(sub));
     };
 
     window.addEventListener('sts_subscription_changed', handleSubChange);
@@ -146,6 +155,7 @@ export default function SubscriptionPlansView({ currentUser }) {
       features: [
         'Unlimited bank parsing & statement OCR',
         'Multi-wallets & unlimited bank accounts',
+        'AI Financial Assistant',
         'Split automation & shared group ledgers',
         'Priority 24/7 support (< 15 mins SLA)',
         'Goal target milestones & lockup escrow',
@@ -164,10 +174,10 @@ export default function SubscriptionPlansView({ currentUser }) {
       buttonVariant: 'secondary',
       popular: false,
       features: [
-        'Full fintech suite & institutional segregation',
+        'Full fintech suite & automated ledger sorting',
         'Developer API access & custom webhooks',
         'Dedicated account manager & live concierge',
-        'PCI-DSS compliance audit export reports',
+        'Security & compliance audit export reports',
         'Direct disbursement settlement dispatch',
         'Multi-entity company ledger balancing',
       ],
@@ -201,7 +211,7 @@ export default function SubscriptionPlansView({ currentUser }) {
       console.warn('Error saving subscription:', e);
     }
 
-    setActivePlan(selectedPlan.name);
+    setActiveSub(subData);
     setDaysLeft(30);
     setPaymentSuccess(true);
     setToastMessage(`Active Plan: ${selectedPlan.name}`);
@@ -236,7 +246,8 @@ export default function SubscriptionPlansView({ currentUser }) {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 items-stretch">
         {plans.map((plan) => {
           const Icon = plan.icon;
-          const isCurrentActive = activePlan === plan.name;
+          const isCurrentActive = activePlanId === plan.id || activePlan === plan.name;
+          const isLowerTier = !isCurrentActive && PLAN_RANK[plan.id] < PLAN_RANK[activePlanId];
 
           return (
             <div
@@ -305,17 +316,27 @@ export default function SubscriptionPlansView({ currentUser }) {
                 </div>
               </div>
 
-              {/* Action Button: Disabled "Active plan" for active plan, or "Upgrade here" for remaining tiers */}
+              {/* Action Button: Active plan details, Included in current tier for lower tiers, or Upgrade here */}
               <div className="mt-8 pt-5 border-t border-white/10">
                 {isCurrentActive ? (
-                  <button
-                    type="button"
-                    disabled
-                    className="w-full py-3 px-5 rounded-xl text-xs sm:text-sm font-bold bg-[#242424] text-[#FEF08A] border border-[#FDE047]/40 flex items-center justify-center space-x-2 cursor-not-allowed opacity-90 shadow-sm"
-                  >
-                    <Check className="w-4 h-4 stroke-[2.5]" />
-                    <span>Active plan</span>
-                  </button>
+                  <div className="space-y-2">
+                    <div className="text-center text-[11px] font-semibold text-[#FEF08A] tabular-nums">
+                      {daysLeft} Days Remaining • Renews {renewalDate}
+                    </div>
+                    <button
+                      type="button"
+                      disabled
+                      className="w-full py-3 px-5 rounded-xl text-xs sm:text-sm font-bold bg-[#242424] text-[#FEF08A] border border-[#FDE047]/40 flex items-center justify-center space-x-2 cursor-not-allowed opacity-90 shadow-sm"
+                    >
+                      <Check className="w-4 h-4 stroke-[2.5]" />
+                      <span>Active plan</span>
+                    </button>
+                  </div>
+                ) : isLowerTier ? (
+                  <div className="w-full py-3 px-5 rounded-xl text-xs sm:text-sm font-semibold bg-[#242424]/70 text-[#A3A3A3] border border-white/10 flex items-center justify-center space-x-2 select-none">
+                    <Check className="w-4 h-4 text-[#A3A3A3]" />
+                    <span>Included in current tier</span>
+                  </div>
                 ) : (
                   <button
                     type="button"

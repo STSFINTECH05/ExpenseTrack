@@ -16,58 +16,37 @@ import {
   Wallet,
 } from 'lucide-react';
 import apiClient from '../apiClient';
+import { formatINR } from '../utils/formatters';
+import { computeUnifiedFinancialTotals, readCachedRecords, saveCachedRecords } from '../utils/financialTotals';
 
-export const formatINR = (value) => {
-  const num = Number(value) || 0;
-  return new Intl.NumberFormat('en-IN', {
-    style: 'currency',
-    currency: 'INR',
-    maximumFractionDigits: 2,
-    minimumFractionDigits: 2,
-  }).format(num);
-};
+export { formatINR };
 
 export default function FinancialSummaryCards({ summary, dateRange, comparisons, isLoading, fixedIncomeAmount }) {
+  const [ledgerSummary, setLedgerSummary] = useState(() =>
+    computeUnifiedFinancialTotals({ records: readCachedRecords() })
+  );
+
   const [fixedIncomeTotal, setFixedIncomeTotal] = useState(() => {
     if (typeof fixedIncomeAmount === 'number' && fixedIncomeAmount >= 0) {
       return fixedIncomeAmount;
     }
-    // Check cached records in localStorage if available
-    try {
-      const cached = localStorage.getItem('sts_segregation_records');
-      if (cached) {
-        const parsed = JSON.parse(cached);
-        if (Array.isArray(parsed)) {
-          return parsed
-            .filter((r) => r.type === 'fixed_income')
-            .reduce((sum, r) => sum + (Number(r.amount) || 0), 0);
-        }
-      }
-    } catch (_) {}
-    return 0;
+    return computeUnifiedFinancialTotals({ records: readCachedRecords() }).totalFixedIncome;
   });
 
   const [reminderData, setReminderData] = useState(() => {
     try {
-      const cachedBills = localStorage.getItem('sts_bills') || localStorage.getItem('sts_segregation_records');
-      if (cachedBills) {
-        const parsed = JSON.parse(cachedBills);
-        if (Array.isArray(parsed)) {
-          const billItems = parsed.filter((r) => r.type === 'bill');
-          const totalDue = billItems.reduce((sum, r) => sum + (Number(r.amount) || 0), 0);
-          return { totalDue, count: billItems.length };
-        }
-      }
-    } catch (_) {}
-    return { totalDue: 0, count: 0 };
+      const cached = readCachedRecords();
+      const billItems = cached.filter((r) => r.type === 'bill');
+      return {
+        totalDue: billItems.reduce((sum, r) => sum + (Number(r.amount) || 0), 0),
+        count: billItems.length,
+      };
+    } catch (_) {
+      return { totalDue: 0, count: 0 };
+    }
   });
 
   useEffect(() => {
-    if (typeof fixedIncomeAmount === 'number' && fixedIncomeAmount >= 0) {
-      setFixedIncomeTotal(fixedIncomeAmount);
-      return;
-    }
-
     let isMounted = true;
     const fetchLedgerData = async () => {
       try {
@@ -75,24 +54,26 @@ export default function FinancialSummaryCards({ summary, dateRange, comparisons,
         if (res.ok) {
           const json = await res.json();
           if (json.success && Array.isArray(json.data) && isMounted) {
-            const fixedTotal = json.data
-              .filter((r) => r.type === 'fixed_income')
-              .reduce((sum, r) => sum + (Number(r.amount) || 0), 0);
-            setFixedIncomeTotal(fixedTotal);
+            saveCachedRecords(json.data);
+            const unified = computeUnifiedFinancialTotals({ records: json.data });
+            setLedgerSummary(unified);
+            if (!(typeof fixedIncomeAmount === 'number' && fixedIncomeAmount >= 0)) {
+              setFixedIncomeTotal(unified.totalFixedIncome);
+            }
 
             const billItems = json.data.filter((r) => r.type === 'bill');
             const totalDue = billItems.reduce((sum, r) => sum + (Number(r.amount) || 0), 0);
             setReminderData({ totalDue, count: billItems.length });
-
-            try {
-              localStorage.setItem('sts_segregation_records', JSON.stringify(json.data));
-            } catch (_) {}
           }
         }
       } catch (err) {
-        // Fallback or ignore
+        // Fallback to cached ledger data
       }
     };
+
+    if (typeof fixedIncomeAmount === 'number' && fixedIncomeAmount >= 0) {
+      setFixedIncomeTotal(fixedIncomeAmount);
+    }
 
     fetchLedgerData();
     const handleUpdate = () => fetchLedgerData();
@@ -103,8 +84,8 @@ export default function FinancialSummaryCards({ summary, dateRange, comparisons,
     };
   }, [fixedIncomeAmount]);
 
-  const totalIncome = summary?.totalIncome || 0;
-  const totalExpenses = summary?.totalExpenses || 0;
+  const totalIncome = summary?.totalIncome !== undefined ? summary.totalIncome : ledgerSummary.totalIncome;
+  const totalExpenses = summary?.totalExpenses !== undefined ? summary.totalExpenses : ledgerSummary.totalExpenses;
   const totalSavings = summary?.totalSavings !== undefined ? summary.totalSavings : (totalIncome - totalExpenses);
   const savingsRate = summary?.savingsRate || 0;
   const isDeficit = totalSavings < 0;
