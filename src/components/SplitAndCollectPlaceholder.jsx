@@ -4184,6 +4184,7 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
             try {
               localStorage.setItem('sts_trip_reward_wallet', String(nextWallet));
               localStorage.setItem('sts_trip_reward_claims', JSON.stringify(nextClaims));
+              window.dispatchEvent(new Event('sts_trip_reward_updated'));
             } catch (e) {
               console.warn(e);
             }

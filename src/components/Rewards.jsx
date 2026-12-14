@@ -112,12 +112,17 @@ export default function Rewards({ onNavigateModule }) {
     giftCards,
     recordModuleVisit,
     claimGiftCard,
+    refreshRewards,
   } = useRewards();
 
   const [selectedCard, setSelectedCard] = useState(null);
   const [claimFeedback, setClaimFeedback] = useState(null);
   const [resetCountdown, setResetCountdown] = useState(getTimeUntilMidnight);
   const [copiedClaimId, setCopiedClaimId] = useState(null);
+
+  useEffect(() => {
+    refreshRewards();
+  }, [refreshRewards]);
 
   useEffect(() => {
     const timer = setInterval(() => {

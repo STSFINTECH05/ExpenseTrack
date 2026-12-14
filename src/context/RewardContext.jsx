@@ -4,6 +4,7 @@ import { Sparkles, CheckCircle2, X } from 'lucide-react';
 export const REWARDS_STORAGE_KEY = 'sts_rewards_v1';
 export const REWARDS_SESSION_KEY = 'sts_rewards_session_v1';
 export const ADMIN_GIFT_CARDS_STORAGE_KEY = 'sts_admin_gift_cards_v1';
+export const TRIP_REWARD_WALLET_KEY = 'sts_trip_reward_wallet';
 export const POINTS_PER_SEARCH = 3;
 export const MAX_SEARCHES_PER_DAY = 20;
 export const MAX_POINTS_PER_DAY = POINTS_PER_SEARCH * MAX_SEARCHES_PER_DAY; // 60
@@ -504,8 +505,20 @@ function loadAdminGiftCards() {
   return DEFAULT_ADMIN_GIFT_CARDS;
 }
 
+function loadTripRewardWalletBalance() {
+  try {
+    const val = Number(localStorage.getItem(TRIP_REWARD_WALLET_KEY) || '0');
+    return Number.isFinite(val) && val > 0 ? val : 0;
+  } catch (err) {
+    console.warn('Unable to read sts_trip_reward_wallet:', err);
+    return 0;
+  }
+}
+
 const RewardContext = createContext({
   totalPoints: 0,
+  baseRewardPoints: 0,
+  tripRewardWalletBalance: 0,
   searchesToday: 0,
   pointsToday: 0,
   searchPointsToday: 0,
@@ -528,6 +541,7 @@ const RewardContext = createContext({
 
 export function RewardProvider({ children }) {
   const [rewardState, setRewardState] = useState(loadRewardState);
+  const [tripRewardWalletBalance, setTripRewardWalletBalance] = useState(loadTripRewardWalletBalance);
   const [giftCards, setGiftCards] = useState(loadAdminGiftCards);
   const [toast, setToast] = useState(null);
   const toastTimerRef = useRef(null);
@@ -580,6 +594,7 @@ export function RewardProvider({ children }) {
   const refreshRewards = useCallback(() => {
     setRewardState(loadRewardState());
     setGiftCards(loadAdminGiftCards());
+    setTripRewardWalletBalance(loadTripRewardWalletBalance());
   }, []);
 
   // Sync across tabs or external admin/storage updates
@@ -591,19 +606,28 @@ export function RewardProvider({ children }) {
       if (!e.key || e.key === ADMIN_GIFT_CARDS_STORAGE_KEY) {
         setGiftCards(loadAdminGiftCards());
       }
+      if (!e.key || e.key === TRIP_REWARD_WALLET_KEY) {
+        setTripRewardWalletBalance(loadTripRewardWalletBalance());
+      }
     };
     const handleCustomSync = () => {
       setRewardState(loadRewardState());
       setGiftCards(loadAdminGiftCards());
+      setTripRewardWalletBalance(loadTripRewardWalletBalance());
+    };
+    const handleTripRewardSync = () => {
+      setTripRewardWalletBalance(loadTripRewardWalletBalance());
     };
 
     window.addEventListener('storage', handleStorage);
     window.addEventListener('sts_rewards_updated', handleCustomSync);
     window.addEventListener('sts_admin_gift_cards_updated', handleCustomSync);
+    window.addEventListener('sts_trip_reward_updated', handleTripRewardSync);
     return () => {
       window.removeEventListener('storage', handleStorage);
       window.removeEventListener('sts_rewards_updated', handleCustomSync);
       window.removeEventListener('sts_admin_gift_cards_updated', handleCustomSync);
+      window.removeEventListener('sts_trip_reward_updated', handleTripRewardSync);
     };
   }, []);
 
@@ -784,8 +808,10 @@ export function RewardProvider({ children }) {
       if (!card) return { success: false, message: 'Invalid gift card selected.' };
       const requiredPoints = Number(card.pointsRequired) || CLAIM_THRESHOLD_POINTS;
       const current = loadRewardState();
+      const currentWallet = loadTripRewardWalletBalance();
+      const combinedTotalPoints = current.totalPoints + currentWallet;
 
-      if (current.totalPoints < requiredPoints) {
+      if (combinedTotalPoints < requiredPoints) {
         return {
           success: false,
           message: `You need ${requiredPoints.toLocaleString()} points to claim this voucher.`,
@@ -804,11 +830,25 @@ export function RewardProvider({ children }) {
         voucherCode: card.preIssuedCode || null,
       };
 
+      const pointsFromRewards = Math.min(current.totalPoints, requiredPoints);
+      const remainingToDeduct = requiredPoints - pointsFromRewards;
+      const nextWallet = Math.max(0, currentWallet - remainingToDeduct);
+
       const nextState = {
         ...current,
-        totalPoints: Math.max(0, current.totalPoints - requiredPoints),
+        totalPoints: Math.max(0, current.totalPoints - pointsFromRewards),
         claimHistory: [claimEntry, ...current.claimHistory],
       };
+
+      if (remainingToDeduct > 0) {
+        try {
+          localStorage.setItem(TRIP_REWARD_WALLET_KEY, String(nextWallet));
+          setTripRewardWalletBalance(nextWallet);
+          window.dispatchEvent(new Event('sts_trip_reward_updated'));
+        } catch (err) {
+          console.warn('Unable to update sts_trip_reward_wallet:', err);
+        }
+      }
 
       setRewardState(nextState);
       persistState(nextState);
@@ -822,10 +862,14 @@ export function RewardProvider({ children }) {
     [persistState, showToast]
   );
 
+  const combinedTotalPoints = rewardState.totalPoints + tripRewardWalletBalance;
+
   return (
     <RewardContext.Provider
       value={{
-        totalPoints: rewardState.totalPoints,
+        totalPoints: combinedTotalPoints,
+        baseRewardPoints: rewardState.totalPoints,
+        tripRewardWalletBalance,
         searchesToday: rewardState.searchesToday,
         pointsToday: rewardState.pointsToday,
         searchPointsToday: rewardState.pointsToday,
