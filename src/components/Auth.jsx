@@ -363,44 +363,30 @@ export default function Auth({ initialMode = 'signin', onAuthSuccess, onBackToLa
     }
   };
 
-  // Handle Quick Demo Login
-  const handleQuickDemo = async () => {
+  // Handle Quick Demo Login (Instant Preview Mode)
+  const handleQuickDemo = () => {
     if (isSubmitting) return;
     setErrorMsg(null);
-    setSuccessMsg('Launching demo account...');
-    setIsSubmitting(true);
+    setSuccessMsg('Launching Instant Preview...');
+
+    const demoUser = {
+      id: 'demo-user',
+      name: 'Demo User',
+      email: 'demo@stsfintech.com',
+      role: 'user',
+      plan: 'gold',
+      subscription: { id: 'gold', name: 'Gold Plan' },
+      isDemo: true,
+    };
 
     try {
-      const res = await apiClient.post(
-        '/api/auth/login',
-        {
-          email: 'demo@stsfintech.com',
-          password: 'demo-password',
-        },
-        { timeout: 120000 }
-      );
-
-      const data = await res.json();
-      if (!res.ok || !data.success) {
-        setSuccessMsg(null);
-        setErrorMsg(data.message || 'Unable to log into demo account.');
-        return;
-      }
-
-      if (data.token) {
-        apiClient.setAuthToken(data.token);
-      }
-      if (data.csrfToken) {
-        apiClient.setCsrfToken(data.csrfToken);
-      }
-
-      onAuthSuccess(data.user, data.token);
+      localStorage.setItem('sts_demo_mode', 'true');
+      localStorage.setItem('sts_user', JSON.stringify(demoUser));
     } catch (err) {
-      setSuccessMsg(null);
-      setErrorMsg(err.message || 'Failed to connect to authentication server.');
-    } finally {
-      setIsSubmitting(false);
+      console.warn('Unable to persist demo session:', err);
     }
+
+    onAuthSuccess(demoUser, null);
   };
 
   return (

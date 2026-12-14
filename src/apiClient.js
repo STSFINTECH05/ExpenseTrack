@@ -283,6 +283,25 @@ export async function apiFetch(endpoint, options = {}) {
   // Check for session invalidation (401 Unauthorized)
   if (response.status === 401) {
     const isAuthMe = endpoint.includes('/api/auth/me');
+    let isDemoMode = false;
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        if (window.localStorage.getItem('sts_demo_mode') === 'true') {
+          isDemoMode = true;
+        } else {
+          const userStr = window.localStorage.getItem('sts_user');
+          if (userStr && JSON.parse(userStr)?.isDemo) {
+            isDemoMode = true;
+          }
+        }
+      }
+    } catch {
+      isDemoMode = false;
+    }
+
+    if (isDemoMode) {
+      return response;
+    }
 
     if (!isLoginOrRegister) {
       clearAuthToken();

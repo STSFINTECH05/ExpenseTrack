@@ -278,6 +278,7 @@ export default function App() {
   const clearUserStorage = () => {
     try {
       apiClient.clearAuthToken();
+      localStorage.removeItem('sts_demo_mode');
       localStorage.removeItem('sts_user');
       localStorage.removeItem('sts_user_avatar');
       localStorage.removeItem('sts_bills');
@@ -301,6 +302,20 @@ export default function App() {
     apiClient.warmUpBackend();
 
     const verifySession = async () => {
+      try {
+        const storedDemoMode = localStorage.getItem('sts_demo_mode') === 'true';
+        const storedUserRaw = localStorage.getItem('sts_user');
+        const storedUser = storedUserRaw ? JSON.parse(storedUserRaw) : null;
+        if (storedDemoMode && storedUser?.isDemo) {
+          if (isMounted) {
+            setCurrentUser(storedUser);
+          }
+          return;
+        }
+      } catch (e) {
+        console.warn(e);
+      }
+
       try {
         const res = await apiClient.get('/api/auth/me', { timeout: 120000 });
         if (res.ok) {
@@ -355,6 +370,11 @@ export default function App() {
     });
 
     const handleUnauthorized = () => {
+      try {
+        if (localStorage.getItem('sts_demo_mode') === 'true') return;
+      } catch (e) {
+        console.warn(e);
+      }
       clearUserStorage();
       setCurrentUser(null);
       setPayments([]);
@@ -378,16 +398,28 @@ export default function App() {
     if (authToken) {
       apiClient.setAuthToken(authToken);
     }
+    if (userData?.isDemo) {
+      try {
+        localStorage.setItem('sts_demo_mode', 'true');
+      } catch (e) {
+        console.warn(e);
+      }
+    }
     setCurrentUser(userData);
     try {
       localStorage.setItem('sts_user', JSON.stringify(userData));
     } catch (e) {
       console.warn(e);
     }
+    setMainNavTab('Expense');
     setActiveTab('dashboard');
     navigateTo('dashboard');
     window.dispatchEvent(new Event('sts_data_updated'));
-    fetchPayments(true);
+    if (!userData?.isDemo) {
+      fetchPayments(true);
+    } else {
+      setLoading(false);
+    }
   };
 
   const handleSignOut = async () => {
@@ -632,8 +664,10 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (currentUser) {
+    if (currentUser && !currentUser?.isDemo) {
       fetchPayments();
+    } else if (currentUser?.isDemo) {
+      setLoading(false);
     }
   }, [currentUser, fetchPayments]);
 

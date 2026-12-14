@@ -2,10 +2,18 @@ import React, { useState, useEffect } from 'react';
 import { ArrowRight, Play, TrendingUp, ShieldCheck, PieChart, IndianRupee } from 'lucide-react';
 import stsLogo from '../assets/sts-fintech-logo.png';
 import LanguageDropdown from './LanguageDropdown';
+import { useLanguage } from '../context/LanguageContext';
 import apiClient from '../apiClient';
+
+const escapeXml = (str) =>
+  String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
 
 export default function LandingPage({ onNavigateToAuth, onLaunchDashboard, onNavigateToAbout }) {
   const [isPlaying, setIsPlaying] = useState(false);
+  const { t } = useLanguage();
 
   useEffect(() => {
     apiClient.warmUpBackend();
@@ -65,23 +73,23 @@ export default function LandingPage({ onNavigateToAuth, onLaunchDashboard, onNav
 
       <!-- Dashboard Preview Cards Overlay -->
       <rect x="120" y="220" width="280" height="130" rx="16" fill="#242424" fill-opacity="0.9" stroke="#ffffff" stroke-opacity="0.15" stroke-width="1.5"/>
-      <text x="145" y="255" fill="#A3A3A3" font-family="Inter, sans-serif" font-size="14" font-weight="600" text-transform="uppercase">Daily Outflow Tracking</text>
+      <text x="145" y="255" fill="#A3A3A3" font-family="Inter, sans-serif" font-size="14" font-weight="600" text-transform="uppercase">${escapeXml(t('landing_poster_outflow_label', 'Daily Outflow Tracking'))}</text>
       <text x="145" y="295" fill="#ffffff" font-family="Inter, sans-serif" font-size="32" font-weight="800">₹1,450.00</text>
-      <text x="145" y="325" fill="#FEF08A" font-family="Inter, sans-serif" font-size="13" font-weight="600">✓ 100% Accounted & Segregated</text>
+      <text x="145" y="325" fill="#FEF08A" font-family="Inter, sans-serif" font-size="13" font-weight="600">${escapeXml(t('landing_poster_outflow_badge', '✓ 100% Accounted & Segregated'))}</text>
 
       <rect x="880" y="220" width="280" height="130" rx="16" fill="#242424" fill-opacity="0.9" stroke="#ffffff" stroke-opacity="0.15" stroke-width="1.5"/>
-      <text x="905" y="255" fill="#A3A3A3" font-family="Inter, sans-serif" font-size="14" font-weight="600" text-transform="uppercase">Net Monthly Savings</text>
+      <text x="905" y="255" fill="#A3A3A3" font-family="Inter, sans-serif" font-size="14" font-weight="600" text-transform="uppercase">${escapeXml(t('landing_poster_savings_label', 'Net Monthly Savings'))}</text>
       <text x="905" y="295" fill="#FEF08A" font-family="Inter, sans-serif" font-size="32" font-weight="800">+₹24,800.00</text>
-      <text x="905" y="325" fill="#a66bff" font-family="Inter, sans-serif" font-size="13" font-weight="600">↑ 32% Hidden Leaks Eliminated</text>
+      <text x="905" y="325" fill="#a66bff" font-family="Inter, sans-serif" font-size="13" font-weight="600">${escapeXml(t('landing_poster_savings_badge', '↑ 32% Hidden Leaks Eliminated'))}</text>
 
       <!-- Center Masterclass Badge & Title -->
       <g transform="translate(640, 260)" text-anchor="middle">
         <rect x="-170" y="-35" width="340" height="34" rx="17" fill="#242424" stroke="#a66bff" stroke-opacity="0.6" stroke-width="1.5"/>
-        <text y="-13" fill="#a66bff" font-family="Inter, sans-serif" font-size="13" font-weight="700" letter-spacing="1.5">FINANCIAL LITERACY MASTERCLASS</text>
+        <text y="-13" fill="#a66bff" font-family="Inter, sans-serif" font-size="13" font-weight="700" letter-spacing="1.5">${escapeXml(t('landing_video_badge', 'FINANCIAL LITERACY MASTERCLASS'))}</text>
         
-        <text y="45" fill="#ffffff" font-family="Inter, sans-serif" font-size="38" font-weight="900" letter-spacing="-0.5">How Everyday Expense Tracking</text>
-        <text y="95" fill="url(#emeraldGrad)" font-family="Inter, sans-serif" font-size="38" font-weight="900" letter-spacing="-0.5">Empowers the Common Man</text>
-        <text y="135" fill="#A3A3A3" font-family="Inter, sans-serif" font-size="17" font-weight="500">Simple Day-to-Day Budgeting • Zero Circular Debt • Financial Freedom</text>
+        <text y="45" fill="#ffffff" font-family="Inter, sans-serif" font-size="36" font-weight="900" letter-spacing="-0.5">${escapeXml(t('landing_video_title_line1', 'How Everyday Expense Tracking'))}</text>
+        <text y="95" fill="url(#emeraldGrad)" font-family="Inter, sans-serif" font-size="36" font-weight="900" letter-spacing="-0.5">${escapeXml(t('landing_video_title_line2', 'Empowers the Common Man'))}</text>
+        <text y="135" fill="#A3A3A3" font-family="Inter, sans-serif" font-size="16" font-weight="500">${escapeXml(t('landing_video_subtitle', 'Simple Day-to-Day Budgeting • Zero Circular Debt • Financial Freedom'))}</text>
       </g>
 
       <!-- Center Big Play Button -->
@@ -358,7 +366,7 @@ export default function LandingPage({ onNavigateToAuth, onLaunchDashboard, onNav
               onClick={onNavigateToAbout}
               className="text-xs sm:text-sm font-semibold text-[#A3A3A3] hover:text-white px-2 sm:px-2.5 py-1.5 rounded-lg hover:bg-[#242424] transition cursor-pointer"
             >
-              About
+              {t('landing_about', 'About')}
             </button>
 
             {/* Global Language Selector Dropdown [ 🌐 English ▾ ] */}
@@ -368,13 +376,13 @@ export default function LandingPage({ onNavigateToAuth, onLaunchDashboard, onNav
               onClick={() => onNavigateToAuth('signin')}
               className="text-xs sm:text-sm font-semibold text-[#A3A3A3] hover:text-[#FEF08A] px-2.5 sm:px-3 py-2 rounded-lg transition cursor-pointer"
             >
-              Sign In
+              {t('landing_sign_in', 'Sign In')}
             </button>
             <button
               onClick={() => onNavigateToAuth('signup')}
               className="relative inline-flex items-center justify-center px-4 py-2 sm:px-5 sm:py-2.5 text-xs sm:text-sm font-bold text-[#1E293B] bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] rounded-xl shadow-md shadow-[#FEF08A]/15 transition-all transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer"
             >
-              <span>Get Started</span>
+              <span>{t('landing_get_started', 'Get Started')}</span>
               <ArrowRight className="w-4 h-4 ml-1.5 hidden sm:inline" />
             </button>
           </div>
@@ -451,7 +459,7 @@ export default function LandingPage({ onNavigateToAuth, onLaunchDashboard, onNav
 
           {/* Tagline */}
           <p className="text-sm sm:text-base md:text-lg font-medium text-[#A3A3A3] tracking-wide mt-6 sm:mt-8 text-center max-w-xl mx-auto">
-            Smart tracking. Collaborative splits. Effortless wealth.
+            {t('landing_tagline', 'Smart tracking. Collaborative splits. Effortless wealth.')}
           </p>
         </div>
 
@@ -460,7 +468,7 @@ export default function LandingPage({ onNavigateToAuth, onLaunchDashboard, onNav
         {/* (Directly Below Tagline, No Launch Button)                */}
         {/* ========================================================= */}
         <section
-          aria-label="How Everyday Expense Tracking Empowers the Common Man"
+          aria-label={t('landing_video_title', 'How Everyday Expense Tracking Empowers the Common Man')}
           className="w-full max-w-3xl mx-auto mt-8 sm:mt-10"
         >
           {/* Video Outer Container: 16:9 Aspect Ratio, Rounded-3xl, Subtle Border, Soft Drop Shadow */}
@@ -477,14 +485,14 @@ export default function LandingPage({ onNavigateToAuth, onLaunchDashboard, onNav
               onPause={() => setIsPlaying(false)}
             >
               <source src="/assets/common-man-expense-guide.mp4" type="video/mp4" />
-              Your browser does not support the video tag.
+              {t('landing_video_unsupported', 'Your browser does not support the video tag.')}
             </video>
 
             {/* Contextual Video Title Floating Badge Bar (Visible when not actively playing) */}
             {!isPlaying && (
               <div className="absolute top-3 left-3 sm:top-4 sm:left-4 z-10 pointer-events-none flex items-center space-x-2 bg-[#171717]/90 backdrop-blur-md border border-[#a66bff]/40 rounded-full px-3 py-1 text-[11px] font-semibold text-white shadow-lg">
                 <span className="w-2 h-2 rounded-full bg-[#FEF08A] animate-pulse" />
-                <span>How Everyday Expense Tracking Empowers the Common Man</span>
+                <span>{t('landing_video_title', 'How Everyday Expense Tracking Empowers the Common Man')}</span>
               </div>
             )}
           </div>

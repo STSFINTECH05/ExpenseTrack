@@ -184,6 +184,22 @@ export const TRANSLATIONS = {
     language_desc: 'Choose your mother tongue language for native script recognition and localization',
     localized_greeting: 'Localized Greeting',
     quick_select_lang: 'Quick Select Mother Tongue',
+
+    // Landing Page
+    landing_about: 'About',
+    landing_sign_in: 'Sign In',
+    landing_get_started: 'Get Started',
+    landing_tagline: 'Smart tracking. Collaborative splits. Effortless wealth.',
+    landing_video_title: 'How Everyday Expense Tracking Empowers the Common Man',
+    landing_video_badge: 'FINANCIAL LITERACY MASTERCLASS',
+    landing_video_title_line1: 'How Everyday Expense Tracking',
+    landing_video_title_line2: 'Empowers the Common Man',
+    landing_video_subtitle: 'Simple Day-to-Day Budgeting • Zero Circular Debt • Financial Freedom',
+    landing_poster_outflow_label: 'Daily Outflow Tracking',
+    landing_poster_outflow_badge: '✓ 100% Accounted & Segregated',
+    landing_poster_savings_label: 'Net Monthly Savings',
+    landing_poster_savings_badge: '↑ 32% Hidden Leaks Eliminated',
+    landing_video_unsupported: 'Your browser does not support the video tag.',
   },
   ta: {
     // Navigation / Tabs
@@ -316,6 +332,22 @@ export const TRANSLATIONS = {
     language_desc: 'பயன்பாட்டுக்கான தாய்மொழி மற்றும் பிராந்திய மொழி விருப்பத்தை தேர்வு செய்யவும்',
     localized_greeting: 'உள்ளூர் வாழ்த்து',
     quick_select_lang: 'தாய்மொழியை விரைவாகத் தேர்ந்தெடுங்கள்',
+
+    // Landing Page
+    landing_about: 'எங்களை பற்றி',
+    landing_sign_in: 'உள்நுழைக',
+    landing_get_started: 'தொடங்குங்கள்',
+    landing_tagline: 'ஸ்மார்ட் கண்காணிப்பு. கூட்டுப் பகிர்வு. எளிதான செல்வ வளர்ச்சி.',
+    landing_video_title: 'தினசரி செலவு கண்காணிப்பு சாமானிய மனிதனை எவ்வாறு மேம்படுத்துகிறது',
+    landing_video_badge: 'நிதி அறிவு சிறப்பு வகுப்பு',
+    landing_video_title_line1: 'தினசரி செலவு கண்காணிப்பு',
+    landing_video_title_line2: 'சாமானிய மனிதனை எவ்வாறு மேம்படுத்துகிறது',
+    landing_video_subtitle: 'எளிய தினசரி பட்ஜெட் • சுழற்சி கடன் இல்லை • நிதி சுதந்திரம்',
+    landing_poster_outflow_label: 'தினசரி செலவு கண்காணிப்பு',
+    landing_poster_outflow_badge: '✓ 100% கணக்கிடப்பட்டு பிரிக்கப்பட்டது',
+    landing_poster_savings_label: 'மாதாந்திர நிகர சேமிப்பு',
+    landing_poster_savings_badge: '↑ 32% மறைமுக செலவுகள் குறைந்தன',
+    landing_video_unsupported: 'உங்கள் உலாவி வீடியோவை ஆதரிக்கவில்லை.',
   },
   hi: {
     // Navigation / Tabs
@@ -448,6 +480,22 @@ export const TRANSLATIONS = {
     language_desc: 'अपनी पसंदीदा मातृभाषा और क्षेत्रीय लिपि का चयन करें',
     localized_greeting: 'स्थानीय अभिवादन',
     quick_select_lang: 'मातृभाषा का त्वरित चयन',
+
+    // Landing Page
+    landing_about: 'हमारे बारे में',
+    landing_sign_in: 'साइन इन',
+    landing_get_started: 'शुरू करें',
+    landing_tagline: 'स्मार्ट ट्रैकिंग. साझा विभाजन. सहज समृद्धि.',
+    landing_video_title: 'रोज़मर्रा के खर्च की ट्रैकिंग आम आदमी को कैसे सशक्त बनाती है',
+    landing_video_badge: 'वित्तीय साक्षरता मास्टरक्लास',
+    landing_video_title_line1: 'रोज़मर्रा के खर्च की ट्रैकिंग',
+    landing_video_title_line2: 'आम आदमी को कैसे सशक्त बनाती है',
+    landing_video_subtitle: 'सरल दैनिक बजटिंग • शून्य चक्रीय कर्ज़ • वित्तीय स्वतंत्रता',
+    landing_poster_outflow_label: 'दैनिक व्यय ट्रैकिंग',
+    landing_poster_outflow_badge: '✓ 100% हिसाब और वर्गीकरण',
+    landing_poster_savings_label: 'शुद्ध मासिक बचत',
+    landing_poster_savings_badge: '↑ 32% छिपे रिसाव समाप्त',
+    landing_video_unsupported: 'आपका ब्राउज़र वीडियो टैग का समर्थन नहीं करता है।',
   },
   te: {
     // Navigation / Tabs
@@ -550,6 +598,22 @@ export const TRANSLATIONS = {
     language_desc: 'మీకు కావలసిన మాతృభాషను ఎంచుకోండి',
     localized_greeting: 'స్థానిక శుభాకాంక్షలు',
     quick_select_lang: 'మాతృభాషను త్వరగా ఎంచుకోండి',
+
+    // Landing Page
+    landing_about: 'మా గురించి',
+    landing_sign_in: 'సైన్ ఇన్',
+    landing_get_started: 'ప్రారంభించండి',
+    landing_tagline: 'స్మార్ట్ ట్రాకింగ్. సహకార విభజనలు. సులభమైన సంపద.',
+    landing_video_title: 'రోజువారీ ఖర్చుల ట్రాకింగ్ సామాన్య వ్యక్తిని ఎలా శక్తివంతం చేస్తుంది',
+    landing_video_badge: 'ఆర్థిక అక్షరాస్యత మాస్టర్‌క్లాస్',
+    landing_video_title_line1: 'రోజువారీ ఖర్చుల ట్రాకింగ్',
+    landing_video_title_line2: 'సామాన్య వ్యక్తిని ఎలా శక్తివంతం చేస్తుంది',
+    landing_video_subtitle: 'సరళమైన రోజువారీ బడ్జెట్ • సున్నా చక్రీయ అప్పు • ఆర్థిక స్వేచ్ఛ',
+    landing_poster_outflow_label: 'రోజువారీ ఖర్చు ట్రాకింగ్',
+    landing_poster_outflow_badge: '✓ 100% లెక్కించబడింది & వేరు చేయబడింది',
+    landing_poster_savings_label: 'నికర నెలవారీ పొదుపు',
+    landing_poster_savings_badge: '↑ 32% దాచిన ఖర్చులు తగ్గాయి',
+    landing_video_unsupported: 'మీ బ్రౌజర్ వీడియో ట్యాగ్‌కు మద్దతు ఇవ్వదు.',
   },
   kn: {
     // Navigation / Tabs
@@ -652,6 +716,22 @@ export const TRANSLATIONS = {
     language_desc: 'ನಿಮ್ಮ ಆದ್ಯತೆಯ ಮಾತೃಭಾಷೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ',
     localized_greeting: 'ಸ್ಥಳೀಯ ಶುಭಾಶಯ',
     quick_select_lang: 'ಮಾತೃಭಾಷೆಯನ್ನು ತ್ವರಿತವಾಗಿ ಆಯ್ಕೆಮಾಡಿ',
+
+    // Landing Page
+    landing_about: 'ನಮ್ಮ ಬಗ್ಗೆ',
+    landing_sign_in: 'ಸೈನ್ ಇನ್',
+    landing_get_started: 'ಪ್ರಾರಂಭಿಸಿ',
+    landing_tagline: 'ಸ್ಮಾರ್ಟ್ ಟ್ರ್ಯಾಕಿಂಗ್. ಸಹಕಾರಿ ವಿಭಜನೆ. ಸುಲಭ ಸಂಪತ್ತು.',
+    landing_video_title: 'ದೈನಂದಿನ ವೆಚ್ಚ ಟ್ರ್ಯಾಕಿಂಗ್ ಸಾಮಾನ್ಯ ವ್ಯಕ್ತಿಯನ್ನು ಹೇಗೆ ಸಬಲಗೊಳಿಸುತ್ತದೆ',
+    landing_video_badge: 'ಹಣಕಾಸು ಸಾಕ್ಷರತೆ ಮಾಸ್ಟರ್‌ಕ್ಲಾಸ್',
+    landing_video_title_line1: 'ದೈನಂದಿನ ವೆಚ್ಚ ಟ್ರ್ಯಾಕಿಂಗ್',
+    landing_video_title_line2: 'ಸಾಮಾನ್ಯ ವ್ಯಕ್ತಿಯನ್ನು ಹೇಗೆ ಸಬಲಗೊಳಿಸುತ್ತದೆ',
+    landing_video_subtitle: 'ಸರಳ ದೈನಂದಿನ ಬಜೆಟ್ • ಶೂನ್ಯ ಚಕ್ರೀಯ ಸಾಲ • ಹಣಕಾಸು ಸ್ವಾತಂತ್ರ್ಯ',
+    landing_poster_outflow_label: 'ದೈನಂದಿನ ವೆಚ್ಚ ಟ್ರ್ಯಾಕಿಂಗ್',
+    landing_poster_outflow_badge: '✓ 100% ಲೆಕ್ಕ ಮತ್ತು ವರ್ಗೀಕರಣ',
+    landing_poster_savings_label: 'ನಿವ್ವಳ ಮಾಸಿಕ ಉಳಿತಾಯ',
+    landing_poster_savings_badge: '↑ 32% ಗುಪ್ತ ಸೋರಿಕೆ ತಡೆದಿದೆ',
+    landing_video_unsupported: 'ನಿಮ್ಮ ಬ್ರೌಸರ್ ವೀಡಿಯೊ ಟ್ಯಾಗ್ ಅನ್ನು ಬೆಂಬಲಿಸುವುದಿಲ್ಲ.',
   },
   ml: {
     // Navigation / Tabs
@@ -754,6 +834,22 @@ export const TRANSLATIONS = {
     language_desc: 'നിങ്ങളുടെ മാതൃഭാഷ തിരഞ്ഞെടുക്കുക',
     localized_greeting: 'പ്രാദേശിക ആശംസകൾ',
     quick_select_lang: 'മാതൃഭാഷ വേഗത്തിൽ തിരഞ്ഞെടുക്കുക',
+
+    // Landing Page
+    landing_about: 'ഞങ്ങളെക്കുറിച്ച്',
+    landing_sign_in: 'സൈൻ ഇൻ',
+    landing_get_started: 'ആരംഭിക്കുക',
+    landing_tagline: 'സ്മാർട്ട് ട്രാക്കിംഗ്. കൂട്ടായ വിഭജനങ്ങൾ. എളുപ്പമുള്ള സമ്പത്ത്.',
+    landing_video_title: 'ദൈനംദിന ചെലവ് ട്രാക്കിംഗ് സാധാരണക്കാരനെ എങ്ങനെ ശാക്തീകരിക്കുന്നു',
+    landing_video_badge: 'സാമ്പത്തിക സാക്ഷരതാ മാസ്റ്റർക്ലാസ്',
+    landing_video_title_line1: 'ദൈനംദിന ചെലവ് ട്രാക്കിംഗ്',
+    landing_video_title_line2: 'സാധാരണക്കാരനെ എങ്ങനെ ശാക്തീകരിക്കുന്നു',
+    landing_video_subtitle: 'ലളിതമായ ദൈനംദിന ബജറ്റിംഗ് • കടരഹിത ജീവിതം • സാമ്പത്തിക സ്വാതന്ത്ര്യം',
+    landing_poster_outflow_label: 'ദൈനംദിന ചെലവ് ട്രാക്കിംഗ്',
+    landing_poster_outflow_badge: '✓ 100% കൃത്യമായ വിഭജനം',
+    landing_poster_savings_label: 'ആകെ പ്രതിമാസ സമ്പാദ്യം',
+    landing_poster_savings_badge: '↑ 32% മറഞ്ഞിരിക്കുന്ന ചെലവുകൾ കുറച്ചു',
+    landing_video_unsupported: 'നിങ്ങളുടെ ബ്രൗസർ വീഡിയോ ടാഗിനെ പിന്തുണയ്ക്കുന്നില്ല.',
   },
 };
 
