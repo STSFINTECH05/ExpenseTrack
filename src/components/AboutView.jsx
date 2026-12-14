@@ -35,7 +35,7 @@ export default function AboutView({ onBackToDashboard, onNavigateToAuth, current
     },
     {
       icon: TrendingUp,
-      title: 'Growth & Live Worth',
+      title: 'Growth & Net Worth',
       description:
         'Clear visibility into long-term savings goals, recurring bills, and real-time net worth calculation that updates dynamically as your assets evolve.',
       badge: 'Real-Time Valuation',

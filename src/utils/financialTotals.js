@@ -1,13 +1,11 @@
 /**
  * Shared financial totals selector & cache helper
  * Keeps Total Income, Total Expenses, Monthly Savings, Goal Saved Funds, and Net Worth
- * synchronized across SegregationView, GoalTargetView, LiveWorthView, and FinancialSummaryCards.
+ * synchronized across SegregationView, GoalTargetView, and FinancialSummaryCards.
  */
 
 export const SEGREGATION_CACHE_KEY = 'sts_segregation_records';
 export const GOAL_WALLETS_CACHE_KEY = 'sts_goal_wallets';
-export const LIVE_WORTH_BASE_KEY = 'sts_live_worth_base';
-export const LIVE_WORTH_MANUAL_KEY = 'sts_live_worth_manual';
 
 export function readCachedRecords() {
   try {
@@ -90,7 +88,6 @@ export function computeUnifiedFinancialTotals({ records = [], wallets = [] } = {
     goalSavedFunds,
     goalTargetTotal,
     netWorth,
-    liveWorthBase: Math.max(0, netWorth),
   };
 }
 

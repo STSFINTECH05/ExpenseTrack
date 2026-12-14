@@ -82,14 +82,6 @@ export const DAILY_MODULE_QUESTS = [
     points: POINTS_PER_MODULE_VISIT,
   },
   {
-    id: 'live_worth',
-    aliases: ['live_worth', 'live-worth'],
-    name: 'Live Worth',
-    nameKey: 'live_worth',
-    title: 'Go to Live Worth',
-    points: POINTS_PER_MODULE_VISIT,
-  },
-  {
     id: 'organisation_maintainer',
     aliases: ['organisation_maintainer', 'organisation-maintainer'],
     name: 'Organisation Maintainer',

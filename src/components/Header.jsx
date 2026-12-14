@@ -246,7 +246,6 @@ export default function Header({
         { id: 'goal_target', label: 'Goal Target', keywords: ['goal', 'target', 'savings', 'milestone', 'vault'] },
         { id: 'bills_reminders', label: 'Bill & Reminder', keywords: ['bill', 'bills', 'reminder', 'reminders', 'due', 'utility'] },
         { id: 'income-streams', label: 'Income Streams', keywords: ['income', 'streams', 'revenue', 'freelance', 'salary'] },
-        { id: 'live_worth', label: 'Live Worth', keywords: ['live worth', 'net worth', 'assets', 'investments', 'stocks', 'gold'] },
         { id: 'organisation_maintainer', label: 'Organisation Maintainer', keywords: ['organisation', 'organization', 'staff', 'maintainer', 'payroll', 'employee'] },
         { id: 'reward', label: t('reward', 'Reward'), keywords: ['reward', 'rewards', 'points', 'gift', 'gift card', 'voucher', 'redeem'] },
         { id: 'business_plan', label: t('business_plan', 'Billing & POS'), keywords: ['business', 'business plan', 'inventory', 'pos', 'billing', 'products', 'stock', 'invoice'] },

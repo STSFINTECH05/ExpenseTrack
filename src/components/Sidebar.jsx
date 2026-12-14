@@ -147,10 +147,6 @@ export default function Sidebar({ activeTab, setActiveTab, backendHealth, curren
       label: t('income_streams', 'Income Streams'),
     },
     {
-      id: 'live_worth',
-      label: t('live_worth', 'Live Worth'),
-    },
-    {
       id: 'organisation_maintainer',
       label: t('organisation_maintainer', 'Organisation Maintainer'),
     },
@@ -212,7 +208,6 @@ export default function Sidebar({ activeTab, setActiveTab, backendHealth, curren
             (item.id === 'segregation' && (normalizedActive === 'segregation' || normalizedActive === 'expenses')) ||
             (item.id === 'financial_intelligence' && (normalizedActive === 'financial_intelligence' || normalizedActive === 'financial-intelligence')) ||
             (item.id === 'ai_financial_assistant' && (normalizedActive === 'ai_financial_assistant' || normalizedActive === 'ai-financial-assistant' || normalizedActive === 'ai_chatbot' || normalizedActive === 'ai-chatbot')) ||
-            (item.id === 'live_worth' && (normalizedActive === 'live_worth' || normalizedActive === 'live-worth')) ||
             (item.id === 'income-streams' && (normalizedActive === 'income-streams' || normalizedActive === 'income_streams')) ||
             (item.id === 'goal_target' && (normalizedActive === 'goal-target' || normalizedActive === 'goal_target')) ||
             (item.id === 'bills_reminders' && (normalizedActive === 'bill-reminder' || normalizedActive === 'bills-reminders' || normalizedActive === 'bills_reminders')) ||

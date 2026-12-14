@@ -34,7 +34,6 @@ import LandingPage from './components/LandingPage';
 import Auth from './components/Auth';
 import Settings from './components/Settings';
 import IncomeStreamsView from './components/IncomeStreamsView';
-import LiveWorthView from './components/LiveWorthView';
 import FinancialIntelligenceView from './components/FinancialIntelligenceView';
 import AIFinancialChatbot from './components/AIFinancialChatbot';
 import { useLanguage } from './context/LanguageContext';
@@ -100,8 +99,13 @@ const isTabAllowedForPlan = (tab, plan) => {
     return p.includes('elite');
   }
 
+  // Live Worth module has been removed; disallow to ensure clean redirect to dashboard
+  if (t === 'live-worth') {
+    return false;
+  }
+
   // Silver plan allows only: Dashboard, Expenses (segregation), Split & Collect, Goal Target, Bill & Reminder (+ Contact Us & Settings)
-  // Hides: Financial Intelligence, AI Financial Assistant, Income Streams, Live Worth, Organisation Maintainer
+  // Hides: Financial Intelligence, AI Financial Assistant, Income Streams, Organisation Maintainer
   if (p.includes('silver')) {
     return (
       t === 'segregation' ||
@@ -132,6 +136,7 @@ export default function App() {
       path === '/settings' ||
       path === '/income-streams' ||
       path === '/live-worth' ||
+      path === '/live_worth' ||
       path === '/organisation-maintainer' ||
       path === '/organisation_maintainer' ||
       path === '/financial-intelligence' ||
@@ -210,7 +215,7 @@ export default function App() {
       } else if (path === '/signup') {
         setCurrentRoute('auth');
         setAuthMode('signup');
-      } else if (path === '/dashboard' || path === '/settings' || path === '/income-streams' || path === '/live-worth' || path === '/organisation-maintainer' || path === '/organisation_maintainer' || path === '/financial-intelligence' || path === '/financial_intelligence' || path === '/reward' || path === '/rewards' || path === '/business-plan' || path === '/business_plan') {
+      } else if (path === '/dashboard' || path === '/settings' || path === '/income-streams' || path === '/live-worth' || path === '/live_worth' || path === '/organisation-maintainer' || path === '/organisation_maintainer' || path === '/financial-intelligence' || path === '/financial_intelligence' || path === '/reward' || path === '/rewards' || path === '/business-plan' || path === '/business_plan') {
         setCurrentRoute('dashboard');
         const currentPlan = getNormalizedPlan(currentUser);
         if (path === '/settings') {
@@ -224,9 +229,10 @@ export default function App() {
           const allowed = isTabAllowedForPlan('income-streams', currentPlan);
           setActiveTab(allowed ? 'income-streams' : 'subscription');
           setMainNavTab('Expense');
-        } else if (path === '/live-worth') {
-          setActiveTab(isTabAllowedForPlan('live_worth', currentPlan) ? 'live_worth' : 'dashboard');
+        } else if (path === '/live-worth' || path === '/live_worth') {
+          setActiveTab('dashboard');
           setMainNavTab('Expense');
+          window.history.replaceState(null, '', '/dashboard');
         } else if (path === '/organisation-maintainer' || path === '/organisation_maintainer') {
           setActiveTab(isTabAllowedForPlan('organisation_maintainer', currentPlan) ? 'organisation_maintainer' : 'dashboard');
           setMainNavTab('Expense');
@@ -457,7 +463,10 @@ export default function App() {
     if (typeof window !== 'undefined') {
       if (window.location.pathname === '/settings') initialTab = 'settings';
       else if (window.location.pathname === '/income-streams') initialTab = 'income-streams';
-      else if (window.location.pathname === '/live-worth') initialTab = 'live_worth';
+      else if (window.location.pathname === '/live-worth' || window.location.pathname === '/live_worth') {
+        initialTab = 'dashboard';
+        window.history.replaceState(null, '', '/dashboard');
+      }
       else if (window.location.pathname === '/financial-intelligence' || window.location.pathname === '/financial_intelligence') initialTab = 'financial_intelligence';
       else if (window.location.pathname === '/ai-financial-assistant' || window.location.pathname === '/ai_financial_assistant' || window.location.pathname === '/ai-chatbot') initialTab = 'ai_financial_assistant';
       else if (window.location.pathname === '/organisation-maintainer' || window.location.pathname === '/organisation_maintainer') initialTab = 'organisation_maintainer';
@@ -972,11 +981,6 @@ export default function App() {
               {/* TAB: INCOME STREAMS */}
               {(activeTab === 'income-streams' || activeTab === 'income_streams') && isTabAllowedForPlan('income-streams', getNormalizedPlan(currentUser)) && (
                 <IncomeStreamsView />
-              )}
-
-              {/* TAB: LIVE WORTH */}
-              {(activeTab === 'live_worth' || activeTab === 'live-worth') && isTabAllowedForPlan('live_worth', getNormalizedPlan(currentUser)) && (
-                <LiveWorthView currentUser={currentUser} />
               )}
 
               {/* TAB: ORGANISATION MAINTAINER */}
