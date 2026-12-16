@@ -1787,9 +1787,9 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
                               </p>
                             )}
 
-                            <div className="overflow-x-auto rounded-xl border border-[#F3E8C8] dark:border-white/10 bg-white dark:bg-[#171717]">
+                            <div className="overflow-x-auto overflow-y-auto max-h-[680px] rounded-xl border border-[#F3E8C8] dark:border-white/10 bg-white dark:bg-[#171717]">
                               <table className="w-full text-left border-collapse text-[11px]">
-                                <thead className="bg-[#FAF3DC] dark:bg-[#242424] text-slate-700 dark:text-slate-300">
+                                <thead className="sticky top-0 z-10 bg-[#F5EFE6] dark:bg-[#242424] text-slate-700 dark:text-slate-300 shadow-[inset_0_-1px_0_rgba(243,232,200,0.9)] dark:shadow-[inset_0_-1px_0_rgba(255,255,255,0.1)]">
                                   <tr>
                                     <th className="py-2 px-2.5 font-bold whitespace-nowrap">Date</th>
                                     <th className="py-2 px-2.5 font-bold whitespace-nowrap">Channel</th>
