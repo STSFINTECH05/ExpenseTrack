@@ -32,10 +32,16 @@ import {
 import {
   useRewards,
   CLAIM_THRESHOLD_POINTS,
+  MIN_REDEEM_THRESHOLD_POINTS,
+  TIER_1_COUPON_POINTS,
+  TIER_2_LIFESTYLE_POINTS,
+  TIER_3_PREMIUM_POINTS,
   MAX_POINTS_PER_DAY,
   MAX_SEARCHES_PER_DAY,
   POINTS_PER_MODULE_VISIT,
   getVisibleDailyQuests,
+  getCardRedemptionEligibility,
+  normalizeGiftCardMetadata,
   WEEKLY_STREAK_DAYS,
   WEEKLY_STREAK_BONUS_POINTS,
   TWELVE_WEEK_MILESTONE,
@@ -142,9 +148,15 @@ export default function Rewards({ onNavigateModule }) {
   const visibleMaxModulePoints = visibleQuests.length * POINTS_PER_MODULE_VISIT;
   const visibleModulePointsToday = claimedVisibleCount * POINTS_PER_MODULE_VISIT;
 
-  const progressPct = Math.min(100, (totalPoints / CLAIM_THRESHOLD_POINTS) * 100).toFixed(1);
-  const isUnlocked = totalPoints >= CLAIM_THRESHOLD_POINTS;
-  const pointsRemaining = Math.max(0, CLAIM_THRESHOLD_POINTS - totalPoints);
+  const nextTierTarget =
+    totalPoints < TIER_1_COUPON_POINTS
+      ? TIER_1_COUPON_POINTS
+      : totalPoints < TIER_2_LIFESTYLE_POINTS
+        ? TIER_2_LIFESTYLE_POINTS
+        : TIER_3_PREMIUM_POINTS;
+  const progressPct = Math.min(100, (totalPoints / nextTierTarget) * 100).toFixed(1);
+  const isUnlocked = totalPoints >= MIN_REDEEM_THRESHOLD_POINTS;
+  const pointsRemaining = Math.max(0, nextTierTarget - totalPoints);
   const totalEarnedToday = (searchPointsToday || 0) + visibleModulePointsToday;
   const maxDailyTotal = MAX_POINTS_PER_DAY + visibleMaxModulePoints;
   const isSearchDoneToday = searchesToday >= 1;
@@ -167,11 +179,12 @@ export default function Rewards({ onNavigateModule }) {
 
   const handleConfirmClaim = () => {
     if (!selectedCard) return;
+    const requiredPts = Number(selectedCard.pointsRequired) || CLAIM_THRESHOLD_POINTS;
     const result = claimGiftCard(selectedCard);
     if (result.success) {
       setClaimFeedback({
         type: 'success',
-        message: `${selectedCard.name} claimed! 7,000 points deducted and added to Claim History.`,
+        message: `${selectedCard.name} claimed! ${requiredPts.toLocaleString()} points deducted and added to Claim History.`,
       });
     } else {
       setClaimFeedback({
@@ -242,7 +255,7 @@ export default function Rewards({ onNavigateModule }) {
               <p className="text-xs sm:text-sm text-[#A3A3A3] mt-1">
                 {t(
                   'reward_subtitle',
-                  'Earn 3 points per search (up to 60 points / 20 searches daily) and redeem at 7,000 points'
+                  'Earn 3 points per search (up to 60 points / 20 searches daily) and redeem across 3,500 / 7,000 / 10,000 pt tiers'
                 )}
               </p>
             </div>
@@ -276,7 +289,7 @@ export default function Rewards({ onNavigateModule }) {
               )}
               <div className="mt-3">
                 <div className="flex items-center justify-between text-[11px] text-[#A3A3A3] mb-1.5">
-                  <span>{CLAIM_THRESHOLD_POINTS.toLocaleString()} pts threshold</span>
+                  <span>{nextTierTarget.toLocaleString()} pts next tier</span>
                   <span className="font-bold text-[#FEF08A] tabular-nums">
                     {progressPct}%
                   </span>
@@ -353,14 +366,20 @@ export default function Rewards({ onNavigateModule }) {
                 }`}
               >
                 {isUnlocked
-                  ? 'Unlocked — Ready to Claim'
-                  : `${pointsRemaining.toLocaleString()} pts needed to unlock`}
+                  ? totalPoints >= TIER_3_PREMIUM_POINTS
+                    ? 'All 3 Tiers Unlocked'
+                    : totalPoints >= TIER_2_LIFESTYLE_POINTS
+                      ? 'Tier 1 & 2 Unlocked'
+                      : 'Tier 1 Co-Pay Unlocked'
+                  : `${pointsRemaining.toLocaleString()} pts to Tier 1`}
               </div>
               <div className="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-between text-xs">
                 <span className="text-[#A3A3A3]">
                   {isUnlocked
-                    ? 'Select any admin gift card below'
-                    : 'Keep searching & visiting modules daily'}
+                    ? totalPoints >= TIER_3_PREMIUM_POINTS
+                      ? 'All vouchers ready to claim'
+                      : `${pointsRemaining.toLocaleString()} pts to ${nextTierTarget.toLocaleString()} pt tier`
+                    : '3,500 Co-Pay • 7,000 Lifestyle • 10,000 Amazon'}
                 </span>
                 <span
                   className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
@@ -710,8 +729,8 @@ export default function Rewards({ onNavigateModule }) {
         </div>
       </section>
 
-      {/* Admin Gift Card Catalog */}
-      <section className="bg-[#1f1f1f] border border-white/10 rounded-2xl p-6 shadow-sm">
+      {/* Margin-Tiered Voucher Redemption Catalog */}
+      <section className="bg-[#1f1f1f] border border-white/10 rounded-2xl p-6 shadow-sm space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-5 border-b border-white/10">
           <div className="flex items-center gap-3">
             <div className="p-2.5 rounded-xl bg-[#a66bff]/15 border border-[#a66bff]/30 text-[#a66bff]">
@@ -719,102 +738,157 @@ export default function Rewards({ onNavigateModule }) {
             </div>
             <div>
               <h2 className="text-lg font-bold text-white">
-                {t('admin_gift_cards', 'Admin-Provided Gift Cards')}
+                {t('admin_gift_cards', 'Margin-Tiered Voucher Catalog')}
               </h2>
               <p className="text-xs text-[#A3A3A3]">
-                Redeem 7,000 points for an official voucher issued by your administrator
+                Redeem across 3 tiers: Co-Pay Coupons (3,500 pts), Dining/Gaming/Turf/Lifestyle (7,000 pts • 1/mo), &amp; Amazon/Flipkart (10,000 pts • 1/quarter)
               </p>
             </div>
           </div>
-          <span className="text-xs font-semibold px-3 py-1.5 rounded-xl bg-[#242424] border border-white/10 text-[#A3A3A3] self-start sm:self-auto tabular-nums">
-            7,000 pts / voucher
+          <span className="text-xs font-semibold px-3 py-1.5 rounded-xl bg-[#242424] border border-white/10 text-[#FEF08A] self-start sm:self-auto tabular-nums">
+            3,500 • 7,000 • 10,000 pts
           </span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pt-5">
-          {giftCards.map((card) => {
-            const required = Number(card.pointsRequired) || CLAIM_THRESHOLD_POINTS;
-            const canClaim = totalPoints >= required;
+        {[
+          {
+            tierKey: 'tier_1_3500',
+            title: 'Tier 1 • 3,500 pts — Co-Pay Coupons (₹150 off ₹500)',
+            badge: '3,500 pts',
+            subtitle: 'High-value co-pay discounts with no monthly cooldown',
+          },
+          {
+            tierKey: 'tier_2_7000',
+            title: 'Tier 2 • 7,000 pts — Dining, Gaming, Turf & Lifestyle (₹500)',
+            badge: '1 / Month Limit',
+            subtitle: 'Max 1 Tier 2 ₹500 voucher redemption per calendar month',
+          },
+          {
+            tierKey: 'tier_3_10000',
+            title: 'Tier 3 • 10,000 pts — Amazon Pay / Flipkart (₹500)',
+            badge: '1 / Quarter Limit',
+            subtitle: 'Max 1 Tier 3 ₹500 shopping voucher redemption per quarter',
+          },
+        ].map((tierGroup) => {
+          const tierCards = giftCards
+            .map((c, idx) => normalizeGiftCardMetadata(c, idx))
+            .filter((c) => c.tier === tierGroup.tierKey);
+          if (tierCards.length === 0) return null;
 
-            return (
-              <div
-                key={card.id}
-                className="rounded-2xl bg-[#242424] border border-white/10 p-5 flex flex-col justify-between gap-4 hover:border-[#a66bff]/50 transition"
-              >
+          return (
+            <div key={tierGroup.tierKey} className="space-y-3">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div
-                        className="w-11 h-11 rounded-xl border flex items-center justify-center font-black text-xs shrink-0 bg-[#a66bff]/15 text-[#a66bff] border-[#a66bff]/30"
-                      >
-                        {card.badgeText || (card.brand || card.name || 'GC').slice(0, 3).toUpperCase()}
-                      </div>
-                      <div className="min-w-0">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-[#A3A3A3]">
-                          {card.category || 'Gift Voucher'}
-                        </span>
-                        <h3 className="text-sm font-bold text-white truncate">
-                          {card.name}
-                        </h3>
-                      </div>
-                    </div>
-                    <span className="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FEF08A]/10 text-[#FEF08A] border border-[#FDE047]/25 tabular-nums">
-                      Redeemable at {required.toLocaleString()} pts
-                    </span>
-                  </div>
-
-                  <div className="mt-4 flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#171717] border border-white/10">
-                    <div>
-                      <p className="text-[10px] uppercase tracking-wider font-semibold text-[#A3A3A3]">
-                        Voucher Value
-                      </p>
-                      <p className="text-sm font-black text-white">
-                        {card.valueLabel || '₹500 Voucher'}
-                      </p>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-[10px] uppercase tracking-wider font-semibold text-[#A3A3A3]">
-                        Requirement
-                      </p>
-                      <p className="text-xs font-bold text-[#FEF08A] tabular-nums">
-                        {required.toLocaleString()} Points Required
-                      </p>
-                    </div>
-                  </div>
-
-                  {card.description && (
-                    <p className="text-xs text-[#A3A3A3] mt-3 leading-relaxed">
-                      {card.description}
-                    </p>
-                  )}
+                  <h3 className="text-sm font-black text-white">{tierGroup.title}</h3>
+                  <p className="text-[11px] text-[#A3A3A3]">{tierGroup.subtitle}</p>
                 </div>
-
-                <button
-                  type="button"
-                  disabled={!canClaim}
-                  onClick={() => setSelectedCard(card)}
-                  className={`w-full py-2.5 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition ${
-                    canClaim
-                      ? 'bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] text-[#1E293B] shadow-sm cursor-pointer active:scale-[0.99]'
-                      : 'bg-[#171717] border border-white/10 text-[#A3A3A3] cursor-not-allowed'
-                  }`}
-                >
-                  {canClaim ? (
-                    <>
-                      <span>Claim Now</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </>
-                  ) : (
-                    <>
-                      <Lock className="w-3.5 h-3.5" />
-                      <span>Need {required.toLocaleString()} pts</span>
-                    </>
-                  )}
-                </button>
+                <span className="self-start sm:self-auto px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#242424] border border-white/10 text-[#FEF08A]">
+                  {tierGroup.badge}
+                </span>
               </div>
-            );
-          })}
-        </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {tierCards.map((card) => {
+                  const required = card.pointsRequired;
+                  const eligibility = getCardRedemptionEligibility(
+                    card,
+                    claimHistory,
+                    totalPoints
+                  );
+                  const canClaim = eligibility.canClaim;
+
+                  return (
+                    <div
+                      key={card.id}
+                      className="rounded-2xl bg-[#242424] border border-white/10 p-5 flex flex-col justify-between gap-4 hover:border-[#a66bff]/50 transition"
+                    >
+                      <div>
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="flex items-center gap-3 min-w-0">
+                            <div className="w-11 h-11 rounded-xl border flex items-center justify-center font-black text-xs shrink-0 bg-[#a66bff]/15 text-[#a66bff] border-[#a66bff]/30">
+                              {card.badgeText ||
+                                (card.brand || card.name || 'GC').slice(0, 3).toUpperCase()}
+                            </div>
+                            <div className="min-w-0">
+                              <span className="text-[10px] font-bold uppercase tracking-wider text-[#A3A3A3]">
+                                {card.category || 'Gift Voucher'}
+                              </span>
+                              <h3 className="text-sm font-bold text-white truncate">
+                                {card.name}
+                              </h3>
+                            </div>
+                          </div>
+                          <span className="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FEF08A]/10 text-[#FEF08A] border border-[#FDE047]/25 tabular-nums">
+                            {card.redemptionLimitLabel}
+                          </span>
+                        </div>
+
+                        <div className="mt-4 flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#171717] border border-white/10">
+                          <div>
+                            <p className="text-[10px] uppercase tracking-wider font-semibold text-[#A3A3A3]">
+                              Voucher Value
+                            </p>
+                            <p className="text-sm font-black text-white">
+                              {card.valueLabel || '₹500 Voucher'}
+                            </p>
+                          </div>
+                          <div className="text-right">
+                            <p className="text-[10px] uppercase tracking-wider font-semibold text-[#A3A3A3]">
+                              Requirement
+                            </p>
+                            <p className="text-xs font-bold text-[#FEF08A] tabular-nums">
+                              {required.toLocaleString()} pts
+                            </p>
+                          </div>
+                        </div>
+
+                        {card.description && (
+                          <p className="text-xs text-[#A3A3A3] mt-3 leading-relaxed">
+                            {card.description}
+                          </p>
+                        )}
+                      </div>
+
+                      <button
+                        type="button"
+                        disabled={!canClaim}
+                        onClick={() => setSelectedCard(card)}
+                        title={eligibility.message}
+                        className={`w-full py-2.5 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition ${
+                          canClaim
+                            ? 'bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] text-[#1E293B] shadow-sm cursor-pointer active:scale-[0.99]'
+                            : 'bg-[#171717] border border-white/10 text-[#A3A3A3] cursor-not-allowed'
+                        }`}
+                      >
+                        {canClaim ? (
+                          <>
+                            <span>Claim Now</span>
+                            <ArrowRight className="w-3.5 h-3.5" />
+                          </>
+                        ) : eligibility.reason === 'monthly_limit' ? (
+                          <>
+                            <Clock className="w-3.5 h-3.5 text-amber-400" />
+                            <span>Monthly Limit Used (1/mo)</span>
+                          </>
+                        ) : eligibility.reason === 'quarterly_limit' ? (
+                          <>
+                            <Clock className="w-3.5 h-3.5 text-amber-400" />
+                            <span>Quarterly Limit Used (1/qtr)</span>
+                          </>
+                        ) : (
+                          <>
+                            <Lock className="w-3.5 h-3.5" />
+                            <span>Need {required.toLocaleString()} pts</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })}
       </section>
 
       {/* Bottom Grid: Claim History Table & Recent Search Activity Log */}
@@ -847,7 +921,7 @@ export default function Rewards({ onNavigateModule }) {
                 No gift card claims yet
               </p>
               <p className="text-[11px] text-[#A3A3A3] mt-1">
-                Reach 7,000 points from daily searches & module check-ins to claim your first voucher.
+                Reach 3,500 pts for Co-Pay Coupons, 7,000 pts for Lifestyle, or 10,000 pts for Amazon/Flipkart vouchers.
               </p>
             </div>
           ) : (

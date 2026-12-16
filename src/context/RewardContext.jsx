@@ -5,6 +5,8 @@ import apiClient, { getAuthToken } from '../apiClient';
 export const REWARDS_STORAGE_KEY = 'sts_rewards_v1';
 export const REWARDS_SESSION_KEY = 'sts_rewards_session_v1';
 export const ADMIN_GIFT_CARDS_STORAGE_KEY = 'sts_admin_gift_cards_v1';
+export const ADMIN_GIFT_CARDS_VERSION_KEY = 'sts_admin_gift_cards_version';
+export const ADMIN_GIFT_CARDS_VERSION = 'v2_margin_tiers';
 export const TRIP_REWARD_WALLET_KEY = 'sts_trip_reward_wallet';
 export const TRIP_REWARD_PENDING_KEY = 'sts_trip_reward_pending';
 export const TRIP_REWARD_META_KEY = 'sts_trip_reward_meta';
@@ -42,6 +44,10 @@ export const MAX_SEARCHES_PER_DAY = 20;
 export const MAX_POINTS_PER_DAY = POINTS_PER_SEARCH * MAX_SEARCHES_PER_DAY; // 60
 export const POINTS_PER_MODULE_VISIT = 5;
 export const CLAIM_THRESHOLD_POINTS = 7000;
+export const MIN_REDEEM_THRESHOLD_POINTS = 3500;
+export const TIER_1_COUPON_POINTS = 3500;
+export const TIER_2_LIFESTYLE_POINTS = 7000;
+export const TIER_3_PREMIUM_POINTS = 10000;
 export const WEEKLY_STREAK_DAYS = 7;
 export const WEEKLY_STREAK_BONUS_POINTS = 100;
 export const TWELVE_WEEK_MILESTONE = 12;
@@ -207,73 +213,266 @@ export function resolveModuleQuest(tabId) {
 }
 
 export const DEFAULT_ADMIN_GIFT_CARDS = [
+  // Tier 1: 3,500 pts — Co-Pay Coupons (₹150 off ₹500)
   {
-    id: 'gc-amazon-500',
-    name: 'Amazon Pay Gift Card',
-    brand: 'Amazon',
-    badgeText: 'AMZ',
-    category: 'Shopping & Pay',
-    valueLabel: '₹500 Voucher',
-    pointsRequired: 7000,
-    accentClass: 'bg-[#FEF08A]/15 text-[#FEF08A] border-[#FDE047]/30',
-    description: 'Redeemable across Amazon.in purchases, utility bills, and Amazon Pay.',
+    id: 'gc-copay-dining-150',
+    name: 'Dining Co-Pay Coupon',
+    brand: 'Swiggy / Zomato',
+    badgeText: 'CPY',
+    category: 'Co-Pay Coupons',
+    tier: 'tier_1_3500',
+    tierLabel: 'Tier 1 • Co-Pay Coupon',
+    valueLabel: '₹150 off ₹500',
+    pointsRequired: 3500,
+    redemptionLimit: 'none',
+    redemptionLimitLabel: 'No cooldown limit',
+    accentClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+    description: 'Instant ₹150 co-pay discount on partner dining orders of ₹500 or more.',
   },
   {
-    id: 'gc-flipkart-500',
-    name: 'Flipkart Gift Card',
-    brand: 'Flipkart',
-    badgeText: 'FK',
-    category: 'E-Commerce',
-    valueLabel: '₹500 Voucher',
-    pointsRequired: 7000,
-    accentClass: 'bg-[#a66bff]/15 text-[#a66bff] border-[#a66bff]/30',
-    description: 'Applicable on electronics, groceries, fashion, and lifestyle on Flipkart.',
+    id: 'gc-copay-leisure-150',
+    name: 'Turf & Gaming Co-Pay Coupon',
+    brand: 'Playo / Arcade',
+    badgeText: 'TRG',
+    category: 'Co-Pay Coupons',
+    tier: 'tier_1_3500',
+    tierLabel: 'Tier 1 • Co-Pay Coupon',
+    valueLabel: '₹150 off ₹500',
+    pointsRequired: 3500,
+    redemptionLimit: 'none',
+    redemptionLimitLabel: 'No cooldown limit',
+    accentClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+    description: 'Save ₹150 on group turf bookings, bowling, and gaming sessions above ₹500.',
   },
+  // Tier 2: 7,000 pts — Dining, Gaming, Turf & Lifestyle ₹500 vouchers (1/month limit)
   {
     id: 'gc-swiggy-500',
     name: 'Swiggy Money Voucher',
     brand: 'Swiggy',
     badgeText: 'SWG',
-    category: 'Food & Dining',
+    category: 'Dining',
+    tier: 'tier_2_7000',
+    tierLabel: 'Tier 2 • Dining, Gaming, Turf & Lifestyle',
     valueLabel: '₹500 Voucher',
     pointsRequired: 7000,
+    redemptionLimit: 'monthly',
+    redemptionLimitLabel: '1/month limit',
     accentClass: 'bg-[#FEF08A]/15 text-[#FEF08A] border-[#FDE047]/30',
-    description: 'Instant wallet credit for Swiggy food delivery and Instamart orders.',
+    description: 'Instant wallet credit for Swiggy dining and Instamart orders (max 1 Tier 2 voucher/month).',
   },
   {
     id: 'gc-zomato-500',
     name: 'Zomato Gift Voucher',
     brand: 'Zomato',
     badgeText: 'ZMT',
-    category: 'Food & Dining',
+    category: 'Dining',
+    tier: 'tier_2_7000',
+    tierLabel: 'Tier 2 • Dining, Gaming, Turf & Lifestyle',
     valueLabel: '₹500 Voucher',
     pointsRequired: 7000,
+    redemptionLimit: 'monthly',
+    redemptionLimitLabel: '1/month limit',
     accentClass: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
-    description: 'Valid for online ordering and dining out payments across Zomato.',
+    description: 'Valid for online ordering and dining out payments across Zomato (max 1 Tier 2 voucher/month).',
   },
   {
-    id: 'gc-bookmyshow-500',
-    name: 'BookMyShow Gift Card',
-    brand: 'BookMyShow',
-    badgeText: 'BMS',
-    category: 'Entertainment',
+    id: 'gc-gaming-500',
+    name: 'Gaming & Arcade ₹500 Pass',
+    brand: 'Steam / PlayStation',
+    badgeText: 'GAM',
+    category: 'Gaming',
+    tier: 'tier_2_7000',
+    tierLabel: 'Tier 2 • Dining, Gaming, Turf & Lifestyle',
     valueLabel: '₹500 Voucher',
     pointsRequired: 7000,
+    redemptionLimit: 'monthly',
+    redemptionLimitLabel: '1/month limit',
     accentClass: 'bg-[#a66bff]/15 text-[#a66bff] border-[#a66bff]/30',
-    description: 'Book movie tickets, concerts, and live events nationwide.',
+    description: 'Redeemable for PC/console store top-ups and partner gaming lounges (max 1 Tier 2 voucher/month).',
+  },
+  {
+    id: 'gc-turf-500',
+    name: 'Turf & Sports Arena Voucher',
+    brand: 'Playo / Turf',
+    badgeText: 'TRF',
+    category: 'Turf',
+    tier: 'tier_2_7000',
+    tierLabel: 'Tier 2 • Dining, Gaming, Turf & Lifestyle',
+    valueLabel: '₹500 Voucher',
+    pointsRequired: 7000,
+    redemptionLimit: 'monthly',
+    redemptionLimitLabel: '1/month limit',
+    accentClass: 'bg-[#a66bff]/15 text-[#a66bff] border-[#a66bff]/30',
+    description: 'Book box cricket, football turf, or badminton courts with your crew (max 1 Tier 2 voucher/month).',
   },
   {
     id: 'gc-myntra-500',
-    name: 'Myntra Fashion Voucher',
+    name: 'Myntra Lifestyle Voucher',
     brand: 'Myntra',
     badgeText: 'MYN',
     category: 'Lifestyle',
+    tier: 'tier_2_7000',
+    tierLabel: 'Tier 2 • Dining, Gaming, Turf & Lifestyle',
     valueLabel: '₹500 Voucher',
     pointsRequired: 7000,
+    redemptionLimit: 'monthly',
+    redemptionLimitLabel: '1/month limit',
     accentClass: 'bg-[#FEF08A]/15 text-[#FEF08A] border-[#FDE047]/30',
-    description: 'Shop apparel, footwear, and accessories with admin-issued voucher code.',
+    description: 'Shop apparel, footwear, and lifestyle accessories (max 1 Tier 2 voucher/month).',
+  },
+  {
+    id: 'gc-bookmyshow-500',
+    name: 'BookMyShow Lifestyle Voucher',
+    brand: 'BookMyShow',
+    badgeText: 'BMS',
+    category: 'Lifestyle',
+    tier: 'tier_2_7000',
+    tierLabel: 'Tier 2 • Dining, Gaming, Turf & Lifestyle',
+    valueLabel: '₹500 Voucher',
+    pointsRequired: 7000,
+    redemptionLimit: 'monthly',
+    redemptionLimitLabel: '1/month limit',
+    accentClass: 'bg-[#a66bff]/15 text-[#a66bff] border-[#a66bff]/30',
+    description: 'Book movie tickets, concerts, and live events nationwide (max 1 Tier 2 voucher/month).',
+  },
+  // Tier 3: 10,000 pts — Amazon Pay / Flipkart ₹500 vouchers (1/quarter limit)
+  {
+    id: 'gc-amazon-500',
+    name: 'Amazon Pay Gift Card',
+    brand: 'Amazon',
+    badgeText: 'AMZ',
+    category: 'Shopping & Pay',
+    tier: 'tier_3_10000',
+    tierLabel: 'Tier 3 • Amazon Pay / Flipkart',
+    valueLabel: '₹500 Voucher',
+    pointsRequired: 10000,
+    redemptionLimit: 'quarterly',
+    redemptionLimitLabel: '1/quarter limit',
+    accentClass: 'bg-[#FEF08A]/15 text-[#FEF08A] border-[#FDE047]/30',
+    description: 'Redeemable across Amazon.in purchases, utility bills, and Amazon Pay (max 1 Tier 3 voucher/quarter).',
+  },
+  {
+    id: 'gc-flipkart-500',
+    name: 'Flipkart Gift Card',
+    brand: 'Flipkart',
+    badgeText: 'FK',
+    category: 'Shopping & Pay',
+    tier: 'tier_3_10000',
+    tierLabel: 'Tier 3 • Amazon Pay / Flipkart',
+    valueLabel: '₹500 Voucher',
+    pointsRequired: 10000,
+    redemptionLimit: 'quarterly',
+    redemptionLimitLabel: '1/quarter limit',
+    accentClass: 'bg-[#a66bff]/15 text-[#a66bff] border-[#a66bff]/30',
+    description: 'Applicable on electronics, groceries, fashion, and lifestyle on Flipkart (max 1 Tier 3 voucher/quarter).',
   },
 ];
+
+function getCalendarMonthKey(dateInput = new Date()) {
+  const d = new Date(dateInput);
+  if (isNaN(d.getTime())) return '';
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+}
+
+function getCalendarQuarterKey(dateInput = new Date()) {
+  const d = new Date(dateInput);
+  if (isNaN(d.getTime())) return '';
+  const q = Math.floor(d.getMonth() / 3) + 1;
+  return `${d.getFullYear()}-Q${q}`;
+}
+
+export function normalizeGiftCardMetadata(card, idx = 0) {
+  const pointsRequired = Number(card?.pointsRequired) || CLAIM_THRESHOLD_POINTS;
+  const inferredTier =
+    card?.tier ||
+    (pointsRequired <= 3500
+      ? 'tier_1_3500'
+      : pointsRequired >= 10000
+        ? 'tier_3_10000'
+        : 'tier_2_7000');
+  const inferredLimit =
+    card?.redemptionLimit ||
+    (inferredTier === 'tier_3_10000'
+      ? 'quarterly'
+      : inferredTier === 'tier_2_7000'
+        ? 'monthly'
+        : 'none');
+  const inferredLimitLabel =
+    card?.redemptionLimitLabel ||
+    (inferredLimit === 'quarterly'
+      ? '1/quarter limit'
+      : inferredLimit === 'monthly'
+        ? '1/month limit'
+        : 'No cooldown limit');
+  return {
+    ...card,
+    id: card?.id || `gc-admin-${idx}`,
+    pointsRequired,
+    tier: inferredTier,
+    redemptionLimit: inferredLimit,
+    redemptionLimitLabel: inferredLimitLabel,
+  };
+}
+
+export function getCardRedemptionEligibility(card, claimHistory = [], totalPoints = 0) {
+  if (!card) {
+    return { canClaim: false, reason: 'invalid', message: 'Invalid voucher selected.' };
+  }
+  const normalized = normalizeGiftCardMetadata(card);
+  const required = normalized.pointsRequired;
+  const history = Array.isArray(claimHistory) ? claimHistory : [];
+  const now = new Date();
+  const currentMonth = getCalendarMonthKey(now);
+  const currentQuarter = getCalendarQuarterKey(now);
+
+  if (normalized.redemptionLimit === 'monthly') {
+    const usedThisMonth = history.some((entry) => {
+      if (!entry?.date) return false;
+      const entryMonth = getCalendarMonthKey(entry.date);
+      if (entryMonth !== currentMonth) return false;
+      const entryTier =
+        entry.tier ||
+        (Number(entry.pointsUsed) === 7000 ? 'tier_2_7000' : '');
+      return entryTier === 'tier_2_7000' || entry.redemptionLimit === 'monthly' || entry.cardId === normalized.id;
+    });
+    if (usedThisMonth) {
+      return {
+        canClaim: false,
+        reason: 'monthly_limit',
+        message: '1/month limit reached for Dining, Gaming, Turf & Lifestyle ₹500 vouchers.',
+      };
+    }
+  }
+
+  if (normalized.redemptionLimit === 'quarterly') {
+    const usedThisQuarter = history.some((entry) => {
+      if (!entry?.date) return false;
+      const entryQuarter = getCalendarQuarterKey(entry.date);
+      if (entryQuarter !== currentQuarter) return false;
+      const entryTier =
+        entry.tier ||
+        (Number(entry.pointsUsed) >= 10000 ? 'tier_3_10000' : '');
+      return entryTier === 'tier_3_10000' || entry.redemptionLimit === 'quarterly' || entry.cardId === normalized.id;
+    });
+    if (usedThisQuarter) {
+      return {
+        canClaim: false,
+        reason: 'quarterly_limit',
+        message: '1/quarter limit reached for Amazon Pay / Flipkart ₹500 vouchers.',
+      };
+    }
+  }
+
+  if (totalPoints < required) {
+    return {
+      canClaim: false,
+      reason: 'insufficient_points',
+      message: `Need ${required.toLocaleString()} pts`,
+    };
+  }
+
+  return { canClaim: true, reason: 'eligible', message: 'Ready to claim' };
+}
 
 export function getTodayDateKey() {
   const now = new Date();
@@ -561,22 +760,28 @@ function loadRewardState() {
 
 function loadAdminGiftCards() {
   try {
+    const version = localStorage.getItem(ADMIN_GIFT_CARDS_VERSION_KEY);
     const stored = localStorage.getItem(ADMIN_GIFT_CARDS_STORAGE_KEY);
-    if (stored) {
+    if (stored && version === ADMIN_GIFT_CARDS_VERSION) {
       const parsed = JSON.parse(stored);
       if (Array.isArray(parsed) && parsed.length > 0) {
-        return parsed.map((card, idx) => ({
-          ...card,
-          id: card.id || `gc-admin-${idx}`,
-          pointsRequired: Number(card.pointsRequired) || CLAIM_THRESHOLD_POINTS,
-        }));
+        return parsed.map((card, idx) => normalizeGiftCardMetadata(card, idx));
       }
-    } else {
-      localStorage.setItem(
-        ADMIN_GIFT_CARDS_STORAGE_KEY,
-        JSON.stringify(DEFAULT_ADMIN_GIFT_CARDS)
-      );
     }
+    const defaultIds = new Set(DEFAULT_ADMIN_GIFT_CARDS.map((c) => c.id));
+    let customCards = [];
+    if (stored) {
+      const parsed = JSON.parse(stored);
+      if (Array.isArray(parsed)) {
+        customCards = parsed
+          .filter((c) => c && c.id && !defaultIds.has(c.id))
+          .map((card, idx) => normalizeGiftCardMetadata(card, idx));
+      }
+    }
+    const upgraded = [...DEFAULT_ADMIN_GIFT_CARDS, ...customCards];
+    localStorage.setItem(ADMIN_GIFT_CARDS_STORAGE_KEY, JSON.stringify(upgraded));
+    localStorage.setItem(ADMIN_GIFT_CARDS_VERSION_KEY, ADMIN_GIFT_CARDS_VERSION);
+    return upgraded;
   } catch (err) {
     console.warn('Unable to read sts_admin_gift_cards_v1:', err);
   }
@@ -997,28 +1202,36 @@ export function RewardProvider({ children }) {
   const claimGiftCard = useCallback(
     (card) => {
       if (!card) return { success: false, message: 'Invalid gift card selected.' };
-      const requiredPoints = Number(card.pointsRequired) || CLAIM_THRESHOLD_POINTS;
+      const normalizedCard = normalizeGiftCardMetadata(card);
+      const requiredPoints = normalizedCard.pointsRequired;
       const current = loadRewardState();
       const currentWallet = loadTripRewardWalletBalance();
       const combinedTotalPoints = current.totalPoints + currentWallet;
 
-      if (combinedTotalPoints < requiredPoints) {
+      const eligibility = getCardRedemptionEligibility(
+        normalizedCard,
+        current.claimHistory,
+        combinedTotalPoints
+      );
+      if (!eligibility.canClaim) {
         return {
           success: false,
-          message: `You need ${requiredPoints.toLocaleString()} points to claim this voucher.`,
+          message: eligibility.message,
         };
       }
 
       const claimEntry = {
         id: `claim-${Date.now()}`,
         date: new Date().toISOString(),
-        cardId: card.id,
-        cardName: card.name,
-        brand: card.brand || card.name,
-        valueLabel: card.valueLabel || 'Gift Voucher',
+        cardId: normalizedCard.id,
+        cardName: normalizedCard.name,
+        brand: normalizedCard.brand || normalizedCard.name,
+        valueLabel: normalizedCard.valueLabel || 'Gift Voucher',
+        tier: normalizedCard.tier,
+        redemptionLimit: normalizedCard.redemptionLimit,
         pointsUsed: requiredPoints,
-        status: card.preIssuedCode ? 'Issued' : 'Pending Admin Approval',
-        voucherCode: card.preIssuedCode || null,
+        status: normalizedCard.preIssuedCode ? 'Issued' : 'Pending Admin Approval',
+        voucherCode: normalizedCard.preIssuedCode || null,
       };
 
       const pointsFromRewards = Math.min(current.totalPoints, requiredPoints);

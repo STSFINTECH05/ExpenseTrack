@@ -25,14 +25,21 @@ const WhatsAppBadgeIcon = ({ className = 'w-3.5 h-3.5' }) => (
 export function AddExpenseReceiptSection({
   receiptPhotoData,
   isProcessingReceipt,
+  proofType = 'receipt_photo',
+  setProofType,
   receiptMerchant,
   setReceiptMerchant,
   receiptDate,
   setReceiptDate,
+  ocrConfidence = {},
   addExpenseError,
   onSelectReceiptFile,
   onClearReceipt,
 }) {
+  const isVenueSelfie = proofType === 'venue_photo';
+  const lowMerchant = Boolean(receiptPhotoData && ocrConfidence?.merchant === 'low');
+  const lowDate = Boolean(receiptPhotoData && ocrConfidence?.date === 'low');
+
   return (
     <div className="space-y-3">
       <div className="rounded-2xl border border-dashed border-[#a66bff]/40 bg-[#242424] p-3.5 space-y-3">
@@ -43,10 +50,10 @@ export function AddExpenseReceiptSection({
             </div>
             <div>
               <p className="text-xs font-bold text-white">
-                Upload Bill / Receipt Photo (Earn Trip Points)
+                Upload Proof Photo (Earn Trip Points)
               </p>
               <p className="text-[10px] text-[#A3A3A3]">
-                Verified receipts count toward ₹2,000+ Trip Rewards. Manual bills split only (0 pts).
+                Bill receipts, Group Venue Selfies (up to ₹3,000/trip), + 20% unbilled cash allowance.
               </p>
             </div>
           </div>
@@ -60,6 +67,34 @@ export function AddExpenseReceiptSection({
             </button>
           )}
         </div>
+
+        {/* Proof Type Selector: Bill/Receipt Photo vs Group Venue Selfie */}
+        {typeof setProofType === 'function' && (
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => setProofType('receipt_photo')}
+              className={`px-3 py-1.5 rounded-xl text-[11px] font-bold border transition cursor-pointer ${
+                !isVenueSelfie
+                  ? 'bg-[#a66bff]/20 text-[#a66bff] border-[#a66bff]/50'
+                  : 'bg-[#1a1a1a] text-[#A3A3A3] border-white/10 hover:text-white'
+              }`}
+            >
+              Receipt / Bill Photo
+            </button>
+            <button
+              type="button"
+              onClick={() => setProofType('venue_photo')}
+              className={`px-3 py-1.5 rounded-xl text-[11px] font-bold border transition cursor-pointer ${
+                isVenueSelfie
+                  ? 'bg-[#FEF08A]/15 text-[#FEF08A] border-[#FDE047]/40'
+                  : 'bg-[#1a1a1a] text-[#A3A3A3] border-white/10 hover:text-white'
+              }`}
+            >
+              Group Venue Selfie (≤₹3,000)
+            </button>
+          </div>
+        )}
 
         {!receiptPhotoData ? (
           <label className="flex flex-col items-center justify-center gap-1.5 py-3 px-4 rounded-xl border border-white/10 bg-[#1a1a1a] hover:border-[#a66bff]/60 transition cursor-pointer text-center">
@@ -76,16 +111,22 @@ export function AddExpenseReceiptSection({
             {isProcessingReceipt ? (
               <div className="flex items-center gap-2 text-xs text-[#FEF08A] font-semibold">
                 <Loader2 className="w-4 h-4 animate-spin" />
-                <span>Extracting bill details &amp; computing SHA-256 proof...</span>
+                <span>Compressing (~120 KB), running OCR &amp; SHA-256...</span>
               </div>
             ) : (
               <>
                 <div className="flex items-center gap-1.5 text-xs font-bold text-[#FEF08A]">
                   <ImageIcon className="w-4 h-4" />
-                  <span>Select Receipt / Bill Image (JPG, PNG, WEBP)</span>
+                  <span>
+                    {isVenueSelfie
+                      ? 'Select Group Venue Selfie (JPG, PNG, WEBP)'
+                      : 'Select Receipt / Bill Image (JPG, PNG, WEBP)'}
+                  </span>
                 </div>
                 <span className="text-[10px] text-[#737373]">
-                  Extracts Merchant Name, Date, Total Amount &amp; prevents duplicate bills
+                  {isVenueSelfie
+                    ? 'Selfie showing venue/shop sign • max ₹3,000/trip (60 pts) • Auto-purged 30d post-settlement'
+                    : 'Auto-extracts Merchant, Date & Amount • Permanent SHA-256 duplicate block'}
                 </span>
               </>
             )}
@@ -95,15 +136,20 @@ export function AddExpenseReceiptSection({
             <div className="flex items-center gap-3 p-2.5 rounded-xl bg-[#1a1a1a] border border-emerald-500/30">
               <img
                 src={receiptPhotoData.receiptImageUrl}
-                alt="Receipt thumbnail"
+                alt={isVenueSelfie ? 'Venue selfie thumbnail' : 'Receipt thumbnail'}
                 className="w-12 h-12 rounded-lg object-cover border border-white/10 shrink-0"
               />
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5 flex-wrap">
                   <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
                     <ShieldCheck className="w-3 h-3" />
-                    Verified Receipt Proof
+                    {isVenueSelfie ? 'Group Venue Selfie Proof' : 'Verified Receipt Proof'}
                   </span>
+                  {receiptPhotoData.compressedSizeKb > 0 && (
+                    <span className="text-[10px] font-mono text-[#A3A3A3]">
+                      {receiptPhotoData.compressedSizeKb} KB
+                    </span>
+                  )}
                 </div>
                 <p className="text-[10px] text-[#A3A3A3] mt-1 truncate font-mono">
                   SHA-256: {receiptPhotoData.imageDigestBase?.slice(0, 18)}…
@@ -113,26 +159,48 @@ export function AddExpenseReceiptSection({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
-                <label className="block text-[10px] font-bold uppercase text-[#A3A3A3] mb-1">
-                  Extracted Merchant Name
-                </label>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="block text-[10px] font-bold uppercase text-[#A3A3A3]">
+                    {isVenueSelfie ? 'Venue / Shop Name' : 'Extracted Merchant'}
+                  </label>
+                  {lowMerchant && (
+                    <span className="text-[9px] font-bold text-amber-300 bg-amber-500/15 px-1.5 py-0.5 rounded border border-amber-500/30">
+                      Verify OCR
+                    </span>
+                  )}
+                </div>
                 <input
                   type="text"
                   value={receiptMerchant}
                   onChange={(e) => setReceiptMerchant(e.target.value)}
-                  placeholder="Merchant / Restaurant"
-                  className="w-full bg-[#1a1a1a] border border-white/10 rounded-lg px-3 py-1.5 text-xs text-white placeholder-[#737373] focus:outline-none focus:ring-1 focus:ring-[#a66bff]"
+                  placeholder={isVenueSelfie ? 'Venue / Restaurant Name' : 'Merchant / Restaurant'}
+                  className={`w-full rounded-lg px-3 py-1.5 text-xs text-white placeholder-[#737373] focus:outline-none focus:ring-1 ${
+                    lowMerchant
+                      ? 'bg-amber-500/10 border border-amber-400 focus:ring-amber-400'
+                      : 'bg-[#1a1a1a] border border-white/10 focus:ring-[#a66bff]'
+                  }`}
                 />
               </div>
               <div>
-                <label className="block text-[10px] font-bold uppercase text-[#A3A3A3] mb-1">
-                  Receipt Date
-                </label>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="block text-[10px] font-bold uppercase text-[#A3A3A3]">
+                    Receipt / Expense Date
+                  </label>
+                  {lowDate && (
+                    <span className="text-[9px] font-bold text-amber-300 bg-amber-500/15 px-1.5 py-0.5 rounded border border-amber-500/30">
+                      Verify OCR
+                    </span>
+                  )}
+                </div>
                 <input
                   type="date"
                   value={receiptDate}
                   onChange={(e) => setReceiptDate(e.target.value)}
-                  className="w-full bg-[#1a1a1a] border border-white/10 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:ring-1 focus:ring-[#a66bff]"
+                  className={`w-full rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:ring-1 ${
+                    lowDate
+                      ? 'bg-amber-500/10 border border-amber-400 focus:ring-amber-400'
+                      : 'bg-[#1a1a1a] border border-white/10 focus:ring-[#a66bff]'
+                  }`}
                 />
               </div>
             </div>
@@ -229,26 +297,72 @@ export function TripRewardRulesModal({
     distinctConfirmedCount,
     Number(activeTicket.confirmedFriendsCount) || 0
   );
-  const rule1Passed = confirmedFriendsCount >= 2;
+
+  // Rule 1 Path B: >= 48 hours after ticket creation with >= 2 distinct proof bills (receipt/SMS/statement) from different dates/merchants
+  const createdMs = activeTicket.createdAt ? new Date(activeTicket.createdAt).getTime() : NaN;
+  const computedHoursSince = Number.isFinite(createdMs)
+    ? Math.max(0, (Date.now() - createdMs) / 3600000)
+    : Number(activeTicket.hoursSinceCreated) || 0;
+  const proofBills = activeExpenses.filter((exp) => {
+    const src = String(exp?.verifiedSource || 'manual').toLowerCase();
+    return (
+      (src === 'receipt_photo' || src === 'upi_sms' || src === 'bank_statement') &&
+      (Number(exp?.amount) || 0) > 0
+    );
+  });
+  const distinctDates = new Set();
+  const distinctMerchants = new Set();
+  proofBills.forEach((b) => {
+    const dStr = String(b.date || b.createdAt || '').slice(0, 10);
+    const mStr = String(b.merchantName || b.title || '').trim().toLowerCase();
+    if (dStr) distinctDates.add(dStr);
+    if (mStr) distinctMerchants.add(mStr);
+  });
+  const distinctBillsQualified =
+    Boolean(activeTicket.distinctProofBillsQualified) ||
+    (proofBills.length >= 2 && (distinctDates.size >= 2 || distinctMerchants.size >= 2));
+  const fallback48hPassed =
+    Boolean(activeTicket.fallback48hEligible) ||
+    (computedHoursSince >= 48 && distinctBillsQualified);
+  const hoursLeft = Math.max(0, Math.ceil((48 - computedHoursSince) * 10) / 10);
+  const rule1Passed =
+    Boolean(activeTicket.rule1Passed) || confirmedFriendsCount >= 2 || fallback48hPassed;
 
   const rule2Passed = Boolean(planPdfDownloadedByTicket[ticketKey]);
 
-  const computedVerifiedOutlay = activeExpenses.reduce((sum, exp) => {
+  // Rule 3 Breakdown: Bills + Venue Selfie (capped ₹3,000) + 20% Manual Cash Allowance
+  const BILL_SOURCES = new Set(['receipt_photo', 'upi_sms', 'bank_statement']);
+  const computedBillProofSpend = activeExpenses.reduce((sum, exp) => {
     const src = String(exp?.verifiedSource || 'manual').toLowerCase();
-    return src !== 'manual' ? sum + (Number(exp?.amount) || 0) : sum;
+    return BILL_SOURCES.has(src) ? sum + (Number(exp?.amount) || 0) : sum;
   }, 0);
-  const computedManualOutlay = activeExpenses.reduce((sum, exp) => {
+  const computedVenueRawSpend = activeExpenses.reduce((sum, exp) => {
+    const src = String(exp?.verifiedSource || 'manual').toLowerCase();
+    return src === 'venue_photo' ? sum + (Number(exp?.amount) || 0) : sum;
+  }, 0);
+  const computedManualRawSpend = activeExpenses.reduce((sum, exp) => {
     const src = String(exp?.verifiedSource || 'manual').toLowerCase();
     return src === 'manual' ? sum + (Number(exp?.amount) || 0) : sum;
   }, 0);
-  const verifiedOutlay =
+
+  const billProofSpend =
     activeExpenses.length > 0
-      ? Math.round(computedVerifiedOutlay * 100) / 100
-      : Number(activeTicket.verifiedOutlay) || 0;
+      ? Math.round(computedBillProofSpend * 100) / 100
+      : Number(activeTicket.billProofSpend) || 0;
+  const venueRawSpend =
+    activeExpenses.length > 0
+      ? Math.round(computedVenueRawSpend * 100) / 100
+      : Number(activeTicket.venueRawSpend) || 0;
+  const venueEligibleSpend = Math.min(venueRawSpend, 3000);
+  const coreVerifiedSpend = Math.round((billProofSpend + venueEligibleSpend) * 100) / 100;
   const manualOutlay =
     activeExpenses.length > 0
-      ? Math.round(computedManualOutlay * 100) / 100
+      ? Math.round(computedManualRawSpend * 100) / 100
       : Number(activeTicket.manualOutlay) || 0;
+  const maxManualAllowance = Math.round(coreVerifiedSpend * 0.2 * 100) / 100;
+  const manualCashAllowance =
+    coreVerifiedSpend > 0 ? Math.min(manualOutlay, maxManualAllowance) : 0;
+  const verifiedOutlay = Math.round((coreVerifiedSpend + manualCashAllowance) * 100) / 100;
 
   const rule3Passed = verifiedOutlay >= 2000;
   const eligibleSlabs = rule3Passed ? Math.floor(verifiedOutlay / 500) : 0;
@@ -263,6 +377,7 @@ export function TripRewardRulesModal({
 
   const activePlanTier = tripRewardMeta?.planTier || getActiveTripPlanTier();
   const planTierLabel = activePlanTier.charAt(0).toUpperCase() + activePlanTier.slice(1);
+  const isInstantTier = activePlanTier === 'gold' || activePlanTier === 'elite';
   const monthlyCap =
     Number(tripRewardMeta?.monthlyCap) ||
     TRIP_REWARD_MONTHLY_CAPS[activePlanTier] ||
@@ -270,6 +385,10 @@ export function TripRewardRulesModal({
   const monthlyUsedPoints = Number(tripRewardMeta?.monthlyUsedPoints) || 0;
   const monthlyRemaining = Math.max(0, monthlyCap - monthlyUsedPoints);
   const claimableReward = Math.min(rawClaimableReward, monthlyRemaining);
+  const immediateReleaseEstimate = isInstantTier
+    ? claimableReward
+    : Math.round(claimableReward * 0.3);
+  const heldReleaseEstimate = Math.max(0, claimableReward - immediateReleaseEstimate);
 
   const allRulesPassed = rule1Passed && rule2Passed && rule3Passed;
   const canClaim = allRulesPassed && claimableReward > 0 && !isClaimingTripReward;
@@ -286,7 +405,7 @@ export function TripRewardRulesModal({
             <div>
               <h3 className="text-lg font-black text-white">Trip Reward Rules &amp; Claim</h3>
               <p className="text-xs text-[#A3A3A3]">
-                Complete all 3 rules for &quot;{activeTicket.title}&quot; to earn ₹10 per ₹500 verified spend
+                Complete all 3 rules for &quot;{activeTicket.title}&quot; to earn ₹10 per ₹500 eligible spend
               </p>
             </div>
           </div>
@@ -309,7 +428,7 @@ export function TripRewardRulesModal({
               ₹{tripRewardWalletBalance.toLocaleString('en-IN')}
             </p>
             <p className="text-[10px] text-emerald-400 mt-0.5">
-              Released to Total Rewards
+              {isInstantTier ? '100% instant on Gold/Elite' : '30% instant on Free/Silver'}
             </p>
           </div>
 
@@ -322,7 +441,7 @@ export function TripRewardRulesModal({
               ₹{tripRewardPendingPoints.toLocaleString('en-IN')}
             </p>
             <p className="text-[10px] text-[#A3A3A3] mt-0.5">
-              Unlocks +7d &amp; settled
+              {isInstantTier ? 'Bypassed on Gold/Elite' : '70% unlocks +7d & settled'}
             </p>
           </div>
 
@@ -350,7 +469,7 @@ export function TripRewardRulesModal({
                 ? `Claimed: ₹${alreadyClaimedReward.toLocaleString('en-IN')}`
                 : rule3Passed
                   ? `${eligibleSlabs} × ₹500 verified slabs`
-                  : 'Verified ₹2,000+ needed'}
+                  : 'Eligible ₹2,000+ needed'}
             </p>
           </div>
         </div>
@@ -371,7 +490,7 @@ export function TripRewardRulesModal({
 
         {/* 3 Mandatory Rules Checklist */}
         <div className="space-y-3">
-          {/* Rule 1: At Least 2 Invited Friends Confirmed */}
+          {/* Rule 1: 2-Path Friend Confirmation OR 48h + 2 Distinct Bills */}
           <div
             className={`rounded-2xl border p-4 space-y-3 ${
               rule1Passed
@@ -388,10 +507,11 @@ export function TripRewardRulesModal({
                 )}
                 <div>
                   <h4 className="text-sm font-bold text-white">
-                    Rule 1 — At Least 2 Friends Confirmed
+                    Rule 1 — 2 Friends Confirmed OR 48h + 2 Distinct Bills
                   </h4>
                   <p className="text-xs text-[#A3A3A3] mt-0.5">
-                    At least 2 distinct invited friends must confirm their spot via invite link ({confirmedFriendsCount}/2 confirmed).
+                    Path A: ≥2 distinct friends confirm via WhatsApp/Email ({confirmedFriendsCount}/2) •
+                    Path B: After 48h ({hoursLeft > 0 ? `${hoursLeft}h left` : '48h+ elapsed'}) with ≥2 distinct proof bills across different dates/merchants ({proofBills.length}/2).
                   </p>
                 </div>
               </div>
@@ -402,7 +522,11 @@ export function TripRewardRulesModal({
                     : 'bg-amber-500/20 text-amber-300'
                 }`}
               >
-                {rule1Passed ? 'Passed' : `${confirmedFriendsCount}/2 Confirmed`}
+                {confirmedFriendsCount >= 2
+                  ? 'Passed (2+ Friends)'
+                  : fallback48hPassed
+                    ? 'Passed (48h + 2 Bills)'
+                    : `${confirmedFriendsCount}/2 Confirmed`}
               </span>
             </div>
 
@@ -440,10 +564,16 @@ export function TripRewardRulesModal({
                         <button
                           type="button"
                           onClick={() => onSendWhatsAppInvite(item.member)}
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#a66bff]/15 hover:bg-[#a66bff]/25 text-[#a66bff] border border-[#a66bff]/40 text-[11px] font-bold transition cursor-pointer"
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-bold transition cursor-pointer ${
+                            item.isConfirmed
+                              ? 'bg-[#a66bff]/15 hover:bg-[#a66bff]/25 text-[#a66bff] border-[#a66bff]/40'
+                              : 'bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border-emerald-500/40'
+                          }`}
                         >
                           <WhatsAppBadgeIcon className="w-3 h-3" />
-                          <span>Send WhatsApp Trip Invite</span>
+                          <span>
+                            {item.isConfirmed ? 'Resend WhatsApp Invite' : 'Nudge on WhatsApp'}
+                          </span>
                         </button>
                       </div>
 
@@ -548,7 +678,7 @@ export function TripRewardRulesModal({
             </div>
           </div>
 
-          {/* Rule 3: Verified Trip Expenses Cross ₹2,000 */}
+          {/* Rule 3: Verified Trip Expenses + Venue Selfie + 20% Cash Allowance >= ₹2,000 */}
           <div
             className={`rounded-2xl border p-4 flex items-start justify-between gap-3 ${
               rule3Passed
@@ -564,24 +694,34 @@ export function TripRewardRulesModal({
               )}
               <div>
                 <h4 className="text-sm font-bold text-white">
-                  Rule 3 — Verified Trip Spend Crosses ₹2,000
+                  Rule 3 — Eligible Spend Crosses ₹2,000
                 </h4>
                 <p className="text-xs text-[#A3A3A3] mt-0.5">
-                  Verified Outlay (Receipt / UPI SMS / Statement):{' '}
+                  Reward-Eligible Spend:{' '}
                   <span className="font-bold text-emerald-400 font-mono">
                     {formatCurrency(verifiedOutlay, activeTicket.currency)}
-                  </span>
-                  {manualOutlay > 0 && (
-                    <span className="text-[#737373]">
-                      {' '}
-                      • Manual Split Only: {formatCurrency(manualOutlay, activeTicket.currency)} (0 pts)
-                    </span>
-                  )}
+                  </span>{' '}
+                  (Bills {formatCurrency(billProofSpend, activeTicket.currency)}
+                  {venueRawSpend > 0
+                    ? ` + Venue Selfie ${formatCurrency(venueEligibleSpend, activeTicket.currency)}/${formatCurrency(3000, activeTicket.currency)}`
+                    : ''}
+                  {manualCashAllowance > 0
+                    ? ` + 20% Cash ${formatCurrency(manualCashAllowance, activeTicket.currency)}`
+                    : ''}
+                  )
                 </p>
+                {manualOutlay > 0 && (
+                  <p className="text-[11px] text-[#737373] mt-0.5">
+                    Unbilled Manual Cash: {formatCurrency(manualOutlay, activeTicket.currency)}{' '}
+                    {coreVerifiedSpend > 0
+                      ? `(up to 20% = ${formatCurrency(maxManualAllowance, activeTicket.currency)} eligible)`
+                      : '(0 pts until verified bill or venue selfie is logged)'}
+                  </p>
+                )}
                 <p className="text-[11px] text-[#A3A3A3] mt-0.5">
                   {rule3Passed
                     ? `Formula: Math.floor(${Math.floor(verifiedOutlay)} / 500) × ₹10 = ₹${totalEligibleReward} (Total group outlay: ${formatCurrency(totalOutlay, activeTicket.currency)})`
-                    : `Upload ₹${Math.max(0, 2000 - verifiedOutlay).toLocaleString('en-IN')} more in receipt-verified expenses to unlock ₹10 per ₹500 slab.`}
+                    : `Log ₹${Math.max(0, 2000 - verifiedOutlay).toLocaleString('en-IN')} more in verified bills or Venue Selfie (≤₹3,000) to unlock ₹10 per ₹500 slab.`}
                 </p>
               </div>
             </div>
@@ -603,7 +743,9 @@ export function TripRewardRulesModal({
           <p className="text-xs text-[#A3A3A3]">
             {allRulesPassed
               ? claimableReward > 0
-                ? `Ready to credit ₹${claimableReward} to Pending (7-Day Settlement Hold). Unlocks after trip end + 7 days & group settlement.`
+                ? isInstantTier
+                  ? `${planTierLabel} Perk: 100% (₹${claimableReward}) releases immediately to Available Trip Points.`
+                  : `Split Release (${planTierLabel}): ₹${immediateReleaseEstimate} (30%) releases immediately + ₹${heldReleaseEstimate} (70%) in 7-Day Settlement Hold.`
                 : monthlyRemaining <= 0 && rawClaimableReward > 0
                   ? `Monthly Trip Reward cap (${monthlyCap} pts for ${planTierLabel}) reached.`
                   : 'All eligible verified ₹500 slabs have been claimed. Upload more receipt-verified bills to earn more.'
@@ -726,6 +868,7 @@ export function OverlapCoOrganizerModal({
 
 export function ReceiptPreviewModal({ expense, onClose, formatCurrency, currency }) {
   if (!expense) return null;
+  const isVenue = String(expense.verifiedSource || '').toLowerCase() === 'venue_photo';
 
   return (
     <div
@@ -740,7 +883,8 @@ export function ReceiptPreviewModal({ expense, onClose, formatCurrency, currency
           <div>
             <h3 className="text-sm font-black text-white">{expense.title}</h3>
             <p className="text-xs text-[#A3A3A3]">
-              {expense.merchantName || 'Receipt Proof'} • {formatCurrency(expense.amount, currency)}
+              {expense.merchantName || (isVenue ? 'Group Venue Selfie' : 'Receipt Proof')} •{' '}
+              {formatCurrency(expense.amount, currency)}
             </p>
           </div>
           <button
@@ -752,18 +896,24 @@ export function ReceiptPreviewModal({ expense, onClose, formatCurrency, currency
           </button>
         </div>
 
-        <div className="rounded-xl overflow-hidden bg-black/40 border border-white/10 flex items-center justify-center max-h-[60vh]">
-          <img
-            src={expense.receiptImageUrl}
-            alt={expense.title || 'Receipt'}
-            className="max-h-[58vh] w-auto object-contain"
-          />
-        </div>
+        {expense.receiptImageUrl ? (
+          <div className="rounded-xl overflow-hidden bg-black/40 border border-white/10 flex items-center justify-center max-h-[60vh]">
+            <img
+              src={expense.receiptImageUrl}
+              alt={expense.title || 'Proof'}
+              className="max-h-[58vh] w-auto object-contain"
+            />
+          </div>
+        ) : (
+          <div className="rounded-xl bg-[#242424] border border-white/10 p-6 text-center text-xs text-[#A3A3A3]">
+            Raw proof image auto-purged 30 days after trip settlement. SHA-256 verification hash remains permanently on record.
+          </div>
+        )}
 
         <div className="flex items-center justify-between text-[11px] text-[#A3A3A3]">
           <span className="inline-flex items-center gap-1 text-emerald-400 font-semibold">
             <ShieldCheck className="w-3.5 h-3.5" />
-            Verified Receipt Proof
+            {isVenue ? 'Verified Venue Selfie Proof' : 'Verified Receipt Proof'}
           </span>
           {expense.receiptHash && (
             <span className="font-mono text-[#737373]">

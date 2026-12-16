@@ -60,6 +60,13 @@ import {
   VoiceStatusBanner,
 } from './VoiceMicControls';
 import {
+  AddExpenseReceiptSection,
+  TripRewardRulesModal,
+  OverlapCoOrganizerModal,
+  ReceiptPreviewModal,
+  TripDateInputs,
+} from './SplitTripRewardsModals';
+import {
   buildSplitSessionSummary,
   syncSplitGroupsToTravelSessions,
   setActiveTravelSessionTarget,
@@ -362,16 +369,27 @@ const buildTripWhatsAppInvite = ({
 };
 
 const computeReceiptSha256Hex = async (rawInput) => {
-  const text = String(rawInput || '');
+  const isBinary = rawInput instanceof ArrayBuffer || ArrayBuffer.isView(rawInput);
   try {
     if (typeof window !== 'undefined' && window.crypto?.subtle) {
-      const encoded = new TextEncoder().encode(text);
+      const encoded = isBinary
+        ? rawInput instanceof ArrayBuffer
+          ? new Uint8Array(rawInput)
+          : new Uint8Array(rawInput.buffer, rawInput.byteOffset, rawInput.byteLength)
+        : new TextEncoder().encode(String(rawInput || ''));
       const hashBuffer = await window.crypto.subtle.digest('SHA-256', encoded);
       return Array.from(new Uint8Array(hashBuffer))
         .map((b) => b.toString(16).padStart(2, '0'))
         .join('');
     }
   } catch {}
+  const text = isBinary
+    ? Array.from(
+        rawInput instanceof ArrayBuffer
+          ? new Uint8Array(rawInput).slice(0, 8192)
+          : new Uint8Array(rawInput.buffer, rawInput.byteOffset, Math.min(8192, rawInput.byteLength))
+      ).join(',')
+    : String(rawInput || '');
   let h1 = 0x811c9dc5;
   let h2 = 0x9e3779b9;
   for (let i = 0; i < text.length; i += 1) {
@@ -389,6 +407,7 @@ const parseReceiptExtractedText = (rawText = '', fileName = '', lastModified = D
     .filter(Boolean);
 
   let extractedMerchant = '';
+  let merchantConfidence = 'low';
   for (const line of lines) {
     if (
       line.length >= 3 &&
@@ -396,6 +415,7 @@ const parseReceiptExtractedText = (rawText = '', fileName = '', lastModified = D
       /[a-zA-Z]{2,}/.test(line)
     ) {
       extractedMerchant = line.slice(0, 60);
+      merchantConfidence = 'high';
       break;
     }
   }
@@ -403,7 +423,7 @@ const parseReceiptExtractedText = (rawText = '', fileName = '', lastModified = D
     const cleanedFile = fileName
       .replace(/\.[a-z0-9]+$/i, '')
       .replace(/[_-]+/g, ' ')
-      .replace(/\b(img|image|photo|receipt|bill|scan|whatsapp|screenshot)\b/gi, '')
+      .replace(/\b(img|image|photo|receipt|bill|scan|whatsapp|screenshot|pxl|dsc)\b/gi, '')
       .replace(/\d{6,}/g, '')
       .trim();
     if (cleanedFile.length >= 2) {
@@ -416,16 +436,19 @@ const parseReceiptExtractedText = (rawText = '', fileName = '', lastModified = D
   }
 
   let extractedAmount = '';
+  let amountConfidence = 'low';
   const totalRegex = /(?:grand\s*total|net\s*amount|total\s*payable|amount\s*paid|total)[^\d]{0,12}(?:rs\.?|inr|₹)?\s*([\d,]+(?:\.\d{1,2})?)/i;
   const totalMatch = String(rawText || '').match(totalRegex);
   if (totalMatch && totalMatch[1]) {
     extractedAmount = totalMatch[1].replace(/,/g, '');
+    amountConfidence = 'high';
   } else {
     const nums = Array.from(String(rawText || '').matchAll(/(?:rs\.?|inr|₹)\s*([\d,]+(?:\.\d{1,2})?)/gi))
       .map((m) => parseFloat(m[1].replace(/,/g, '')))
       .filter((n) => Number.isFinite(n) && n > 0);
     if (nums.length > 0) {
       extractedAmount = String(Math.max(...nums));
+      amountConfidence = nums.length === 1 ? 'high' : 'low';
     } else if (fileName) {
       const fnAmt = fileName.match(/(?:rs|inr)[_-]?(\d+(?:\.\d{1,2})?)/i);
       if (fnAmt && fnAmt[1]) extractedAmount = fnAmt[1];
@@ -433,22 +456,32 @@ const parseReceiptExtractedText = (rawText = '', fileName = '', lastModified = D
   }
 
   let extractedDate = new Date(lastModified || Date.now()).toISOString().slice(0, 10);
+  let dateConfidence = 'low';
   const isoMatch = String(rawText || '').match(/\b(20\d{2})[-/](0?[1-9]|1[0-2])[-/](0?[1-9]|[12]\d|3[01])\b/);
   const dmyMatch = String(rawText || '').match(/\b(0?[1-9]|[12]\d|3[01])[-/](0?[1-9]|1[0-2])[-/](20\d{2})\b/);
   if (isoMatch) {
     extractedDate = `${isoMatch[1]}-${String(isoMatch[2]).padStart(2, '0')}-${String(isoMatch[3]).padStart(2, '0')}`;
+    dateConfidence = 'high';
   } else if (dmyMatch) {
     extractedDate = `${dmyMatch[3]}-${String(dmyMatch[2]).padStart(2, '0')}-${String(dmyMatch[1]).padStart(2, '0')}`;
+    dateConfidence = 'high';
   }
 
-  return { extractedMerchant, extractedAmount, extractedDate };
+  return {
+    extractedMerchant,
+    extractedAmount,
+    extractedDate,
+    confidence: {
+      merchant: merchantConfidence,
+      amount: amountConfidence,
+      date: dateConfidence,
+    },
+  };
 };
 
 const processReceiptPhotoFile = async (file) => {
   const fileBuffer = await file.arrayBuffer();
-  const fileBytesDigest = await computeReceiptSha256Hex(
-    `${file.size}|${file.type}|${Array.from(new Uint8Array(fileBuffer).slice(0, 4096)).join(',')}`
-  );
+  const fileBytesDigest = await computeReceiptSha256Hex(fileBuffer);
 
   const objectUrl = URL.createObjectURL(file);
   try {
@@ -459,14 +492,27 @@ const processReceiptPhotoFile = async (file) => {
       el.src = objectUrl;
     });
 
-    const maxW = 360;
+    // Compress client-side on canvas: maxWidth 1000px, quality 0.70 (target ~120 KB)
+    const maxW = 1000;
     const scale = img.width > maxW ? maxW / img.width : 1;
     const canvas = document.createElement('canvas');
     canvas.width = Math.max(1, Math.round(img.width * scale));
     canvas.height = Math.max(1, Math.round(img.height * scale));
     const ctx = canvas.getContext('2d');
     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-    const receiptImageUrl = canvas.toDataURL('image/jpeg', 0.72);
+
+    let receiptImageUrl = canvas.toDataURL('image/webp', 0.70);
+    if (!receiptImageUrl.startsWith('data:image/webp')) {
+      receiptImageUrl = canvas.toDataURL('image/jpeg', 0.70);
+    }
+    const approxBytes = (dataUrl) => Math.round((dataUrl.length * 3) / 4);
+    if (approxBytes(receiptImageUrl) > 135 * 1024) {
+      const jpegRetry = canvas.toDataURL('image/jpeg', 0.58);
+      if (approxBytes(jpegRetry) < approxBytes(receiptImageUrl)) {
+        receiptImageUrl = jpegRetry;
+      }
+    }
+    const compressedSizeKb = Math.max(1, Math.round(approxBytes(receiptImageUrl) / 1024));
 
     let detectedText = '';
     if (typeof window !== 'undefined' && typeof window.TextDetector === 'function') {
@@ -481,9 +527,11 @@ const processReceiptPhotoFile = async (file) => {
     return {
       receiptImageUrl,
       imageDigestBase: fileBytesDigest,
+      compressedSizeKb,
       extractedMerchant: parsed.extractedMerchant,
       extractedAmount: parsed.extractedAmount,
       extractedDate: parsed.extractedDate,
+      confidence: parsed.confidence,
       hasOcrText: Boolean(detectedText.trim()),
     };
   } finally {
@@ -1527,6 +1575,11 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
   const [ticketLocation, setTicketLocation] = useState('');
   const [ticketCurrency, setTicketCurrency] = useState('INR (₹)');
   const [ticketDescription, setTicketDescription] = useState('');
+  const [ticketStartDate, setTicketStartDate] = useState('');
+  const [ticketEndDate, setTicketEndDate] = useState('');
+  const [overlapPrompt, setOverlapPrompt] = useState(null);
+  const [isMergingOverlap, setIsMergingOverlap] = useState(false);
+  const [previewReceiptExpense, setPreviewReceiptExpense] = useState(null);
   const [participantName, setParticipantName] = useState('');
   const [participantEmail, setParticipantEmail] = useState('');
   const [participantPhone, setParticipantPhone] = useState('');
@@ -1903,16 +1956,55 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
   const [expenseAmount, setExpenseAmount] = useState('');
   const [expensePaidBy, setExpensePaidBy] = useState('You');
   const [expenseSearchQuery, setExpenseSearchQuery] = useState('');
+  const [receiptPhotoData, setReceiptPhotoData] = useState(null);
+  const [proofType, setProofType] = useState('receipt_photo');
+  const [isProcessingReceipt, setIsProcessingReceipt] = useState(false);
+  const [receiptMerchant, setReceiptMerchant] = useState('');
+  const [receiptDate, setReceiptDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [ocrConfidence, setOcrConfidence] = useState({});
+  const [addExpenseError, setAddExpenseError] = useState('');
 
   // Modal State: Trip Reward Rules & Wallet (in Active Ticket Detail View)
   const [showTripRewardModal, setShowTripRewardModal] = useState(false);
   const [tripRewardWalletBalance, setTripRewardWalletBalance] = useState(() => {
     try {
-      const val = Number(localStorage.getItem('sts_trip_reward_wallet') || '0');
+      const val = Number(localStorage.getItem(TRIP_REWARD_WALLET_KEY) || '0');
       return Number.isFinite(val) ? val : 0;
     } catch {
       return 0;
     }
+  });
+  const [tripRewardPendingPoints, setTripRewardPendingPoints] = useState(() => {
+    try {
+      const val = Number(localStorage.getItem(TRIP_REWARD_PENDING_KEY) || '0');
+      return Number.isFinite(val) ? val : 0;
+    } catch {
+      return 0;
+    }
+  });
+  const [tripRewardMeta, setTripRewardMeta] = useState(() => {
+    const planTier = getActiveTripPlanTier();
+    const monthlyCap = TRIP_REWARD_MONTHLY_CAPS[planTier] || TRIP_REWARD_MONTHLY_CAPS.free;
+    try {
+      const raw = localStorage.getItem(TRIP_REWARD_META_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        return {
+          planTier,
+          monthlyCap,
+          monthlyUsedPoints: Number(parsed?.monthlyUsedPoints) || 0,
+          monthlyRemaining: Math.max(0, monthlyCap - (Number(parsed?.monthlyUsedPoints) || 0)),
+          claims: Array.isArray(parsed?.claims) ? parsed.claims : [],
+        };
+      }
+    } catch {}
+    return {
+      planTier,
+      monthlyCap,
+      monthlyUsedPoints: 0,
+      monthlyRemaining: monthlyCap,
+      claims: [],
+    };
   });
   const [tripRewardClaimsByTicket, setTripRewardClaimsByTicket] = useState(() => {
     try {
@@ -1931,12 +2023,74 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
     }
   });
   const [tripRewardFeedback, setTripRewardFeedback] = useState(null);
+  const [tripRewardError, setTripRewardError] = useState('');
+  const [isClaimingTripReward, setIsClaimingTripReward] = useState(false);
   const [rewardParticipantDrafts, setRewardParticipantDrafts] = useState({});
+
+  const fetchTripRewardSummary = useCallback(async () => {
+    try {
+      const planTier = getActiveTripPlanTier();
+      const res = await apiClient.get(`/api/splits/rewards/summary?plan=${encodeURIComponent(planTier)}`);
+      if (!res.ok) return;
+      const json = await res.json();
+      if (!json?.success || !json.data) return;
+
+      const summary = json.data;
+      const available = Math.max(0, Number(summary.availablePoints) || 0);
+      const pending = Math.max(0, Number(summary.pendingPoints) || 0);
+      const monthlyCap = Number(summary.monthlyCap) || TRIP_REWARD_MONTHLY_CAPS[planTier] || 100;
+      const monthlyUsedPoints = Math.max(0, Number(summary.monthlyUsedPoints) || 0);
+      const nextMeta = {
+        planTier,
+        monthlyCap,
+        monthlyUsedPoints,
+        monthlyRemaining: Math.max(0, monthlyCap - monthlyUsedPoints),
+        totalClaimedPoints: Math.max(0, Number(summary.totalClaimedPoints) || 0),
+        claimMonth: summary.claimMonth || new Date().toISOString().slice(0, 7),
+        claims: Array.isArray(summary.claims) ? summary.claims : [],
+      };
+
+      setTripRewardWalletBalance(available);
+      setTripRewardPendingPoints(pending);
+      setTripRewardMeta(nextMeta);
+      localStorage.setItem(TRIP_REWARD_WALLET_KEY, String(available));
+      localStorage.setItem(TRIP_REWARD_PENDING_KEY, String(pending));
+      localStorage.setItem(TRIP_REWARD_META_KEY, JSON.stringify(nextMeta));
+
+      if (Array.isArray(summary.claims) && summary.claims.length > 0) {
+        const grouped = {};
+        summary.claims.forEach((c) => {
+          const k = String(c.groupId);
+          grouped[k] = {
+            claimedAmount: (grouped[k]?.claimedAmount || 0) + (Number(c.pointsAwarded) || 0),
+          };
+        });
+        setTripRewardClaimsByTicket((prev) => {
+          const merged = { ...prev, ...grouped };
+          try {
+            localStorage.setItem('sts_trip_reward_claims', JSON.stringify(merged));
+          } catch {}
+          return merged;
+        });
+      }
+      window.dispatchEvent(new Event('sts_trip_reward_updated'));
+    } catch {
+      // Fallback to cached local storage when offline
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchTripRewardSummary();
+  }, [fetchTripRewardSummary]);
 
   useEffect(() => {
     setTripRewardFeedback(null);
+    setTripRewardError('');
     setRewardParticipantDrafts({});
-  }, [activeTicket?.id, showTripRewardModal]);
+    if (showTripRewardModal) {
+      fetchTripRewardSummary();
+    }
+  }, [activeTicket?.id, showTripRewardModal, fetchTripRewardSummary]);
 
   // Modal State: Quick Split (in Active Ticket Detail View - Frontend State Only)
   const [showQuickSplitModal, setShowQuickSplitModal] = useState(false);
@@ -1961,6 +2115,8 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
     setTicketLocation('');
     setTicketCurrency('INR (₹)');
     setTicketDescription('');
+    setTicketStartDate('');
+    setTicketEndDate('');
     setParticipantName('');
     setParticipantEmail('');
     setParticipantPhone('');
@@ -1975,6 +2131,8 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
     setTicketLocation(ticket.location || '');
     setTicketCurrency(ticket.currency || 'INR (₹)');
     setTicketDescription(ticket.description || '');
+    setTicketStartDate(ticket.tripStartDate ? String(ticket.tripStartDate).slice(0, 10) : '');
+    setTicketEndDate(ticket.tripEndDate ? String(ticket.tripEndDate).slice(0, 10) : '');
 
     const ticketParticipants = (ticket.participants && ticket.participants.length > 0)
       ? ticket.participants.map((p, idx) => ({
@@ -2153,6 +2311,127 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
     setInlinePhoneInput('');
   };
 
+  const submitCreateTicketPayload = async (forceCreate = false) => {
+    const payload = {
+      title: ticketTitle.trim(),
+      location: ticketLocation.trim(),
+      currency: ticketCurrency,
+      description: ticketDescription.trim() || 'Team collaborative split ledger',
+      tripStartDate: ticketStartDate || undefined,
+      tripEndDate: ticketEndDate || undefined,
+      forceCreate,
+      participants: participants
+        .filter((p) => !p.isSelf && p.name.toLowerCase() !== 'you')
+        .map((p) => ({
+          name: p.name,
+          email: p.email,
+          phone: p.phone || '',
+        })),
+    };
+
+    const res = await apiClient.post('/api/splits/groups', payload);
+    const json = await res.json();
+
+    if (json?.overlapDetected && !forceCreate) {
+      setOverlapPrompt({
+        ...json,
+        pendingPayload: payload,
+      });
+      return;
+    }
+
+    if (!res.ok || !json.success) {
+      alert(json.message || 'Failed to create split group.');
+      return;
+    }
+
+    const created = {
+      ...json.data,
+      expenses: Array.isArray(json.data?.expenses) ? json.data.expenses : [],
+      participants: Array.isArray(json.data?.participants)
+        ? json.data.participants.map((p) => ({
+            ...p,
+            phone: p.phone || getMemberPhone(json.data.id, p) || '',
+          }))
+        : [],
+    };
+    saveTicketParticipantsPhones(created.id, participants);
+
+    setTicketsList((prev) => [created, ...prev]);
+    setActiveTicket(created);
+    setShowCreateModal(false);
+    setOverlapPrompt(null);
+
+    // Reset form
+    setTicketTitle('');
+    setTicketLocation('');
+    setTicketDescription('');
+    setTicketStartDate('');
+    setTicketEndDate('');
+    setTicketCurrency('INR (₹)');
+    setParticipantName('');
+    setParticipantEmail('');
+    setParticipantPhone('');
+    setParticipants([{ id: 'user-you', name: 'You', email: '', phone: '', isSelf: true }]);
+
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new Event('sts_data_updated'));
+    }
+  };
+
+  const handleJoinAsCoOrganizer = async () => {
+    if (!overlapPrompt?.existingTicketId || isMergingOverlap) return;
+    setIsMergingOverlap(true);
+    try {
+      const res = await apiClient.post(
+        `/api/splits/groups/${overlapPrompt.existingTicketId}/merge-co-organizer`,
+        {
+          participants: overlapPrompt.pendingPayload?.participants || [],
+        }
+      );
+      const json = await res.json();
+      if (!res.ok || !json.success || !json.data) {
+        alert(json.message || 'Failed to merge as Co-Organizer.');
+        return;
+      }
+      const merged = {
+        ...json.data,
+        expenses: Array.isArray(json.data.expenses) ? json.data.expenses : [],
+        participants: Array.isArray(json.data.participants) ? json.data.participants : [],
+      };
+      setTicketsList((prev) => {
+        const exists = prev.some((t) => String(t.id) === String(merged.id));
+        return exists
+          ? prev.map((t) => (String(t.id) === String(merged.id) ? merged : t))
+          : [merged, ...prev];
+      });
+      setActiveTicket(merged);
+      setOverlapPrompt(null);
+      setShowCreateModal(false);
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new Event('sts_data_updated'));
+      }
+    } catch (err) {
+      console.error('Error joining as co-organizer:', err);
+      alert('Unable to join existing trip as Co-Organizer.');
+    } finally {
+      setIsMergingOverlap(false);
+    }
+  };
+
+  const handleCreateSeparateTicket = async () => {
+    if (!overlapPrompt || isMergingOverlap) return;
+    setIsMergingOverlap(true);
+    try {
+      await submitCreateTicketPayload(true);
+    } catch (err) {
+      console.error('Error creating separate ticket:', err);
+      alert('Unable to connect to split service.');
+    } finally {
+      setIsMergingOverlap(false);
+    }
+  };
+
   const handleCreateTicket = async (e) => {
     e.preventDefault();
     if (!ticketTitle.trim()) return;
@@ -2167,6 +2446,8 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
         location: ticketLocation.trim(),
         currency: ticketCurrency,
         description: ticketDescription.trim() || 'Team collaborative split ledger',
+        tripStartDate: ticketStartDate || null,
+        tripEndDate: ticketEndDate || null,
         participants: participants.map((p) => ({
           ...p,
           phone: p.phone || getMemberPhone(editingTicketId, p) || '',
@@ -2179,6 +2460,8 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
           location: ticketLocation.trim(),
           currency: ticketCurrency,
           description: ticketDescription.trim() || 'Team collaborative split ledger',
+          tripStartDate: ticketStartDate || undefined,
+          tripEndDate: ticketEndDate || undefined,
         });
 
         const existingTicket = ticketsList.find((t) => t.id === editingTicketId) || activeTicket;
@@ -2191,6 +2474,7 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
             await apiClient.post(`/api/splits/groups/${editingTicketId}/members`, {
               name: mem.name,
               email: mem.email,
+              phone: mem.phone || '',
             });
           } catch (err) {
             console.warn('Could not add member to backend:', mem.name, err);
@@ -2226,6 +2510,8 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
       setTicketTitle('');
       setTicketLocation('');
       setTicketDescription('');
+      setTicketStartDate('');
+      setTicketEndDate('');
       setTicketCurrency('INR (₹)');
       setParticipantName('');
       setParticipantEmail('');
@@ -2239,56 +2525,7 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
     }
 
     try {
-      const payload = {
-        title: ticketTitle.trim(),
-        location: ticketLocation.trim(),
-        currency: ticketCurrency,
-        description: ticketDescription.trim() || 'Team collaborative split ledger',
-        participants: participants
-          .filter((p) => !p.isSelf && p.name.toLowerCase() !== 'you')
-          .map((p) => ({
-            name: p.name,
-            email: p.email,
-          })),
-      };
-
-      const res = await apiClient.post('/api/splits/groups', payload);
-      const json = await res.json();
-
-      if (!res.ok || !json.success) {
-        alert(json.message || 'Failed to create split group.');
-        return;
-      }
-
-      const created = {
-        ...json.data,
-        expenses: Array.isArray(json.data?.expenses) ? json.data.expenses : [],
-        participants: Array.isArray(json.data?.participants)
-          ? json.data.participants.map((p) => ({
-              ...p,
-              phone: getMemberPhone(json.data.id, p) || '',
-            }))
-          : [],
-      };
-      saveTicketParticipantsPhones(created.id, participants);
-
-      setTicketsList((prev) => [created, ...prev]);
-      setActiveTicket(created);
-      setShowCreateModal(false);
-
-      // Reset form
-      setTicketTitle('');
-      setTicketLocation('');
-      setTicketDescription('');
-      setTicketCurrency('INR (₹)');
-      setParticipantName('');
-      setParticipantEmail('');
-      setParticipantPhone('');
-      setParticipants([{ id: 'user-you', name: 'You', email: '', phone: '', isSelf: true }]);
-
-      if (typeof window !== 'undefined') {
-        window.dispatchEvent(new Event('sts_data_updated'));
-      }
+      await submitCreateTicketPayload(false);
     } catch (err) {
       console.error('Error creating ticket:', err);
       alert('Unable to connect to split service.');
@@ -2296,27 +2533,107 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
   };
 
   // =========================================================================
-  // Handlers for Adding Expense to Active Ticket
+  // Receipt Photo OCR / Compression & Add Expense Handlers
   // =========================================================================
+  const handleClearReceipt = () => {
+    setReceiptPhotoData(null);
+    setReceiptMerchant('');
+    setReceiptDate(new Date().toISOString().slice(0, 10));
+    setOcrConfidence({});
+    setAddExpenseError('');
+  };
+
+  const handleSelectReceiptFile = async (file) => {
+    if (!file) return;
+    setIsProcessingReceipt(true);
+    setAddExpenseError('');
+    try {
+      const processed = await processReceiptPhotoFile(file);
+      setReceiptPhotoData(processed);
+      setOcrConfidence(processed.confidence || {});
+      if (processed.extractedMerchant && !receiptMerchant.trim()) {
+        setReceiptMerchant(processed.extractedMerchant);
+        if (!expenseTitle.trim()) {
+          setExpenseTitle(processed.extractedMerchant);
+        }
+      }
+      if (processed.extractedAmount && !expenseAmount.trim()) {
+        setExpenseAmount(processed.extractedAmount);
+      }
+      if (processed.extractedDate) {
+        setReceiptDate(processed.extractedDate);
+      }
+    } catch (err) {
+      console.warn('Receipt processing failed:', err);
+      setAddExpenseError('Could not read receipt image. Please try another photo.');
+    } finally {
+      setIsProcessingReceipt(false);
+    }
+  };
+
+  const handleSendTripWhatsAppInvite = (member) => {
+    if (!activeTicket || !member) return;
+    const otherFriends = (activeTicket.participants || [])
+      .filter((p) => !p.isSelf && p.role !== 'owner' && p.name !== member.name)
+      .map((p) => p.name);
+    const phone = member.phone || getMemberPhone(activeTicket.id, member) || '';
+    const invite = member.whatsappInviteUrl
+      ? { url: member.whatsappInviteUrl, message: member.whatsappMessage }
+      : buildTripWhatsAppInvite({
+          tripTitle: activeTicket.title,
+          organizerName: activeTicket.ownerName || getUserPayeeName(),
+          friendName: member.name,
+          friendPhone: phone,
+          otherFriends,
+          confirmUrl: member.confirmUrl || '',
+        });
+    if (typeof window !== 'undefined' && invite?.url) {
+      window.open(invite.url, '_blank', 'noopener,noreferrer');
+    }
+  };
+
   const handleAddExpense = async (e) => {
     e.preventDefault();
     const amountNum = parseFloat(expenseAmount);
     if (!expenseTitle.trim() || isNaN(amountNum) || amountNum <= 0) return;
     if (!activeTicket) return;
+    setAddExpenseError('');
 
     try {
+      let receiptHash = null;
+      if (receiptPhotoData?.imageDigestBase) {
+        receiptHash = await computeReceiptSha256Hex(
+          `${receiptPhotoData.imageDigestBase}|${(receiptMerchant || expenseTitle).trim().toLowerCase()}|${receiptDate}|${amountNum.toFixed(2)}`
+        );
+      }
+
       const payload = {
         title: expenseTitle.trim(),
         amount: amountNum,
         paid_by_name: expensePaidBy,
+        expense_date: receiptDate || undefined,
         split_with: (Array.isArray(activeTicket?.participants) ? activeTicket.participants : []).map((p) => p.name),
+        ...(receiptPhotoData
+          ? {
+              receiptImageUrl: receiptPhotoData.receiptImageUrl,
+              receiptHash,
+              verifiedSource: proofType || 'receipt_photo',
+              merchantName: (receiptMerchant || expenseTitle).trim(),
+            }
+          : {
+              verifiedSource: 'manual',
+            }),
       };
 
       const res = await apiClient.post(`/api/splits/groups/${activeTicket.id}/expenses`, payload);
       const json = await res.json();
 
       if (!res.ok || !json.success) {
-        alert(json.message || 'Failed to save group expense.');
+        if (res.status === 409 || json.duplicateReceipt) {
+          setAddExpenseError(json.message || 'Duplicate bill already logged');
+          return;
+        }
+        setAddExpenseError(json.message || 'Failed to save group expense.');
         return;
       }
 
@@ -2326,6 +2643,8 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
       setExpenseTitle('');
       setExpenseAmount('');
       setExpensePaidBy('You');
+      setProofType('receipt_photo');
+      handleClearReceipt();
       setShowAddExpenseModal(false);
 
       if (typeof window !== 'undefined') {
@@ -3257,15 +3576,34 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
               </div>
             ) : (
               <div className="space-y-2.5">
-                {filteredExpenses.map((exp) => (
+                {filteredExpenses.map((exp) => {
+                  const vSrc = String(exp.verifiedSource || 'manual').toLowerCase();
+                  const isVerifiedProof = vSrc !== 'manual';
+                  const isVenueSelfie = vSrc === 'venue_photo';
+                  return (
                   <div
                     key={exp.id}
                     className="p-3.5 rounded-xl bg-[#242424] border border-white/10 flex items-center justify-between gap-3 hover:border-[#a66bff]/40 transition"
                   >
                     <div className="flex items-center space-x-3 min-w-0">
-                      <div className="w-9 h-9 rounded-xl bg-[#a66bff]/15 text-[#a66bff] flex items-center justify-center font-bold text-xs shrink-0">
-                        <Receipt className="w-4 h-4" />
-                      </div>
+                      {exp.receiptImageUrl ? (
+                        <button
+                          type="button"
+                          onClick={() => setPreviewReceiptExpense(exp)}
+                          className="w-10 h-10 rounded-xl overflow-hidden border border-emerald-500/40 shrink-0 cursor-pointer hover:opacity-90 transition"
+                          title={isVenueSelfie ? 'View Group Venue Selfie' : 'View Receipt Proof'}
+                        >
+                          <img
+                            src={exp.receiptImageUrl}
+                            alt={exp.title || 'Proof'}
+                            className="w-full h-full object-cover"
+                          />
+                        </button>
+                      ) : (
+                        <div className="w-9 h-9 rounded-xl bg-[#a66bff]/15 text-[#a66bff] flex items-center justify-center font-bold text-xs shrink-0">
+                          <Receipt className="w-4 h-4" />
+                        </div>
+                      )}
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5 flex-wrap">
                           <p className="text-sm font-bold text-white truncate">
@@ -3274,6 +3612,18 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
                           {exp.isQuickSplit && (
                             <span className="text-[9px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-[#a66bff]/15 text-[#a66bff] border border-[#a66bff]/30">
                               Quick Split
+                            </span>
+                          )}
+                          {isVerifiedProof && (
+                            <span
+                              className={`inline-flex items-center gap-1 text-[9px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded-full border ${
+                                isVenueSelfie
+                                  ? 'bg-[#FEF08A]/15 text-[#FEF08A] border-[#FDE047]/30'
+                                  : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                              }`}
+                            >
+                              <ShieldCheck className="w-2.5 h-2.5" />
+                              {isVenueSelfie ? 'Venue Selfie' : 'Verified Bill'}
                             </span>
                           )}
                         </div>
@@ -3307,7 +3657,8 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
                       </p>
                     </div>
                   </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>
@@ -3349,6 +3700,17 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
                             <span className="truncate">{member.name}</span>
                             {member.isSelf && (
                               <span className="text-[9px] font-semibold text-[#A3A3A3] flex-shrink-0">(You)</span>
+                            )}
+                            {!member.isSelf && member.role !== 'owner' && (
+                              <span
+                                className={`text-[9px] font-bold px-1.5 py-0.5 rounded-full border flex-shrink-0 ${
+                                  member.confirmed
+                                    ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                                    : 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+                                }`}
+                              >
+                                {member.confirmed ? 'Confirmed' : 'Awaiting Confirmation'}
+                              </span>
                             )}
                           </p>
                           <p className="text-[10px] text-[#A3A3A3] truncate">{visibleEmail}</p>
@@ -3420,6 +3782,17 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
                       </div>
 
                       <div className="flex items-center justify-between sm:justify-end space-x-2 flex-wrap gap-y-1.5">
+                        {!member.isSelf && member.role !== 'owner' && !member.confirmed && (
+                          <button
+                            type="button"
+                            onClick={() => handleSendTripWhatsAppInvite(member)}
+                            className="bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 text-xs font-semibold px-2.5 py-1.5 rounded-lg flex items-center gap-1.5 shadow-sm transition-all cursor-pointer active:scale-95"
+                            title="Send 1-tap WhatsApp confirmation nudge"
+                          >
+                            <WhatsAppIcon className="w-3.5 h-3.5" />
+                            <span className="whitespace-nowrap">Nudge on WhatsApp</span>
+                          </button>
+                        )}
                         {isSettled ? (
                           <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#a66bff]/15 text-[#a66bff] border border-[#a66bff]/30">
                             Settled
@@ -3841,7 +4214,11 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
                   <p className="text-xs text-[#A3A3A3]">Add an expense to &quot;{activeTicket.title}&quot;</p>
                 </div>
                 <button
-                  onClick={() => setShowAddExpenseModal(false)}
+                  onClick={() => {
+                    handleClearReceipt();
+                    setProofType('receipt_photo');
+                    setShowAddExpenseModal(false);
+                  }}
                   className="p-1.5 rounded-xl text-[#A3A3A3] hover:text-white hover:bg-white/10 transition cursor-pointer"
                 >
                   <X className="w-5 h-5" />
@@ -3896,9 +4273,16 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-bold uppercase text-[#A3A3A3] mb-1">
-                      Amount ({currencyTag})
-                    </label>
+                    <div className="flex items-center justify-between mb-1">
+                      <label className="block text-xs font-bold uppercase text-[#A3A3A3]">
+                        Amount ({currencyTag})
+                      </label>
+                      {receiptPhotoData && ocrConfidence?.amount === 'low' && (
+                        <span className="text-[9px] font-bold text-amber-300 bg-amber-500/15 px-1.5 py-0.5 rounded border border-amber-500/30">
+                          Verify OCR
+                        </span>
+                      )}
+                    </div>
                     <input
                       type="number"
                       step="0.01"
@@ -3907,7 +4291,11 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
                       value={expenseAmount}
                       onChange={(e) => setExpenseAmount(e.target.value)}
                       placeholder="0.00"
-                      className="w-full bg-[#242424] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white placeholder-[#737373] font-mono focus:outline-none focus:ring-2 focus:ring-[#a66bff]"
+                      className={`w-full rounded-xl px-4 py-2.5 text-sm text-white placeholder-[#737373] font-mono focus:outline-none focus:ring-2 ${
+                        receiptPhotoData && ocrConfidence?.amount === 'low'
+                          ? 'bg-amber-500/10 border border-amber-400 focus:ring-amber-400'
+                          : 'bg-[#242424] border border-white/10 focus:ring-[#a66bff]'
+                      }`}
                     />
                   </div>
 
@@ -3929,6 +4317,21 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
                   </div>
                 </div>
 
+                <AddExpenseReceiptSection
+                  receiptPhotoData={receiptPhotoData}
+                  isProcessingReceipt={isProcessingReceipt}
+                  proofType={proofType}
+                  setProofType={setProofType}
+                  receiptMerchant={receiptMerchant}
+                  setReceiptMerchant={setReceiptMerchant}
+                  receiptDate={receiptDate}
+                  setReceiptDate={setReceiptDate}
+                  ocrConfidence={ocrConfidence}
+                  addExpenseError={addExpenseError}
+                  onSelectReceiptFile={handleSelectReceiptFile}
+                  onClearReceipt={handleClearReceipt}
+                />
+
                 <div className="p-3 rounded-xl bg-[#242424] border border-white/10 text-xs text-[#A3A3A3]">
                   <span className="font-bold text-white">Split Method:</span> Split equally between all{' '}
                   <span className="font-semibold text-[#FEF08A]">
@@ -3939,7 +4342,8 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
 
                 <button
                   type="submit"
-                  className="w-full py-3 rounded-xl bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] text-[#1E293B] font-bold text-sm shadow-md transition cursor-pointer active:scale-95"
+                  disabled={isProcessingReceipt}
+                  className="w-full py-3 rounded-xl bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] disabled:opacity-60 text-[#1E293B] font-bold text-sm shadow-md transition cursor-pointer active:scale-95"
                 >
                   Save Expense
                 </button>
@@ -4399,38 +4803,6 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
         {/* Modal: Trip Reward Rules & Claim */}
         {showTripRewardModal && (() => {
           const ticketKey = String(activeTicket.id);
-          const participantsValidation = activeParticipants.map((member) => {
-            const resolvedPhone = (member.phone || getMemberPhone(activeTicket.id, member) || '').trim();
-            const resolvedEmail = (member.email || '').trim();
-            const resolvedName = (member.name || '').trim();
-            const missingFields = [];
-            if (!resolvedName) missingFields.push('Name');
-            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(resolvedEmail)) missingFields.push('Email');
-            if (resolvedPhone.replace(/\D/g, '').length < 7) missingFields.push('WhatsApp Phone');
-            return {
-              member,
-              resolvedName,
-              resolvedEmail,
-              resolvedPhone,
-              missingFields,
-              isComplete: missingFields.length === 0,
-            };
-          });
-
-          const completedFriendsCount = participantsValidation.filter((p) => p.isComplete).length;
-          const rule1Passed =
-            participantsValidation.length > 0 &&
-            completedFriendsCount === participantsValidation.length;
-          const rule2Passed = Boolean(planPdfDownloadedByTicket[ticketKey]);
-          const rule3Passed = totalOutlay >= 2000;
-
-          const eligibleSlabs = rule3Passed ? Math.floor(totalOutlay / 500) : 0;
-          const totalEligibleReward = eligibleSlabs * 10;
-          const existingClaim = tripRewardClaimsByTicket[ticketKey] || { claimedAmount: 0, claimedSlabs: 0 };
-          const alreadyClaimedReward = Number(existingClaim.claimedAmount) || 0;
-          const claimableReward = Math.max(0, totalEligibleReward - alreadyClaimedReward);
-          const allRulesPassed = rule1Passed && rule2Passed && rule3Passed;
-          const canClaim = allRulesPassed && claimableReward > 0;
 
           const handleSaveInlineParticipantDetail = (member, idx) => {
             const draftKey = String(member.id || member.name || idx);
@@ -4589,327 +4961,111 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
             });
           };
 
-          const handleClaimTripReward = () => {
-            if (!canClaim) return;
-            const nextWallet = tripRewardWalletBalance + claimableReward;
-            const nextClaims = {
-              ...tripRewardClaimsByTicket,
-              [ticketKey]: {
-                claimedAmount: alreadyClaimedReward + claimableReward,
-                claimedSlabs: eligibleSlabs,
-                lastClaimedAt: new Date().toISOString(),
-              },
-            };
+          const handleClaimTripReward = async ({ planTier, planPdfDownloaded } = {}) => {
+            if (isClaimingTripReward) return;
+            setIsClaimingTripReward(true);
+            setTripRewardError('');
+            setTripRewardFeedback(null);
 
-            setTripRewardWalletBalance(nextWallet);
-            setTripRewardClaimsByTicket(nextClaims);
             try {
-              localStorage.setItem('sts_trip_reward_wallet', String(nextWallet));
-              localStorage.setItem('sts_trip_reward_claims', JSON.stringify(nextClaims));
-              window.dispatchEvent(new Event('sts_trip_reward_updated'));
-            } catch (e) {
-              console.warn(e);
+              const res = await apiClient.post(`/api/splits/groups/${activeTicket.id}/claim-reward`, {
+                planTier: planTier || getActiveTripPlanTier(),
+                planPdfDownloaded: Boolean(planPdfDownloaded),
+              });
+              const json = await res.json();
+              if (!res.ok || !json.success) {
+                setTripRewardError(json.message || 'Unable to claim trip rewards yet.');
+                return;
+              }
+
+              const summary = json.data;
+              const nextAvailable = summary
+                ? Math.max(0, Number(summary.availablePoints) || 0)
+                : tripRewardWalletBalance + (Number(json.immediatePoints) || Number(json.pointsAwarded) || 0);
+              const nextPending = summary
+                ? Math.max(0, Number(summary.pendingPoints) || 0)
+                : tripRewardPendingPoints + (Number(json.heldPoints) || 0);
+
+              setTripRewardWalletBalance(nextAvailable);
+              setTripRewardPendingPoints(nextPending);
+              if (summary) {
+                const resolvedPlanTier = summary.planTier || planTier || getActiveTripPlanTier();
+                const monthlyCap =
+                  Number(summary.monthlyCap) ||
+                  TRIP_REWARD_MONTHLY_CAPS[resolvedPlanTier] ||
+                  TRIP_REWARD_MONTHLY_CAPS.free;
+                const monthlyUsedPoints = Math.max(0, Number(summary.monthlyUsedPoints) || 0);
+                const nextMeta = {
+                  planTier: resolvedPlanTier,
+                  monthlyCap,
+                  monthlyUsedPoints,
+                  monthlyRemaining: Math.max(0, monthlyCap - monthlyUsedPoints),
+                  totalClaimedPoints: Math.max(0, Number(summary.totalClaimedPoints) || 0),
+                  claimMonth: summary.claimMonth || new Date().toISOString().slice(0, 7),
+                  claims: Array.isArray(summary.claims) ? summary.claims : [],
+                };
+                setTripRewardMeta(nextMeta);
+                try {
+                  localStorage.setItem(TRIP_REWARD_META_KEY, JSON.stringify(nextMeta));
+                } catch {}
+              }
+
+              const existing = tripRewardClaimsByTicket[ticketKey] || { claimedAmount: 0 };
+              const nextClaims = {
+                ...tripRewardClaimsByTicket,
+                [ticketKey]: {
+                  claimedAmount: (Number(existing.claimedAmount) || 0) + (Number(json.pointsAwarded) || 0),
+                  lastClaimedAt: new Date().toISOString(),
+                },
+              };
+              setTripRewardClaimsByTicket(nextClaims);
+
+              try {
+                localStorage.setItem(TRIP_REWARD_WALLET_KEY, String(nextAvailable));
+                localStorage.setItem(TRIP_REWARD_PENDING_KEY, String(nextPending));
+                localStorage.setItem('sts_trip_reward_claims', JSON.stringify(nextClaims));
+                window.dispatchEvent(new Event('sts_trip_reward_updated'));
+              } catch (e) {
+                console.warn(e);
+              }
+
+              setTripRewardFeedback(
+                json.message ||
+                  `+${json.pointsAwarded || 0} Trip Reward points claimed!`
+              );
+            } catch (err) {
+              console.warn('Error claiming trip reward:', err);
+              setTripRewardError('Network error while claiming trip reward. Please try again.');
+            } finally {
+              setIsClaimingTripReward(false);
             }
-            setTripRewardFeedback(
-              `+₹${claimableReward} credited to your Trip Reward Wallet! Total Wallet Balance: ₹${nextWallet.toLocaleString('en-IN')}.`
-            );
           };
 
           return (
-            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
-              <div className="bg-[#1f1f1f] rounded-3xl border border-white/10 shadow-2xl w-full max-w-2xl mx-4 max-h-[90vh] overflow-y-auto p-6 space-y-5 relative">
-                {/* Modal Header */}
-                <div className="flex items-center justify-between pb-3 border-b border-white/10">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-[#FDF9EC] dark:bg-[#FEF08A]/15 border border-[#E8D296] dark:border-[#FDE047]/30 flex items-center justify-center text-amber-700 dark:text-[#FEF08A]">
-                      <Trophy className="w-5 h-5" />
-                    </div>
-                    <div>
-                      <h3 className="text-lg font-black text-white">Trip Reward Rules &amp; Claim</h3>
-                      <p className="text-xs text-[#A3A3A3]">
-                        Complete all 3 rules for &quot;{activeTicket.title}&quot; to unlock ₹10 per ₹500 spent
-                      </p>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setShowTripRewardModal(false)}
-                    className="p-1.5 rounded-xl text-[#A3A3A3] hover:text-white hover:bg-white/10 transition cursor-pointer"
-                  >
-                    <X className="w-5 h-5" />
-                  </button>
-                </div>
-
-                {/* Trip Reward Wallet & Live Reward Summary */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <div className="rounded-2xl bg-[#242424] border border-white/10 p-3.5">
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-[#A3A3A3]">
-                      Trip Reward Wallet
-                    </p>
-                    <p className="text-xl font-black text-[#FEF08A] mt-0.5 font-mono">
-                      ₹{tripRewardWalletBalance.toLocaleString('en-IN')}
-                    </p>
-                  </div>
-                  <div className="rounded-2xl bg-[#242424] border border-white/10 p-3.5">
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-[#A3A3A3]">
-                      Total Trip Reward Earned
-                    </p>
-                    <p className="text-xl font-black text-white mt-0.5 font-mono">
-                      ₹{totalEligibleReward.toLocaleString('en-IN')}
-                    </p>
-                    <p className="text-[10px] text-[#A3A3A3] mt-0.5">
-                      {rule3Passed ? `${eligibleSlabs} × ₹500 slabs` : 'Cross ₹2,000 to unlock'}
-                    </p>
-                  </div>
-                  <div className="rounded-2xl bg-[#242424] border border-[#a66bff]/30 p-3.5">
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-[#a66bff]">
-                      Claimable Now
-                    </p>
-                    <p className="text-xl font-black text-emerald-500 dark:text-emerald-400 mt-0.5 font-mono">
-                      ₹{claimableReward.toLocaleString('en-IN')}
-                    </p>
-                    {alreadyClaimedReward > 0 && (
-                      <p className="text-[10px] text-[#A3A3A3] mt-0.5">
-                        Claimed: ₹{alreadyClaimedReward.toLocaleString('en-IN')}
-                      </p>
-                    )}
-                  </div>
-                </div>
-
-                {tripRewardFeedback && (
-                  <div className="p-3 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs font-semibold flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 shrink-0" />
-                    <span>{tripRewardFeedback}</span>
-                  </div>
-                )}
-
-                {/* 3 Mandatory Rules Checklist */}
-                <div className="space-y-3">
-                  {/* Rule 1: All Friends' Details Complete */}
-                  <div
-                    className={`rounded-2xl border p-4 space-y-3 ${
-                      rule1Passed
-                        ? 'bg-emerald-500/10 border-emerald-500/30'
-                        : 'bg-[#242424] border-amber-500/30'
-                    }`}
-                  >
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex items-start gap-2.5">
-                        {rule1Passed ? (
-                          <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0 mt-0.5" />
-                        ) : (
-                          <AlertTriangle className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
-                        )}
-                        <div>
-                          <h4 className="text-sm font-bold text-white">
-                            Rule 1 — All Friends&apos; Details Complete
-                          </h4>
-                          <p className="text-xs text-[#A3A3A3] mt-0.5">
-                            Every participant in Group Splits &amp; Pending Balances must have a valid Name, Email, and WhatsApp Phone Number ({completedFriendsCount}/{participantsValidation.length} complete).
-                          </p>
-                        </div>
-                      </div>
-                      <span
-                        className={`text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full shrink-0 ${
-                          rule1Passed
-                            ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-300'
-                            : 'bg-amber-500/20 text-amber-700 dark:text-amber-300'
-                        }`}
-                      >
-                        {rule1Passed ? 'Passed' : 'Action Needed'}
-                      </span>
-                    </div>
-
-                    {!rule1Passed && (
-                      <div className="space-y-2 pt-1">
-                        {participantsValidation
-                          .filter((p) => !p.isComplete)
-                          .map((item, idx) => {
-                            const draftKey = String(item.member.id || item.member.name || idx);
-                            const draft = rewardParticipantDrafts[draftKey] || {};
-                            return (
-                              <div
-                                key={draftKey}
-                                className="rounded-xl bg-[#171717] border border-white/10 p-3 space-y-2"
-                              >
-                                <div className="flex flex-wrap items-center justify-between gap-2">
-                                  <span className="text-xs font-bold text-white">
-                                    {item.member.name || 'Unnamed Member'}
-                                    {item.member.isSelf ? ' (You)' : ''}
-                                  </span>
-                                  <span className="text-[10px] font-semibold text-rose-500 dark:text-rose-400">
-                                    Missing: {item.missingFields.join(', ')}
-                                  </span>
-                                </div>
-                                <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
-                                  <input
-                                    type="text"
-                                    value={draft.name ?? item.resolvedName}
-                                    onChange={(e) =>
-                                      setRewardParticipantDrafts((prev) => ({
-                                        ...prev,
-                                        [draftKey]: { ...prev[draftKey], name: e.target.value },
-                                      }))
-                                    }
-                                    placeholder="Full Name"
-                                    className="sm:col-span-3 bg-[#242424] border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-[#737373] focus:outline-none focus:ring-1 focus:ring-[#a66bff]"
-                                  />
-                                  <input
-                                    type="email"
-                                    value={draft.email ?? item.resolvedEmail}
-                                    onChange={(e) =>
-                                      setRewardParticipantDrafts((prev) => ({
-                                        ...prev,
-                                        [draftKey]: { ...prev[draftKey], email: e.target.value },
-                                      }))
-                                    }
-                                    placeholder="Email address"
-                                    className="sm:col-span-4 bg-[#242424] border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-[#737373] focus:outline-none focus:ring-1 focus:ring-[#a66bff]"
-                                  />
-                                  <input
-                                    type="tel"
-                                    value={draft.phone ?? item.resolvedPhone}
-                                    onChange={(e) =>
-                                      setRewardParticipantDrafts((prev) => ({
-                                        ...prev,
-                                        [draftKey]: { ...prev[draftKey], phone: e.target.value },
-                                      }))
-                                    }
-                                    placeholder="WhatsApp Phone"
-                                    className="sm:col-span-3 bg-[#242424] border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-[#737373] focus:outline-none focus:ring-1 focus:ring-[#a66bff]"
-                                  />
-                                  <button
-                                    type="button"
-                                    onClick={() => handleSaveInlineParticipantDetail(item.member, idx)}
-                                    className="sm:col-span-2 py-1.5 px-2.5 rounded-lg bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] text-[#1E293B] text-xs font-bold transition cursor-pointer"
-                                  >
-                                    Save
-                                  </button>
-                                </div>
-                              </div>
-                            );
-                          })}
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Rule 2: Trip Plan PDF Downloaded */}
-                  <div
-                    className={`rounded-2xl border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
-                      rule2Passed
-                        ? 'bg-emerald-500/10 border-emerald-500/30'
-                        : 'bg-[#242424] border-amber-500/30'
-                    }`}
-                  >
-                    <div className="flex items-start gap-2.5">
-                      {rule2Passed ? (
-                        <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0 mt-0.5" />
-                      ) : (
-                        <AlertTriangle className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
-                      )}
-                      <div>
-                        <h4 className="text-sm font-bold text-white">
-                          Rule 2 — Trip Plan PDF Downloaded
-                        </h4>
-                        <p className="text-xs text-[#A3A3A3] mt-0.5">
-                          {rule2Passed
-                            ? 'Trip Plan PDF has been downloaded for this split ticket.'
-                            : 'Download the Trip Plan PDF for this split ticket to satisfy Rule 2.'}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-2 shrink-0">
-                      <button
-                        type="button"
-                        onClick={handleDownloadTripPlanPdf}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] text-[#1E293B] text-xs font-bold shadow-xs transition cursor-pointer"
-                      >
-                        <Download className="w-3.5 h-3.5" />
-                        <span>{rule2Passed ? 'Download Again' : 'Download Plan PDF'}</span>
-                      </button>
-                      <span
-                        className={`text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full ${
-                          rule2Passed
-                            ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-300'
-                            : 'bg-amber-500/20 text-amber-700 dark:text-amber-300'
-                        }`}
-                      >
-                        {rule2Passed ? 'Passed' : 'Required'}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Rule 3: Trip Expense Crosses ₹2,000 */}
-                  <div
-                    className={`rounded-2xl border p-4 flex items-start justify-between gap-3 ${
-                      rule3Passed
-                        ? 'bg-emerald-500/10 border-emerald-500/30'
-                        : 'bg-[#242424] border-amber-500/30'
-                    }`}
-                  >
-                    <div className="flex items-start gap-2.5">
-                      {rule3Passed ? (
-                        <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0 mt-0.5" />
-                      ) : (
-                        <AlertTriangle className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
-                      )}
-                      <div>
-                        <h4 className="text-sm font-bold text-white">
-                          Rule 3 — Trip Expense Crosses ₹2,000
-                        </h4>
-                        <p className="text-xs text-[#A3A3A3] mt-0.5">
-                          Total Group Outlay:{' '}
-                          <span className="font-bold text-white font-mono">
-                            {formatCurrency(totalOutlay, activeTicket.currency)}
-                          </span>{' '}
-                          {rule3Passed
-                            ? `• Formula: Math.floor(${Math.floor(totalOutlay)} / 500) × ₹10 = ₹${totalEligibleReward}`
-                            : `• Add ₹${Math.max(0, 2000 - totalOutlay).toLocaleString('en-IN')} more in expenses to unlock ₹10 per ₹500 slab.`}
-                        </p>
-                      </div>
-                    </div>
-
-                    <span
-                      className={`text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full shrink-0 ${
-                        rule3Passed
-                          ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-300'
-                          : 'bg-amber-500/20 text-amber-700 dark:text-amber-300'
-                      }`}
-                    >
-                      {rule3Passed ? 'Passed' : 'Below ₹2,000'}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Claim Action Footer */}
-                <div className="pt-2 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <p className="text-xs text-[#A3A3A3]">
-                    {allRulesPassed
-                      ? claimableReward > 0
-                        ? `Ready to credit ₹${claimableReward} into your Trip Reward Wallet.`
-                        : 'All earned ₹500 slabs for this trip have been claimed. Add more expenses to earn additional slabs.'
-                      : 'Complete all 3 rules above to enable claiming.'}
-                  </p>
-
-                  <button
-                    type="button"
-                    onClick={handleClaimTripReward}
-                    disabled={!canClaim}
-                    className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] disabled:opacity-50 disabled:cursor-not-allowed text-[#1E293B] text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer shrink-0"
-                  >
-                    <Gift className="w-4 h-4" />
-                    <span>
-                      {claimableReward > 0
-                        ? `Claim ₹${claimableReward} to Trip Reward Wallet`
-                        : alreadyClaimedReward > 0
-                          ? `Claimed (₹${alreadyClaimedReward})`
-                          : 'Claim to Trip Reward Wallet'}
-                    </span>
-                  </button>
-                </div>
-              </div>
-            </div>
+            <TripRewardRulesModal
+              isOpen={showTripRewardModal}
+              onClose={() => setShowTripRewardModal(false)}
+              activeTicket={activeTicket}
+              activeParticipants={activeParticipants}
+              activeExpenses={activeExpenses}
+              totalOutlay={totalOutlay}
+              tripRewardWalletBalance={tripRewardWalletBalance}
+              tripRewardPendingPoints={tripRewardPendingPoints}
+              tripRewardMeta={tripRewardMeta}
+              tripRewardClaimsByTicket={tripRewardClaimsByTicket}
+              planPdfDownloadedByTicket={planPdfDownloadedByTicket}
+              tripRewardFeedback={tripRewardFeedback}
+              tripRewardError={tripRewardError}
+              isClaimingTripReward={isClaimingTripReward}
+              rewardParticipantDrafts={rewardParticipantDrafts}
+              setRewardParticipantDrafts={setRewardParticipantDrafts}
+              onSaveInlineParticipantDetail={handleSaveInlineParticipantDetail}
+              onDownloadTripPlanPdf={handleDownloadTripPlanPdf}
+              onClaimTripReward={handleClaimTripReward}
+              onSendWhatsAppInvite={handleSendTripWhatsAppInvite}
+              getMemberPhone={getMemberPhone}
+              formatCurrency={formatCurrency}
+            />
           );
         })()}
 
@@ -4917,6 +5073,13 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
           isOpen={Boolean(whatsAppReminderTarget)}
           onClose={() => setWhatsAppReminderTarget(null)}
           reminderTarget={whatsAppReminderTarget}
+        />
+
+        <ReceiptPreviewModal
+          expense={previewReceiptExpense}
+          onClose={() => setPreviewReceiptExpense(null)}
+          formatCurrency={formatCurrency}
+          currency={activeTicket.currency}
         />
       </div>
     );
@@ -5509,6 +5672,13 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
                 </div>
               </div>
 
+              <TripDateInputs
+                ticketStartDate={ticketStartDate}
+                setTicketStartDate={setTicketStartDate}
+                ticketEndDate={ticketEndDate}
+                setTicketEndDate={setTicketEndDate}
+              />
+
               {/* Field 4: Participants List */}
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between">
@@ -5695,6 +5865,16 @@ export default function SplitAndCollectPlaceholder({ onOpenTouristBudget }) {
           </div>
         </div>
       )}
+
+      <OverlapCoOrganizerModal
+        overlapPrompt={overlapPrompt}
+        isMergingOverlap={isMergingOverlap}
+        onJoinAsCoOrganizer={handleJoinAsCoOrganizer}
+        onCreateSeparateTicket={handleCreateSeparateTicket}
+        onCancel={() => {
+          if (!isMergingOverlap) setOverlapPrompt(null);
+        }}
+      />
     </div>
   );
 }
