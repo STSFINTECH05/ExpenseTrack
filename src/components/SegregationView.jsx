@@ -1264,9 +1264,9 @@ export default function SegregationView({ fromDashboard = false, onBackToDashboa
                 );
               })()}
 
-              <div className="overflow-x-auto rounded-xl border border-white/10">
+              <div className="overflow-x-auto overflow-y-auto max-h-[680px] rounded-xl border border-white/10">
                 <table className="w-full text-left text-xs min-w-[740px]">
-                  <thead className="bg-[#242424] text-[11px] uppercase tracking-wider text-[#A3A3A3] border-b border-white/10">
+                  <thead className="sticky top-0 z-10 bg-[#FDFBF7] dark:bg-[#242424] text-[11px] uppercase tracking-wider text-[#A3A3A3] border-b border-white/10">
                     <tr>
                       <th className="py-2.5 px-3 font-semibold">Date</th>
                       <th className="py-2.5 px-3 font-semibold">Payee / Counterparty</th>
