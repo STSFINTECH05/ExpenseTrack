@@ -37,10 +37,22 @@ import {
   Gamepad2,
   Trophy,
   Gift,
+  Upload,
+  Image as ImageIcon,
+  ShieldCheck,
+  Calendar,
+  Clock,
 } from 'lucide-react';
 import { jsPDF } from 'jspdf';
 import apiClient from '../apiClient';
 import { useLanguage } from '../context/LanguageContext';
+import {
+  getActiveTripPlanTier,
+  TRIP_REWARD_MONTHLY_CAPS,
+  TRIP_REWARD_WALLET_KEY,
+  TRIP_REWARD_PENDING_KEY,
+  TRIP_REWARD_META_KEY,
+} from '../context/RewardContext';
 import {
   VOICE_LANGUAGES,
   VoiceLanguageSelector,
@@ -323,6 +335,160 @@ const maskPhone = (phone = '') => {
   }
   if (clean.length <= 3) return '••••';
   return `${clean.slice(0, 1)}••••${clean.slice(-2)}`;
+};
+
+const buildTripWhatsAppInvite = ({
+  tripTitle = 'Trip',
+  organizerName = 'Organizer',
+  friendName = 'Friend',
+  friendPhone = '',
+  otherFriends = [],
+  confirmUrl = '',
+}) => {
+  const othersText =
+    Array.isArray(otherFriends) && otherFriends.length > 0
+      ? otherFriends.join(', ')
+      : 'the crew';
+  const fallbackConfirmUrl =
+    confirmUrl ||
+    (typeof window !== 'undefined' ? window.location.origin : 'https://www.stsfintech.in');
+  const message = `Hey ${friendName}! You're finally going on ${tripTitle} with ${organizerName} and ${othersText}! Confirm & track shared expenses on STS FINTECH: ${fallbackConfirmUrl}`;
+  const digits = String(friendPhone || '').replace(/\D/g, '');
+  const waPhone = digits.length === 10 ? `91${digits}` : digits.length >= 10 ? digits : '';
+  const url = waPhone
+    ? `https://wa.me/${waPhone}?text=${encodeURIComponent(message)}`
+    : `https://wa.me/?text=${encodeURIComponent(message)}`;
+  return { message, url };
+};
+
+const computeReceiptSha256Hex = async (rawInput) => {
+  const text = String(rawInput || '');
+  try {
+    if (typeof window !== 'undefined' && window.crypto?.subtle) {
+      const encoded = new TextEncoder().encode(text);
+      const hashBuffer = await window.crypto.subtle.digest('SHA-256', encoded);
+      return Array.from(new Uint8Array(hashBuffer))
+        .map((b) => b.toString(16).padStart(2, '0'))
+        .join('');
+    }
+  } catch {}
+  let h1 = 0x811c9dc5;
+  let h2 = 0x9e3779b9;
+  for (let i = 0; i < text.length; i += 1) {
+    const ch = text.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 0x01000193) >>> 0;
+    h2 = Math.imul(h2 ^ (ch + i), 0x85ebca6b) >>> 0;
+  }
+  return `${h1.toString(16).padStart(8, '0')}${h2.toString(16).padStart(8, '0')}`.repeat(4).slice(0, 64);
+};
+
+const parseReceiptExtractedText = (rawText = '', fileName = '', lastModified = Date.now()) => {
+  const lines = String(rawText || '')
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean);
+
+  let extractedMerchant = '';
+  for (const line of lines) {
+    if (
+      line.length >= 3 &&
+      !/^(\d+|gst|tax|invoice|bill|receipt|date|time|total|subtotal|thank)/i.test(line) &&
+      /[a-zA-Z]{2,}/.test(line)
+    ) {
+      extractedMerchant = line.slice(0, 60);
+      break;
+    }
+  }
+  if (!extractedMerchant && fileName) {
+    const cleanedFile = fileName
+      .replace(/\.[a-z0-9]+$/i, '')
+      .replace(/[_-]+/g, ' ')
+      .replace(/\b(img|image|photo|receipt|bill|scan|whatsapp|screenshot)\b/gi, '')
+      .replace(/\d{6,}/g, '')
+      .trim();
+    if (cleanedFile.length >= 2) {
+      extractedMerchant = cleanedFile
+        .split(/\s+/)
+        .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+        .join(' ')
+        .slice(0, 50);
+    }
+  }
+
+  let extractedAmount = '';
+  const totalRegex = /(?:grand\s*total|net\s*amount|total\s*payable|amount\s*paid|total)[^\d]{0,12}(?:rs\.?|inr|₹)?\s*([\d,]+(?:\.\d{1,2})?)/i;
+  const totalMatch = String(rawText || '').match(totalRegex);
+  if (totalMatch && totalMatch[1]) {
+    extractedAmount = totalMatch[1].replace(/,/g, '');
+  } else {
+    const nums = Array.from(String(rawText || '').matchAll(/(?:rs\.?|inr|₹)\s*([\d,]+(?:\.\d{1,2})?)/gi))
+      .map((m) => parseFloat(m[1].replace(/,/g, '')))
+      .filter((n) => Number.isFinite(n) && n > 0);
+    if (nums.length > 0) {
+      extractedAmount = String(Math.max(...nums));
+    } else if (fileName) {
+      const fnAmt = fileName.match(/(?:rs|inr)[_-]?(\d+(?:\.\d{1,2})?)/i);
+      if (fnAmt && fnAmt[1]) extractedAmount = fnAmt[1];
+    }
+  }
+
+  let extractedDate = new Date(lastModified || Date.now()).toISOString().slice(0, 10);
+  const isoMatch = String(rawText || '').match(/\b(20\d{2})[-/](0?[1-9]|1[0-2])[-/](0?[1-9]|[12]\d|3[01])\b/);
+  const dmyMatch = String(rawText || '').match(/\b(0?[1-9]|[12]\d|3[01])[-/](0?[1-9]|1[0-2])[-/](20\d{2})\b/);
+  if (isoMatch) {
+    extractedDate = `${isoMatch[1]}-${String(isoMatch[2]).padStart(2, '0')}-${String(isoMatch[3]).padStart(2, '0')}`;
+  } else if (dmyMatch) {
+    extractedDate = `${dmyMatch[3]}-${String(dmyMatch[2]).padStart(2, '0')}-${String(dmyMatch[1]).padStart(2, '0')}`;
+  }
+
+  return { extractedMerchant, extractedAmount, extractedDate };
+};
+
+const processReceiptPhotoFile = async (file) => {
+  const fileBuffer = await file.arrayBuffer();
+  const fileBytesDigest = await computeReceiptSha256Hex(
+    `${file.size}|${file.type}|${Array.from(new Uint8Array(fileBuffer).slice(0, 4096)).join(',')}`
+  );
+
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = reject;
+      el.src = objectUrl;
+    });
+
+    const maxW = 360;
+    const scale = img.width > maxW ? maxW / img.width : 1;
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(img.width * scale));
+    canvas.height = Math.max(1, Math.round(img.height * scale));
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    const receiptImageUrl = canvas.toDataURL('image/jpeg', 0.72);
+
+    let detectedText = '';
+    if (typeof window !== 'undefined' && typeof window.TextDetector === 'function') {
+      try {
+        const detector = new window.TextDetector();
+        const blocks = await detector.detect(img);
+        detectedText = (blocks || []).map((b) => b.rawValue || '').join('\n');
+      } catch {}
+    }
+
+    const parsed = parseReceiptExtractedText(detectedText, file.name, file.lastModified);
+    return {
+      receiptImageUrl,
+      imageDigestBase: fileBytesDigest,
+      extractedMerchant: parsed.extractedMerchant,
+      extractedAmount: parsed.extractedAmount,
+      extractedDate: parsed.extractedDate,
+      hasOcrText: Boolean(detectedText.trim()),
+    };
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
 };
 
 // Verified high-resolution destination & culinary photography URLs

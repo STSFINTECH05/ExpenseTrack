@@ -91,6 +91,9 @@ export default function Rewards({ onNavigateModule }) {
   const { t } = useLanguage();
   const {
     totalPoints,
+    tripRewardWalletBalance,
+    tripRewardPendingPoints,
+    tripRewardMeta,
     searchesToday,
     searchPointsToday,
     recentSearchesToday,
@@ -266,6 +269,11 @@ export default function Rewards({ onNavigateModule }) {
               <div className="text-2xl sm:text-3xl font-black text-white tabular-nums tracking-tight">
                 {totalPoints.toLocaleString()} <span className="text-sm font-bold text-[#FEF08A]">pts</span>
               </div>
+              {tripRewardWalletBalance > 0 && (
+                <p className="text-[10px] text-[#FEF08A]/90 mt-0.5 tabular-nums font-semibold">
+                  Includes +{tripRewardWalletBalance.toLocaleString()} available Trip Wallet pts
+                </p>
+              )}
               <div className="mt-3">
                 <div className="flex items-center justify-between text-[11px] text-[#A3A3A3] mb-1.5">
                   <span>{CLAIM_THRESHOLD_POINTS.toLocaleString()} pts threshold</span>
@@ -365,6 +373,52 @@ export default function Rewards({ onNavigateModule }) {
                 </span>
               </div>
             </div>
+          </div>
+        </div>
+
+        {/* Trip Reward Pool: Available vs Pending (7-Day Settlement Hold) & Monthly Plan Cap */}
+        <div className="mt-4 pt-4 border-t border-white/10 grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div className="rounded-xl bg-[#242424] border border-white/10 px-4 py-3 flex items-center justify-between gap-3">
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-[#A3A3A3]">
+                Available Trip Points
+              </p>
+              <p className="text-[11px] text-[#A3A3A3] mt-0.5">
+                Released &amp; counted in Total Reward Points
+              </p>
+            </div>
+            <span className="text-base font-black text-emerald-400 tabular-nums shrink-0">
+              {tripRewardWalletBalance.toLocaleString()} pts
+            </span>
+          </div>
+
+          <div className="rounded-xl bg-[#242424] border border-amber-500/25 px-4 py-3 flex items-center justify-between gap-3">
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-amber-300">
+                Pending (7-Day Settlement Hold)
+              </p>
+              <p className="text-[11px] text-[#A3A3A3] mt-0.5">
+                Unlocks 7 days after trip end &amp; settled balances
+              </p>
+            </div>
+            <span className="text-base font-black text-amber-300 tabular-nums shrink-0">
+              {tripRewardPendingPoints.toLocaleString()} pts
+            </span>
+          </div>
+
+          <div className="rounded-xl bg-[#242424] border border-[#a66bff]/30 px-4 py-3 flex items-center justify-between gap-3">
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-[#a66bff]">
+                Monthly Trip Reward Cap ({String(tripRewardMeta?.planTier || 'free').toUpperCase()})
+              </p>
+              <p className="text-[10px] text-[#A3A3A3] mt-0.5">
+                Free 100 • Silver 250 • Gold 500 • Elite 1,000 pts/mo
+              </p>
+            </div>
+            <span className="text-sm font-black text-white tabular-nums shrink-0">
+              {Number(tripRewardMeta?.monthlyUsedPoints || 0).toLocaleString()} /{' '}
+              {Number(tripRewardMeta?.monthlyCap || 100).toLocaleString()} pts
+            </span>
           </div>
         </div>
       </section>

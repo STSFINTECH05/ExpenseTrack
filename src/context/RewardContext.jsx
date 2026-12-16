@@ -1,10 +1,42 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { Sparkles, CheckCircle2, X } from 'lucide-react';
+import apiClient, { getAuthToken } from '../apiClient';
 
 export const REWARDS_STORAGE_KEY = 'sts_rewards_v1';
 export const REWARDS_SESSION_KEY = 'sts_rewards_session_v1';
 export const ADMIN_GIFT_CARDS_STORAGE_KEY = 'sts_admin_gift_cards_v1';
 export const TRIP_REWARD_WALLET_KEY = 'sts_trip_reward_wallet';
+export const TRIP_REWARD_PENDING_KEY = 'sts_trip_reward_pending';
+export const TRIP_REWARD_META_KEY = 'sts_trip_reward_meta';
+export const TRIP_REWARD_MONTHLY_CAPS = {
+  free: 100,
+  silver: 250,
+  gold: 500,
+  elite: 1000,
+};
+
+export function getActiveTripPlanTier() {
+  try {
+    let planStr = '';
+    const storedSub = localStorage.getItem('sts_active_subscription');
+    if (storedSub) {
+      const parsed = JSON.parse(storedSub);
+      planStr = parsed?.id || parsed?.name || parsed?.tier || '';
+    }
+    if (!planStr) {
+      const storedUser = localStorage.getItem('sts_user');
+      if (storedUser) {
+        const u = JSON.parse(storedUser);
+        planStr = u?.planTier || u?.plan || u?.subscriptionPlan || u?.subscription_tier || '';
+      }
+    }
+    const lower = String(planStr || '').toLowerCase();
+    if (lower.includes('elite')) return 'elite';
+    if (lower.includes('gold')) return 'gold';
+    if (lower.includes('silver')) return 'silver';
+  } catch {}
+  return 'free';
+}
 export const POINTS_PER_SEARCH = 3;
 export const MAX_SEARCHES_PER_DAY = 20;
 export const MAX_POINTS_PER_DAY = POINTS_PER_SEARCH * MAX_SEARCHES_PER_DAY; // 60
@@ -561,10 +593,60 @@ function loadTripRewardWalletBalance() {
   }
 }
 
+function loadTripRewardPendingPoints() {
+  try {
+    const val = Number(localStorage.getItem(TRIP_REWARD_PENDING_KEY) || '0');
+    return Number.isFinite(val) && val > 0 ? val : 0;
+  } catch {
+    return 0;
+  }
+}
+
+function createDefaultTripRewardMeta() {
+  const planTier = getActiveTripPlanTier();
+  const monthlyCap = TRIP_REWARD_MONTHLY_CAPS[planTier] || TRIP_REWARD_MONTHLY_CAPS.free;
+  return {
+    planTier,
+    monthlyCap,
+    monthlyUsedPoints: 0,
+    monthlyRemaining: monthlyCap,
+    totalClaimedPoints: 0,
+    claimMonth: getTodayDateKey().slice(0, 7),
+    claims: [],
+  };
+}
+
+function loadTripRewardMeta() {
+  const defaults = createDefaultTripRewardMeta();
+  try {
+    const raw = localStorage.getItem(TRIP_REWARD_META_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object') {
+        const planTier = getActiveTripPlanTier();
+        const monthlyCap = TRIP_REWARD_MONTHLY_CAPS[planTier] || TRIP_REWARD_MONTHLY_CAPS.free;
+        const monthlyUsedPoints = Math.max(0, Number(parsed.monthlyUsedPoints) || 0);
+        return {
+          ...defaults,
+          ...parsed,
+          planTier,
+          monthlyCap,
+          monthlyUsedPoints,
+          monthlyRemaining: Math.max(0, monthlyCap - monthlyUsedPoints),
+          claims: Array.isArray(parsed.claims) ? parsed.claims : [],
+        };
+      }
+    }
+  } catch {}
+  return defaults;
+}
+
 const RewardContext = createContext({
   totalPoints: 0,
   baseRewardPoints: 0,
   tripRewardWalletBalance: 0,
+  tripRewardPendingPoints: 0,
+  tripRewardMeta: createDefaultTripRewardMeta(),
   searchesToday: 0,
   pointsToday: 0,
   searchPointsToday: 0,
@@ -588,6 +670,8 @@ const RewardContext = createContext({
 export function RewardProvider({ children }) {
   const [rewardState, setRewardState] = useState(loadRewardState);
   const [tripRewardWalletBalance, setTripRewardWalletBalance] = useState(loadTripRewardWalletBalance);
+  const [tripRewardPendingPoints, setTripRewardPendingPoints] = useState(loadTripRewardPendingPoints);
+  const [tripRewardMeta, setTripRewardMeta] = useState(loadTripRewardMeta);
   const [giftCards, setGiftCards] = useState(loadAdminGiftCards);
   const [toast, setToast] = useState(null);
   const toastTimerRef = useRef(null);
@@ -637,11 +721,57 @@ export function RewardProvider({ children }) {
     }
   }, [persistState, showToast]);
 
+  const syncTripRewardSummaryFromBackend = useCallback(async () => {
+    try {
+      const token = getAuthToken();
+      const hasUser = Boolean(localStorage.getItem('sts_user'));
+      if (!token && !hasUser) return;
+      const planTier = getActiveTripPlanTier();
+      const res = await apiClient.get(`/api/splits/rewards/summary?plan=${encodeURIComponent(planTier)}`);
+      if (!res.ok) return;
+      const json = await res.json();
+      if (!json?.success || !json.data) return;
+
+      const summary = json.data;
+      const available = Math.max(0, Number(summary.availablePoints) || 0);
+      const pending = Math.max(0, Number(summary.pendingPoints) || 0);
+      const totalClaimed = Math.max(0, Number(summary.totalClaimedPoints) || 0);
+      const monthlyCap = Number(summary.monthlyCap) || TRIP_REWARD_MONTHLY_CAPS[planTier] || 100;
+      const monthlyUsedPoints = Math.max(0, Number(summary.monthlyUsedPoints) || 0);
+      const monthlyRemaining = Math.max(0, monthlyCap - monthlyUsedPoints);
+
+      const nextMeta = {
+        planTier,
+        monthlyCap,
+        monthlyUsedPoints,
+        monthlyRemaining,
+        totalClaimedPoints: totalClaimed,
+        claimMonth: summary.claimMonth || getTodayDateKey().slice(0, 7),
+        claims: Array.isArray(summary.claims) ? summary.claims : [],
+      };
+
+      setTripRewardMeta(nextMeta);
+      localStorage.setItem(TRIP_REWARD_META_KEY, JSON.stringify(nextMeta));
+
+      if (totalClaimed > 0 || available > 0 || pending > 0) {
+        setTripRewardWalletBalance(available);
+        setTripRewardPendingPoints(pending);
+        localStorage.setItem(TRIP_REWARD_WALLET_KEY, String(available));
+        localStorage.setItem(TRIP_REWARD_PENDING_KEY, String(pending));
+      }
+    } catch {
+      // Silent fallback to local cached wallet state
+    }
+  }, []);
+
   const refreshRewards = useCallback(() => {
     setRewardState(loadRewardState());
     setGiftCards(loadAdminGiftCards());
     setTripRewardWalletBalance(loadTripRewardWalletBalance());
-  }, []);
+    setTripRewardPendingPoints(loadTripRewardPendingPoints());
+    setTripRewardMeta(loadTripRewardMeta());
+    syncTripRewardSummaryFromBackend();
+  }, [syncTripRewardSummaryFromBackend]);
 
   // Sync across tabs or external admin/storage updates
   useEffect(() => {
@@ -655,25 +785,37 @@ export function RewardProvider({ children }) {
       if (!e.key || e.key === TRIP_REWARD_WALLET_KEY) {
         setTripRewardWalletBalance(loadTripRewardWalletBalance());
       }
+      if (!e.key || e.key === TRIP_REWARD_PENDING_KEY) {
+        setTripRewardPendingPoints(loadTripRewardPendingPoints());
+      }
+      if (!e.key || e.key === TRIP_REWARD_META_KEY || e.key === 'sts_active_subscription') {
+        setTripRewardMeta(loadTripRewardMeta());
+      }
     };
     const handleCustomSync = () => {
       setRewardState(loadRewardState());
       setGiftCards(loadAdminGiftCards());
       setTripRewardWalletBalance(loadTripRewardWalletBalance());
+      setTripRewardPendingPoints(loadTripRewardPendingPoints());
+      setTripRewardMeta(loadTripRewardMeta());
     };
     const handleTripRewardSync = () => {
       setTripRewardWalletBalance(loadTripRewardWalletBalance());
+      setTripRewardPendingPoints(loadTripRewardPendingPoints());
+      setTripRewardMeta(loadTripRewardMeta());
     };
 
     window.addEventListener('storage', handleStorage);
     window.addEventListener('sts_rewards_updated', handleCustomSync);
     window.addEventListener('sts_admin_gift_cards_updated', handleCustomSync);
     window.addEventListener('sts_trip_reward_updated', handleTripRewardSync);
+    window.addEventListener('sts_subscription_changed', handleTripRewardSync);
     return () => {
       window.removeEventListener('storage', handleStorage);
       window.removeEventListener('sts_rewards_updated', handleCustomSync);
       window.removeEventListener('sts_admin_gift_cards_updated', handleCustomSync);
       window.removeEventListener('sts_trip_reward_updated', handleTripRewardSync);
+      window.removeEventListener('sts_subscription_changed', handleTripRewardSync);
     };
   }, []);
 
@@ -914,11 +1056,13 @@ export function RewardProvider({ children }) {
   const combinedTotalPoints = rewardState.totalPoints + tripRewardWalletBalance;
 
   return (
-    <RewardContext.Provider
+      <RewardContext.Provider
       value={{
         totalPoints: combinedTotalPoints,
         baseRewardPoints: rewardState.totalPoints,
         tripRewardWalletBalance,
+        tripRewardPendingPoints,
+        tripRewardMeta,
         searchesToday: rewardState.searchesToday,
         pointsToday: rewardState.pointsToday,
         searchPointsToday: rewardState.pointsToday,
