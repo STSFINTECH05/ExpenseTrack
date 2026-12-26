@@ -151,12 +151,12 @@ export default function Sidebar({ activeTab, setActiveTab, backendHealth, curren
       label: t('organisation_maintainer', 'Organisation Maintainer'),
     },
     {
-      id: 'reward',
-      label: t('reward', 'Reward'),
-    },
-    {
       id: 'tourist_travel_budget',
       label: t('tourist_travel_budget', 'Tourist & Travel Budget'),
+    },
+    {
+      id: 'reward',
+      label: t('reward', 'Reward'),
     },
   ];
 
