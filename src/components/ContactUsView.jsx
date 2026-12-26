@@ -352,20 +352,17 @@ export default function ContactUsView({ currentUser }) {
                 <label className="block text-xs font-bold text-[#A3A3A3] uppercase tracking-wider mb-1.5">
                   Inquiry Category <span className="text-rose-400">*</span>
                 </label>
-                <div className="relative">
-                  <Tag className="w-4 h-4 text-[#A3A3A3] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  <select
-                    value={formData.category}
-                    onChange={(e) => handleInputChange('category', e.target.value)}
-                    className="w-full pl-10 pr-4 py-2.5 rounded-xl text-xs bg-[#242424] border border-white/10 text-white focus:outline-none focus:border-[#a66bff] transition cursor-pointer"
-                  >
-                    {INQUIRY_CATEGORIES.map((cat) => (
-                      <option key={cat} value={cat}>
-                        {cat}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                <select
+                  value={formData.category}
+                  onChange={(e) => handleInputChange('category', e.target.value)}
+                  className="w-full pl-3 pr-4 py-2.5 rounded-xl text-xs bg-[#242424] border border-white/10 text-white focus:outline-none focus:border-[#a66bff] transition cursor-pointer"
+                >
+                  {INQUIRY_CATEGORIES.map((cat) => (
+                    <option key={cat} value={cat}>
+                      {cat}
+                    </option>
+                  ))}
+                </select>
               </div>
 
               {/* Field 4: Description */}
