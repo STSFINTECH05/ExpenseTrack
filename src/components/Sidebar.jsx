@@ -155,10 +155,6 @@ export default function Sidebar({ activeTab, setActiveTab, backendHealth, curren
       label: t('reward', 'Reward'),
     },
     {
-      id: 'business_plan',
-      label: t('business_plan', 'Billing & POS'),
-    },
-    {
       id: 'tourist_travel_budget',
       label: t('tourist_travel_budget', 'Tourist & Travel Budget'),
     },
