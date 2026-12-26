@@ -25,22 +25,22 @@ export default function Sidebar({ activeTab, setActiveTab, backendHealth, curren
       const userPlan = currentUser?.subscription?.name || currentUser?.subscription?.id || currentUser?.subscription || currentUser?.plan;
       if (typeof userPlan === 'string') {
         const lower = userPlan.toLowerCase();
-        if (lower.includes('silver')) return 'silver';
-        if (lower.includes('elite')) return 'elite';
-        if (lower.includes('gold')) return 'gold';
+        if (lower.includes('student') || lower.includes('silver')) return 'student';
+        if (lower.includes('family') || lower.includes('elite')) return 'family';
+        if (lower.includes('single') || lower.includes('gold')) return 'single';
       }
       const stored = localStorage.getItem('sts_active_subscription');
       if (stored) {
         const parsed = JSON.parse(stored);
         const str = (parsed?.id || parsed?.name || '').toLowerCase();
-        if (str.includes('silver')) return 'silver';
-        if (str.includes('elite')) return 'elite';
-        if (str.includes('gold')) return 'gold';
+        if (str.includes('student') || str.includes('silver')) return 'student';
+        if (str.includes('family') || str.includes('elite')) return 'family';
+        if (str.includes('single') || str.includes('gold')) return 'single';
       }
     } catch (e) {
       console.warn('Sidebar plan check:', e);
     }
-    return 'gold';
+    return 'family';
   };
 
   const getPlanDisplayName = () => {
@@ -48,22 +48,22 @@ export default function Sidebar({ activeTab, setActiveTab, backendHealth, curren
       const userPlan = currentUser?.subscription?.name || currentUser?.subscription?.id || currentUser?.subscription || currentUser?.plan;
       if (typeof userPlan === 'string') {
         const lower = userPlan.toLowerCase();
-        if (lower.includes('silver')) return 'SILVER';
-        if (lower.includes('elite')) return 'ELITE';
-        if (lower.includes('gold')) return 'GOLD';
+        if (lower.includes('student') || lower.includes('silver')) return 'STUDENT';
+        if (lower.includes('family') || lower.includes('elite')) return 'FAMILY';
+        if (lower.includes('single') || lower.includes('gold')) return 'SINGLE';
       }
       const stored = localStorage.getItem('sts_active_subscription');
       if (stored) {
         const parsed = JSON.parse(stored);
         const str = (parsed?.id || parsed?.name || '').toLowerCase();
-        if (str.includes('silver')) return 'SILVER';
-        if (str.includes('elite')) return 'ELITE';
-        if (str.includes('gold')) return 'GOLD';
+        if (str.includes('student') || str.includes('silver')) return 'STUDENT';
+        if (str.includes('family') || str.includes('elite')) return 'FAMILY';
+        if (str.includes('single') || str.includes('gold')) return 'SINGLE';
       }
     } catch (e) {
       console.warn('Sidebar plan display check:', e);
     }
-    return 'GOLD';
+    return 'FAMILY';
   };
 
   const calculateDaysLeft = () => {
@@ -165,14 +165,14 @@ export default function Sidebar({ activeTab, setActiveTab, backendHealth, curren
   ];
 
   const visibleNavItems = primaryNavItems.filter((item) => {
-    // Both Financial Intelligence and Income Streams are hidden for Silver and Gold, accessible exclusively on Elite
-    if (activePlan !== 'elite') {
+    // Both Financial Intelligence and Income Streams are hidden for Student and Single, accessible exclusively on Family
+    if (activePlan !== 'family') {
       if (item.id === 'financial_intelligence' || item.id === 'income-streams') {
         return false;
       }
     }
 
-    if (activePlan === 'silver') {
+    if (activePlan === 'student') {
       return [
         'dashboard',
         'segregation',
@@ -184,11 +184,11 @@ export default function Sidebar({ activeTab, setActiveTab, backendHealth, curren
         'tourist_travel_budget',
       ].includes(item.id);
     }
-    // Gold plan (and non-silver/non-elite)
-    if (activePlan === 'gold') {
+    // Single plan (and non-student/non-family)
+    if (activePlan === 'single') {
       return item.id !== 'income-streams' && item.id !== 'financial_intelligence';
     }
-    // Elite plan: show all
+    // Family plan: show all
     return true;
   });
 

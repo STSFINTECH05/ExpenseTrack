@@ -20,7 +20,13 @@ import {
 import { useLanguage } from '../context/LanguageContext';
 import { formatDateDDMMMYYYY } from '../utils/formatters';
 
-const PLAN_RANK = { silver: 1, gold: 2, elite: 3 };
+const PLAN_RANK = { student: 1, single: 2, family: 3 };
+
+const PLAN_LABELS = {
+  student: 'Student Plan',
+  single: 'Single Plan (Man / Woman)',
+  family: 'Family Plan',
+};
 
 function getStoredSubscription() {
   try {
@@ -34,9 +40,9 @@ function getStoredSubscription() {
       return parsed;
     }
     const defaultSub = {
-      id: 'gold',
-      name: 'Gold Plan',
-      price: '₹149',
+      id: 'family',
+      name: 'Family Plan',
+      price: '₹239',
       method: 'Net Banking',
       activatedAt: new Date().toISOString(),
     };
@@ -44,15 +50,16 @@ function getStoredSubscription() {
     return defaultSub;
   } catch (e) {
     console.warn('Error reading sts_active_subscription:', e);
-    return { id: 'gold', name: 'Gold Plan', activatedAt: new Date().toISOString() };
+    return { id: 'family', name: 'Family Plan', activatedAt: new Date().toISOString() };
   }
 }
 
 function getNormalizedPlanId(sub) {
-  const raw = String(sub?.id || sub?.name || 'gold').toLowerCase();
-  if (raw.includes('silver')) return 'silver';
-  if (raw.includes('elite')) return 'elite';
-  return 'gold';
+  const raw = String(sub?.id || sub?.name || 'family').toLowerCase();
+  if (raw.includes('student') || raw.includes('silver')) return 'student';
+  if (raw.includes('family') || raw.includes('elite')) return 'family';
+  if (raw.includes('single') || raw.includes('gold')) return 'single';
+  return 'family';
 }
 
 function calculateRenewalDate(sub) {
@@ -75,8 +82,8 @@ export default function SubscriptionPlansView({ currentUser }) {
 
   // Active Plan State (persisted in localStorage)
   const [activeSub, setActiveSub] = useState(getStoredSubscription);
-  const activePlan = activeSub?.name || 'Gold Plan';
   const activePlanId = getNormalizedPlanId(activeSub);
+  const activePlan = PLAN_LABELS[activePlanId] || 'Family Plan';
   const renewalDate = calculateRenewalDate(activeSub);
 
   // Calculate remaining days out of 30 days based on 24-hour intervals
@@ -123,11 +130,12 @@ export default function SubscriptionPlansView({ currentUser }) {
 
   const plans = [
     {
-      id: 'silver',
-      name: 'Silver Plan',
+      id: 'student',
+      name: 'Student Plan',
+      subtitle: 'For verified students & learners',
       badge: 'Starter',
-      price: '₹99',
-      period: '/year',
+      price: '₹59',
+      period: '/ month',
       icon: Gem,
       accentBorder: 'border-white/10 hover:border-[#a66bff]/50',
       iconBg: 'bg-[#242424] text-[#A3A3A3]',
@@ -142,16 +150,17 @@ export default function SubscriptionPlansView({ currentUser }) {
       ],
     },
     {
-      id: 'gold',
-      name: 'Gold Plan',
-      badge: 'Popular',
+      id: 'single',
+      name: 'Single Plan (Man / Woman)',
+      subtitle: 'For individual users, single men & women',
+      badge: 'Individual',
       price: '₹149',
-      period: '/year',
+      period: '/ month',
       icon: Crown,
-      accentBorder: 'border-[#FDE047]/80 shadow-lg shadow-[#FEF08A]/10 ring-1 ring-[#FDE047]/30',
-      iconBg: 'bg-[#FEF08A]/15 text-[#FEF08A]',
-      buttonVariant: 'primary',
-      popular: true,
+      accentBorder: 'border-white/10 hover:border-[#a66bff]/60',
+      iconBg: 'bg-[#a66bff]/15 text-[#a66bff]',
+      buttonVariant: 'secondary',
+      popular: false,
       features: [
         'Unlimited bank parsing & statement OCR',
         'Multi-wallets & unlimited bank accounts',
@@ -163,16 +172,17 @@ export default function SubscriptionPlansView({ currentUser }) {
       ],
     },
     {
-      id: 'elite',
-      name: 'Elite Plan',
-      badge: 'Enterprise',
-      price: '₹199',
-      period: '/year',
+      id: 'family',
+      name: 'Family Plan',
+      subtitle: 'For households, couples & joint family accounts',
+      badge: 'Popular',
+      price: '₹239',
+      period: '/ month',
       icon: Sparkles,
-      accentBorder: 'border-white/10 hover:border-[#a66bff]/60',
-      iconBg: 'bg-[#a66bff]/15 text-[#a66bff]',
-      buttonVariant: 'secondary',
-      popular: false,
+      accentBorder: 'border-[#FDE047]/80 shadow-lg shadow-[#FEF08A]/10 ring-1 ring-[#FDE047]/30',
+      iconBg: 'bg-[#FEF08A]/15 text-[#FEF08A]',
+      buttonVariant: 'primary',
+      popular: true,
       features: [
         'Full fintech suite & automated ledger sorting',
         'Developer API access & custom webhooks',
@@ -286,6 +296,11 @@ export default function SubscriptionPlansView({ currentUser }) {
                   <h3 className="text-xl font-black text-white tracking-tight">
                     {plan.name}
                   </h3>
+                  {plan.subtitle && (
+                    <p className="text-xs text-[#A3A3A3] mt-1 leading-snug">
+                      {plan.subtitle}
+                    </p>
+                  )}
                 </div>
 
                 {/* Price Display */}
@@ -419,7 +434,7 @@ export default function SubscriptionPlansView({ currentUser }) {
                 </div>
 
                 <div className="p-3 rounded-xl bg-[#242424] border border-white/10 text-xs font-mono text-white/90 max-w-xs mx-auto">
-                  <span>Billing Cycle: Yearly • {selectedPlan.price}</span>
+                  <span>Billing Cycle: Monthly • {selectedPlan.price}</span>
                 </div>
               </div>
             ) : (

@@ -198,22 +198,22 @@ export default function Header({
       const userPlan = currentUser?.subscription?.name || currentUser?.subscription?.id || currentUser?.subscription || currentUser?.plan;
       if (typeof userPlan === 'string') {
         const lower = userPlan.toLowerCase();
-        if (lower.includes('silver')) return 'silver';
-        if (lower.includes('elite')) return 'elite';
-        if (lower.includes('gold')) return 'gold';
+        if (lower.includes('student') || lower.includes('silver')) return 'student';
+        if (lower.includes('family') || lower.includes('elite')) return 'family';
+        if (lower.includes('single') || lower.includes('gold')) return 'single';
       }
       const stored = localStorage.getItem('sts_active_subscription');
       if (stored) {
         const parsed = JSON.parse(stored);
         const str = (parsed?.id || parsed?.name || '').toLowerCase();
-        if (str.includes('silver')) return 'silver';
-        if (str.includes('elite')) return 'elite';
-        if (str.includes('gold')) return 'gold';
+        if (str.includes('student') || str.includes('silver')) return 'student';
+        if (str.includes('family') || str.includes('elite')) return 'family';
+        if (str.includes('single') || str.includes('gold')) return 'single';
       }
     } catch (e) {
       console.warn('Header plan check:', e);
     }
-    return 'gold';
+    return 'family';
   };
 
   const [activePlan, setActivePlan] = useState(getNormalizedPlan);
@@ -255,12 +255,12 @@ export default function Header({
       ];
 
       return allModules.filter((m) => {
-        if (activePlan !== 'elite') {
+        if (activePlan !== 'family') {
           if (m.id === 'financial_intelligence' || m.id === 'income-streams') {
             return false;
           }
         }
-        if (activePlan === 'silver') {
+        if (activePlan === 'student') {
           return ['dashboard', 'segregation', 'split_collect', 'goal_target', 'bills_reminders', 'reward', 'business_plan', 'tourist_travel_budget', 'contact_us', 'settings'].includes(m.id);
         }
         return true;
@@ -410,7 +410,7 @@ export default function Header({
   const handleNavigateToModule = (moduleId) => {
     flushSearchReward();
     if (setActiveMainTab) setActiveMainTab('Expense');
-    if (activePlan !== 'elite' && (moduleId === 'financial_intelligence' || moduleId === 'income-streams')) {
+    if (activePlan !== 'family' && (moduleId === 'financial_intelligence' || moduleId === 'income-streams')) {
       if (setActiveTab) setActiveTab('subscription');
     } else {
       if (setActiveTab) setActiveTab(moduleId);

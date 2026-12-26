@@ -54,27 +54,27 @@ const getNormalizedPlan = (user) => {
     const userPlan = user?.subscription?.name || user?.subscription?.id || user?.subscription || user?.plan;
     if (typeof userPlan === 'string') {
       const lower = userPlan.toLowerCase();
-      if (lower.includes('silver')) return 'silver';
-      if (lower.includes('elite')) return 'elite';
-      if (lower.includes('gold')) return 'gold';
+      if (lower.includes('student') || lower.includes('silver')) return 'student';
+      if (lower.includes('family') || lower.includes('elite')) return 'family';
+      if (lower.includes('single') || lower.includes('gold')) return 'single';
     }
     const stored = localStorage.getItem('sts_active_subscription');
     if (stored) {
       const parsed = JSON.parse(stored);
       const str = (parsed?.id || parsed?.name || '').toLowerCase();
-      if (str.includes('silver')) return 'silver';
-      if (str.includes('elite')) return 'elite';
-      if (str.includes('gold')) return 'gold';
+      if (str.includes('student') || str.includes('silver')) return 'student';
+      if (str.includes('family') || str.includes('elite')) return 'family';
+      if (str.includes('single') || str.includes('gold')) return 'single';
     }
   } catch (e) {
     console.warn('Error reading sts_active_subscription in App:', e);
   }
-  return 'gold';
+  return 'family';
 };
 
 // Plan-based tab permissions checker
 const isTabAllowedForPlan = (tab, plan) => {
-  const p = (plan || 'gold').toLowerCase();
+  const p = (plan || 'family').toLowerCase();
   const t = (tab || '').toLowerCase().replace(/_/g, '-');
 
   // Common tabs allowed across all plans
@@ -94,9 +94,9 @@ const isTabAllowedForPlan = (tab, plan) => {
     return true;
   }
 
-  // Financial Intelligence and Income Streams are restricted exclusively to Elite Plan
+  // Financial Intelligence and Income Streams are restricted exclusively to Family Plan
   if (t === 'financial-intelligence' || t === 'income-streams') {
-    return p.includes('elite');
+    return p.includes('family') || p.includes('elite');
   }
 
   // Live Worth module has been removed; disallow to ensure clean redirect to dashboard
@@ -104,9 +104,9 @@ const isTabAllowedForPlan = (tab, plan) => {
     return false;
   }
 
-  // Silver plan allows only: Dashboard, Expenses (segregation), Split & Collect, Goal Target, Bill & Reminder (+ Contact Us & Settings)
+  // Student plan allows only: Dashboard, Expenses (segregation), Split & Collect, Goal Target, Bill & Reminder (+ Contact Us & Settings)
   // Hides: Financial Intelligence, AI Financial Assistant, Income Streams, Organisation Maintainer
-  if (p.includes('silver')) {
+  if (p.includes('student') || p.includes('silver')) {
     return (
       t === 'segregation' ||
       t === 'expenses' ||
@@ -117,12 +117,12 @@ const isTabAllowedForPlan = (tab, plan) => {
     );
   }
 
-  // Gold plan shows all modules EXCEPT Income Streams & Financial Intelligence
-  if (p.includes('gold')) {
+  // Single plan shows all modules EXCEPT Income Streams & Financial Intelligence
+  if (p.includes('single') || p.includes('gold')) {
     return t !== 'income-streams' && t !== 'financial-intelligence';
   }
 
-  // Elite plan shows all modules without restriction
+  // Family plan shows all modules without restriction
   return true;
 };
 
