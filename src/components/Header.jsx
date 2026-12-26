@@ -133,8 +133,8 @@ export default function Header({
     const loadSearchData = async () => {
       try {
         const [segRes, payRes] = await Promise.all([
-          apiClient.get('/api/segregation').catch(() => null),
-          apiClient.get('/api/payments').catch(() => null),
+          apiClient.get('/api/segregation', { retryOnColdStart: false }).catch(() => null),
+          apiClient.get('/api/payments', { retryOnColdStart: false }).catch(() => null),
         ]);
 
         const items = [];

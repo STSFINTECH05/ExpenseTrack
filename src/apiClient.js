@@ -45,6 +45,7 @@ let unauthorizedHandler = null;
 let activeCsrfPromise = null;
 let activeWarmupPromise = null;
 let lastWarmupAt = 0;
+let warmupAttempted = false;
 
 export function setCsrfToken(token) {
   csrfToken = token || null;
@@ -183,7 +184,7 @@ export async function checkHealthWithRetry({
 
       lastStatus = res.status;
       lastError = `HTTP ${res.status}`;
-      if (!TRANSIENT_COLD_START_STATUSES.has(res.status)) {
+      if (res.status === 429 || !TRANSIENT_COLD_START_STATUSES.has(res.status)) {
         return { ok: false, status: res.status, error: lastError };
       }
     } catch (err) {
@@ -213,15 +214,19 @@ export async function checkHealthWithRetry({
 
 /**
  * Silent fire-and-forget warmup ping to wake Render server and Neon PostgreSQL
+ * Runs once per mount/session (never retries on failure or repeated renders)
  */
 export async function warmUpBackend() {
   const now = Date.now();
   if (activeWarmupPromise) {
     return activeWarmupPromise;
   }
-  if (lastWarmupAt && now - lastWarmupAt < 30000) {
-    return true;
+  if (warmupAttempted && now - lastWarmupAt < 300000) {
+    return false;
   }
+
+  warmupAttempted = true;
+  lastWarmupAt = now;
 
   activeWarmupPromise = (async () => {
     const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
@@ -233,11 +238,10 @@ export async function warmUpBackend() {
         signal: controller ? controller.signal : undefined,
       });
       if (res.ok) {
-        lastWarmupAt = Date.now();
         return true;
       }
     } catch {
-      // Silent warmup failure — real requests will handle retries/feedback
+      // Silent warmup failure — do not retry aggressively
     } finally {
       if (timeoutId) clearTimeout(timeoutId);
       activeWarmupPromise = null;
@@ -387,6 +391,10 @@ export async function apiFetch(endpoint, options = {}) {
 
     try {
       response = await fetch(url, fetchOptions);
+
+      if (response.status === 429) {
+        break;
+      }
 
       if (
         canRetryColdStart &&

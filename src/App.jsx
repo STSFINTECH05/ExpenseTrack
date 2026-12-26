@@ -298,7 +298,7 @@ export default function App() {
       }
 
       try {
-        const res = await apiClient.get('/api/auth/me', { timeout: 120000 });
+        const res = await apiClient.get('/api/auth/me', { timeout: 120000, retryOnColdStart: false });
         if (res.ok) {
           const data = await res.json();
           if (data?.success && data?.user) {
@@ -605,9 +605,9 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
 
-  // Check Backend Health (retries transient 503 / cold-start failures automatically)
+  // Check Backend Health (single request, no aggressive retry loop)
   const checkHealth = useCallback(async () => {
-    const result = await apiClient.checkHealthWithRetry({ maxAttempts: 6 });
+    const result = await apiClient.checkHealthWithRetry({ maxAttempts: 1 });
     if (result.ok) {
       setBackendHealth(result.data);
     } else {
@@ -622,7 +622,7 @@ export default function App() {
     setError(null);
 
     try {
-      const res = await apiClient.get('/api/payments');
+      const res = await apiClient.get('/api/payments', { retryOnColdStart: false });
       if (!res.ok) {
         throw new Error(`Server returned HTTP ${res.status}: ${res.statusText}`);
       }
@@ -651,17 +651,20 @@ export default function App() {
     }
   }, [currentUser, fetchPayments]);
 
-  // Pause background health polling while viewing Extracted Statement Ledger (Expenses)
+  // Call /api/health once on mount; only poll when authenticated and outside Extracted Statement Ledger
   useEffect(() => {
     checkHealth();
-    if (activeTab === 'segregation') return undefined;
+  }, [checkHealth]);
+
+  useEffect(() => {
+    if (!currentUser || activeTab === 'segregation') return undefined;
     const interval = setInterval(() => {
       if (typeof document === 'undefined' || !document.hidden) {
         checkHealth();
       }
     }, 120000);
     return () => clearInterval(interval);
-  }, [activeTab, checkHealth]);
+  }, [currentUser, activeTab, checkHealth]);
 
   // Handle Submit Form
   const handleSubmit = async (e) => {
