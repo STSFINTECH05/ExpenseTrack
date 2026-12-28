@@ -98,7 +98,7 @@ function formatFlowAndNatureBadge(row) {
 function ReconciliationStatusBadge({ status }) {
   if (status === 'verified' || status === 'passed') {
     return (
-      <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+      <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-[#059669] border border-emerald-200">
         <CheckCircle2 className="w-3 h-3" />
         <span>VERIFIED</span>
       </span>
@@ -106,7 +106,7 @@ function ReconciliationStatusBadge({ status }) {
   }
   if (status === 'chain_verified') {
     return (
-      <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
+      <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
         <AlertTriangle className="w-3 h-3" />
         <span>CHAIN VERIFIED</span>
       </span>
@@ -114,14 +114,14 @@ function ReconciliationStatusBadge({ status }) {
   }
   if (status === 'mismatch' || status === 'failed') {
     return (
-      <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30">
+      <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-50 text-[#DC2626] border border-red-200">
         <AlertCircle className="w-3 h-3" />
         <span>MISMATCH</span>
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-500/15 text-slate-700 dark:text-slate-300 border border-slate-500/30">
+    <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-gray-100 text-gray-700 border border-gray-200">
       <HelpCircle className="w-3 h-3" />
       <span>NOT VERIFIABLE</span>
     </span>
@@ -968,63 +968,63 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
   }, []);
 
   return (
-    <div className="space-y-8 animate-fadeIn pb-12">
+    <div className="space-y-8 animate-fadeIn pb-12 bg-white">
       {/* Header bar */}
       <div className="mb-4">
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+        <h1 className="text-2xl font-bold tracking-tight text-gray-900">
           {t('dashboard', 'Dashboard')}
         </h1>
       </div>
 
       {/* Top Financial Summary Strip */}
       <section className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="rounded-2xl bg-white dark:bg-[#1f1f1f] border border-[#F3E8C8] dark:border-white/10 p-4 shadow-xs flex items-center justify-between gap-3">
+        <div className="rounded-2xl bg-white border border-gray-200 p-4 shadow-[0_1px_3px_rgba(15,23,42,0.04)] flex items-center justify-between gap-3">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-[#A3A3A3]">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-gray-500">
               Total Balance
             </p>
-            <p className="text-xl font-black text-slate-900 dark:text-[#FEF08A] mt-0.5 tabular-nums">
+            <p className="text-xl font-black text-[#DC2626] mt-0.5 tabular-nums">
               {formatINR(dashboardSummary.totalBalance)}
             </p>
-            <p className="text-[11px] text-slate-500 dark:text-[#A3A3A3] mt-0.5">
+            <p className="text-[11px] text-gray-500 mt-0.5">
               Unified ledger &amp; goal savings
             </p>
           </div>
-          <div className="p-2.5 rounded-xl bg-[#FAF0D1] dark:bg-[#FEF08A]/15 text-[#9A7318] dark:text-[#FEF08A] border border-[#EAD18A] dark:border-[#FDE047]/30 flex-shrink-0">
+          <div className="p-2.5 rounded-xl bg-red-50 text-[#DC2626] border border-red-200 flex-shrink-0">
             <Wallet className="w-5 h-5" />
           </div>
         </div>
 
-        <div className="rounded-2xl bg-white dark:bg-[#1f1f1f] border border-[#F3E8C8] dark:border-white/10 p-4 shadow-xs flex items-center justify-between gap-3">
+        <div className="rounded-2xl bg-white border border-gray-200 p-4 shadow-[0_1px_3px_rgba(15,23,42,0.04)] flex items-center justify-between gap-3">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-[#A3A3A3]">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-gray-500">
               Monthly Income ({dashboardSummary.monthLabel})
             </p>
-            <p className="text-xl font-black text-emerald-600 dark:text-emerald-400 mt-0.5 tabular-nums">
+            <p className="text-xl font-black text-[#059669] mt-0.5 tabular-nums">
               {formatINR(dashboardSummary.monthlyIncome)}
             </p>
-            <p className="text-[11px] text-slate-500 dark:text-[#A3A3A3] mt-0.5">
+            <p className="text-[11px] text-gray-500 mt-0.5">
               Active month inflows
             </p>
           </div>
-          <div className="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30 flex-shrink-0">
+          <div className="p-2.5 rounded-xl bg-emerald-50 text-[#059669] border border-emerald-200 flex-shrink-0">
             <TrendingUp className="w-5 h-5" />
           </div>
         </div>
 
-        <div className="rounded-2xl bg-white dark:bg-[#1f1f1f] border border-[#F3E8C8] dark:border-white/10 p-4 shadow-xs flex items-center justify-between gap-3">
+        <div className="rounded-2xl bg-white border border-gray-200 p-4 shadow-[0_1px_3px_rgba(15,23,42,0.04)] flex items-center justify-between gap-3">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-[#A3A3A3]">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-gray-500">
               Monthly Expense ({dashboardSummary.monthLabel})
             </p>
-            <p className="text-xl font-black text-rose-600 dark:text-rose-400 mt-0.5 tabular-nums">
+            <p className="text-xl font-black text-[#DC2626] mt-0.5 tabular-nums">
               {formatINR(dashboardSummary.monthlyExpense)}
             </p>
-            <p className="text-[11px] text-slate-500 dark:text-[#A3A3A3] mt-0.5">
+            <p className="text-[11px] text-gray-500 mt-0.5">
               Active month outflows
             </p>
           </div>
-          <div className="p-2.5 rounded-xl bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-500/30 flex-shrink-0">
+          <div className="p-2.5 rounded-xl bg-red-50 text-[#DC2626] border border-red-200 flex-shrink-0">
             <TrendingDown className="w-5 h-5" />
           </div>
         </div>
@@ -1035,21 +1035,19 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
         {/* ========================================================================= */}
         {/* CARD 1: Upload Bank Statement (PDF / CSV)                                */}
         {/* ========================================================================= */}
-        <div className="w-full min-w-0 rounded-2xl bg-[linear-gradient(180deg,#FDF9EC_0%,#FFFFFF_45%)] dark:bg-none dark:bg-[#1f1f1f] border border-[#F3E8C8] dark:border-white/10 p-6 sm:p-7 shadow-[0_4px_20px_rgba(212,175,55,0.06)] flex flex-col justify-between hover:border-[#E2C675] dark:hover:border-[#a66bff]/60 transition-all duration-200 relative overflow-hidden group">
-          <div className="hidden dark:block absolute top-0 right-0 w-32 h-32 bg-[#a66bff]/10 rounded-full blur-2xl pointer-events-none" />
-
+        <div className="w-full min-w-0 rounded-2xl bg-white border border-gray-200 p-6 sm:p-7 shadow-[0_1px_3px_rgba(15,23,42,0.04)] flex flex-col justify-between hover:border-gray-300 transition-all duration-200 relative overflow-hidden group">
           <div>
             {/* Card Header */}
-            <div className="flex items-start justify-between gap-4 pb-5 border-b border-[#F3E8C8] dark:border-white/10">
+            <div className="flex items-start justify-between gap-4 pb-5 border-b border-gray-200">
               <div className="flex items-center space-x-3.5">
-                <div className="p-3 rounded-xl bg-[#FAF0D1] dark:bg-[#a66bff]/15 text-[#9A7318] dark:text-[#a66bff] border border-[#EAD18A] dark:border-[#a66bff]/30 flex-shrink-0">
+                <div className="p-3 rounded-xl bg-blue-50 text-[#2563EB] border border-blue-200 flex-shrink-0">
                   <UploadCloud className="w-6 h-6" />
                 </div>
                 <div>
-                  <h3 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white tracking-tight">
+                  <h3 className="text-lg sm:text-xl font-black text-gray-900 tracking-tight">
                     Upload Bank Statement (PDF / CSV)
                   </h3>
-                  <p className="text-xs text-slate-500 dark:text-[#A3A3A3] mt-0.5">
+                  <p className="text-xs text-gray-500 mt-0.5">
                     Automated transaction extraction for all recognized banks
                   </p>
                 </div>
@@ -1058,15 +1056,15 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
 
             {/* Supported Badges */}
             <div className="flex flex-wrap items-center gap-2 mt-4 text-xs">
-              <span className="text-[11px] font-semibold text-slate-500 dark:text-[#A3A3A3] uppercase tracking-wider">
+              <span className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider">
                 Supported formats:
               </span>
-              <span className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-md bg-[#FAF3DC] dark:bg-rose-500/15 text-[#6B4F12] dark:text-rose-400 font-bold border border-[#E8D296] dark:border-rose-500/30 text-[11px]">
-                <FileText className="w-3.5 h-3.5 text-[#9A7318] dark:text-rose-400" />
+              <span className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-md bg-gray-50 text-gray-700 font-bold border border-gray-200 text-[11px]">
+                <FileText className="w-3.5 h-3.5 text-[#DC2626]" />
                 <span>PDF</span>
               </span>
-              <span className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-md bg-[#FAF3DC] dark:bg-[#a66bff]/15 text-[#6B4F12] dark:text-[#a66bff] font-bold border border-[#E8D296] dark:border-[#a66bff]/30 text-[11px]">
-                <FileSpreadsheet className="w-3.5 h-3.5 text-[#9A7318] dark:text-[#a66bff]" />
+              <span className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-md bg-gray-50 text-gray-700 font-bold border border-gray-200 text-[11px]">
+                <FileSpreadsheet className="w-3.5 h-3.5 text-[#059669]" />
                 <span>CSV</span>
               </span>
             </div>
@@ -1091,35 +1089,35 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
                   onClick={() => fileInputRef.current?.click()}
                   className={`relative cursor-pointer rounded-2xl border-2 border-dashed p-7 sm:p-9 text-center transition-all duration-200 flex flex-col items-center justify-center ${
                     dragActive
-                      ? 'border-[#9A7318] dark:border-[#FDE047] bg-[#FAF3DC] dark:bg-[#FEF08A]/10 scale-[1.01] shadow-md'
-                      : 'border-[#E2C675] dark:border-white/15 bg-[#FEFCF6] dark:bg-[#242424] hover:border-[#9A7318] dark:hover:border-[#a66bff]/60 hover:bg-[#FDF9EC] dark:hover:bg-[#242424]/80'
+                      ? 'border-[#2563EB] bg-blue-50/60 scale-[1.01] shadow-sm'
+                      : 'border-gray-300 bg-white hover:border-[#2563EB] hover:bg-blue-50/30'
                   }`}
                 >
-                  <div className="p-3.5 rounded-full bg-[#FAF0D1] dark:bg-[#a66bff]/15 text-[#9A7318] dark:text-[#a66bff] mb-3 border border-[#EAD18A] dark:border-[#a66bff]/30">
+                  <div className="p-3.5 rounded-full bg-blue-50 text-[#2563EB] mb-3 border border-blue-200">
                     <UploadCloud className="w-7 h-7 animate-pulse" />
                   </div>
 
-                  <p className="text-sm font-bold text-slate-800 dark:text-white">
-                    <span className="text-[#9A7318] dark:text-[#FEF08A] underline underline-offset-2">
+                  <p className="text-sm font-bold text-gray-800">
+                    <span className="text-[#2563EB] underline underline-offset-2">
                       Click to browse
                     </span>{' '}
                     or drag & drop your statement here
                   </p>
-                  <p className="text-xs text-slate-500 dark:text-[#A3A3A3] mt-1">
+                  <p className="text-xs text-gray-500 mt-1">
                     Upload your PDF or CSV statement (up to 25MB)
                   </p>
 
-                  <div className="mt-4 flex items-center space-x-2 text-[11px] text-[#6B4F12] dark:text-[#A3A3A3] bg-[#FAF3DC] dark:bg-[#171717] px-3 py-1.5 rounded-lg border border-[#E8D296] dark:border-white/10">
-                    <Lock className="w-3.5 h-3.5 text-[#9A7318] dark:text-[#a66bff]" />
+                  <div className="mt-4 flex items-center space-x-2 text-[11px] text-gray-600 bg-gray-50 px-3 py-1.5 rounded-lg border border-gray-200">
+                    <Lock className="w-3.5 h-3.5 text-[#2563EB]" />
                     <span>Password-protected bank statements are supported</span>
                   </div>
                 </div>
               ) : (
                 /* Selected File Card State */
-                <div className="rounded-2xl border border-[#F3E8C8] dark:border-white/10 bg-[#FEFCF6] dark:bg-[#242424] p-5 space-y-4">
+                <div className="rounded-2xl border border-gray-200 bg-white p-5 space-y-4">
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center space-x-3 overflow-hidden">
-                      <div className="p-2.5 rounded-xl bg-[#FAF0D1] dark:bg-[#a66bff]/15 text-[#9A7318] dark:text-[#a66bff] border border-[#EAD18A] dark:border-[#a66bff]/30 flex-shrink-0">
+                      <div className="p-2.5 rounded-xl bg-blue-50 text-[#2563EB] border border-blue-200 flex-shrink-0">
                         {selectedStatement.name.toLowerCase().endsWith('.csv') ? (
                           <FileSpreadsheet className="w-6 h-6" />
                         ) : (
@@ -1127,10 +1125,10 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
                         )}
                       </div>
                       <div className="min-w-0">
-                        <p className="text-sm font-bold text-slate-900 dark:text-white truncate" title={selectedStatement.name}>
+                        <p className="text-sm font-bold text-gray-900 truncate" title={selectedStatement.name}>
                           {selectedStatement.name}
                         </p>
-                        <p className="text-xs text-slate-500 dark:text-[#A3A3A3] mt-0.5">
+                        <p className="text-xs text-gray-500 mt-0.5">
                           {formatFileSize(selectedStatement.size)} • Statement Ready
                         </p>
                       </div>
@@ -1140,7 +1138,7 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
                       type="button"
                       onClick={removeFile}
                       disabled={deletingStatement}
-                      className="p-1.5 rounded-lg text-slate-400 dark:text-[#A3A3A3] hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/15 transition cursor-pointer disabled:opacity-50"
+                      className="p-1.5 rounded-lg text-gray-400 hover:text-[#DC2626] hover:bg-red-50 transition cursor-pointer disabled:opacity-50"
                       title="Remove file"
                     >
                       <Trash2 className="w-4 h-4" />
@@ -1150,13 +1148,13 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
                   {/* Progress Bar / Unlock / Success */}
                   {uploadStatus === 'uploading' && (
                     <div className="space-y-1.5">
-                      <div className="flex justify-between text-xs text-slate-600 dark:text-[#A3A3A3]">
+                      <div className="flex justify-between text-xs text-gray-600">
                         <span>Parsing bank statements...</span>
-                        <span className="font-mono font-bold text-[#9A7318] dark:text-[#FEF08A]">{uploadProgress}%</span>
+                        <span className="font-mono font-bold text-[#2563EB]">{uploadProgress}%</span>
                       </div>
-                      <div className="w-full bg-[#FAF3DC] dark:bg-[#171717] rounded-full h-2 overflow-hidden">
+                      <div className="w-full bg-gray-100 rounded-full h-2 overflow-hidden">
                         <div
-                          className="bg-[linear-gradient(90deg,#E8C973_0%,#C89D28_100%)] dark:bg-none dark:bg-[#FEF08A] h-2 rounded-full transition-all duration-300"
+                          className="bg-[#2563EB] h-2 rounded-full transition-all duration-300"
                           style={{ width: `${uploadProgress}%` }}
                         />
                       </div>
@@ -1170,12 +1168,12 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
                         value={pdfPassword}
                         onChange={(e) => setPdfPassword(e.target.value)}
                         placeholder="Enter PDF password to unlock"
-                        className="flex-1 px-3 py-1.5 rounded-lg border border-[#E2C675] dark:border-white/15 bg-white dark:bg-[#171717] text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-[#9A7318]"
+                        className="flex-1 px-3 py-1.5 rounded-lg border border-gray-300 bg-white text-xs text-gray-900 focus:outline-none focus:ring-1 focus:ring-[#2563EB]"
                       />
                       <button
                         type="submit"
                         disabled={unlocking || !pdfPassword}
-                        className="px-3 py-1.5 rounded-lg bg-[linear-gradient(135deg,#FBF0C9_0%,#F5E1A4_100%)] dark:bg-none dark:bg-[#FEF08A] border border-[#E8C973] dark:border-[#FDE047] text-[#1E293B] text-xs font-semibold cursor-pointer disabled:opacity-50"
+                        className="px-3 py-1.5 rounded-lg bg-[#2563EB] hover:bg-blue-700 border border-[#2563EB] text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
                       >
                         {unlocking ? 'Unlocking...' : 'Unlock & Parse'}
                       </button>
@@ -1183,15 +1181,15 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
                   )}
 
                   {uploadStatus === 'uploaded' && (
-                    <div className="p-3 rounded-xl bg-[#FAF3DC] dark:bg-[#a66bff]/15 border border-[#E8D296] dark:border-[#a66bff]/30 text-xs flex items-center justify-between gap-2">
-                      <span className="font-medium text-[#6B4F12] dark:text-white">
+                    <div className="p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs flex items-center justify-between gap-2">
+                      <span className="font-medium text-blue-900">
                         Statement uploaded. Ready to parse.
                       </span>
                       <button
                         type="button"
                         onClick={() => extractStatementById(selectedStatement.id)}
                         disabled={!selectedStatement?.id}
-                        className="px-2.5 py-1 rounded-md bg-white dark:bg-[#171717] border border-[#E8C973] dark:border-[#a66bff]/40 text-[#9A7318] dark:text-[#FEF08A] font-semibold cursor-pointer disabled:opacity-50"
+                        className="px-2.5 py-1 rounded-md bg-[#2563EB] hover:bg-blue-700 border border-[#2563EB] text-white font-semibold cursor-pointer disabled:opacity-50"
                       >
                         Parse now
                       </button>
@@ -1203,7 +1201,7 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
                       <button
                         type="button"
                         onClick={() => extractStatementById(selectedStatement.id)}
-                        className="px-2.5 py-1 rounded-md bg-white dark:bg-[#171717] border border-[#E8C973] dark:border-[#a66bff]/40 text-[#9A7318] dark:text-[#FEF08A] text-xs font-semibold cursor-pointer"
+                        className="px-2.5 py-1 rounded-md bg-white border border-gray-200 hover:border-[#2563EB] text-[#2563EB] text-xs font-semibold cursor-pointer"
                       >
                         Retry parse
                       </button>
@@ -1212,15 +1210,15 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
 
                   {uploadStatus === 'success' && (
                     <div className="space-y-4">
-                      <div className="p-3 rounded-xl bg-[#FAF3DC] dark:bg-[#a66bff]/15 border border-[#E8D296] dark:border-[#a66bff]/30 text-[#9A7318] dark:text-[#a66bff] text-xs flex items-center justify-between gap-2">
+                      <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-[#059669] text-xs flex items-center justify-between gap-2">
                         <div className="flex items-center space-x-2">
-                          <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
-                          <span className="font-medium text-[#6B4F12] dark:text-white">
+                          <CheckCircle2 className="w-4 h-4 flex-shrink-0 text-[#059669]" />
+                          <span className="font-medium text-[#059669]">
                             Statement parsed successfully! Ready for ledger synchronization.
                           </span>
                         </div>
                         {selectedStatement.rowCountExtracted > 0 && (
-                          <span className="px-2 py-0.5 rounded-full bg-white/80 dark:bg-[#171717] border border-[#E8D296] dark:border-white/10 text-[11px] font-mono font-bold text-[#6B4F12] dark:text-[#FEF08A] whitespace-nowrap">
+                          <span className="px-2 py-0.5 rounded-full bg-white border border-emerald-200 text-[11px] font-mono font-bold text-[#059669] whitespace-nowrap">
                             {selectedStatement.rowCountExtracted} rows
                           </span>
                         )}
@@ -1228,20 +1226,20 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
 
                       {/* Inline Classified Transactions Review & Confirmation Gate */}
                       {previewBusy && !activePreview && (
-                        <div className="p-3 rounded-xl bg-white dark:bg-[#171717] border border-[#F3E8C8] dark:border-white/10 text-xs text-slate-600 dark:text-[#A3A3A3] flex items-center space-x-2">
-                          <RefreshCw className="w-4 h-4 animate-spin text-[#9A7318] dark:text-[#FEF08A]" />
+                        <div className="p-3 rounded-xl bg-white border border-gray-200 text-xs text-gray-600 flex items-center space-x-2">
+                          <RefreshCw className="w-4 h-4 animate-spin text-[#2563EB]" />
                           <span>Loading classified transactions for review...</span>
                         </div>
                       )}
 
                       {activePreview && (
-                        <div className="p-3.5 rounded-xl bg-white dark:bg-[#171717] border border-[#E8D296] dark:border-white/10 space-y-3.5">
+                        <div className="p-3.5 rounded-xl bg-white border border-gray-200 shadow-[0_1px_3px_rgba(15,23,42,0.04)] space-y-3.5">
                           {/* Review Gate & Action Bar */}
-                          <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#F3E8C8] dark:border-white/10">
+                          <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-gray-200">
                             <div className="flex flex-wrap items-center gap-2">
                               <ReconciliationStatusBadge status={activePreview.statement.reconciliationStatus} />
                               {(activePreview.statement.periodStart || activePreview.statement.periodEnd) && (
-                                <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full bg-[#FAF3DC] dark:bg-[#242424] border border-[#E8D296] dark:border-white/10 text-[10px] font-semibold text-[#6B4F12] dark:text-slate-200">
+                                <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full bg-gray-50 border border-gray-200 text-[10px] font-semibold text-gray-700">
                                   <Calendar className="w-3 h-3" />
                                   <span>
                                     {activePreview.statement.periodStart
@@ -1255,17 +1253,17 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
                                 </span>
                               )}
                               {activePreview.statement.reconciliationStatus === 'chain_verified' && (
-                                <span className="text-[10px] font-semibold text-amber-700 dark:text-amber-300">
+                                <span className="text-[10px] font-semibold text-amber-700">
                                   tail not independently verified
                                 </span>
                               )}
                               {activePreview.statement.status === 'confirmed' && (
-                                <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">
+                                <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-[#059669] border border-emerald-200 text-[10px] font-bold">
                                   Posted - {activePreview.statement.rowCountConfirmed || 0} rows
                                 </span>
                               )}
                               {activePreview.statement.status === 'partially_confirmed' && (
-                                <span className="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10px] font-bold">
+                                <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-bold">
                                   Partially Posted - {activePreview.statement.rowCountConfirmed || 0} rows
                                 </span>
                               )}
@@ -1283,9 +1281,9 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
                                 onClick={() =>
                                   handleClassifyStatement(activePreview.statement.id, { keepFilter: true })
                                 }
-                                className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-[#FAF3DC] hover:bg-[#F5E1A4] dark:bg-amber-500/15 dark:hover:bg-amber-500/25 border border-[#E8D296] dark:border-amber-500/30 text-[#6B4F12] dark:text-amber-300 text-[11px] font-bold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                                className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-white hover:bg-gray-50 border border-gray-200 text-gray-700 text-[11px] font-bold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                               >
-                                <Sparkles className="w-3 h-3" />
+                                <Sparkles className="w-3 h-3 text-[#2563EB]" />
                                 <span>{classifyBusy ? 'Reclassifying...' : 'Reclassify'}</span>
                               </button>
 
@@ -1294,7 +1292,7 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
                                   type="button"
                                   disabled={postPreviewBusy || postBusy}
                                   onClick={() => handleLoadPostPreview(activePreview.statement.id)}
-                                  className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold cursor-pointer disabled:opacity-50"
+                                  className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-[#2563EB] hover:bg-blue-700 text-white text-[11px] font-bold cursor-pointer disabled:opacity-50"
                                 >
                                   <Eye className="w-3.5 h-3.5" />
                                   <span>{postPreviewBusy ? 'Loading...' : 'Preview Posting'}</span>
@@ -1325,10 +1323,10 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
                             <div
                               className={`p-2.5 rounded-xl border text-[11px] space-y-1.5 ${
                                 activePreview.statement.reconciliationStatus === 'mismatch'
-                                  ? 'bg-rose-50 dark:bg-rose-500/10 border-rose-200 dark:border-rose-500/30 text-rose-800 dark:text-rose-200'
+                                  ? 'bg-red-50 border-red-200 text-[#DC2626]'
                                   : activePreview.statement.reconciliationStatus === 'chain_verified'
-                                  ? 'bg-amber-50 dark:bg-amber-500/10 border-amber-200 dark:border-amber-500/30 text-amber-900 dark:text-amber-200'
-                                  : 'bg-[#FEFCF6] dark:bg-[#242424] border-[#E8D296] dark:border-white/10 text-slate-700 dark:text-slate-200'
+                                  ? 'bg-amber-50 border-amber-200 text-amber-800'
+                                  : 'bg-gray-50 border-gray-200 text-gray-700'
                               }`}
                             >
                               <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
@@ -1352,7 +1350,7 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
                                 </span>
                                 {activePreview.statement.difference !== null &&
                                   Number(activePreview.statement.difference) !== 0 && (
-                                    <span className="text-rose-600 dark:text-rose-300 font-bold">
+                                    <span className="text-[#DC2626] font-bold">
                                       Difference:{' '}
                                       <span className="font-mono">
                                         {formatInrString(activePreview.statement.difference)}
@@ -1369,7 +1367,7 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
                           )}
 
                           {periodCoverageCheck?.status === 'failed' && (
-                            <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-500/10 border border-rose-300 dark:border-rose-500/30 text-xs text-rose-800 dark:text-rose-200 space-y-1.5">
+                            <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-[#DC2626] space-y-1.5">
                               <p className="font-bold">{periodCoverageCheck.reason}</p>
                               {Array.isArray(periodCoverageCheck.outOfRangeTransactions) && periodCoverageCheck.outOfRangeTransactions.length > 0 && (
                                 <p>
@@ -1388,18 +1386,18 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
                                 {activePreview.monthSummaries.map((ms) => (
                                   <div
                                     key={ms.month}
-                                    className="px-2.5 py-1 rounded-lg bg-[#FEFCF6] dark:bg-[#242424] border border-[#E8D296] dark:border-white/10 text-[11px]"
+                                    className="px-2.5 py-1 rounded-lg bg-white border border-gray-200 text-[11px]"
                                   >
-                                    <span className="font-bold text-slate-800 dark:text-slate-200">
+                                    <span className="font-bold text-gray-900">
                                       {ms.month}
                                     </span>{' '}
-                                    <span className="text-slate-500 dark:text-slate-400">
+                                    <span className="text-gray-500">
                                       ({ms.totalCount} rows)
                                     </span>
-                                    <span className="ml-2 font-mono font-semibold text-emerald-600 dark:text-emerald-400">
+                                    <span className="ml-2 font-mono font-semibold text-[#059669]">
                                       +{formatInrString(ms.totalCredits)}
                                     </span>
-                                    <span className="ml-1.5 font-mono font-semibold text-rose-600 dark:text-rose-400">
+                                    <span className="ml-1.5 font-mono font-semibold text-[#DC2626]">
                                       -{formatInrString(ms.totalDebits)}
                                     </span>
                                   </div>
@@ -1465,7 +1463,7 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
 
                           {/* Dry-Run Monthly Posting Preview Panel */}
                           {postPreview && (
-                            <div className="p-3 rounded-xl bg-[#FEFCF6] dark:bg-[#242424] border border-indigo-500/30 space-y-2.5">
+                            <div className="p-3 rounded-xl bg-white border border-gray-200 shadow-[0_1px_3px_rgba(15,23,42,0.04)] space-y-2.5">
                               <div className="flex flex-wrap items-center justify-between gap-2">
                                 <div>
                                   <h5 className="text-xs font-black text-slate-900 dark:text-slate-100">
@@ -1535,9 +1533,9 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
                                 )}
 
                               {postPreview.months?.length > 0 && (
-                                <div className="overflow-x-auto rounded-lg border border-[#F3E8C8] dark:border-white/10">
+                                <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white">
                                   <table className="w-full text-left border-collapse text-[11px]">
-                                    <thead className="bg-[#FAF3DC] dark:bg-slate-800/90 text-slate-700 dark:text-slate-300">
+                                    <thead className="bg-gray-50 text-gray-700 border-b border-gray-200">
                                       <tr>
                                         <th className="py-1.5 px-2 font-bold">Month</th>
                                         <th className="py-1.5 px-2 font-bold text-right">Rows</th>
@@ -1548,7 +1546,7 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
                                         <th className="py-1.5 px-2 font-bold text-right">Dup Skip</th>
                                       </tr>
                                     </thead>
-                                    <tbody className="divide-y divide-[#F3E8C8] dark:divide-white/10">
+                                    <tbody className="divide-y divide-gray-200">
                                       {postPreview.months.map((m) => (
                                         <tr key={m.month}>
                                           <td className="py-1.5 px-2 font-mono font-bold text-slate-800 dark:text-slate-200">
@@ -1585,7 +1583,7 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
                           {activePreview.classificationAvailable &&
                             Array.isArray(activePreview.uncategorisedGroups) &&
                             activePreview.uncategorisedGroups.length > 0 && (
-                              <div className="p-2.5 rounded-xl bg-[#FEFCF6] dark:bg-[#242424] border border-amber-500/30 space-y-2">
+                              <div className="p-2.5 rounded-xl bg-white border border-gray-200 shadow-[0_1px_3px_rgba(15,23,42,0.04)] space-y-2">
                                 <div className="flex items-center justify-between gap-2">
                                   <h5 className="text-[11px] font-black text-slate-900 dark:text-slate-100">
                                     Uncategorised Payees ({activePreview.uncategorisedGroups.length})
@@ -1610,7 +1608,7 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
                                     return (
                                       <div
                                         key={group.groupKey}
-                                        className="p-2 rounded-lg bg-white dark:bg-[#171717] border border-[#F3E8C8] dark:border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px]"
+                                        className="p-2 rounded-lg bg-white border border-gray-200 flex flex-wrap items-center justify-between gap-2 text-[11px]"
                                       >
                                         <div className="min-w-0">
                                           <div className="font-bold text-slate-900 dark:text-slate-100 truncate">
@@ -1639,7 +1637,7 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
                                               }))
                                             }
                                             aria-label={`Flow type for ${group.displayName}`}
-                                            className="rounded-md border border-[#E2C675] dark:border-white/15 bg-white dark:bg-[#1f1f1f] px-1.5 py-1 text-[10px] text-slate-800 dark:text-slate-100 disabled:opacity-50"
+                                            className="rounded-md border border-gray-300 bg-white px-1.5 py-1 text-[10px] text-gray-900 disabled:opacity-50"
                                           >
                                             {FLOW_TYPE_OPTIONS.map((opt) => (
                                               <option key={opt.value} value={opt.value}>
@@ -1661,7 +1659,7 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
                                               }))
                                             }
                                             aria-label={`Category for ${group.displayName}`}
-                                            className="rounded-md border border-[#E2C675] dark:border-white/15 bg-white dark:bg-[#1f1f1f] px-1.5 py-1 text-[10px] text-slate-800 dark:text-slate-100 disabled:opacity-50"
+                                            className="rounded-md border border-gray-300 bg-white px-1.5 py-1 text-[10px] text-gray-900 disabled:opacity-50"
                                           >
                                             {categoryOptions.map((cat) => (
                                               <option key={cat} value={cat}>
@@ -1708,12 +1706,12 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
                           {/* My Rules (User-Confirmed Payee Rules) */}
                           {Array.isArray(activePreview.categoryRules) &&
                             activePreview.categoryRules.length > 0 && (
-                              <div className="p-2.5 rounded-xl bg-[#FEFCF6] dark:bg-[#242424] border border-[#F3E8C8] dark:border-white/10 space-y-1.5">
+                              <div className="p-2.5 rounded-xl bg-white border border-gray-200 space-y-1.5">
                                 <div className="flex items-center justify-between">
-                                  <h5 className="text-[11px] font-black text-slate-900 dark:text-slate-100">
+                                  <h5 className="text-[11px] font-black text-gray-900">
                                     My rules ({activePreview.categoryRules.length})
                                   </h5>
-                                  <span className="text-[10px] text-slate-400">
+                                  <span className="text-[10px] text-gray-500">
                                     Applied across statements
                                   </span>
                                 </div>
@@ -1721,7 +1719,7 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
                                   {activePreview.categoryRules.map((rule) => (
                                     <div
                                       key={rule.id}
-                                      className="flex flex-wrap items-center justify-between gap-2 px-2 py-1 rounded-md bg-white dark:bg-[#171717] border border-[#F3E8C8] dark:border-white/10 text-[10px]"
+                                      className="flex flex-wrap items-center justify-between gap-2 px-2 py-1 rounded-md bg-white border border-gray-200 text-[10px]"
                                     >
                                       <div className="flex flex-wrap items-center gap-1.5 min-w-0">
                                         <span className="font-bold text-slate-900 dark:text-slate-100 truncate">
@@ -1753,7 +1751,7 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
                           {/* Filter Tabs + Classified Transactions Table */}
                           <div className="space-y-2">
                             <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                              <span className="font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                              <span className="font-bold uppercase tracking-wider text-gray-500">
                                 Classified Transactions ({filteredPreviewRows.length})
                               </span>
                               <div className="flex flex-wrap items-center gap-1">
@@ -1771,8 +1769,8 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
                                     onClick={() => setPreviewFilter(tab.id)}
                                     className={`px-2 py-0.5 rounded-md font-bold cursor-pointer transition ${
                                       previewFilter === tab.id
-                                        ? 'bg-emerald-600 text-white'
-                                        : 'bg-[#FEFCF6] dark:bg-[#242424] text-slate-600 dark:text-slate-300 border border-[#E8D296] dark:border-white/10'
+                                        ? 'bg-[#2563EB] text-white border border-[#2563EB]'
+                                        : 'bg-white text-gray-700 border border-gray-200 hover:bg-gray-50'
                                     }`}
                                   >
                                     {tab.label}
@@ -1782,14 +1780,14 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
                             </div>
 
                             {rowSaveError && (
-                              <p className="text-[11px] text-rose-600 dark:text-rose-400 font-semibold">
+                              <p className="text-[11px] text-[#DC2626] font-semibold">
                                 {rowSaveError}
                               </p>
                             )}
 
-                            <div className="overflow-x-auto overflow-y-auto max-h-[680px] rounded-xl border border-[#F3E8C8] dark:border-white/10 bg-white dark:bg-[#171717]">
+                            <div className="overflow-x-auto overflow-y-auto max-h-[680px] rounded-xl border border-gray-200 bg-white shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
                               <table className="w-full text-left border-collapse text-[11px]">
-                                <thead className="sticky top-0 z-10 bg-[#F5EFE6] dark:bg-[#242424] text-slate-700 dark:text-slate-300 shadow-[inset_0_-1px_0_rgba(243,232,200,0.9)] dark:shadow-[inset_0_-1px_0_rgba(255,255,255,0.1)]">
+                                <thead className="sticky top-0 z-10 bg-gray-50 text-gray-700 shadow-[inset_0_-1px_0_#E5E7EB]">
                                   <tr>
                                     <th className="py-2 px-2.5 font-bold whitespace-nowrap">Date</th>
                                     <th className="py-2 px-2.5 font-bold whitespace-nowrap">Channel</th>
@@ -1801,7 +1799,7 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
                                     <th className="py-2 px-2.5 font-bold whitespace-nowrap">Action</th>
                                   </tr>
                                 </thead>
-                                <tbody className="divide-y divide-[#F3E8C8]/70 dark:divide-white/10">
+                                <tbody className="divide-y divide-gray-200">
                                   {filteredPreviewRows.length === 0 ? (
                                     <tr>
                                       <td
@@ -1824,16 +1822,16 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
 
                                       return (
                                         <React.Fragment key={row.id}>
-                                          <tr className="hover:bg-[#FDF9EC] dark:hover:bg-white/5">
-                                            <td className="py-1.5 px-2.5 font-mono whitespace-nowrap text-slate-700 dark:text-slate-300">
+                                          <tr className="hover:bg-gray-50">
+                                            <td className="py-1.5 px-2.5 font-mono whitespace-nowrap text-gray-700">
                                               {row.txnDate ? formatDateDDMMMYYYY(row.txnDate) : row.rawDateText || '—'}
                                             </td>
                                             <td className="py-1.5 px-2.5 whitespace-nowrap">
-                                              <span className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-mono text-[10px] font-bold">
+                                              <span className="px-1.5 py-0.5 rounded bg-gray-100 text-gray-700 font-mono text-[10px] font-bold">
                                                 {row.detectedChannel || 'OTHER'}
                                               </span>
                                             </td>
-                                            <td className="py-1.5 px-2.5 text-slate-800 dark:text-slate-200 min-w-[180px] max-w-[260px] whitespace-normal break-words">
+                                            <td className="py-1.5 px-2.5 text-gray-900 min-w-[180px] max-w-[260px] whitespace-normal break-words">
                                               <div className="font-semibold break-words">
                                                 {row.counterpartyDisplay ||
                                                   row.normalizedCounterparty ||
@@ -1850,7 +1848,7 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
                                                     ).toLowerCase()) ||
                                                 row.rawDescription) && (
                                                 <div
-                                                  className="text-[10px] text-slate-400 break-all mt-0.5"
+                                                  className="text-[10px] text-gray-500 break-all mt-0.5"
                                                   title={row.rawDescription || ''}
                                                 >
                                                   {row.vpaHandle || row.cleanMerchant || row.rawDescription}
@@ -1860,10 +1858,10 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
                                             <td
                                               className={`py-1.5 px-2.5 text-right font-mono whitespace-nowrap font-bold ${
                                                 row.direction === 'credit'
-                                                  ? 'text-emerald-600 dark:text-emerald-400'
+                                                  ? 'text-[#059669]'
                                                   : row.direction === 'debit'
-                                                  ? 'text-rose-600 dark:text-rose-400'
-                                                  : 'text-slate-500'
+                                                  ? 'text-[#DC2626]'
+                                                  : 'text-gray-500'
                                               }`}
                                             >
                                               {row.amount
@@ -2021,7 +2019,7 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
                                                     value={editFlowType}
                                                     onChange={(e) => setEditFlowType(e.target.value)}
                                                     aria-label="Edit flow and nature"
-                                                    className="rounded-lg border border-[#E2C675] dark:border-slate-700 bg-white dark:bg-[#1f1f1f] px-2 py-1 text-[11px] text-slate-900 dark:text-slate-100"
+                                                    className="rounded-lg border border-gray-300 bg-white px-2 py-1 text-[11px] text-gray-900"
                                                   >
                                                     {FLOW_TYPE_OPTIONS.map((opt) => (
                                                       <option key={opt.value} value={opt.value}>
@@ -2034,7 +2032,7 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
                                                     value={editCategory}
                                                     onChange={(e) => setEditCategory(e.target.value)}
                                                     aria-label="Edit category"
-                                                    className="rounded-lg border border-[#E2C675] dark:border-slate-700 bg-white dark:bg-[#1f1f1f] px-2 py-1 text-[11px] text-slate-900 dark:text-slate-100"
+                                                    className="rounded-lg border border-gray-300 bg-white px-2 py-1 text-[11px] text-gray-900"
                                                   >
                                                     {categoryOptions.map((cat) => (
                                                       <option key={cat} value={cat}>
@@ -2083,7 +2081,7 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
-                      className="text-xs font-semibold text-[#9A7318] dark:text-[#a66bff] hover:text-[#6B4F12] dark:hover:text-white underline cursor-pointer"
+                      className="text-xs font-semibold text-[#2563EB] hover:text-blue-700 underline cursor-pointer"
                     >
                       Choose different file
                     </button>
@@ -2091,7 +2089,7 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
                     <button
                       type="button"
                       onClick={() => handleNavigate('segregation')}
-                      className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-[linear-gradient(135deg,#FBF0C9_0%,#F5E1A4_100%)] hover:brightness-95 dark:bg-none dark:bg-[#FEF08A] dark:hover:bg-[#FDE047] border border-[#E8C973] dark:border-[#FDE047] text-[#1E293B] text-xs font-semibold transition shadow-sm active:scale-95 cursor-pointer"
+                      className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-[#2563EB] hover:bg-blue-700 border border-[#2563EB] text-white text-xs font-semibold transition shadow-sm active:scale-95 cursor-pointer"
                     >
                       <span>View Extracted Ledger</span>
                       <ArrowRight className="w-3.5 h-3.5" />
@@ -2101,7 +2099,7 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
               )}
 
               {errorMessage && (
-                <div className="mt-3 p-3 rounded-xl bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs flex items-center space-x-2">
+                <div className="mt-3 p-3 rounded-xl bg-red-50 border border-red-200 text-[#DC2626] text-xs flex items-center space-x-2">
                   <AlertCircle className="w-4 h-4 flex-shrink-0" />
                   <span>{errorMessage}</span>
                 </div>
@@ -2110,9 +2108,9 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
           </div>
 
           {/* Card Footer Security Guarantee & Ledger Posting Status */}
-          <div className="mt-6 pt-4 border-t border-[#F3E8C8] dark:border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-[#A3A3A3]">
+          <div className="mt-6 pt-4 border-t border-gray-200 flex flex-wrap items-center justify-between gap-2 text-xs text-gray-500">
             <div className="flex items-center space-x-1.5">
-              <ShieldCheck className="w-4 h-4 text-[#9A7318] dark:text-[#a66bff] flex-shrink-0" />
+              <ShieldCheck className="w-4 h-4 text-[#2563EB] flex-shrink-0" />
               <span>
                 {activePreview
                   ? activePreview.ledgerPostingEnabled
@@ -2125,13 +2123,13 @@ export default function DashboardView({ setActiveTab, onNavigateToSegregation, o
               <button
                 type="button"
                 onClick={() => handleNavigate('segregation')}
-                className="inline-flex items-center space-x-1 text-xs font-semibold text-[#9A7318] dark:text-[#FEF08A] hover:underline cursor-pointer"
+                className="inline-flex items-center space-x-1 text-xs font-semibold text-[#2563EB] hover:underline cursor-pointer"
               >
                 <span>Open Manual Ledger</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </button>
             ) : (
-              <span className="text-[11px] text-slate-500 dark:text-[#A3A3A3]">100% Confidential</span>
+              <span className="text-[11px] text-gray-500">100% Confidential</span>
             )}
           </div>
         </div>

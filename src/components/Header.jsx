@@ -445,7 +445,7 @@ export default function Header({
 
   return (
     <header
-      className="sticky top-0 z-40 bg-white dark:bg-[#171717] backdrop-blur-xl border-b border-[#F3E8C8] dark:border-white/10 shadow-[0_2px_12px_rgba(212,175,55,0.05)] w-full max-w-full transition-colors duration-200"
+      className="sticky top-0 z-40 bg-white border-b border-gray-200 shadow-[0_1px_3px_rgba(15,23,42,0.04)] w-full max-w-full transition-colors duration-200"
       style={{
         width: '100%',
         maxWidth: '100%',
@@ -470,11 +470,11 @@ export default function Header({
           <button
             type="button"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="md:hidden p-1.5 sm:p-2 rounded-xl text-slate-700 dark:text-[#A3A3A3] hover:text-slate-900 dark:hover:text-white bg-white dark:bg-[#1f1f1f] hover:bg-[#FDF9EC] dark:hover:bg-[#242424] border border-[#F3E8C8] dark:border-white/10 hover:border-[#E8C973] dark:hover:border-[#a66bff]/60 transition cursor-pointer flex-shrink-0"
+            className="md:hidden p-1.5 sm:p-2 rounded-xl text-gray-700 hover:text-gray-900 bg-white hover:bg-gray-50 border border-gray-200 hover:border-gray-300 transition cursor-pointer flex-shrink-0"
             aria-label="Toggle Navigation Menu"
             title="Open Menu"
           >
-            {isMobileMenuOpen ? <X className="w-5 h-5 text-[#9A7318] dark:text-[#FEF08A]" /> : <Menu className="w-5 h-5" />}
+            {isMobileMenuOpen ? <X className="w-5 h-5 text-[#2563EB]" /> : <Menu className="w-5 h-5" />}
           </button>
 
           {/* Clickable Logo that toggles the sidebar */}
@@ -499,7 +499,7 @@ export default function Header({
         {/* ========================================================= */}
         <div className="flex items-center justify-center mx-1 sm:mx-2 md:mx-4">
           <nav
-            className="flex items-center space-x-0.5 sm:space-x-1 bg-[#FAF9F5] dark:bg-[#1f1f1f] p-0.5 sm:p-1 rounded-xl border border-[#F3E8C8] dark:border-white/10 shadow-xs"
+            className="flex items-center space-x-0.5 sm:space-x-1 bg-gray-100/80 p-0.5 sm:p-1 rounded-xl border border-gray-200 shadow-xs"
             aria-label="Primary Navigation"
           >
             {/* Expense Tab */}
@@ -508,8 +508,8 @@ export default function Header({
               onClick={() => setActiveMainTab && setActiveMainTab('Expense')}
               className={`px-2 sm:px-3 md:px-4 py-1 sm:py-1.5 rounded-lg text-xs transition-all duration-200 cursor-pointer ${
                 activeMainTab === 'Expense'
-                  ? 'bg-[linear-gradient(135deg,#FBF0C9_0%,#F5E1A4_100%)] hover:bg-[linear-gradient(135deg,#F7E7B0_0%,#EED382_100%)] text-[#1E293B] shadow-xs font-bold border border-[#E8C973] dark:bg-none dark:bg-[#FEF08A] dark:border-[#FDE047]'
-                  : 'font-semibold text-slate-700 dark:text-[#A3A3A3] hover:text-slate-900 dark:hover:text-white hover:bg-white dark:hover:bg-[#242424]'
+                  ? 'bg-[#2563EB] hover:bg-blue-700 text-white shadow-xs font-bold border border-[#2563EB]'
+                  : 'font-semibold text-gray-700 hover:text-gray-900 hover:bg-white'
               }`}
             >
               {t('expense_tab', 'Expense')}
@@ -521,8 +521,8 @@ export default function Header({
               onClick={() => setActiveMainTab && setActiveMainTab('Wallet')}
               className={`px-2 sm:px-3 md:px-4 py-1 sm:py-1.5 rounded-lg text-xs transition-all duration-200 cursor-pointer ${
                 activeMainTab === 'Wallet'
-                  ? 'bg-[linear-gradient(135deg,#FBF0C9_0%,#F5E1A4_100%)] hover:bg-[linear-gradient(135deg,#F7E7B0_0%,#EED382_100%)] text-[#1E293B] shadow-xs font-bold border border-[#E8C973] dark:bg-none dark:bg-[#FEF08A] dark:border-[#FDE047]'
-                  : 'font-semibold text-slate-700 dark:text-[#A3A3A3] hover:text-slate-900 dark:hover:text-white hover:bg-white dark:hover:bg-[#242424]'
+                  ? 'bg-[#2563EB] hover:bg-blue-700 text-white shadow-xs font-bold border border-[#2563EB]'
+                  : 'font-semibold text-gray-700 hover:text-gray-900 hover:bg-white'
               }`}
             >
               {t('wallet_tab', 'Wallet')}
@@ -534,8 +534,8 @@ export default function Header({
               onClick={() => setActiveMainTab && setActiveMainTab('Social')}
               className={`px-2 sm:px-3 md:px-4 py-1 sm:py-1.5 rounded-lg text-xs transition-all duration-200 cursor-pointer ${
                 activeMainTab === 'Social'
-                  ? 'bg-[linear-gradient(135deg,#FBF0C9_0%,#F5E1A4_100%)] hover:bg-[linear-gradient(135deg,#F7E7B0_0%,#EED382_100%)] text-[#1E293B] shadow-xs font-bold border border-[#E8C973] dark:bg-none dark:bg-[#FEF08A] dark:border-[#FDE047]'
-                  : 'font-semibold text-slate-700 dark:text-[#A3A3A3] hover:text-slate-900 dark:hover:text-white hover:bg-white dark:hover:bg-[#242424]'
+                  ? 'bg-[#2563EB] hover:bg-blue-700 text-white shadow-xs font-bold border border-[#2563EB]'
+                  : 'font-semibold text-gray-700 hover:text-gray-900 hover:bg-white'
               }`}
             >
               {t('social_tab', 'Social')}
@@ -556,11 +556,11 @@ export default function Header({
                   setIsSearchOpen(true);
                   setIsDropdownDismissed(false);
                 }}
-                className="w-8 h-8 rounded-full bg-white dark:bg-[#1f1f1f] hover:bg-[#FDF9EC] dark:hover:bg-[#242424] border border-[#F3E8C8] dark:border-white/10 hover:border-[#E8C973] dark:hover:border-[#a66bff]/60 flex items-center justify-center text-slate-700 dark:text-[#A3A3A3] hover:text-slate-900 dark:hover:text-white transition shadow-xs cursor-pointer group"
+                className="w-8 h-8 rounded-full bg-white hover:bg-gray-50 border border-gray-200 hover:border-gray-300 flex items-center justify-center text-gray-600 hover:text-[#2563EB] transition shadow-xs cursor-pointer group"
                 title="Search transactions"
                 aria-label="Open search"
               >
-                <Search className="w-4 h-4 text-slate-700 dark:text-[#A3A3A3] group-hover:text-[#9A7318] dark:group-hover:text-[#FEF08A] transition-colors" />
+                <Search className="w-4 h-4 text-gray-500 group-hover:text-[#2563EB] transition-colors" />
               </button>
             ) : (
               /* Desktop inline search or Mobile full-width overlay bar */

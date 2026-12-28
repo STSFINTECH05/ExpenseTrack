@@ -189,13 +189,13 @@ export default function Sidebar({ activeTab, setActiveTab, backendHealth, curren
   });
 
   return (
-    <aside className="w-full md:w-64 flex-shrink-0 h-full md:h-[calc(100vh-4rem)] flex flex-col justify-between overflow-hidden bg-[#F3F8F4] dark:bg-[#171717] border-r border-[#F3E8C8] dark:border-white/10 transition-colors duration-200">
+    <aside className="w-full md:w-64 flex-shrink-0 h-full md:h-[calc(100vh-4rem)] flex flex-col justify-between overflow-hidden bg-white border-r border-gray-200 transition-colors duration-200">
       {/* Top Independently Scrollable Navigation Links (Dashboard to Tourist & Travel Budget) */}
       <nav
         ref={navScrollRef}
         aria-label="Primary Sidebar Navigation"
-        className="flex-1 min-h-0 overflow-y-auto px-3 py-3 space-y-1 bg-[#F3F8F4] dark:bg-[#171717] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#E8D296]/80 dark:[&::-webkit-scrollbar-thumb]:bg-white/15 hover:[&::-webkit-scrollbar-thumb]:bg-[#D4AF37]/80 dark:hover:[&::-webkit-scrollbar-thumb]:bg-[#a66bff]/60"
-        style={{ scrollbarWidth: 'thin', scrollbarColor: 'rgba(212, 175, 55, 0.3) transparent' }}
+        className="flex-1 min-h-0 overflow-y-auto px-3 py-3 space-y-1 bg-white [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-gray-200 hover:[&::-webkit-scrollbar-thumb]:bg-gray-300"
+        style={{ scrollbarWidth: 'thin', scrollbarColor: 'rgba(156, 163, 175, 0.35) transparent' }}
       >
         {visibleNavItems.map((item) => {
           const normalizedActive = (activeTab || '').toLowerCase();
@@ -225,12 +225,12 @@ export default function Sidebar({ activeTab, setActiveTab, backendHealth, curren
               }}
               className={`w-full text-left px-3.5 py-2.5 rounded-xl transition flex items-center justify-between group cursor-pointer ${
                 isActive
-                  ? 'bg-[linear-gradient(135deg,#FBF0C9_0%,#F5E1A4_100%)] hover:bg-[linear-gradient(135deg,#F7E7B0_0%,#EED382_100%)] text-[#1E293B] border border-[#E8C973] font-bold shadow-[0_2px_10px_rgba(212,175,55,0.12)] dark:bg-none dark:bg-[#FEF08A] dark:border-[#FDE047]'
-                  : 'text-slate-800 dark:text-[#A3A3A3] hover:text-slate-900 dark:hover:text-white hover:bg-white/80 dark:hover:bg-[#242424] border border-transparent hover:border-[#F3E8C8] dark:hover:border-[#a66bff]/50'
+                  ? 'bg-[#EFF6FF] hover:bg-blue-100/70 text-[#2563EB] border border-transparent border-l-[3px] border-l-[#2563EB] font-bold'
+                  : 'text-[#374151] hover:text-gray-900 hover:bg-gray-50 border border-transparent border-l-[3px] border-l-transparent'
               }`}
             >
               <div className="flex items-center min-w-0">
-                <span className={`text-xs truncate ${isActive ? 'text-[#1E293B] font-bold' : 'font-semibold text-slate-800 dark:text-white/90 group-hover:text-slate-900 dark:group-hover:text-white'}`}>
+                <span className={`text-xs truncate ${isActive ? 'text-[#2563EB] font-bold' : 'font-semibold text-[#374151] group-hover:text-gray-900'}`}>
                   {item.label}
                 </span>
               </div>
@@ -239,8 +239,8 @@ export default function Sidebar({ activeTab, setActiveTab, backendHealth, curren
         })}
       </nav>
 
-      {/* Fixed Clean White Bottom Footer (Dark Charcoal in Dark Mode): Subscription Plan Badge + Contact Us + Settings */}
-      <div className="shrink-0 mt-auto bg-white dark:bg-[#171717] border-t border-[#F3E8C8] dark:border-white/10 px-3 pt-3 pb-4 space-y-2.5">
+      {/* Fixed Clean White Bottom Footer: Subscription Plan Badge + Contact Us + Settings */}
+      <div className="shrink-0 mt-auto bg-white border-t border-gray-200 px-3 pt-3 pb-4 space-y-2.5">
         {/* Dynamic Subscription Plan + Days Pill Badge */}
         <div
           role="button"
@@ -252,51 +252,51 @@ export default function Sidebar({ activeTab, setActiveTab, backendHealth, curren
               setActiveTab('subscription');
             }
           }}
-          className="w-full px-3 py-2.5 rounded-2xl bg-[#FDF9EC] dark:bg-[#1f1f1f] hover:bg-[#FAF3DC] dark:hover:bg-[#242424] border border-[#EAD18A] dark:border-white/10 hover:border-[#E2C675] dark:hover:border-[#a66bff]/60 shadow-sm flex items-center justify-between gap-2 cursor-pointer transition-all select-none group"
+          className="w-full px-3 py-2.5 rounded-2xl bg-white hover:bg-gray-50 border border-gray-200 hover:border-amber-300 shadow-[0_1px_3px_rgba(15,23,42,0.04)] flex items-center justify-between gap-2 cursor-pointer transition-all select-none group"
           title={`Active Subscription: ${planDisplayName} PLAN (${daysLeft} days left)`}
           aria-label={`Open Subscription Plans (${planDisplayName} PLAN, ${daysLeft} days left)`}
         >
           {/* Left Icon Box */}
-          <div className="w-9 h-9 rounded-xl bg-[#FAF0D1] dark:bg-[#a66bff]/15 border border-[#EAD18A] dark:border-[#a66bff]/50 flex items-center justify-center shrink-0 shadow-xs">
-            <ShieldCheck className="w-5 h-5 text-[#9A7318] dark:text-[#a66bff] stroke-[2.5]" />
+          <div className="w-9 h-9 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center shrink-0">
+            <ShieldCheck className="w-5 h-5 text-amber-600 stroke-[2.5]" />
           </div>
 
           {/* Center Stacked Label */}
           <div className="flex-1 flex flex-col items-center justify-center text-center min-w-0">
-            <span className="text-[13px] font-extrabold tracking-wide text-slate-900 dark:text-white leading-none truncate">
+            <span className="text-[13px] font-extrabold tracking-wide text-gray-900 leading-none truncate">
               {planDisplayName}
             </span>
-            <span className="text-[10px] font-bold tracking-wider text-[#9A7318] dark:text-[#FEF08A] leading-tight mt-0.5">
+            <span className="text-[10px] font-bold tracking-wider text-amber-600 leading-tight mt-0.5">
               {t('plan', 'PLAN')}
             </span>
           </div>
 
           {/* Right Circular Countdown Badge */}
-          <div className="w-9 h-9 rounded-full bg-white dark:bg-[#242424] border-2 border-[#E2C675] dark:border-[#a66bff] flex flex-col items-center justify-center shrink-0 shadow-xs">
-            <span className="text-[11px] font-extrabold text-[#9A7318] dark:text-[#FEF08A] leading-none tabular-nums">
+          <div className="w-9 h-9 rounded-full bg-white border-2 border-amber-400 flex flex-col items-center justify-center shrink-0">
+            <span className="text-[11px] font-extrabold text-amber-700 leading-none tabular-nums">
               {daysLeft}
             </span>
-            <span className="text-[7px] font-bold text-slate-500 dark:text-[#A3A3A3] tracking-tight leading-none mt-0.5">
+            <span className="text-[7px] font-bold text-gray-500 tracking-tight leading-none mt-0.5">
               {t('days', 'DAYS')}
             </span>
           </div>
         </div>
 
         {/* Bottom Pinned Links: Contact Us & Settings */}
-        <div className="space-y-1 pt-1 border-t border-[#F3E8C8] dark:border-white/10">
+        <div className="space-y-1 pt-1 border-t border-gray-200">
           <button
             type="button"
             onClick={() => setActiveTab('contact_us')}
             className={`w-full text-left px-3.5 py-2.5 rounded-xl transition flex items-center justify-between group cursor-pointer ${
               activeTab === 'contact_us' || activeTab === 'contact'
-                ? 'bg-[linear-gradient(135deg,#FBF0C9_0%,#F5E1A4_100%)] hover:bg-[linear-gradient(135deg,#F7E7B0_0%,#EED382_100%)] text-[#1E293B] border border-[#E8C973] font-bold shadow-[0_2px_10px_rgba(212,175,55,0.12)] dark:bg-none dark:bg-[#FEF08A] dark:border-[#FDE047]'
-                : 'text-slate-800 dark:text-[#A3A3A3] hover:text-slate-900 dark:hover:text-white hover:bg-[#FDF9EC] dark:hover:bg-[#242424] border border-transparent hover:border-[#F3E8C8] dark:hover:border-[#a66bff]/50'
+                ? 'bg-[#EFF6FF] hover:bg-blue-100/70 text-[#2563EB] border border-transparent border-l-[3px] border-l-[#2563EB] font-bold'
+                : 'text-[#374151] hover:text-gray-900 hover:bg-gray-50 border border-transparent border-l-[3px] border-l-transparent'
             }`}
           >
             <div className="flex items-center min-w-0">
               <span
                 className={`text-xs ${
-                  activeTab === 'contact_us' || activeTab === 'contact' ? 'text-[#1E293B] font-bold' : 'font-semibold text-slate-800 dark:text-white/90 group-hover:text-slate-900 dark:group-hover:text-white'
+                  activeTab === 'contact_us' || activeTab === 'contact' ? 'text-[#2563EB] font-bold' : 'font-semibold text-[#374151] group-hover:text-gray-900'
                 }`}
               >
                 {t('contact_us', 'Contact Us')}
@@ -309,14 +309,14 @@ export default function Sidebar({ activeTab, setActiveTab, backendHealth, curren
             onClick={() => setActiveTab('settings')}
             className={`w-full text-left px-3.5 py-2.5 rounded-xl transition flex items-center justify-between group cursor-pointer ${
               activeTab === 'settings'
-                ? 'bg-[linear-gradient(135deg,#FBF0C9_0%,#F5E1A4_100%)] hover:bg-[linear-gradient(135deg,#F7E7B0_0%,#EED382_100%)] text-[#1E293B] border border-[#E8C973] font-bold shadow-[0_2px_10px_rgba(212,175,55,0.12)] dark:bg-none dark:bg-[#FEF08A] dark:border-[#FDE047]'
-                : 'text-slate-800 dark:text-[#A3A3A3] hover:text-slate-900 dark:hover:text-white hover:bg-[#FDF9EC] dark:hover:bg-[#242424] border border-transparent hover:border-[#F3E8C8] dark:hover:border-[#a66bff]/50'
+                ? 'bg-[#EFF6FF] hover:bg-blue-100/70 text-[#2563EB] border border-transparent border-l-[3px] border-l-[#2563EB] font-bold'
+                : 'text-[#374151] hover:text-gray-900 hover:bg-gray-50 border border-transparent border-l-[3px] border-l-transparent'
             }`}
           >
             <div className="flex items-center min-w-0">
               <span
                 className={`text-xs ${
-                  activeTab === 'settings' ? 'text-[#1E293B] font-bold' : 'font-semibold text-slate-800 dark:text-white/90 group-hover:text-slate-900 dark:group-hover:text-white'
+                  activeTab === 'settings' ? 'text-[#2563EB] font-bold' : 'font-semibold text-[#374151] group-hover:text-gray-900'
                 }`}
               >
                 {t('settings', 'Settings')}
