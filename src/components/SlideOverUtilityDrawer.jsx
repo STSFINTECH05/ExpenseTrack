@@ -63,7 +63,7 @@ export default function SlideOverUtilityDrawer({
 
       {/* Slide-over panel positioned strictly below the fixed top header and docked alongside the 3-icon bar */}
       <aside
-        className="fixed top-16 bottom-0 right-14 w-[calc(100vw-3.5rem)] sm:w-[360px] h-[calc(100vh-4rem)] bg-[#171717] border-l border-white/10 shadow-2xl z-30 flex flex-col justify-between overflow-hidden animate-slideLeft transition-colors duration-200 select-none"
+        className="fixed top-16 bottom-0 right-14 w-[calc(100vw-3.5rem)] sm:w-[360px] h-[calc(100vh-4rem)] bg-white border-l border-gray-200 shadow-lg z-30 flex flex-col justify-between overflow-hidden animate-slideLeft transition-colors duration-200 select-none"
         onClick={(e) => e.stopPropagation()}
       >
         {(activeTab === 'calc' || activeTab === 'calculator') && <CalculatorDrawerContent onClose={onClose} />}
@@ -235,23 +235,23 @@ function CalculatorDrawerContent({ onClose }) {
   };
 
   return (
-    <div className="flex flex-col h-full justify-between bg-[#171717] text-white">
+    <div className="flex flex-col h-full justify-between bg-white text-gray-800">
       {/* 1. Top Header Bar */}
-      <div className="flex items-center justify-between px-4 py-3 border-b border-white/10 bg-[#1f1f1f]">
+      <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200 bg-white">
         <div className="flex items-center space-x-2">
-          <CalculatorIcon className="w-4 h-4 text-[#a66bff]" />
-          <h2 className="text-xs font-black tracking-wider uppercase text-white">
+          <CalculatorIcon className="w-4 h-4 text-gray-600" />
+          <h2 className="text-xs font-black tracking-wider uppercase text-gray-800">
             CALCULATOR
           </h2>
         </div>
 
         {/* Action icons: History, Copy/Share, Clear/Trash, Close */}
-        <div className="flex items-center space-x-1 text-[#A3A3A3]">
+        <div className="flex items-center space-x-1 text-gray-500">
           <button
             type="button"
             onClick={() => setShowHistory((prev) => !prev)}
-            className={`p-1.5 rounded-lg hover:bg-[#242424] hover:text-white transition cursor-pointer ${
-              showHistory ? 'text-[#FEF08A] bg-[#FEF08A]/10' : ''
+            className={`p-1.5 rounded-lg hover:bg-gray-100 hover:text-gray-800 transition cursor-pointer ${
+              showHistory ? 'text-[#D97706] bg-amber-50' : ''
             }`}
             title="History Tape"
           >
@@ -260,15 +260,15 @@ function CalculatorDrawerContent({ onClose }) {
           <button
             type="button"
             onClick={handleCopyTape}
-            className="p-1.5 rounded-lg hover:bg-[#242424] hover:text-white transition cursor-pointer"
+            className="p-1.5 rounded-lg hover:bg-gray-100 hover:text-gray-800 transition cursor-pointer"
             title="Copy Tape"
           >
-            {copied ? <Check className="w-4 h-4 text-[#FEF08A]" /> : <Copy className="w-4 h-4" />}
+            {copied ? <Check className="w-4 h-4 text-[#D97706]" /> : <Copy className="w-4 h-4" />}
           </button>
           <button
             type="button"
             onClick={handleClearAll}
-            className="p-1.5 rounded-lg hover:bg-rose-500/15 hover:text-rose-400 transition cursor-pointer"
+            className="p-1.5 rounded-lg hover:bg-red-50 hover:text-red-600 transition cursor-pointer"
             title="Clear All Tape"
           >
             <Trash2 className="w-4 h-4" />
@@ -276,7 +276,7 @@ function CalculatorDrawerContent({ onClose }) {
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg hover:bg-[#242424] hover:text-white transition cursor-pointer ml-1"
+            className="p-1.5 rounded-lg hover:bg-gray-100 hover:text-gray-800 transition cursor-pointer ml-1"
             title="Close Drawer"
           >
             <X className="w-4 h-4" />
@@ -285,12 +285,12 @@ function CalculatorDrawerContent({ onClose }) {
       </div>
 
       {/* 2. Scrollable Tape History & Active Expression Screen */}
-      <div className="flex-1 overflow-y-auto px-4 py-3 space-y-2 bg-[#171717] min-h-[140px] max-h-[220px]">
+      <div className="flex-1 overflow-y-auto px-4 py-3 space-y-2 bg-white min-h-[140px] max-h-[220px]">
         {tape.length === 0 && !activeExpr && (
-          <div className="h-full flex flex-col items-center justify-center py-6 text-center text-[#A3A3A3]">
-            <CalculatorIcon className="w-7 h-7 mb-1.5 stroke-[1.5] text-[#a66bff]/60" />
-            <p className="text-xs font-semibold text-white">Start typing to record Tape</p>
-            <p className="text-[10px] text-[#A3A3A3] mt-0.5">
+          <div className="h-full flex flex-col items-center justify-center py-6 text-center text-gray-500">
+            <CalculatorIcon className="w-7 h-7 mb-1.5 stroke-[1.5] text-gray-400" />
+            <p className="text-xs font-semibold text-gray-600">Start typing to record Tape</p>
+            <p className="text-[10px] text-gray-600 mt-0.5">
               Live mathematical ledger calculations
             </p>
           </div>
@@ -300,13 +300,13 @@ function CalculatorDrawerContent({ onClose }) {
         {tape.map((item) => (
           <div
             key={item.id}
-            className="p-2 rounded-xl bg-[#1f1f1f] border border-white/10 shadow-2xs text-right animate-fadeIn"
+            className="p-2 rounded-xl bg-gray-50 border border-gray-200 shadow-2xs text-right animate-fadeIn"
           >
-            <div className="flex items-center justify-between text-[10px] text-[#A3A3A3] mb-0.5">
+            <div className="flex items-center justify-between text-[10px] text-gray-500 mb-0.5">
               <span>{item.time}</span>
               <span className="font-mono truncate pl-2">{item.expr}</span>
             </div>
-            <div className="text-sm font-mono font-bold text-[#FEF08A]">
+            <div className="text-sm font-mono font-bold text-gray-900">
               = {item.result}
             </div>
           </div>
@@ -314,13 +314,13 @@ function CalculatorDrawerContent({ onClose }) {
 
         {/* Live Active Expression & Result */}
         <div className="pt-2 text-right">
-          <div className="text-[10px] uppercase tracking-wider font-bold text-[#a66bff] mb-0.5">
+          <div className="text-[10px] uppercase tracking-wider font-bold text-gray-800 mb-0.5">
             SET BASE
           </div>
-          <div className="text-xs font-mono text-[#A3A3A3] min-h-[16px] truncate">
+          <div className="text-xs font-mono text-gray-600 min-h-[16px] truncate">
             {activeExpr || '0'}
           </div>
-          <div className="text-2xl font-mono font-black text-white truncate">
+          <div className="text-2xl font-mono font-black text-gray-800 truncate">
             {activeExpr ? evaluate(activeExpr) : currentResult}
           </div>
         </div>
@@ -328,65 +328,65 @@ function CalculatorDrawerContent({ onClose }) {
       </div>
 
       {/* 3. Quick Action Pills */}
-      <div className="px-4 py-2 border-t border-b border-white/10 bg-[#1f1f1f] flex items-center justify-between gap-1.5 overflow-x-auto">
+      <div className="px-4 py-2 border-t border-b border-gray-200 bg-white flex items-center justify-between gap-1.5 overflow-x-auto">
         <button
           type="button"
           onClick={() => handlePillAction('gst')}
-          className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[#a66bff]/15 text-[#a66bff] border border-[#a66bff]/30 hover:bg-[#a66bff]/25 transition cursor-pointer whitespace-nowrap"
+          className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-gray-50 text-gray-700 border border-gray-200 hover:bg-gray-100 hover:text-gray-900 transition cursor-pointer whitespace-nowrap"
         >
           % GST
         </button>
         <button
           type="button"
           onClick={() => handlePillAction('discount')}
-          className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[#FEF08A]/15 text-[#FEF08A] border border-[#FDE047]/30 hover:bg-[#FEF08A]/25 transition cursor-pointer whitespace-nowrap"
+          className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-gray-50 text-gray-700 border border-gray-200 hover:bg-gray-100 hover:text-gray-900 transition cursor-pointer whitespace-nowrap"
         >
           Discount
         </button>
         <button
           type="button"
           onClick={() => handlePillAction('inr')}
-          className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[#a66bff]/15 text-[#a66bff] border border-[#a66bff]/30 hover:bg-[#a66bff]/25 transition cursor-pointer whitespace-nowrap"
+          className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-gray-50 text-gray-700 border border-gray-200 hover:bg-gray-100 hover:text-gray-900 transition cursor-pointer whitespace-nowrap"
         >
           INR
         </button>
         <button
           type="button"
           onClick={() => handlePillAction('compare')}
-          className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[#242424] text-white border border-white/10 hover:border-[#a66bff]/60 transition cursor-pointer whitespace-nowrap"
+          className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-gray-50 text-gray-700 border border-gray-200 hover:bg-gray-100 hover:text-gray-900 transition cursor-pointer whitespace-nowrap"
         >
           Compare
         </button>
       </div>
 
       {/* 4. 5x4 Keypad Grid */}
-      <div className="p-3 bg-[#171717] grid grid-cols-4 gap-2">
+      <div className="p-3 bg-white grid grid-cols-4 gap-2">
         {/* Row 1: Clear, Backspace, /, x */}
         <button
           type="button"
           onClick={() => setActiveExpr('')}
-          className="py-2.5 rounded-xl text-xs font-bold bg-rose-500/15 text-rose-400 border border-rose-500/30 hover:bg-rose-500/25 active:scale-95 transition cursor-pointer"
+          className="py-2.5 rounded-xl text-xs font-bold bg-red-100 text-red-700 border border-red-200 hover:bg-red-200 active:scale-95 transition cursor-pointer"
         >
           AC
         </button>
         <button
           type="button"
           onClick={handleBackspace}
-          className="py-2.5 rounded-xl text-xs font-bold bg-[#242424] text-[#A3A3A3] border border-white/10 hover:text-white active:scale-95 transition cursor-pointer"
+          className="py-2.5 rounded-xl text-xs font-bold bg-gray-100 text-gray-700 border border-gray-200 hover:bg-gray-200 hover:text-gray-900 active:scale-95 transition cursor-pointer"
         >
           ⌫
         </button>
         <button
           type="button"
           onClick={() => handleInput('÷')}
-          className="py-2.5 rounded-xl text-xs font-bold bg-[#a66bff]/15 text-[#a66bff] border border-[#a66bff]/30 hover:bg-[#a66bff]/25 active:scale-95 transition cursor-pointer"
+          className="py-2.5 rounded-xl text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 active:scale-95 transition cursor-pointer"
         >
           ÷
         </button>
         <button
           type="button"
           onClick={() => handleInput('×')}
-          className="py-2.5 rounded-xl text-xs font-bold bg-[#a66bff]/15 text-[#a66bff] border border-[#a66bff]/30 hover:bg-[#a66bff]/25 active:scale-95 transition cursor-pointer"
+          className="py-2.5 rounded-xl text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 active:scale-95 transition cursor-pointer"
         >
           ×
         </button>
@@ -395,28 +395,28 @@ function CalculatorDrawerContent({ onClose }) {
         <button
           type="button"
           onClick={() => handleInput('7')}
-          className="py-2.5 rounded-xl text-sm font-bold bg-[#1f1f1f] text-white border border-white/10 hover:bg-[#242424] active:scale-95 transition cursor-pointer"
+          className="py-2.5 rounded-xl text-sm font-bold bg-gray-100 text-gray-900 border border-gray-200 hover:bg-gray-200 active:scale-95 transition cursor-pointer"
         >
           7
         </button>
         <button
           type="button"
           onClick={() => handleInput('8')}
-          className="py-2.5 rounded-xl text-sm font-bold bg-[#1f1f1f] text-white border border-white/10 hover:bg-[#242424] active:scale-95 transition cursor-pointer"
+          className="py-2.5 rounded-xl text-sm font-bold bg-gray-100 text-gray-900 border border-gray-200 hover:bg-gray-200 active:scale-95 transition cursor-pointer"
         >
           8
         </button>
         <button
           type="button"
           onClick={() => handleInput('9')}
-          className="py-2.5 rounded-xl text-sm font-bold bg-[#1f1f1f] text-white border border-white/10 hover:bg-[#242424] active:scale-95 transition cursor-pointer"
+          className="py-2.5 rounded-xl text-sm font-bold bg-gray-100 text-gray-900 border border-gray-200 hover:bg-gray-200 active:scale-95 transition cursor-pointer"
         >
           9
         </button>
         <button
           type="button"
           onClick={() => handleInput('-')}
-          className="py-2.5 rounded-xl text-xs font-bold bg-[#a66bff]/15 text-[#a66bff] border border-[#a66bff]/30 hover:bg-[#a66bff]/25 active:scale-95 transition cursor-pointer"
+          className="py-2.5 rounded-xl text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 active:scale-95 transition cursor-pointer"
         >
           -
         </button>
@@ -425,28 +425,28 @@ function CalculatorDrawerContent({ onClose }) {
         <button
           type="button"
           onClick={() => handleInput('4')}
-          className="py-2.5 rounded-xl text-sm font-bold bg-[#1f1f1f] text-white border border-white/10 hover:bg-[#242424] active:scale-95 transition cursor-pointer"
+          className="py-2.5 rounded-xl text-sm font-bold bg-gray-100 text-gray-900 border border-gray-200 hover:bg-gray-200 active:scale-95 transition cursor-pointer"
         >
           4
         </button>
         <button
           type="button"
           onClick={() => handleInput('5')}
-          className="py-2.5 rounded-xl text-sm font-bold bg-[#1f1f1f] text-white border border-white/10 hover:bg-[#242424] active:scale-95 transition cursor-pointer"
+          className="py-2.5 rounded-xl text-sm font-bold bg-gray-100 text-gray-900 border border-gray-200 hover:bg-gray-200 active:scale-95 transition cursor-pointer"
         >
           5
         </button>
         <button
           type="button"
           onClick={() => handleInput('6')}
-          className="py-2.5 rounded-xl text-sm font-bold bg-[#1f1f1f] text-white border border-white/10 hover:bg-[#242424] active:scale-95 transition cursor-pointer"
+          className="py-2.5 rounded-xl text-sm font-bold bg-gray-100 text-gray-900 border border-gray-200 hover:bg-gray-200 active:scale-95 transition cursor-pointer"
         >
           6
         </button>
         <button
           type="button"
           onClick={() => handleInput('+')}
-          className="py-2.5 rounded-xl text-xs font-bold bg-[#a66bff]/15 text-[#a66bff] border border-[#a66bff]/30 hover:bg-[#a66bff]/25 active:scale-95 transition cursor-pointer"
+          className="py-2.5 rounded-xl text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 active:scale-95 transition cursor-pointer"
         >
           +
         </button>
@@ -455,28 +455,28 @@ function CalculatorDrawerContent({ onClose }) {
         <button
           type="button"
           onClick={() => handleInput('1')}
-          className="py-2.5 rounded-xl text-sm font-bold bg-[#1f1f1f] text-white border border-white/10 hover:bg-[#242424] active:scale-95 transition cursor-pointer"
+          className="py-2.5 rounded-xl text-sm font-bold bg-gray-100 text-gray-900 border border-gray-200 hover:bg-gray-200 active:scale-95 transition cursor-pointer"
         >
           1
         </button>
         <button
           type="button"
           onClick={() => handleInput('2')}
-          className="py-2.5 rounded-xl text-sm font-bold bg-[#1f1f1f] text-white border border-white/10 hover:bg-[#242424] active:scale-95 transition cursor-pointer"
+          className="py-2.5 rounded-xl text-sm font-bold bg-gray-100 text-gray-900 border border-gray-200 hover:bg-gray-200 active:scale-95 transition cursor-pointer"
         >
           2
         </button>
         <button
           type="button"
           onClick={() => handleInput('3')}
-          className="py-2.5 rounded-xl text-sm font-bold bg-[#1f1f1f] text-white border border-white/10 hover:bg-[#242424] active:scale-95 transition cursor-pointer"
+          className="py-2.5 rounded-xl text-sm font-bold bg-gray-100 text-gray-900 border border-gray-200 hover:bg-gray-200 active:scale-95 transition cursor-pointer"
         >
           3
         </button>
         <button
           type="button"
           onClick={handleCalculate}
-          className="row-span-2 rounded-xl text-base font-black bg-[#FEF08A] hover:bg-[#FDE047] text-[#1E293B] border border-[#FDE047] shadow-md active:scale-95 transition flex items-center justify-center cursor-pointer"
+          className="row-span-2 rounded-xl text-base font-black bg-[#D97706] hover:bg-[#C26405] text-white border border-[#D97706] shadow-sm active:scale-95 transition flex items-center justify-center cursor-pointer"
         >
           =
         </button>
@@ -487,8 +487,8 @@ function CalculatorDrawerContent({ onClose }) {
           onClick={() => setSciMode((p) => !p)}
           className={`py-2.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
             sciMode
-              ? 'bg-[#a66bff] text-white border-[#a66bff]'
-              : 'bg-[#242424] text-[#A3A3A3] border-white/10 hover:text-white'
+              ? 'bg-[#D97706] text-white border-[#D97706]'
+              : 'bg-gray-100 text-gray-700 border-gray-200 hover:bg-gray-200 hover:text-gray-900'
           }`}
           title="Toggle Scientific Math"
         >
@@ -497,31 +497,31 @@ function CalculatorDrawerContent({ onClose }) {
         <button
           type="button"
           onClick={() => handleInput('0')}
-          className="py-2.5 rounded-xl text-sm font-bold bg-[#1f1f1f] text-white border border-white/10 hover:bg-[#242424] active:scale-95 transition cursor-pointer"
+          className="py-2.5 rounded-xl text-sm font-bold bg-gray-100 text-gray-900 border border-gray-200 hover:bg-gray-200 active:scale-95 transition cursor-pointer"
         >
           0
         </button>
         <button
           type="button"
           onClick={() => handleInput('.')}
-          className="py-2.5 rounded-xl text-sm font-bold bg-[#1f1f1f] text-white border border-white/10 hover:bg-[#242424] active:scale-95 transition cursor-pointer"
+          className="py-2.5 rounded-xl text-sm font-bold bg-gray-100 text-gray-900 border border-gray-200 hover:bg-gray-200 active:scale-95 transition cursor-pointer"
         >
           .
         </button>
       </div>
 
-      {/* 5. Sticky Charcoal Bottom Bar: TAPE RUNNING TOTAL */}
-      <div className="bg-[#1f1f1f] text-white p-4 border-t border-white/10 flex items-center justify-between shadow-lg">
+      {/* 5. Sticky Bottom Bar: TAPE RUNNING TOTAL */}
+      <div className="bg-white text-gray-800 p-4 border-t border-gray-200 flex items-center justify-between">
         <div>
-          <p className="text-[10px] font-bold tracking-wider uppercase text-[#A3A3A3]">
+          <p className="text-[10px] font-bold tracking-wider uppercase text-gray-800">
             TAPE RUNNING TOTAL
           </p>
-          <p className="text-xl font-mono font-black text-[#FEF08A] tracking-tight">
+          <p className="text-xl font-mono font-black text-gray-800 tracking-tight">
             {formatINR(tapeRunningTotal)}
           </p>
         </div>
         <div className="text-right">
-          <span className="text-[10px] font-bold text-[#a66bff] bg-[#a66bff]/15 px-2 py-0.5 rounded-full border border-[#a66bff]/30">
+          <span className="text-[10px] font-bold text-gray-800 bg-gray-100 px-2 py-0.5 rounded-full border border-gray-200">
             {tape.length} {tape.length === 1 ? 'entry' : 'entries'}
           </span>
         </div>
@@ -630,64 +630,64 @@ function CalendarDrawerContent({ onClose }) {
   }, [year, month, bills]);
 
   return (
-    <div className="flex flex-col h-full justify-between bg-[#171717] text-white">
+    <div className="flex flex-col h-full justify-between bg-white text-gray-800">
       {/* 1. Header Bar */}
-      <div className="flex items-center justify-between px-4 py-3 border-b border-white/10 bg-[#1f1f1f]">
+      <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200 bg-white">
         <div className="flex items-center space-x-2">
-          <CalendarIcon className="w-4 h-4 text-[#FEF08A]" />
-          <h2 className="text-xs font-black tracking-wider uppercase text-white">
+          <CalendarIcon className="w-4 h-4 text-[#D97706]" />
+          <h2 className="text-xs font-black tracking-wider uppercase text-gray-800">
             CALENDAR
           </h2>
         </div>
         <button
           type="button"
           onClick={onClose}
-          className="p-1.5 rounded-lg hover:bg-[#242424] text-[#A3A3A3] hover:text-white transition cursor-pointer"
+          className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-500 hover:text-gray-800 transition cursor-pointer"
         >
           <X className="w-4 h-4" />
         </button>
       </div>
 
       {/* 2. Month Selector Bar */}
-      <div className="flex items-center justify-between px-4 py-2 border-b border-white/10 bg-[#171717]">
+      <div className="flex items-center justify-between px-4 py-2 border-b border-gray-200 bg-white">
         <div className="flex items-center space-x-2">
           <button
             type="button"
             onClick={handlePrevMonth}
-            className="p-1 rounded-lg hover:bg-[#242424] transition cursor-pointer"
+            className="p-1 rounded-lg hover:bg-gray-100 transition cursor-pointer"
           >
-            <ChevronLeft className="w-4 h-4 text-[#A3A3A3]" />
+            <ChevronLeft className="w-4 h-4 text-gray-500" />
           </button>
-          <span className="text-xs font-bold text-white">
+          <span className="text-xs font-bold text-gray-800">
             {monthNames[month]} {year}
           </span>
           <button
             type="button"
             onClick={handleNextMonth}
-            className="p-1 rounded-lg hover:bg-[#242424] transition cursor-pointer"
+            className="p-1 rounded-lg hover:bg-gray-100 transition cursor-pointer"
           >
-            <ChevronRight className="w-4 h-4 text-[#A3A3A3]" />
+            <ChevronRight className="w-4 h-4 text-gray-500" />
           </button>
         </div>
 
         <button
           type="button"
           onClick={() => setCurrentDate(new Date(2026, 10, 1))}
-          className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#FEF08A] text-[#1E293B] border border-[#FDE047] hover:bg-[#FDE047] transition cursor-pointer"
+          className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#D97706] text-white border border-[#D97706] hover:bg-[#C26405] transition cursor-pointer"
         >
           Today
         </button>
       </div>
 
       {/* 3. Monthly Calendar Grid */}
-      <div className="flex-1 overflow-y-auto px-4 py-3 space-y-3">
+      <div className="flex-1 overflow-y-auto px-4 py-3 space-y-3 bg-white">
         {/* Day of Week Header */}
         <div className="grid grid-cols-7 gap-1 text-center">
           {daysOfWeek.map((d, i) => (
             <div
               key={i}
               className={`text-[10px] font-bold uppercase py-1 ${
-                i === 0 || i === 6 ? 'text-[#a66bff]' : 'text-[#A3A3A3]'
+                i === 0 || i === 6 ? 'text-[#D97706]' : 'text-gray-500'
               }`}
             >
               {d}
@@ -718,22 +718,22 @@ function CalendarDrawerContent({ onClose }) {
                 }}
                 className={`min-h-[42px] rounded-xl p-1 flex flex-col items-center justify-between transition cursor-pointer ${
                   !cell.isCurrentMonth
-                    ? 'text-[#A3A3A3]/30 bg-transparent'
+                    ? 'text-gray-300 bg-transparent'
                     : hasBills
-                    ? 'bg-[#a66bff]/15 border border-[#a66bff]/50 text-[#a66bff] font-bold shadow-2xs'
+                    ? 'bg-amber-50 border border-amber-300 text-amber-800 font-bold shadow-2xs'
                     : cell.isToday
-                    ? 'bg-[#FEF08A] border border-[#FDE047] text-[#1E293B] font-bold'
+                    ? 'bg-[#D97706] border border-[#D97706] text-white font-bold'
                     : isSelected
-                    ? 'bg-[#242424] border border-[#FDE047]'
-                    : 'bg-[#1f1f1f] hover:bg-[#242424] border border-white/10 text-white'
+                    ? 'bg-gray-100 border border-[#D97706]'
+                    : 'bg-gray-50 hover:bg-gray-100 border border-gray-200 text-gray-800'
                 }`}
               >
                 <span className="text-[11px] leading-tight">{cell.day}</span>
                 {hasBills && (
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#FEF08A] shadow-2xs" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#D97706] shadow-2xs" />
                 )}
                 {hasBills && (
-                  <span className="text-[8px] font-mono leading-none font-bold text-[#FEF08A] truncate max-w-full">
+                  <span className="text-[8px] font-mono leading-none font-bold text-amber-700 truncate max-w-full">
                     {cell.bills[0].amount}
                   </span>
                 )}
@@ -745,20 +745,20 @@ function CalendarDrawerContent({ onClose }) {
         {/* Selected Day Details Card or List of Upcoming Bills */}
         <div className="pt-2">
           {selectedDayBills ? (
-            <div className="p-3 rounded-2xl bg-[#1f1f1f] border border-[#a66bff]/40 animate-fadeIn">
-              <div className="flex items-center justify-between pb-1.5 border-b border-white/10">
-                <span className="text-xs font-bold text-[#FEF08A]">
+            <div className="p-3 rounded-2xl bg-gray-50 border border-amber-200 animate-fadeIn">
+              <div className="flex items-center justify-between pb-1.5 border-b border-gray-200">
+                <span className="text-xs font-bold text-gray-800">
                   {selectedDayBills.month} {selectedDayBills.day}, {selectedDayBills.year}
                 </span>
-                <span className="text-[10px] font-semibold text-[#a66bff]">
+                <span className="text-[10px] font-semibold text-[#D97706]">
                   {selectedDayBills.bills.length} Due
                 </span>
               </div>
               <div className="space-y-1.5 mt-2">
                 {selectedDayBills.bills.map((b) => (
                   <div key={b.id || b.name} className="flex items-center justify-between text-xs">
-                    <span className="font-semibold text-white">{b.name || b.title}</span>
-                    <span className="font-mono font-bold text-[#FEF08A]">
+                    <span className="font-semibold text-gray-800">{b.name || b.title}</span>
+                    <span className="font-mono font-bold text-[#D97706]">
                       {formatINRCurrencyNoDecimals(b.amount)}
                     </span>
                   </div>
@@ -766,13 +766,13 @@ function CalendarDrawerContent({ onClose }) {
               </div>
             </div>
           ) : (
-            <div className="p-3 rounded-2xl bg-[#1f1f1f] border border-white/10">
-              <div className="flex items-center justify-between pb-2 mb-2 border-b border-white/10">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-[#A3A3A3] flex items-center gap-1.5">
-                  <Bell className="w-3.5 h-3.5 text-[#a66bff]" />
+            <div className="p-3 rounded-2xl bg-gray-50 border border-gray-200">
+              <div className="flex items-center justify-between pb-2 mb-2 border-b border-gray-200">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-gray-600 flex items-center gap-1.5">
+                  <Bell className="w-3.5 h-3.5 text-[#D97706]" />
                   <span>Scheduled Reminders</span>
                 </span>
-                <span className="text-[10px] font-semibold text-[#A3A3A3]">
+                <span className="text-[10px] font-semibold text-gray-500">
                   {bills.length} Active
                 </span>
               </div>
@@ -780,13 +780,13 @@ function CalendarDrawerContent({ onClose }) {
                 {bills.slice(0, 4).map((b) => (
                   <div
                     key={b.id || b.name}
-                    className="flex items-center justify-between text-xs p-1.5 rounded-xl bg-[#242424] border border-white/10"
+                    className="flex items-center justify-between text-xs p-1.5 rounded-xl bg-white border border-gray-200"
                   >
                     <div>
-                      <p className="font-semibold text-white truncate">{b.name || b.title}</p>
-                      <p className="text-[10px] text-[#A3A3A3]">Due: {b.date ? formatDateDDMMMYYYY(b.date) : 'Monthly'}</p>
+                      <p className="font-semibold text-gray-800 truncate">{b.name || b.title}</p>
+                      <p className="text-[10px] text-gray-500">Due: {b.date ? formatDateDDMMMYYYY(b.date) : 'Monthly'}</p>
                     </div>
-                    <span className="font-mono font-bold text-[#FEF08A]">
+                    <span className="font-mono font-bold text-gray-900">
                       {formatINRCurrencyNoDecimals(b.amount)}
                     </span>
                   </div>
@@ -798,18 +798,18 @@ function CalendarDrawerContent({ onClose }) {
       </div>
 
       {/* 4. Bottom Summary Bar */}
-      <div className="bg-[#1f1f1f] text-white p-4 border-t border-white/10 flex items-center justify-between shadow-lg">
+      <div className="bg-white text-gray-800 p-4 border-t border-gray-200 flex items-center justify-between">
         <div>
-          <p className="text-[10px] font-bold tracking-wider uppercase text-[#A3A3A3]">
+          <p className="text-[10px] font-bold tracking-wider uppercase text-gray-600">
             MONTHLY SCHEDULED DUE
           </p>
-          <p className="text-xl font-mono font-black text-[#FEF08A] tracking-tight">
+          <p className="text-xl font-mono font-black text-gray-900 tracking-tight">
             {formatINRCurrencyNoDecimals(
               bills.reduce((acc, curr) => acc + (Number(curr.amount) || 0), 0)
             )}
           </p>
         </div>
-        <span className="text-xs font-semibold text-[#a66bff]">
+        <span className="text-xs font-semibold text-[#D97706]">
           November 2026
         </span>
       </div>
@@ -896,34 +896,34 @@ function NotesDrawerContent({ onClose }) {
   }, [notes, search]);
 
   return (
-    <div className="flex flex-col h-full justify-between bg-[#171717] text-white">
+    <div className="flex flex-col h-full justify-between bg-white text-gray-800">
       {/* 1. Header Bar */}
-      <div className="flex items-center justify-between px-4 py-3 border-b border-white/10 bg-[#1f1f1f]">
+      <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200 bg-white">
         <div className="flex items-center space-x-2">
-          <StickyNote className="w-4 h-4 text-[#a66bff]" />
-          <h2 className="text-xs font-black tracking-wider uppercase text-white">
+          <StickyNote className="w-4 h-4 text-[#D97706]" />
+          <h2 className="text-xs font-black tracking-wider uppercase text-gray-800">
             NOTES
           </h2>
         </div>
         <button
           type="button"
           onClick={onClose}
-          className="p-1.5 rounded-lg hover:bg-[#242424] text-[#A3A3A3] hover:text-white transition cursor-pointer"
+          className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-500 hover:text-gray-800 transition cursor-pointer"
         >
           <X className="w-4 h-4" />
         </button>
       </div>
 
       {/* 2. Search & Add Bar */}
-      <div className="p-3 border-b border-white/10 flex items-center space-x-2 bg-[#171717]">
+      <div className="p-3 border-b border-gray-200 flex items-center space-x-2 bg-white">
         <div className="relative flex-1">
-          <Search className="w-3.5 h-3.5 text-[#A3A3A3] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search className="w-3.5 h-3.5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search notes..."
-            className="w-full pl-8 pr-3 py-1.5 bg-[#242424] border border-white/10 rounded-xl text-xs text-white placeholder-[#A3A3A3] focus:outline-none focus:ring-1 focus:ring-[#a66bff]/60"
+            className="w-full pl-8 pr-3 py-1.5 bg-gray-50 border border-gray-200 rounded-xl text-xs text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-[#D97706]/60"
           />
         </div>
         <button
@@ -931,8 +931,8 @@ function NotesDrawerContent({ onClose }) {
           onClick={() => setIsAdding((p) => !p)}
           className={`flex items-center space-x-1 px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer shadow-2xs ${
             isAdding
-              ? 'bg-[#242424] text-white border border-white/10'
-              : 'bg-[#FEF08A] hover:bg-[#FDE047] text-[#1E293B] border border-[#FDE047]'
+              ? 'bg-gray-100 text-gray-800 border border-gray-200 hover:bg-gray-200'
+              : 'bg-[#D97706] hover:bg-[#C26405] text-white border border-[#D97706]'
           }`}
         >
           <Plus className="w-3.5 h-3.5" />
@@ -941,19 +941,19 @@ function NotesDrawerContent({ onClose }) {
       </div>
 
       {/* 3. Notes List & Form */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-[#171717]">
+      <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-white">
         {/* Add Note Form */}
         {isAdding && (
           <form
             onSubmit={handleCreateNote}
-            className="p-3 rounded-2xl bg-[#1f1f1f] border border-[#a66bff]/40 shadow-md space-y-2 animate-fadeIn"
+            className="p-3 rounded-2xl bg-gray-50 border border-gray-200 shadow-sm space-y-2 animate-fadeIn"
           >
             <input
               type="text"
               value={newTitle}
               onChange={(e) => setNewTitle(e.target.value)}
               placeholder="Note title..."
-              className="w-full px-2.5 py-1.5 bg-[#242424] border border-white/10 rounded-xl text-xs font-bold text-white placeholder-[#A3A3A3] focus:outline-none focus:ring-1 focus:ring-[#a66bff]"
+              className="w-full px-2.5 py-1.5 bg-white border border-gray-200 rounded-xl text-xs font-bold text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-[#D97706]"
               autoFocus
             />
             <textarea
@@ -961,19 +961,19 @@ function NotesDrawerContent({ onClose }) {
               value={newContent}
               onChange={(e) => setNewContent(e.target.value)}
               placeholder="Write quick thoughts, memo, or reminder..."
-              className="w-full px-2.5 py-1.5 bg-[#242424] border border-white/10 rounded-xl text-xs text-white placeholder-[#A3A3A3] focus:outline-none focus:ring-1 focus:ring-[#a66bff] resize-none"
+              className="w-full px-2.5 py-1.5 bg-white border border-gray-200 rounded-xl text-xs text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-[#D97706] resize-none"
             />
             <div className="flex justify-end space-x-2 pt-1">
               <button
                 type="button"
                 onClick={() => setIsAdding(false)}
-                className="px-3 py-1 rounded-lg text-xs font-semibold text-[#A3A3A3] hover:bg-[#242424] transition"
+                className="px-3 py-1 rounded-lg text-xs font-semibold text-gray-600 hover:bg-gray-200 transition"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="px-3.5 py-1 rounded-lg text-xs font-semibold bg-[#FEF08A] hover:bg-[#FDE047] text-[#1E293B] border border-[#FDE047] shadow-xs transition"
+                className="px-3.5 py-1 rounded-lg text-xs font-semibold bg-[#D97706] hover:bg-[#C26405] text-white border border-[#D97706] shadow-xs transition"
               >
                 Save Note
               </button>
@@ -982,10 +982,10 @@ function NotesDrawerContent({ onClose }) {
         )}
 
         {filteredNotes.length === 0 && !isAdding && (
-          <div className="h-full flex flex-col items-center justify-center py-10 text-center text-[#A3A3A3]">
-            <StickyNote className="w-8 h-8 mb-1.5 stroke-[1.5] text-[#a66bff]/50" />
-            <p className="text-xs font-semibold text-white">No notes found</p>
-            <p className="text-[10px] text-[#A3A3A3] mt-0.5">
+          <div className="h-full flex flex-col items-center justify-center py-10 text-center text-gray-500">
+            <StickyNote className="w-8 h-8 mb-1.5 stroke-[1.5] text-gray-400" />
+            <p className="text-xs font-semibold text-gray-700">No notes found</p>
+            <p className="text-[10px] text-gray-500 mt-0.5">
               Tap &quot;+ New&quot; to write a quick memo
             </p>
           </div>
@@ -995,45 +995,45 @@ function NotesDrawerContent({ onClose }) {
         {filteredNotes.map((note) => (
           <div
             key={note.id}
-            className="p-3 rounded-2xl bg-[#1f1f1f] border border-white/10 hover:border-[#a66bff]/40 shadow-2xs transition group"
+            className="p-3 rounded-2xl bg-gray-50 border border-gray-200 hover:border-amber-300 shadow-2xs transition group"
           >
             <div className="flex items-start justify-between">
-              <h4 className="text-xs font-bold text-white truncate pr-2">
+              <h4 className="text-xs font-bold text-gray-900 truncate pr-2">
                 {note.title}
               </h4>
               <button
                 type="button"
                 onClick={() => handleDeleteNote(note.id)}
-                className="opacity-60 group-hover:opacity-100 text-[#A3A3A3] hover:text-rose-400 transition p-0.5 rounded cursor-pointer"
+                className="opacity-60 group-hover:opacity-100 text-gray-500 hover:text-red-600 transition p-0.5 rounded cursor-pointer"
                 title="Delete note"
               >
                 <Trash2 className="w-3.5 h-3.5" />
               </button>
             </div>
             {note.content && (
-              <p className="text-xs text-[#A3A3A3] mt-1 whitespace-pre-wrap leading-relaxed">
+              <p className="text-xs text-gray-600 mt-1 whitespace-pre-wrap leading-relaxed">
                 {note.content}
               </p>
             )}
-            <div className="flex items-center justify-between text-[10px] text-[#A3A3A3] mt-2.5 pt-1.5 border-t border-white/10">
+            <div className="flex items-center justify-between text-[10px] text-gray-500 mt-2.5 pt-1.5 border-t border-gray-200">
               <span>{note.timestamp}</span>
-              <span className="font-semibold text-[#a66bff]">{note.category || 'Memo'}</span>
+              <span className="font-semibold text-[#D97706]">{note.category || 'Memo'}</span>
             </div>
           </div>
         ))}
       </div>
 
       {/* 4. Bottom Summary Bar */}
-      <div className="bg-[#1f1f1f] text-white p-4 border-t border-white/10 flex items-center justify-between shadow-lg">
+      <div className="bg-white text-gray-800 p-4 border-t border-gray-200 flex items-center justify-between">
         <div>
-          <p className="text-[10px] font-bold tracking-wider uppercase text-[#A3A3A3]">
+          <p className="text-[10px] font-bold tracking-wider uppercase text-gray-600">
             LOCAL SCRATCHPAD
           </p>
-          <p className="text-sm font-bold text-[#FEF08A] tracking-tight">
+          <p className="text-sm font-bold text-gray-900 tracking-tight">
             Persisted in sts_quick_notes_v1
           </p>
         </div>
-        <span className="text-[10px] font-semibold text-[#a66bff] bg-[#a66bff]/15 px-2 py-0.5 rounded-full border border-[#a66bff]/30">
+        <span className="text-[10px] font-semibold text-gray-700 bg-gray-100 px-2 py-0.5 rounded-full border border-gray-200">
           {notes.length} {notes.length === 1 ? 'note' : 'notes'}
         </span>
       </div>
