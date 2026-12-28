@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" fill="none">
+  <defs>
+    <linearGradient id="ppfBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#EEF6EE"/>
+      <stop offset="55%" stop-color="#D4EBD4"/>
+      <stop offset="100%" stop-color="#B0DAB4"/>
+    </linearGradient>
+    <linearGradient id="ppfCoin" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFE082"/>
+      <stop offset="100%" stop-color="#C89316"/>
+    </linearGradient>
+  </defs>
+  <rect width="160" height="160" fill="url(#ppfBg)"/>
+  <circle cx="80" cy="70" r="56" fill="#FFFFFF" opacity="0.28"/>
+  <!-- Growing compounding plant -->
+  <path d="M80 96 V50" stroke="#166534" stroke-width="5" stroke-linecap="round"/>
+  <path d="M80 72 C62 72 52 60 52 46 C66 46 78 56 80 72 Z" fill="#22C55E" stroke="#15803D" stroke-width="1.5"/>
+  <path d="M80 62 C98 62 108 50 108 36 C94 36 82 46 80 62 Z" fill="#16A34A" stroke="#14532D" stroke-width="1.5"/>
+  <circle cx="80" cy="36" r="14" fill="url(#ppfCoin)" stroke="#FFFFFF" stroke-width="2"/>
+  <text x="80" y="42" text-anchor="middle" font-family="system-ui, sans-serif" font-size="16" font-weight="800" fill="#78350F">₹</text>
+  <!-- Coin stack base -->
+  <g transform="translate(46, 94)">
+    <ellipse cx="34" cy="36" rx="34" ry="9" fill="#9A6808"/>
+    <rect x="0" y="25" width="68" height="11" fill="#D49A1A"/>
+    <ellipse cx="34" cy="25" rx="34" ry="9" fill="url(#ppfCoin)"/>
+    <ellipse cx="34" cy="18" rx="34" ry="9" fill="#9A6808"/>
+    <rect x="0" y="8" width="68" height="10" fill="#E5B230"/>
+    <ellipse cx="34" cy="8" rx="34" ry="9" fill="#FDE68A" stroke="#FFFFFF" stroke-width="1.2"/>
+  </g>
+</svg>

@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160" fill="none">
+  <defs>
+    <radialGradient id="sGlow" cx="62%" cy="52%" r="55%">
+      <stop offset="0%" stop-color="#E2E8F0" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#F8FAFC" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sTop" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="35%" stop-color="#CBD5E1"/>
+      <stop offset="72%" stop-color="#94A3B8"/>
+      <stop offset="100%" stop-color="#64748B"/>
+    </linearGradient>
+    <linearGradient id="sFront" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#475569"/>
+      <stop offset="30%" stop-color="#CBD5E1"/>
+      <stop offset="68%" stop-color="#64748B"/>
+      <stop offset="100%" stop-color="#334155"/>
+    </linearGradient>
+    <linearGradient id="sSide" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E2E8F0"/>
+      <stop offset="52%" stop-color="#94A3B8"/>
+      <stop offset="100%" stop-color="#475569"/>
+    </linearGradient>
+    <linearGradient id="sShine" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.9"/>
+      <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.15"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="sShadow" x="-15%" y="-15%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="10" stdDeviation="8" flood-color="#334155" flood-opacity="0.28"/>
+    </filter>
+  </defs>
+  <rect width="240" height="160" fill="url(#sGlow)"/>
+  <!-- Back secondary silver bar -->
+  <g transform="translate(88, 22) rotate(-8)" opacity="0.92" filter="url(#sShadow)">
+    <polygon points="18,40 108,16 132,36 42,60" fill="url(#sTop)" stroke="#FFFFFF" stroke-width="0.8"/>
+    <polygon points="18,40 42,60 36,80 12,58" fill="url(#sSide)"/>
+    <polygon points="42,60 132,36 126,56 36,80" fill="url(#sFront)"/>
+    <polygon points="24,42 103,21 118,33 39,54" fill="url(#sShine)"/>
+  </g>
+  <!-- Primary foreground silver bullion bar -->
+  <g transform="translate(26, 48) rotate(-6)" filter="url(#sShadow)">
+    <polygon points="26,38 144,6 178,34 60,66" fill="url(#sTop)" stroke="#FFFFFF" stroke-width="1"/>
+    <polygon points="26,38 60,66 52,92 18,62" fill="url(#sSide)" stroke="#64748B" stroke-width="0.6"/>
+    <polygon points="60,66 178,34 170,60 52,92" fill="url(#sFront)" stroke="#475569" stroke-width="0.6"/>
+    <polygon points="34,40 138,12 162,31 58,59" fill="none" stroke="#475569" stroke-opacity="0.32" stroke-width="1"/>
+    <polygon points="34,40 94,24 106,36 46,52" fill="url(#sShine)"/>
+    <g transform="translate(68, 39) rotate(-15)">
+      <text x="0" y="0" font-family="Georgia, serif" font-size="9" font-weight="700" fill="#334155" fill-opacity="0.72" letter-spacing="1.1">FINE SILVER</text>
+      <text x="20" y="13" font-family="ui-monospace, monospace" font-size="11" font-weight="800" fill="#1E293B" fill-opacity="0.75" letter-spacing="1.5">999</text>
+    </g>
+  </g>
+  <path d="M188 30 L191 39 L200 42 L191 45 L188 54 L185 45 L176 42 L185 39 Z" fill="#FFFFFF" opacity="0.95"/>
+  <path d="M58 40 L60 45 L65 47 L60 49 L58 54 L56 49 L51 47 L56 45 Z" fill="#F1F5F9" opacity="0.9"/>
+</svg>

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" fill="none">
+  <defs>
+    <linearGradient id="n50Bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#EEF2FF"/>
+      <stop offset="55%" stop-color="#DCE4FF"/>
+      <stop offset="100%" stop-color="#C2CEFD"/>
+    </linearGradient>
+    <linearGradient id="n50Area" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#6D28D9" stop-opacity="0.38"/>
+      <stop offset="100%" stop-color="#6D28D9" stop-opacity="0.02"/>
+    </linearGradient>
+  </defs>
+  <rect width="160" height="160" fill="url(#n50Bg)"/>
+  <!-- Subtle grid -->
+  <g stroke="#94A3B8" stroke-opacity="0.22" stroke-width="1">
+    <line x1="20" y1="45" x2="140" y2="45"/>
+    <line x1="20" y1="75" x2="140" y2="75"/>
+    <line x1="20" y1="105" x2="140" y2="105"/>
+  </g>
+  <!-- Background index bars -->
+  <rect x="26" y="102" width="14" height="32" rx="4" fill="#6366F1" opacity="0.25"/>
+  <rect x="48" y="88" width="14" height="46" rx="4" fill="#6366F1" opacity="0.32"/>
+  <rect x="70" y="94" width="14" height="40" rx="4" fill="#6366F1" opacity="0.38"/>
+  <rect x="92" y="68" width="14" height="66" rx="4" fill="#6D28D9" opacity="0.45"/>
+  <rect x="114" y="48" width="14" height="86" rx="4" fill="#7C3AED" opacity="0.58"/>
+  <!-- Area & trend line -->
+  <path d="M24 108 L54 84 L78 92 L104 60 L132 34 L132 134 L24 134 Z" fill="url(#n50Area)"/>
+  <path d="M24 108 L54 84 L78 92 L104 60 L132 34" stroke="#5B21B6" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Nodes & arrow head -->
+  <circle cx="54" cy="84" r="4.5" fill="#FFFFFF" stroke="#5B21B6" stroke-width="2.5"/>
+  <circle cx="104" cy="60" r="4.5" fill="#FFFFFF" stroke="#5B21B6" stroke-width="2.5"/>
+  <circle cx="132" cy="34" r="6" fill="#FDE047" stroke="#5B21B6" stroke-width="2.5"/>
+  <!-- Pill badge -->
+  <rect x="22" y="22" width="46" height="20" rx="10" fill="#1E1B4B"/>
+  <text x="45" y="35.5" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" font-weight="800" fill="#FDE047">N50</text>
+</svg>

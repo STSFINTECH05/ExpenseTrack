@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" fill="none">
+  <defs>
+    <linearGradient id="fdBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FDF4D7"/>
+      <stop offset="55%" stop-color="#F6E5AF"/>
+      <stop offset="100%" stop-color="#E7CE80"/>
+    </linearGradient>
+    <linearGradient id="fdGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F8D568"/>
+      <stop offset="100%" stop-color="#B8860B"/>
+    </linearGradient>
+  </defs>
+  <rect width="160" height="160" fill="url(#fdBg)"/>
+  <circle cx="128" cy="30" r="46" fill="#FFFFFF" opacity="0.28"/>
+  <circle cx="28" cy="134" r="38" fill="#1E3A5F" opacity="0.06"/>
+  <!-- Classical Bank Facade -->
+  <g transform="translate(26, 30)">
+    <polygon points="54,4 106,30 2,30" fill="#1E3A5F"/>
+    <polygon points="54,12 90,30 18,30" fill="#2B4E7C"/>
+    <circle cx="54" cy="22" r="4.5" fill="#F5C84C"/>
+    <rect x="6" y="30" width="96" height="8" rx="2" fill="#D49A1A"/>
+    <!-- Pillars -->
+    <rect x="14" y="38" width="12" height="44" rx="2" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+    <rect x="36" y="38" width="12" height="44" rx="2" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+    <rect x="58" y="38" width="12" height="44" rx="2" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+    <rect x="80" y="38" width="12" height="44" rx="2" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+    <!-- Base steps -->
+    <rect x="6" y="82" width="96" height="7" rx="2" fill="#1E3A5F"/>
+    <rect x="0" y="89" width="108" height="8" rx="3" fill="#0F2642"/>
+  </g>
+  <!-- Shield Badge -->
+  <g transform="translate(96, 86)">
+    <path d="M22 2 L42 10 V24 C42 36 33 44 22 49 C11 44 2 36 2 24 V10 Z" fill="url(#fdGold)" stroke="#FFFFFF" stroke-width="2.5"/>
+    <path d="M14 25 L20 31 L31 19" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

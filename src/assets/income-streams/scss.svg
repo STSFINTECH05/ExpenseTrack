@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" fill="none">
+  <defs>
+    <linearGradient id="scBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E7F4EC"/>
+      <stop offset="55%" stop-color="#CFEAD9"/>
+      <stop offset="100%" stop-color="#A8D5BA"/>
+    </linearGradient>
+    <linearGradient id="scShield" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1D6F52"/>
+      <stop offset="100%" stop-color="#0F4733"/>
+    </linearGradient>
+    <linearGradient id="scCoin" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FDE082"/>
+      <stop offset="100%" stop-color="#C89316"/>
+    </linearGradient>
+  </defs>
+  <rect width="160" height="160" fill="url(#scBg)"/>
+  <circle cx="132" cy="28" r="44" fill="#FFFFFF" opacity="0.3"/>
+  <!-- Sovereign Shield -->
+  <g transform="translate(30, 24)">
+    <path d="M44 2 L84 16 V48 C84 74 66 90 44 100 C22 90 4 74 4 48 V16 Z" fill="url(#scShield)" stroke="#FFFFFF" stroke-width="3"/>
+    <path d="M44 12 L74 23 V47 C74 67 60 80 44 88 C28 80 14 67 14 47 V23 Z" fill="none" stroke="#F5D376" stroke-width="1.6" stroke-dasharray="4 3"/>
+    <!-- Rupee symbol -->
+    <text x="44" y="61" text-anchor="middle" font-family="system-ui, sans-serif" font-size="36" font-weight="800" fill="#FDE68A">₹</text>
+  </g>
+  <!-- Quarterly Coin Stack -->
+  <g transform="translate(94, 86)">
+    <ellipse cx="22" cy="40" rx="18" ry="6" fill="#A16F08"/>
+    <rect x="4" y="32" width="36" height="8" fill="#D49A1A"/>
+    <ellipse cx="22" cy="32" rx="18" ry="6" fill="url(#scCoin)"/>
+    <ellipse cx="22" cy="24" rx="18" ry="6" fill="#A16F08"/>
+    <rect x="4" y="16" width="36" height="8" fill="#E5B230"/>
+    <ellipse cx="22" cy="16" rx="18" ry="6" fill="url(#scCoin)"/>
+    <ellipse cx="22" cy="8" rx="18" ry="6" fill="#FDE68A" stroke="#FFFFFF" stroke-width="1"/>
+  </g>
+</svg>

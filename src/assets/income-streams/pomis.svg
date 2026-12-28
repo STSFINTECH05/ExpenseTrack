@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" fill="none">
+  <defs>
+    <linearGradient id="pmBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FCEEE6"/>
+      <stop offset="55%" stop-color="#F7D5C4"/>
+      <stop offset="100%" stop-color="#EDB49B"/>
+    </linearGradient>
+    <linearGradient id="pmRed" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#C83E2B"/>
+      <stop offset="100%" stop-color="#8F2214"/>
+    </linearGradient>
+    <linearGradient id="pmGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFE082"/>
+      <stop offset="100%" stop-color="#CA8A04"/>
+    </linearGradient>
+  </defs>
+  <rect width="160" height="160" fill="url(#pmBg)"/>
+  <circle cx="28" cy="28" r="40" fill="#FFFFFF" opacity="0.32"/>
+  <!-- Postal Envelope / Monthly Income Card -->
+  <g transform="translate(22, 34)">
+    <rect x="0" y="18" width="108" height="72" rx="10" fill="#FFFFFF" stroke="#E5B8A3" stroke-width="1.5"/>
+    <path d="M4 26 L54 62 L104 26" stroke="url(#pmRed)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <rect x="0" y="18" width="108" height="12" rx="5" fill="url(#pmRed)"/>
+    <!-- Calendar header tabs -->
+    <rect x="22" y="8" width="8" height="18" rx="4" fill="#FDE047" stroke="#8F2214" stroke-width="1.2"/>
+    <rect x="78" y="8" width="8" height="18" rx="4" fill="#FDE047" stroke="#8F2214" stroke-width="1.2"/>
+    <!-- Monthly coin indicator -->
+    <circle cx="54" cy="64" r="15" fill="url(#pmGold)" stroke="#FFFFFF" stroke-width="2"/>
+    <text x="54" y="70" text-anchor="middle" font-family="system-ui, sans-serif" font-size="16" font-weight="800" fill="#78350F">₹</text>
+  </g>
+  <!-- Small check badge -->
+  <circle cx="122" cy="112" r="18" fill="#15803D" stroke="#FFFFFF" stroke-width="2.5"/>
+  <path d="M114 112 L120 118 L131 106" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

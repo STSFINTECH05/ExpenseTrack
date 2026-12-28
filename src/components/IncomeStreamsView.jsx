@@ -28,6 +28,18 @@ import {
   Gem,
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import goldBarImg from '../assets/income-streams/gold-bar.svg';
+import silverBarImg from '../assets/income-streams/silver-bar.svg';
+import copperBarImg from '../assets/income-streams/copper-bar.svg';
+import fdThumb from '../assets/income-streams/fd.svg';
+import scssThumb from '../assets/income-streams/scss.svg';
+import pomisThumb from '../assets/income-streams/pomis.svg';
+import ppfThumb from '../assets/income-streams/ppf.svg';
+import nifty50Thumb from '../assets/income-streams/nifty50.svg';
+import flexicapThumb from '../assets/income-streams/flexicap.svg';
+import dividendThumb from '../assets/income-streams/dividend.svg';
+import sgbThumb from '../assets/income-streams/sgb.svg';
+import goldEtfThumb from '../assets/income-streams/gold-etf.svg';
 
 const CATEGORIES = [
   { id: 'all', label: 'All Streams', icon: Layers },
@@ -990,6 +1002,7 @@ const INCOME_STREAMS = [
   // 1. Fixed & Guaranteed
   {
     id: 'fd',
+    thumbnail: fdThumb,
     category: 'fixed',
     categoryName: 'Fixed & Guaranteed',
     title: 'Bank Fixed Deposits (FD)',
@@ -1014,6 +1027,7 @@ const INCOME_STREAMS = [
   },
   {
     id: 'scss',
+    thumbnail: scssThumb,
     category: 'fixed',
     categoryName: 'Fixed & Guaranteed',
     title: 'Senior Citizen Savings Scheme (SCSS)',
@@ -1038,6 +1052,7 @@ const INCOME_STREAMS = [
   },
   {
     id: 'pomis',
+    thumbnail: pomisThumb,
     category: 'fixed',
     categoryName: 'Fixed & Guaranteed',
     title: 'Post Office Monthly Income Scheme (POMIS)',
@@ -1062,6 +1077,7 @@ const INCOME_STREAMS = [
   },
   {
     id: 'ppf',
+    thumbnail: ppfThumb,
     category: 'fixed',
     categoryName: 'Fixed & Guaranteed',
     title: 'Public Provident Fund (PPF)',
@@ -1088,6 +1104,7 @@ const INCOME_STREAMS = [
   // 2. Market & Index Growth
   {
     id: 'nifty50',
+    thumbnail: nifty50Thumb,
     category: 'market',
     categoryName: 'Market & Index Growth',
     title: 'NIFTY 50 Index Mutual Funds & ETFs',
@@ -1112,6 +1129,7 @@ const INCOME_STREAMS = [
   },
   {
     id: 'flexicap',
+    thumbnail: flexicapThumb,
     category: 'market',
     categoryName: 'Market & Index Growth',
     title: 'Flexi-Cap & Multi-Cap Mutual Funds',
@@ -1136,6 +1154,7 @@ const INCOME_STREAMS = [
   },
   {
     id: 'dividend',
+    thumbnail: dividendThumb,
     category: 'market',
     categoryName: 'Market & Index Growth',
     title: 'High-Dividend Yield Stocks & ETFs',
@@ -1162,6 +1181,7 @@ const INCOME_STREAMS = [
   // 3. Precious Metals & Commodities
   {
     id: 'sgb',
+    thumbnail: sgbThumb,
     category: 'metals',
     categoryName: 'Precious Metals & Commodities',
     title: 'Sovereign Gold Bonds (SGB - Secondary Market)',
@@ -1186,6 +1206,7 @@ const INCOME_STREAMS = [
   },
   {
     id: 'gold_etf',
+    thumbnail: goldEtfThumb,
     category: 'metals',
     categoryName: 'Precious Metals & Commodities',
     title: 'Digital Gold & Gold ETFs / FoF',
@@ -1791,10 +1812,16 @@ export default function IncomeStreamsView() {
           {/* Card 1: Gold (24K / 22K) */}
           <div
             onClick={handleSelectMetalsCategory}
-            className="p-3 rounded-xl bg-[#242424] border border-white/10 hover:border-[#FDE047]/50 transition cursor-pointer group flex flex-col justify-between"
+            className="relative overflow-hidden p-3 rounded-xl bg-[#FDF8E7] dark:bg-[#242424] border border-[#E8D296] dark:border-white/10 hover:border-[#D4AF37] dark:hover:border-[#FDE047]/50 transition cursor-pointer group flex flex-col justify-between"
             title={`Click to view Gold and Bullion investment streams in ${activeCityObj.name}`}
           >
-            <div>
+            <img
+              src={goldBarImg}
+              alt=""
+              aria-hidden="true"
+              className="pointer-events-none select-none absolute -right-1 top-1/2 -translate-y-1/2 w-20 h-14 sm:w-24 sm:h-16 object-contain opacity-30 sm:opacity-35 dark:opacity-25 transition-transform duration-300 group-hover:scale-105"
+            />
+            <div className="relative z-10">
               <div className="flex items-center justify-between mb-1">
                 <span className="text-[11px] font-bold text-white flex items-center gap-1">
                   <span className="w-2 h-2 rounded-full bg-[#FEF08A]"></span>
@@ -1811,7 +1838,7 @@ export default function IncomeStreamsView() {
                 22K: ₹{commodityRates.gold22k.toLocaleString('en-IN')}/g
               </div>
             </div>
-            <div className="mt-2 pt-1.5 border-t border-white/10 flex items-center justify-between text-[10px]">
+            <div className="relative z-10 mt-2 pt-1.5 border-t border-[#E8D296]/70 dark:border-white/10 flex items-center justify-between text-[10px]">
               <span className="font-mono font-bold text-[#FEF08A]">
                 ↗ Next-Day Est: ₹{commodityRates.nextDay?.gold24k.toLocaleString('en-IN')}/g (+0.5%)
               </span>
@@ -1821,10 +1848,16 @@ export default function IncomeStreamsView() {
           {/* Card 2: Silver (999) */}
           <div
             onClick={handleSelectMetalsCategory}
-            className="p-3 rounded-xl bg-[#242424] border border-white/10 hover:border-[#a66bff]/50 transition cursor-pointer group flex flex-col justify-between"
+            className="relative overflow-hidden p-3 rounded-xl bg-[#F1F5F9] dark:bg-[#242424] border border-[#CBD5E1] dark:border-white/10 hover:border-[#94A3B8] dark:hover:border-[#a66bff]/50 transition cursor-pointer group flex flex-col justify-between"
             title={`Click to view Silver and Commodity streams in ${activeCityObj.name}`}
           >
-            <div>
+            <img
+              src={silverBarImg}
+              alt=""
+              aria-hidden="true"
+              className="pointer-events-none select-none absolute -right-1 top-1/2 -translate-y-1/2 w-20 h-14 sm:w-24 sm:h-16 object-contain opacity-30 sm:opacity-35 dark:opacity-25 transition-transform duration-300 group-hover:scale-105"
+            />
+            <div className="relative z-10">
               <div className="flex items-center justify-between mb-1">
                 <span className="text-[11px] font-bold text-white flex items-center gap-1">
                   <span className="w-2 h-2 rounded-full bg-[#A3A3A3]"></span>
@@ -1841,7 +1874,7 @@ export default function IncomeStreamsView() {
                 ₹{commodityRates.silverPerKg.toLocaleString('en-IN')}/kg
               </div>
             </div>
-            <div className="mt-2 pt-1.5 border-t border-white/10 flex items-center justify-between text-[10px]">
+            <div className="relative z-10 mt-2 pt-1.5 border-t border-[#CBD5E1]/80 dark:border-white/10 flex items-center justify-between text-[10px]">
               <span className="font-mono font-bold text-[#FEF08A]">
                 ↗ Next-Day Est: ₹{commodityRates.nextDay?.silverPerGram.toFixed(2)}/g (+1.4%)
               </span>
@@ -1881,10 +1914,16 @@ export default function IncomeStreamsView() {
           {/* Card 4: Copper (MCX) */}
           <div
             onClick={handleSelectMetalsCategory}
-            className="p-3 rounded-xl bg-[#242424] border border-white/10 hover:border-[#FDE047]/50 transition cursor-pointer group flex flex-col justify-between"
+            className="relative overflow-hidden p-3 rounded-xl bg-[#FBF1EB] dark:bg-[#242424] border border-[#E4C2AE] dark:border-white/10 hover:border-[#C87D55] dark:hover:border-[#FDE047]/50 transition cursor-pointer group flex flex-col justify-between"
             title={`Click to view Industrial Commodities streams in ${activeCityObj.name}`}
           >
-            <div>
+            <img
+              src={copperBarImg}
+              alt=""
+              aria-hidden="true"
+              className="pointer-events-none select-none absolute -right-1 top-1/2 -translate-y-1/2 w-20 h-14 sm:w-24 sm:h-16 object-contain opacity-30 sm:opacity-35 dark:opacity-25 transition-transform duration-300 group-hover:scale-105"
+            />
+            <div className="relative z-10">
               <div className="flex items-center justify-between mb-1">
                 <span className="text-[11px] font-bold text-white flex items-center gap-1">
                   <span className="w-2 h-2 rounded-full bg-[#FEF08A]"></span>
@@ -1901,7 +1940,7 @@ export default function IncomeStreamsView() {
                 ₹{commodityRates.copperPerGram.toFixed(2)}/g
               </div>
             </div>
-            <div className="mt-2 pt-1.5 border-t border-white/10 flex items-center justify-between text-[10px]">
+            <div className="relative z-10 mt-2 pt-1.5 border-t border-[#E4C2AE]/80 dark:border-white/10 flex items-center justify-between text-[10px]">
               <span className="font-mono font-bold text-[#FEF08A]">
                 ↗ Next-Day Est: ₹{commodityRates.nextDay?.copperPerKg.toLocaleString('en-IN')}/kg (+0.6%)
               </span>
@@ -2225,22 +2264,35 @@ export default function IncomeStreamsView() {
                   </span>
                 </div>
 
-                {/* Title & Asset Class */}
-                <div className="pt-3">
-                  <h3 className="text-base font-bold text-white group-hover:text-[#FEF08A] transition-colors">
-                    {item.title}
-                  </h3>
-                  <p className="text-xs text-[#A3A3A3] mt-0.5">{item.assetClass}</p>
-                </div>
+                {/* Title, Expected Return & Right-Aligned Thumbnail */}
+                <div className="pt-3 flex items-start justify-between gap-3">
+                  <div className="min-w-0 flex-1">
+                    <h3 className="text-base font-bold text-white group-hover:text-[#FEF08A] transition-colors">
+                      {item.title}
+                    </h3>
+                    <p className="text-xs text-[#A3A3A3] mt-0.5">{item.assetClass}</p>
 
-                {/* Yield & Horizon Callout */}
-                <div className={`mt-3 p-3 rounded-2xl border ${item.accentBg} ${item.accentBorder}`}>
-                  <span className="text-[10px] uppercase font-bold tracking-wider block text-[#A3A3A3]">
-                    Target Expected Return
-                  </span>
-                  <span className={`text-sm font-extrabold ${item.accentText} block mt-0.5`}>
-                    {item.returnHorizon}
-                  </span>
+                    {/* Yield & Horizon Callout */}
+                    <div className={`mt-3 p-3 rounded-2xl border ${item.accentBg} ${item.accentBorder}`}>
+                      <span className="text-[10px] uppercase font-bold tracking-wider block text-[#A3A3A3]">
+                        Target Expected Return
+                      </span>
+                      <span className={`text-sm font-extrabold ${item.accentText} block mt-0.5`}>
+                        {item.returnHorizon}
+                      </span>
+                    </div>
+                  </div>
+
+                  {item.thumbnail && (
+                    <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden shrink-0 border border-white/10 shadow-sm mt-0.5">
+                      <img
+                        src={item.thumbnail}
+                        alt={item.title}
+                        className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                        loading="lazy"
+                      />
+                    </div>
+                  )}
                 </div>
 
                 {/* Downward Chevron Toggle Bar */}

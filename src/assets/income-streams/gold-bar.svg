@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160" fill="none">
+  <defs>
+    <radialGradient id="gGlow" cx="62%" cy="52%" r="55%">
+      <stop offset="0%" stop-color="#FDE68A" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#FEF9E7" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gTop" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFF3B0"/>
+      <stop offset="35%" stop-color="#F5C84C"/>
+      <stop offset="70%" stop-color="#D49A1A"/>
+      <stop offset="100%" stop-color="#B07A0E"/>
+    </linearGradient>
+    <linearGradient id="gFront" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#9A6808"/>
+      <stop offset="28%" stop-color="#E5B230"/>
+      <stop offset="65%" stop-color="#B87E0F"/>
+      <stop offset="100%" stop-color="#7D5206"/>
+    </linearGradient>
+    <linearGradient id="gSide" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F8D76E"/>
+      <stop offset="50%" stop-color="#C98E14"/>
+      <stop offset="100%" stop-color="#8A5A07"/>
+    </linearGradient>
+    <linearGradient id="gShine" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.85"/>
+      <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.1"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="gShadow" x="-15%" y="-15%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="10" stdDeviation="8" flood-color="#92610A" flood-opacity="0.32"/>
+    </filter>
+  </defs>
+  <rect width="240" height="160" fill="url(#gGlow)"/>
+  <!-- Back secondary bar -->
+  <g transform="translate(88, 22) rotate(-8)" opacity="0.92" filter="url(#gShadow)">
+    <polygon points="18,40 108,16 132,36 42,60" fill="url(#gTop)" stroke="#FFF7D1" stroke-width="0.8"/>
+    <polygon points="18,40 42,60 36,80 12,58" fill="url(#gSide)"/>
+    <polygon points="42,60 132,36 126,56 36,80" fill="url(#gFront)"/>
+    <polygon points="24,42 103,21 118,33 39,54" fill="url(#gShine)"/>
+  </g>
+  <!-- Primary foreground gold bullion bar -->
+  <g transform="translate(26, 48) rotate(-6)" filter="url(#gShadow)">
+    <polygon points="26,38 144,6 178,34 60,66" fill="url(#gTop)" stroke="#FFF9DB" stroke-width="1"/>
+    <polygon points="26,38 60,66 52,92 18,62" fill="url(#gSide)" stroke="#B98212" stroke-width="0.6"/>
+    <polygon points="60,66 178,34 170,60 52,92" fill="url(#gFront)" stroke="#8A5A07" stroke-width="0.6"/>
+    <polygon points="34,40 138,12 162,31 58,59" fill="none" stroke="#8C5A05" stroke-opacity="0.35" stroke-width="1"/>
+    <polygon points="34,40 94,24 106,36 46,52" fill="url(#gShine)"/>
+    <g transform="translate(74, 38) rotate(-15)">
+      <text x="0" y="0" font-family="Georgia, serif" font-size="9.5" font-weight="700" fill="#6E4504" fill-opacity="0.72" letter-spacing="1.2">FINE GOLD</text>
+      <text x="12" y="13" font-family="ui-monospace, monospace" font-size="11" font-weight="800" fill="#5A3703" fill-opacity="0.75" letter-spacing="1.5">999.9</text>
+    </g>
+  </g>
+  <!-- Subtle sparkle stars -->
+  <path d="M188 30 L191 39 L200 42 L191 45 L188 54 L185 45 L176 42 L185 39 Z" fill="#FFFBEB" opacity="0.9"/>
+  <path d="M58 40 L60 45 L65 47 L60 49 L58 54 L56 49 L51 47 L56 45 Z" fill="#FEF3C7" opacity="0.85"/>
+</svg>
