@@ -4,8 +4,8 @@
 
 body {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  background-color: #FFFFFF;
-  color: #0f172a;
+  background-color: #EDE7FA;
+  color: #1E103E;
 }
 
 .dark body,
@@ -58,7 +58,7 @@ html.dark .glass-card {
 }
 
 ::-webkit-scrollbar-track {
-  background: #FFFFFF;
+  background: #EDE7FA;
 }
 
 ::-webkit-scrollbar-thumb {
@@ -82,15 +82,15 @@ html.dark ::-webkit-scrollbar-thumb:hover {
   background: #a66bff;
 }
 
-/* Light Executive White Workspace Overrides (active when html does not have .dark) */
+/* Light Violet + Cream + Amber Workspace Overrides (active when html does not have .dark) */
 html:not(.dark) main {
-  background-color: #FFFFFF;
-  color: #0f172a;
+  background-color: #EDE7FA;
+  color: #1E103E;
 }
 
 html:not(.dark) main .bg-\[\#1f1f1f\] {
-  background-color: #ffffff;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  background-color: #FFF9E6;
+  box-shadow: 0 4px 12px rgba(217, 119, 6, 0.12);
 }
 
 html:not(.dark) main .bg-\[\#242424\],

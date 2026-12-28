@@ -40,21 +40,21 @@ export default function MonthlyStatementInsights({ onNavigate }) {
     : null;
 
   return (
-    <section className="rounded-2xl bg-white border border-gray-200 p-5 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+    <section className="rounded-2xl bg-[#FFF9E6] border border-[#D97706] p-5 shadow-[0_4px_12px_rgba(217,119,6,0.12)]">
       <div className="flex flex-wrap items-start justify-between gap-3 mb-5">
         <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-xl bg-emerald-50 text-[#059669] border border-emerald-200"><BarChart3 className="w-5 h-5" /></div>
+          <div className="p-2.5 rounded-xl bg-[#FFFDF0] text-[#059669] border border-emerald-500/40"><BarChart3 className="w-5 h-5" /></div>
           <div>
-            <h2 className="font-bold text-gray-900">Your last 11 months</h2>
-            <p className="text-xs text-gray-500">Included income and expense transactions from your ledger</p>
+            <h2 className="font-bold text-[#1E103E]">Your last 11 months</h2>
+            <p className="text-xs text-[#374151]">Included income and expense transactions from your ledger</p>
           </div>
         </div>
-        <button type="button" onClick={() => onNavigate?.('financial-intelligence')} className="text-xs font-semibold text-[#2563EB] hover:underline">
+        <button type="button" onClick={() => onNavigate?.('financial-intelligence')} className="text-xs font-semibold text-[#D97706] hover:text-[#C26405] hover:underline">
           View full financial insights
         </button>
       </div>
 
-      {loading ? <p className="text-sm text-gray-500">Loading monthly insights…</p> : error ? (
+      {loading ? <p className="text-sm text-[#374151]">Loading monthly insights…</p> : error ? (
         <p className="text-sm text-[#DC2626]">{error}</p>
       ) : (
         <>
@@ -64,20 +64,20 @@ export default function MonthlyStatementInsights({ onNavigate }) {
               const hasData = Number(month.transactionCount) > 0;
               return (
                 <div key={month.key} className="h-full flex flex-col items-center justify-end gap-1" title={`${month.key}: ${hasData ? formatINR(expense) : 'No records'}`}>
-                  <div className={`w-full max-w-8 rounded-t-md ${hasData ? 'bg-[#059669]' : 'bg-gray-200'}`} style={{ height: hasData ? `${Math.max(5, expense / maxExpense * 100)}%` : '4px' }} />
-                  <span className="text-[10px] text-gray-500">{month.label}</span>
+                  <div className={`w-full max-w-8 rounded-t-md ${hasData ? 'bg-[#059669]' : 'bg-[#D97706]/25'}`} style={{ height: hasData ? `${Math.max(5, expense / maxExpense * 100)}%` : '4px' }} />
+                  <span className="text-[10px] text-[#374151]">{month.label}</span>
                 </div>
               );
             })}
           </div>
           <div className="mt-5 grid sm:grid-cols-2 gap-3">
-            <div className="rounded-xl bg-white border border-gray-200 p-3">
-              <div className="text-[11px] text-gray-500 flex items-center gap-1"><CalendarDays className="w-3.5 h-3.5" /> Months with transactions</div>
-              <div className="mt-1 font-bold text-gray-900">{monthsWithTransactions.length} of 11</div>
+            <div className="rounded-xl bg-[#FFFDF0] border border-[#D97706]/50 p-3">
+              <div className="text-[11px] text-[#374151] flex items-center gap-1"><CalendarDays className="w-3.5 h-3.5 text-[#D97706]" /> Months with transactions</div>
+              <div className="mt-1 font-bold text-[#1E103E]">{monthsWithTransactions.length} of 11</div>
             </div>
-            <div className="rounded-xl bg-white border border-gray-200 p-3">
-              <div className="text-[11px] text-gray-500">Latest month spending change</div>
-              <div className="mt-1 font-bold text-gray-900">
+            <div className="rounded-xl bg-[#FFFDF0] border border-[#D97706]/50 p-3">
+              <div className="text-[11px] text-[#374151]">Latest month spending change</div>
+              <div className="mt-1 font-bold text-[#1E103E]">
                 {expenseChange === null ? 'Need two months of data' : (
                   <span className={`inline-flex items-center ${expenseChange > 0 ? 'text-[#DC2626]' : 'text-[#059669]'}`}>
                     {expenseChange > 0 ? <ArrowUpRight className="w-4 h-4" /> : <ArrowDownRight className="w-4 h-4" />}
@@ -87,9 +87,9 @@ export default function MonthlyStatementInsights({ onNavigate }) {
               </div>
             </div>
           </div>
-          {monthsWithTransactions.length === 0 && <p className="mt-3 text-xs text-gray-500">No included transactions found yet. Import and approve a statement, or add ledger entries.</p>}
+          {monthsWithTransactions.length === 0 && <p className="mt-3 text-xs text-[#374151]">No included transactions found yet. Import and approve a statement, or add ledger entries.</p>}
           {expenseChange !== null && expenseChange > 0 && (
-            <p className="mt-3 text-xs text-gray-600">Spending rose from {formatINR(previous.expense)} to {formatINR(latest.expense)}. Check your category breakdown to see what changed.</p>
+            <p className="mt-3 text-xs text-[#374151]">Spending rose from {formatINR(previous.expense)} to {formatINR(latest.expense)}. Check your category breakdown to see what changed.</p>
           )}
         </>
       )}

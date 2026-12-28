@@ -445,7 +445,7 @@ export default function Header({
 
   return (
     <header
-      className="sticky top-0 z-40 bg-white border-b border-gray-200 shadow-[0_1px_3px_rgba(15,23,42,0.04)] w-full max-w-full transition-colors duration-200"
+      className="sticky top-0 z-40 bg-[#EDE7FA] border-b border-[#DCD3EE] shadow-[0_2px_10px_rgba(46,27,91,0.06)] w-full max-w-full transition-colors duration-200"
       style={{
         width: '100%',
         maxWidth: '100%',
@@ -470,11 +470,11 @@ export default function Header({
           <button
             type="button"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="md:hidden p-1.5 sm:p-2 rounded-xl text-gray-700 hover:text-gray-900 bg-white hover:bg-gray-50 border border-gray-200 hover:border-gray-300 transition cursor-pointer flex-shrink-0"
+            className="md:hidden p-1.5 sm:p-2 rounded-xl text-[#2E1B5B] hover:text-[#1E103E] bg-[#FFF9E6] hover:bg-[#FFFDF0] border border-[#D97706]/50 hover:border-[#D97706] transition cursor-pointer flex-shrink-0"
             aria-label="Toggle Navigation Menu"
             title="Open Menu"
           >
-            {isMobileMenuOpen ? <X className="w-5 h-5 text-[#2563EB]" /> : <Menu className="w-5 h-5" />}
+            {isMobileMenuOpen ? <X className="w-5 h-5 text-[#D97706]" /> : <Menu className="w-5 h-5" />}
           </button>
 
           {/* Clickable Logo that toggles the sidebar */}
@@ -499,7 +499,7 @@ export default function Header({
         {/* ========================================================= */}
         <div className="flex items-center justify-center mx-1 sm:mx-2 md:mx-4">
           <nav
-            className="flex items-center space-x-0.5 sm:space-x-1 bg-gray-100/80 p-0.5 sm:p-1 rounded-xl border border-gray-200 shadow-xs"
+            className="flex items-center space-x-0.5 sm:space-x-1 bg-[#FFF9E6] p-0.5 sm:p-1 rounded-xl border border-[#D97706]/60 shadow-[0_2px_8px_rgba(217,119,6,0.08)]"
             aria-label="Primary Navigation"
           >
             {/* Expense Tab */}
@@ -508,8 +508,8 @@ export default function Header({
               onClick={() => setActiveMainTab && setActiveMainTab('Expense')}
               className={`px-2 sm:px-3 md:px-4 py-1 sm:py-1.5 rounded-lg text-xs transition-all duration-200 cursor-pointer ${
                 activeMainTab === 'Expense'
-                  ? 'bg-[#2563EB] hover:bg-blue-700 text-white shadow-xs font-bold border border-[#2563EB]'
-                  : 'font-semibold text-gray-700 hover:text-gray-900 hover:bg-white'
+                  ? 'bg-[#D97706] hover:bg-[#C26405] text-white shadow-[0_2px_6px_rgba(217,119,6,0.22)] font-bold border border-[#D97706]'
+                  : 'font-semibold text-[#2E1B5B] hover:text-[#1E103E] hover:bg-[#FFFDF0]'
               }`}
             >
               {t('expense_tab', 'Expense')}
@@ -521,8 +521,8 @@ export default function Header({
               onClick={() => setActiveMainTab && setActiveMainTab('Wallet')}
               className={`px-2 sm:px-3 md:px-4 py-1 sm:py-1.5 rounded-lg text-xs transition-all duration-200 cursor-pointer ${
                 activeMainTab === 'Wallet'
-                  ? 'bg-[#2563EB] hover:bg-blue-700 text-white shadow-xs font-bold border border-[#2563EB]'
-                  : 'font-semibold text-gray-700 hover:text-gray-900 hover:bg-white'
+                  ? 'bg-[#D97706] hover:bg-[#C26405] text-white shadow-[0_2px_6px_rgba(217,119,6,0.22)] font-bold border border-[#D97706]'
+                  : 'font-semibold text-[#2E1B5B] hover:text-[#1E103E] hover:bg-[#FFFDF0]'
               }`}
             >
               {t('wallet_tab', 'Wallet')}
@@ -534,8 +534,8 @@ export default function Header({
               onClick={() => setActiveMainTab && setActiveMainTab('Social')}
               className={`px-2 sm:px-3 md:px-4 py-1 sm:py-1.5 rounded-lg text-xs transition-all duration-200 cursor-pointer ${
                 activeMainTab === 'Social'
-                  ? 'bg-[#2563EB] hover:bg-blue-700 text-white shadow-xs font-bold border border-[#2563EB]'
-                  : 'font-semibold text-gray-700 hover:text-gray-900 hover:bg-white'
+                  ? 'bg-[#D97706] hover:bg-[#C26405] text-white shadow-[0_2px_6px_rgba(217,119,6,0.22)] font-bold border border-[#D97706]'
+                  : 'font-semibold text-[#2E1B5B] hover:text-[#1E103E] hover:bg-[#FFFDF0]'
               }`}
             >
               {t('social_tab', 'Social')}
@@ -556,11 +556,11 @@ export default function Header({
                   setIsSearchOpen(true);
                   setIsDropdownDismissed(false);
                 }}
-                className="w-8 h-8 rounded-full bg-white hover:bg-gray-50 border border-gray-200 hover:border-gray-300 flex items-center justify-center text-gray-600 hover:text-[#2563EB] transition shadow-xs cursor-pointer group"
+                className="w-8 h-8 rounded-full bg-[#FFF9E6] hover:bg-[#FFFDF0] border border-[#D97706]/50 hover:border-[#D97706] flex items-center justify-center text-[#2E1B5B] hover:text-[#D97706] transition shadow-xs cursor-pointer group"
                 title="Search transactions"
                 aria-label="Open search"
               >
-                <Search className="w-4 h-4 text-gray-500 group-hover:text-[#2563EB] transition-colors" />
+                <Search className="w-4 h-4 text-[#2E1B5B] group-hover:text-[#D97706] transition-colors" />
               </button>
             ) : (
               /* Desktop inline search or Mobile full-width overlay bar */
