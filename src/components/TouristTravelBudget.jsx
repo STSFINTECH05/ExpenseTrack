@@ -50,6 +50,18 @@ import {
   resolveDestinationHierarchy,
   generateItineraryForLocation,
 } from '../utils/travelLocationPredictor';
+import {
+  localizeLocationName,
+  localizeMeal,
+  localizeTiming,
+  localizeAreaText,
+  localizePlaceName,
+  localizeFoodSpot,
+  localizeFoodDish,
+  localizeBudgetTier,
+  localizeRegionalTier,
+  formatLocalizedDate,
+} from '../utils/travelTranslations';
 
 const STORAGE_KEY = 'sts_tourist_travel_budget_v1';
 
@@ -85,22 +97,34 @@ function formatPdfCurrency(value) {
   return `Rs. ${num.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
-function getTravellerLabel(count) {
-  if (count <= 1) return 'Individual (1)';
-  return `${count} Members`;
+function getTravellerLabel(count, t) {
+  if (count <= 1) {
+    return typeof t === 'function' ? t('tt_individual', 'Individual (1)') : 'Individual (1)';
+  }
+  const membersWord = typeof t === 'function' ? t('tt_members', 'Members') : 'Members';
+  return `${count} ${membersWord}`;
 }
 
-function buildInitialCustomEditorText(destination, memberCount, daysWithBudget, totals) {
-  const groupLabel = getTravellerLabel(memberCount);
+function buildInitialCustomEditorText(destination, memberCount, daysWithBudget, totals, t, language = 'en') {
+  const tr = typeof t === 'function' ? t : (_, fb) => fb;
+  const groupLabel = getTravellerLabel(memberCount, tr);
   const lines = [
-    `### ${destination} Trip Notes & Custom Checklist (${groupLabel})`,
-    `- **Total Estimated Budget:** ${formatINR(totals.totalBudget)} (${formatINR(totals.perPersonBudget)} per person)`,
-    `- Carry valid Government Photo ID, UPI/Cash backup, power bank & comfortable walking shoes.`,
+    `### ${destination} ${tr('tt_notes_heading_suffix', 'Trip Notes & Custom Checklist')} (${groupLabel})`,
+    `- **${tr('tt_total_est_budget', 'Total Estimated Budget:')}** ${formatINR(totals.totalBudget)} (${formatINR(totals.perPersonBudget)} ${tr('tt_per_person_word', 'per person')})`,
+    `- ${tr('tt_carry_id_tip', 'Carry valid Government Photo ID, UPI/Cash backup, power bank & comfortable walking shoes.')}`,
     '',
   ];
   daysWithBudget.forEach((d) => {
+    const dayArea = localizeAreaText(d.area, language);
+    const topPlaces = (d.places || [])
+      .map((p) => localizePlaceName(p.name, language))
+      .slice(0, 2)
+      .join(', ');
+    const firstSpot = d.food?.[0]?.spot
+      ? localizeFoodSpot(d.food[0].spot, language)
+      : tr('tt_default_local_breakfast', 'Local Breakfast');
     lines.push(
-      `- **Day ${d.dayNumber} (${d.area}):** ${d.places.map((p) => p.name).slice(0, 2).join(', ')} | Must-try: ${d.food[0]?.spot || 'Local Breakfast'}`
+      `- **${tr('tt_day', 'Day')} ${d.dayNumber} (${dayArea}):** ${topPlaces} | ${tr('tt_must_try', 'Must-try:')} ${firstSpot}`
     );
   });
   return lines.join('\n');
@@ -469,7 +493,7 @@ function loadInitialSessionStore() {
 }
 
 export default function TouristTravelBudget({ onBackToSplitCollect }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const editorRef = useRef(null);
   const manualEditorSessionsRef = useRef(new Set());
 
@@ -809,26 +833,46 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
     };
   }, [itineraryDays, memberCount, tierObj]);
 
-  // Keep Custom Itinerary & Notes synced with active trip parameters unless manually edited
+  const displayActiveCountry = localizeLocationName(activeCountry, language);
+  const displayActiveState = localizeLocationName(activeState, language);
+  const displayActiveDistrict = localizeLocationName(activeDistrict, language);
+  const displayRegionalTierLabel = localizeRegionalTier(
+    regionalTier.id,
+    regionalTier.label,
+    language,
+    t
+  );
+  const displayTierLabel = localizeBudgetTier(
+    tierObj.id,
+    tierObj.label,
+    language,
+    t
+  );
+
+  // Keep Custom Itinerary & Notes synced with active trip parameters & language unless manually edited
   useEffect(() => {
     if (manualEditorSessionsRef.current.has(activeSession.id)) return;
     const syncedText = buildInitialCustomEditorText(
-      `${activeDistrict}, ${activeState}`,
+      `${displayActiveDistrict}, ${displayActiveState}`,
       memberCount,
       daysWithBudget,
-      budgetTotals
+      budgetTotals,
+      t,
+      language
     );
     if (syncedText !== customEditorText) {
       updateActiveSession({ customEditorText: syncedText });
     }
   }, [
     activeSession.id,
-    activeDistrict,
-    activeState,
+    displayActiveDistrict,
+    displayActiveState,
     memberCount,
     budgetTier,
     daysWithBudget,
     budgetTotals,
+    language,
+    t,
   ]);
 
   const applyLocationPrediction = ({
@@ -876,13 +920,15 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
     });
     const perPersonBudget = previewDays.reduce((s, d) => s + d.scaledPerPerson.total, 0);
     const nextCustomText = buildInitialCustomEditorText(
-      `${displayDistrict}, ${displayState}`,
+      `${localizeLocationName(displayDistrict, language)}, ${localizeLocationName(displayState, language)}`,
       memberCount,
       previewDays,
       {
         perPersonBudget,
         totalBudget: perPersonBudget * memberCount,
-      }
+      },
+      t,
+      language
     );
 
     updateActiveSession({
@@ -901,7 +947,7 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
 
     if (showToast) {
       setPdfFeedback(
-        `Predicted ${targetDays}-day itinerary & budget for ${displayDistrict}, ${displayState}!`
+        `${t('tt_predicted_toast', 'Predicted itinerary & budget for')} ${localizeLocationName(displayDistrict, language)}, ${localizeLocationName(displayState, language)} (${targetDays} ${targetDays === 1 ? t('tt_day', 'Day') : t('tt_days', 'Days')})`
       );
       setTimeout(() => setPdfFeedback(''), 3500);
     }
@@ -1030,11 +1076,11 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
     let cursorOffset = 0;
 
     if (type === 'bold') {
-      const inner = selected || 'Important Note';
+      const inner = selected || t('tt_important_note', 'Important Note');
       replacement = `**${inner}**`;
       cursorOffset = replacement.length;
     } else if (type === 'italic') {
-      const inner = selected || 'Highlight';
+      const inner = selected || t('tt_highlight', 'Highlight');
       replacement = `*${inner}*`;
       cursorOffset = replacement.length;
     } else if (type === 'bullet') {
@@ -1051,11 +1097,11 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
     } else if (type === 'heading') {
       const nextDayNum = daysWithBudget.length + 1;
       const prefix = start > 0 && currentText[start - 1] !== '\n' ? '\n\n' : '';
-      replacement = `${prefix}### Day ${nextDayNum} — Custom Stop & Dining Plan\n- Morning Spot & Breakfast: `;
+      replacement = `${prefix}### ${t('tt_day', 'Day')} ${nextDayNum} — ${t('tt_custom_stop_heading', 'Custom Stop & Dining Plan')}\n- ${t('tt_morning_spot_label', 'Morning Spot & Breakfast:')} `;
       cursorOffset = replacement.length;
     } else if (type === 'budget') {
       const prefix = start > 0 && currentText[start - 1] !== '\n' ? '\n\n' : '';
-      replacement = `${prefix}### Budget Summary (${getTravellerLabel(memberCount)})\n- **Total Trip Budget:** ${formatINR(budgetTotals.totalBudget)}\n- **Per-Person Share:** ${formatINR(budgetTotals.perPersonBudget)}\n- Stay: ${formatINR(budgetTotals.stayGroup)} | Food: ${formatINR(budgetTotals.foodGroup)} | Local Travel: ${formatINR(budgetTotals.travelGroup)} | Entry Fees: ${formatINR(budgetTotals.sightseeingGroup)}`;
+      replacement = `${prefix}### ${t('tt_budget_summary_heading', 'Budget Summary')} (${getTravellerLabel(memberCount, t)})\n- **${t('tt_total_trip_budget', 'Total Trip Budget')}:** ${formatINR(budgetTotals.totalBudget)}\n- **${t('tt_per_person_share', 'Per-Person Share')}:** ${formatINR(budgetTotals.perPersonBudget)}\n- ${t('tt_stay', 'STAY')}: ${formatINR(budgetTotals.stayGroup)} | ${t('tt_food', 'FOOD')}: ${formatINR(budgetTotals.foodGroup)} | ${t('tt_local_travel', 'LOCAL TRAVEL')}: ${formatINR(budgetTotals.travelGroup)} | ${t('tt_entry_activities', 'ENTRY / ACTIVITIES')}: ${formatINR(budgetTotals.sightseeingGroup)}`;
       cursorOffset = replacement.length;
     }
 
@@ -1077,10 +1123,12 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
     manualEditorSessionsRef.current.delete(activeSession.id);
     setCustomEditorText(
       buildInitialCustomEditorText(
-        `${activeDistrict}, ${activeState}`,
+        `${displayActiveDistrict}, ${displayActiveState}`,
         memberCount,
         daysWithBudget,
-        budgetTotals
+        budgetTotals,
+        t,
+        language
       )
     );
   };
@@ -1088,6 +1136,16 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
   // Multi-page jsPDF generator with automatic page-break management
   const handleDownloadPdf = () => {
     if (isExportingPdf) return;
+    if (language !== 'en') {
+      // Built-in jsPDF Helvetica cannot render Indic glyphs (Tamil, Hindi, Telugu, Kannada, Malayalam);
+      // browser print-to-PDF preserves crisp native fonts directly from the localized Live PDF Preview.
+      setPdfFeedback(
+        t('tt_print_dialog_toast', 'Opening print-to-PDF dialog for crisp native script rendering...')
+      );
+      window.print();
+      setTimeout(() => setPdfFeedback(''), 4000);
+      return;
+    }
     setIsExportingPdf(true);
 
     try {
@@ -1129,13 +1187,13 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(14);
       doc.setTextColor(255, 255, 255);
-      doc.text('STS FINTECH - Tourist & Travel Budget Plan', margin + 5, y + 9);
+      doc.text(`STS FINTECH - ${t('tt_pdf_plan_title', 'Tourist & Travel Budget Plan')}`, margin + 5, y + 9);
 
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(8.5);
       doc.setTextColor(209, 250, 229);
       doc.text(
-        `Location: ${activeDistrict}, ${activeState}, ${activeCountry}  |  ${daysWithBudget.length}D  |  ${getTravellerLabel(memberCount)}  |  ${tierObj.label}`,
+        `${displayActiveDistrict}, ${displayActiveState}, ${displayActiveCountry}  |  ${daysWithBudget.length}D  |  ${getTravellerLabel(memberCount, t)}  |  ${displayTierLabel}`,
         margin + 5,
         y + 17
       );
@@ -1150,12 +1208,12 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
       doc.setFontSize(10);
       doc.setTextColor(6, 95, 70);
       doc.text(
-        `Total Trip Budget (${getTravellerLabel(memberCount)}): ${formatPdfCurrency(budgetTotals.totalBudget)}`,
+        `${t('tt_total_trip_budget', 'Total Trip Budget')} (${getTravellerLabel(memberCount, t)}): ${formatPdfCurrency(budgetTotals.totalBudget)}`,
         margin + 5,
         y + 8
       );
       doc.text(
-        `Per-Person Share: ${formatPdfCurrency(budgetTotals.perPersonBudget)}`,
+        `${t('tt_per_person_share', 'Per-Person Share')}: ${formatPdfCurrency(budgetTotals.perPersonBudget)}`,
         pageWidth - margin - 5,
         y + 8,
         { align: 'right' }
@@ -1165,12 +1223,12 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
       doc.setFontSize(8.5);
       doc.setTextColor(51, 65, 85);
       doc.text(
-        `Stay: ${formatPdfCurrency(budgetTotals.stayGroup)}   |   Food: ${formatPdfCurrency(budgetTotals.foodGroup)}   |   Local Travel: ${formatPdfCurrency(budgetTotals.travelGroup)}   |   Sightseeing/Entry: ${formatPdfCurrency(budgetTotals.sightseeingGroup)}`,
+        `${t('tt_stay', 'STAY')}: ${formatPdfCurrency(budgetTotals.stayGroup)}   |   ${t('tt_food', 'FOOD')}: ${formatPdfCurrency(budgetTotals.foodGroup)}   |   ${t('tt_local_travel', 'LOCAL TRAVEL')}: ${formatPdfCurrency(budgetTotals.travelGroup)}   |   ${t('tt_entry_activities', 'ENTRY / ACTIVITIES')}: ${formatPdfCurrency(budgetTotals.sightseeingGroup)}`,
         margin + 5,
         y + 16
       );
       doc.text(
-        `Per Person Breakdown -> Stay: ${formatPdfCurrency(budgetTotals.stayPP)} | Food: ${formatPdfCurrency(budgetTotals.foodPP)} | Travel: ${formatPdfCurrency(budgetTotals.travelPP)} | Entry: ${formatPdfCurrency(budgetTotals.sightseeingPP)}`,
+        `${t('tt_per_person_col', 'Per Person')} -> ${t('tt_stay', 'STAY')}: ${formatPdfCurrency(budgetTotals.stayPP)} | ${t('tt_food', 'FOOD')}: ${formatPdfCurrency(budgetTotals.foodPP)} | ${t('tt_local_travel', 'LOCAL TRAVEL')}: ${formatPdfCurrency(budgetTotals.travelPP)} | ${t('tt_entry_activities', 'ENTRY / ACTIVITIES')}: ${formatPdfCurrency(budgetTotals.sightseeingPP)}`,
         margin + 5,
         y + 22
       );
@@ -1187,11 +1245,11 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
         doc.setFont('helvetica', 'bold');
         doc.setFontSize(10.5);
         doc.setTextColor(6, 78, 59);
-        doc.text(`DAY ${day.dayNumber}: ${day.area}`, margin + 4, y + 6.7);
+        doc.text(`${t('tt_day_upper', 'DAY')} ${day.dayNumber}: ${day.area}`, margin + 4, y + 6.7);
 
         doc.setFontSize(9);
         doc.text(
-          `Group: ${formatPdfCurrency(day.scaledGroup.total)} (${formatPdfCurrency(day.scaledPerPerson.total)}/person)`,
+          `${t('tt_group_prefix', 'Group:')} ${formatPdfCurrency(day.scaledGroup.total)} (${formatPdfCurrency(day.scaledPerPerson.total)} ${t('tt_per_person', '/ person')})`,
           pageWidth - margin - 4,
           y + 6.7,
           { align: 'right' }
@@ -1199,9 +1257,9 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
         y += 14;
 
         // Famous Places
-        addWrappedText('Famous Places to Visit:', margin + 2, 5, 9.5, 'bold', [15, 23, 42]);
+        addWrappedText(`${t('tt_famous_places_to_visit', 'FAMOUS PLACES TO VISIT')}:`, margin + 2, 5, 9.5, 'bold', [15, 23, 42]);
         day.places.forEach((p) => {
-          const feeLabel = p.cost > 0 ? formatPdfCurrency(p.cost) : 'Free Entry';
+          const feeLabel = p.cost > 0 ? formatPdfCurrency(p.cost) : t('tt_free_entry', 'Free Entry');
           addWrappedText(
             `- ${p.name} (${p.timing}) - ${feeLabel}`,
             margin + 5,
@@ -1214,10 +1272,10 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
         y += 2;
 
         // Famous Local Food
-        addWrappedText('Famous Local Food & Must-Try Spots:', margin + 2, 5, 9.5, 'bold', [15, 23, 42]);
+        addWrappedText(`${t('tt_famous_local_food_spots', 'FAMOUS LOCAL FOOD & SPOTS')}:`, margin + 2, 5, 9.5, 'bold', [15, 23, 42]);
         day.food.forEach((f) => {
           addWrappedText(
-            `- ${f.meal}: ${f.spot} - ${f.dish} (~${formatPdfCurrency(f.cost)}/person)`,
+            `- ${f.meal}: ${f.spot} - ${f.dish} (~${formatPdfCurrency(f.cost)}${t('tt_pp_short', '/pp')})`,
             margin + 5,
             4.6,
             8.8,
@@ -1229,7 +1287,7 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
 
         // Day-wise Budget Breakdown
         addWrappedText(
-          `Day ${day.dayNumber} Budget (${getTravellerLabel(memberCount)}): Stay ${formatPdfCurrency(day.scaledGroup.stay)} | Food ${formatPdfCurrency(day.scaledGroup.food)} | Travel ${formatPdfCurrency(day.scaledGroup.travel)} | Entry Fees ${formatPdfCurrency(day.scaledGroup.sightseeing)}`,
+          `${t('tt_day', 'Day')} ${day.dayNumber} (${getTravellerLabel(memberCount, t)}): ${t('tt_stay', 'STAY')} ${formatPdfCurrency(day.scaledGroup.stay)} | ${t('tt_food', 'FOOD')} ${formatPdfCurrency(day.scaledGroup.food)} | ${t('tt_local_travel', 'LOCAL TRAVEL')} ${formatPdfCurrency(day.scaledGroup.travel)} | ${t('tt_entry_activities', 'ENTRY / ACTIVITIES')} ${formatPdfCurrency(day.scaledGroup.sightseeing)}`,
           margin + 2,
           4.8,
           8.5,
@@ -1239,7 +1297,7 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
 
         if (day.customDayNote && day.customDayNote.trim()) {
           addWrappedText(
-            `Day ${day.dayNumber} Custom Note: ${day.customDayNote.trim()}`,
+            `${t('tt_day', 'Day')} ${day.dayNumber} ${t('tt_note_prefix', 'Note:')} ${day.customDayNote.trim()}`,
             margin + 2,
             4.8,
             8.6,
@@ -1258,7 +1316,7 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
         y += 6;
 
         addWrappedText(
-          'Custom Itinerary & Travel Notes',
+          t('tt_custom_notes_pdf_title', 'Custom Itinerary & Travel Notes'),
           margin,
           6,
           11,
@@ -1290,11 +1348,11 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
         doc.setFontSize(8);
         doc.setTextColor(100, 116, 139);
         doc.text(
-          `Generated by STS FINTECH ExpenseTrack  •  ${activeDistrict}, ${activeState}, ${activeCountry}`,
+          `${t('tt_pdf_footer_brand', 'STS FINTECH • Travel Budget Studio')}  •  ${displayActiveDistrict}, ${displayActiveState}, ${displayActiveCountry}`,
           margin,
           pageHeight - 8
         );
-        doc.text(`Page ${p} of ${totalPages}`, pageWidth - margin, pageHeight - 8, {
+        doc.text(`${t('tt_page_of', 'Page')} ${p} / ${totalPages}`, pageWidth - margin, pageHeight - 8, {
           align: 'right',
         });
       }
@@ -1309,11 +1367,13 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
       const pdfFileName = `${districtSlug}-${stateSlug}-Travel-Budget-Plan.pdf`;
       doc.save(pdfFileName);
 
-      setPdfFeedback(`Downloaded ${pdfFileName}!`);
+      setPdfFeedback(`${t('tt_downloaded_toast', 'Downloaded')} ${pdfFileName}`);
       setTimeout(() => setPdfFeedback(''), 4000);
     } catch (err) {
       console.error('PDF generation fallback to print:', err);
-      setPdfFeedback('Opening print-to-PDF dialog...');
+      setPdfFeedback(
+        t('tt_print_dialog_toast', 'Opening print-to-PDF dialog for crisp native script rendering...')
+      );
       window.print();
     } finally {
       setIsExportingPdf(false);
@@ -1334,7 +1394,7 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
             onClick={() => setPdfFeedback('')}
             className="text-xs font-bold text-[#A3A3A3] hover:text-white cursor-pointer"
           >
-            Dismiss
+            {t('tt_dismiss', 'Dismiss')}
           </button>
         </div>
       )}
@@ -1349,14 +1409,14 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-sm font-extrabold text-white tracking-tight">
-                  Your Trip Sessions
+                  {t('tt_trip_sessions', 'Your Trip Sessions')}
                 </h2>
                 <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#a66bff]/15 text-[#a66bff] border border-[#a66bff]/30">
-                  {allSessionsList.length} {allSessionsList.length === 1 ? 'Session' : 'Sessions'}
+                  {allSessionsList.length} {allSessionsList.length === 1 ? t('tt_session', 'Session') : t('tt_sessions', 'Sessions')}
                 </span>
               </div>
               <p className="text-[11px] text-[#A3A3A3]">
-                Auto-synced with Split &amp; Collect groups and your custom trip plans — click any session to open immediately.
+                {t('tt_sessions_subtitle', 'Auto-synced with Split & Collect groups and your custom trip plans — click any session to open immediately.')}
               </p>
             </div>
           </div>
@@ -1369,7 +1429,7 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#242424] hover:bg-white/10 border border-white/10 text-white text-xs font-bold transition cursor-pointer"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
-                <span>Back to Split &amp; Collect</span>
+                <span>{t('tt_back_to_split', 'Back to Split & Collect')}</span>
               </button>
             )}
             <button
@@ -1378,7 +1438,7 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#a66bff]/15 hover:bg-[#a66bff]/25 text-[#a66bff] border border-[#a66bff]/30 text-xs font-bold transition cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
-              <span>New Custom Trip</span>
+              <span>{t('tt_new_custom_trip', 'New Custom Trip')}</span>
             </button>
           </div>
         </div>
@@ -1387,8 +1447,11 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
           {allSessionsList.map((sess) => {
             const isActive = sess.id === activeSession.id;
             const mCount = Math.max(1, Number(sess.memberCount) || 1);
-            const mLabel = `${mCount} ${mCount === 1 ? 'Member' : 'Members'}`;
-            const sessDistrict = sess.activeDistrict || sess.activeDestination || 'Puducherry';
+            const mLabel = `${mCount} ${mCount === 1 ? t('tt_member', 'Member') : t('tt_members', 'Members')}`;
+            const sessDistrict = localizeLocationName(
+              sess.activeDistrict || sess.activeDestination || 'Puducherry',
+              language
+            );
             const labelText =
               sess.source === 'split'
                 ? `${sess.groupTitle} — ${sessDistrict} (${mLabel})`
@@ -1421,14 +1484,14 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
                       : 'bg-white/10 text-[#A3A3A3]'
                   }`}
                 >
-                  {sess.source === 'split' ? 'Split Group' : 'Custom'}
+                  {sess.source === 'split' ? t('tt_split_group', 'Split Group') : t('tt_custom', 'Custom')}
                 </span>
                 <span className="truncate max-w-[260px] sm:max-w-none">{labelText}</span>
                 {sess.source !== 'split' && allSessionsList.length > 1 && (
                   <button
                     type="button"
                     onClick={(e) => handleDeleteCustomSession(e, sess.id)}
-                    title="Remove custom trip session"
+                    title={t('tt_remove_session', 'Remove custom trip session')}
                     className={`p-0.5 rounded-full transition cursor-pointer ${
                       isActive
                         ? 'hover:bg-[#1E293B]/15 text-[#1E293B]/70 hover:text-[#1E293B]'
@@ -1457,11 +1520,11 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
                   {t('tourist_travel_budget', 'Tourist & Travel Budget')}
                 </h1>
                 <span className="text-[10px] uppercase font-bold px-2.5 py-0.5 rounded-full bg-[#a66bff]/15 text-[#a66bff] border border-[#a66bff]/30 tracking-wider">
-                  TRIP PLANNER &amp; PDF STUDIO
+                  {t('tt_badge_planner', 'TRIP PLANNER & PDF STUDIO')}
                 </span>
                 {activeSession?.source === 'split' && activeSession?.groupTitle && (
                   <span className="text-[10px] uppercase font-bold px-2.5 py-0.5 rounded-full bg-[#FEF08A] border border-[#FDE047] text-[#1E293B] tracking-wider">
-                    Synced: {activeSession.groupTitle}
+                    {t('tt_synced', 'Synced:')} {activeSession.groupTitle}
                   </span>
                 )}
               </div>
@@ -1482,7 +1545,7 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
               className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#242424] hover:bg-white/10 border border-white/10 text-white text-xs font-bold transition cursor-pointer"
             >
               <Printer className="w-4 h-4" />
-              <span>Print Sheet</span>
+              <span>{t('tt_print_sheet', 'Print Sheet')}</span>
             </button>
             <button
               type="button"
@@ -1491,7 +1554,7 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] text-[#1E293B] text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer active:scale-[0.99] disabled:opacity-60"
             >
               <Download className="w-4 h-4" />
-              <span>{isExportingPdf ? 'Generating PDF...' : 'Download PDF'}</span>
+              <span>{isExportingPdf ? t('tt_generating_pdf', 'Generating PDF...') : t('tt_download_pdf', 'Download PDF')}</span>
             </button>
           </div>
         </div>
@@ -1504,10 +1567,10 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <label className="text-xs font-bold text-white flex items-center gap-1.5">
                   <Globe className="w-3.5 h-3.5 text-[#FEF08A]" />
-                  <span>Location Predictor (Country → State → District)</span>
+                  <span>{t('tt_location_predictor', 'Location Predictor (Country → State → District)')}</span>
                 </label>
                 <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#a66bff]/15 text-[#a66bff] border border-[#a66bff]/30">
-                  {regionalTier.label}
+                  {displayRegionalTierLabel}
                 </span>
               </div>
 
@@ -1517,7 +1580,7 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
                 <div className="space-y-1">
                   <div className="flex items-center justify-between">
                     <label className="text-[11px] font-bold text-[#A3A3A3]">
-                      Country
+                      {t('tt_country', 'Country')}
                     </label>
                     {customCountryInputMode && (
                       <button
@@ -1528,7 +1591,7 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
                         }}
                         className="text-[10px] font-bold text-[#a66bff] hover:underline cursor-pointer"
                       >
-                        Use List
+                        {t('tt_use_list', 'Use List')}
                       </button>
                     )}
                   </div>
@@ -1545,7 +1608,7 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
                           handleGeneratePlan();
                         }
                       }}
-                      placeholder="Type country..."
+                      placeholder={t('tt_type_country', 'Type country...')}
                       className="w-full px-3 py-2.5 rounded-xl bg-[#242424] border border-white/10 text-xs sm:text-sm font-semibold text-white placeholder-[#737373] focus:outline-none focus:ring-2 focus:ring-[#a66bff]"
                     />
                   ) : (
@@ -1556,10 +1619,10 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
                     >
                       {COUNTRY_OPTIONS.map((c) => (
                         <option key={c} value={c}>
-                          {c}
+                          {localizeLocationName(c, language)}
                         </option>
                       ))}
-                      <option value="__custom__">+ Custom Country...</option>
+                      <option value="__custom__">{t('tt_custom_country_opt', '+ Custom Country...')}</option>
                     </select>
                   )}
                 </div>
@@ -1568,7 +1631,7 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
                 <div className="space-y-1">
                   <div className="flex items-center justify-between">
                     <label className="text-[11px] font-bold text-[#A3A3A3]">
-                      State / Region
+                      {t('tt_state_region', 'State / Region')}
                     </label>
                     {customStateInputMode && availableStates.length > 0 && (
                       <button
@@ -1579,7 +1642,7 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
                         }}
                         className="text-[10px] font-bold text-[#a66bff] hover:underline cursor-pointer"
                       >
-                        Use List
+                        {t('tt_use_list', 'Use List')}
                       </button>
                     )}
                   </div>
@@ -1596,7 +1659,7 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
                           handleGeneratePlan();
                         }
                       }}
-                      placeholder="Type state..."
+                      placeholder={t('tt_type_state', 'Type state...')}
                       className="w-full px-3 py-2.5 rounded-xl bg-[#242424] border border-white/10 text-xs sm:text-sm font-semibold text-white placeholder-[#737373] focus:outline-none focus:ring-2 focus:ring-[#a66bff]"
                     />
                   ) : (
@@ -1607,10 +1670,10 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
                     >
                       {availableStates.map((st) => (
                         <option key={st} value={st}>
-                          {st}
+                          {localizeLocationName(st, language)}
                         </option>
                       ))}
-                      <option value="__custom__">+ Custom State...</option>
+                      <option value="__custom__">{t('tt_custom_state_opt', '+ Custom State...')}</option>
                     </select>
                   )}
                 </div>
@@ -1619,7 +1682,7 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
                 <div className="space-y-1">
                   <div className="flex items-center justify-between">
                     <label className="text-[11px] font-bold text-[#A3A3A3]">
-                      District / City
+                      {t('tt_district_city', 'District / City')}
                     </label>
                     {customDistrictInputMode && availableDistricts.length > 0 && (
                       <button
@@ -1630,7 +1693,7 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
                         }}
                         className="text-[10px] font-bold text-[#a66bff] hover:underline cursor-pointer"
                       >
-                        Use List
+                        {t('tt_use_list', 'Use List')}
                       </button>
                     )}
                   </div>
@@ -1647,7 +1710,7 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
                           handleGeneratePlan();
                         }
                       }}
-                      placeholder="Type district or city..."
+                      placeholder={t('tt_type_district', 'Type district or city...')}
                       className="w-full px-3 py-2.5 rounded-xl bg-[#242424] border border-white/10 text-xs sm:text-sm font-semibold text-white placeholder-[#737373] focus:outline-none focus:ring-2 focus:ring-[#a66bff]"
                     />
                   ) : (
@@ -1658,10 +1721,10 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
                     >
                       {availableDistricts.map((dist) => (
                         <option key={dist} value={dist}>
-                          {dist}
+                          {localizeLocationName(dist, language)}
                         </option>
                       ))}
-                      <option value="__custom__">+ Custom District...</option>
+                      <option value="__custom__">{t('tt_custom_district_opt', '+ Custom District...')}</option>
                     </select>
                   )}
                 </div>
@@ -1685,7 +1748,7 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
                             : 'bg-[#242424] text-[#A3A3A3] border-white/10 hover:border-[#a66bff]/50 hover:text-white'
                         }`}
                       >
-                        {city}
+                        {localizeLocationName(city, language)}
                       </button>
                     );
                   })}
@@ -1697,7 +1760,7 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
                   className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] text-[#1E293B] text-xs font-bold shadow-sm transition cursor-pointer active:scale-[0.99] shrink-0"
                 >
                   <Sparkles className="w-4 h-4" />
-                  <span>Generate Day-Wise Plan &amp; Budget</span>
+                  <span>{t('tt_generate_plan', 'Generate Day-Wise Plan & Budget')}</span>
                 </button>
               </div>
             </div>
@@ -1708,7 +1771,7 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
               <div className="rounded-xl bg-[#242424] border border-white/10 p-3.5">
                 <label className="text-[11px] font-bold uppercase tracking-wider text-[#A3A3A3] flex items-center gap-1.5 mb-2">
                   <Calendar className="w-3.5 h-3.5 text-[#a66bff]" />
-                  <span>Trip Duration (1–14 Days)</span>
+                  <span>{t('tt_trip_duration', 'Trip Duration (1–14 Days)')}</span>
                 </label>
                 <div className="flex items-center justify-between gap-3">
                   <button
@@ -1725,7 +1788,7 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
                       {daysCount}
                     </span>
                     <span className="text-xs font-semibold text-[#A3A3A3] ml-1">
-                      {daysCount === 1 ? 'Day' : 'Days'}
+                      {daysCount === 1 ? t('tt_day', 'Day') : t('tt_days', 'Days')}
                     </span>
                   </div>
                   <button
@@ -1744,7 +1807,7 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
               <div className="rounded-xl bg-[#242424] border border-white/10 p-3.5">
                 <label className="text-[11px] font-bold uppercase tracking-wider text-[#A3A3A3] flex items-center gap-1.5 mb-2">
                   <Wallet className="w-3.5 h-3.5 text-[#a66bff]" />
-                  <span>Budget Tier</span>
+                  <span>{t('tt_budget_tier', 'Budget Tier')}</span>
                 </label>
                 <div className="grid grid-cols-3 gap-1.5">
                   {BUDGET_TIERS.map((tier) => {
@@ -1760,7 +1823,7 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
                             : 'bg-[#1f1f1f] text-[#A3A3A3] border-white/10 hover:border-[#a66bff]/50 hover:text-white'
                         }`}
                       >
-                        {tier.label}
+                        {localizeBudgetTier(tier.id, tier.label, language, t)}
                       </button>
                     );
                   })}
@@ -1775,19 +1838,19 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
               <div className="flex items-center justify-between">
                 <label className="text-xs font-bold text-white flex items-center gap-1.5">
                   <Users className="w-4 h-4 text-[#FEF08A]" />
-                  <span>Travellers / Group Size</span>
+                  <span>{t('tt_travellers_group', 'Travellers / Group Size')}</span>
                 </label>
                 <span className="text-xs font-extrabold text-[#a66bff] bg-[#a66bff]/15 border border-[#a66bff]/30 px-2.5 py-0.5 rounded-full">
-                  {getTravellerLabel(memberCount)}
+                  {getTravellerLabel(memberCount, t)}
                 </span>
               </div>
 
               {/* Quick-select pills: Individual (1), 2 Members, 3 Members, 4+ Members */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
                 {[
-                  { label: 'Individual (1)', count: 1 },
-                  { label: '2 Members', count: 2 },
-                  { label: '3 Members', count: 3 },
+                  { label: t('tt_individual', 'Individual (1)'), count: 1 },
+                  { label: `2 ${t('tt_members', 'Members')}`, count: 2 },
+                  { label: `3 ${t('tt_members', 'Members')}`, count: 3 },
                 ].map((opt) => {
                   const active = memberCount === opt.count;
                   return (
@@ -1814,14 +1877,14 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
                       : 'bg-[#1f1f1f] text-[#A3A3A3] border-white/10 hover:border-[#a66bff]/50 hover:text-white'
                   }`}
                 >
-                  4+ Members
+                  {t('tt_members_4_plus', '4+ Members')}
                 </button>
               </div>
 
               {/* Interactive +/- Stepper for Custom Group Size */}
               <div className="flex items-center justify-between gap-3 pt-1 px-3 py-2 rounded-xl bg-[#1f1f1f] border border-white/10">
                 <span className="text-xs font-semibold text-[#A3A3A3]">
-                  Custom Member Count:
+                  {t('tt_custom_member_count', 'Custom Member Count:')}
                 </span>
                 <div className="flex items-center gap-2">
                   <button
@@ -1852,25 +1915,25 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
             <div className="grid grid-cols-2 gap-3">
               <div className="rounded-2xl bg-[#FEF08A] border border-[#FDE047] text-[#1E293B] p-4 shadow-sm">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-[#713F12]">
-                  Total Trip Budget
+                  {t('tt_total_trip_budget', 'Total Trip Budget')}
                 </span>
                 <div className="text-xl sm:text-2xl font-black mt-1 tabular-nums text-[#1E293B]">
                   {formatINR(budgetTotals.totalBudget)}
                 </div>
                 <p className="text-[11px] font-semibold text-[#713F12] mt-1">
-                  For {getTravellerLabel(memberCount)} • {daysWithBudget.length}D
+                  {t('tt_for', 'For')} {getTravellerLabel(memberCount, t)} • {daysWithBudget.length}D
                 </p>
               </div>
 
               <div className="rounded-2xl bg-[#242424] border border-[#a66bff]/30 p-4">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-[#A3A3A3]">
-                  Per-Person Share
+                  {t('tt_per_person_share', 'Per-Person Share')}
                 </span>
                 <div className="text-xl sm:text-2xl font-black text-[#a66bff] mt-1 tabular-nums">
                   {formatINR(budgetTotals.perPersonBudget)}
                 </div>
                 <p className="text-[11px] text-[#A3A3A3] mt-1 truncate">
-                  {tierObj.label} Tier • All-Inclusive
+                  {displayTierLabel} {t('tt_tier', 'Tier')} • {t('tt_all_inclusive', 'All-Inclusive')}
                 </p>
               </div>
             </div>
@@ -1891,10 +1954,10 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
                 </div>
                 <div>
                   <h2 className="text-base sm:text-lg font-bold text-white">
-                    Day-by-Day Area, Famous Places &amp; Local Food Plan
+                    {t('tt_itinerary_heading', 'Day-by-Day Area, Famous Places & Local Food Plan')}
                   </h2>
                   <p className="text-xs text-[#A3A3A3]">
-                    {activeDistrict}, {activeState}, {activeCountry} • {regionalTier.label} • Scaled for {getTravellerLabel(memberCount)} ({tierObj.label} Tier)
+                    {displayActiveDistrict}, {displayActiveState}, {displayActiveCountry} • {displayRegionalTierLabel} • {t('tt_scaled_for', 'Scaled for')} {getTravellerLabel(memberCount, t)} ({displayTierLabel} {t('tt_tier', 'Tier')})
                   </p>
                 </div>
               </div>
@@ -1902,6 +1965,7 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
 
             {daysWithBudget.map((day) => {
               const isEditingThisDay = editingDayNumber === day.dayNumber;
+              const localizedArea = localizeAreaText(day.area, language);
               return (
                 <div
                   key={day.dayNumber}
@@ -1911,7 +1975,7 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-white/10">
                     <div className="flex items-center gap-2.5 min-w-0">
                       <span className="px-3 py-1 rounded-xl bg-[#FEF08A] border border-[#FDE047] text-[#1E293B] text-xs font-black tracking-wide shrink-0">
-                        DAY {day.dayNumber}
+                        {t('tt_day_upper', 'DAY')} {day.dayNumber}
                       </span>
                       {isEditingThisDay ? (
                         <input
@@ -1924,14 +1988,14 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
                         />
                       ) : (
                         <h3 className="text-sm sm:text-base font-extrabold text-white truncate">
-                          {day.area}
+                          {localizedArea}
                         </h3>
                       )}
                     </div>
 
                     <div className="flex items-center gap-2 shrink-0">
                       <span className="text-xs font-black px-2.5 py-1 rounded-lg bg-[#242424] border border-white/10 text-[#FEF08A] tabular-nums">
-                        {formatINR(day.scaledGroup.total)} total
+                        {formatINR(day.scaledGroup.total)} {t('tt_total', 'total')}
                       </span>
                       <button
                         type="button"
@@ -1941,7 +2005,7 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
                         className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#242424] hover:bg-white/10 border border-white/10 text-xs font-semibold text-white cursor-pointer transition"
                       >
                         <Pencil className="w-3 h-3" />
-                        <span>{isEditingThisDay ? 'Done' : 'Edit Day'}</span>
+                        <span>{isEditingThisDay ? t('tt_done', 'Done') : t('tt_edit_day', 'Edit Day')}</span>
                       </button>
                     </div>
                   </div>
@@ -1952,7 +2016,7 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
                     <div className="rounded-xl bg-[#242424] border border-white/10 p-3.5 space-y-2.5">
                       <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#FEF08A]">
                         <Camera className="w-3.5 h-3.5" />
-                        <span>Famous Places to Visit</span>
+                        <span>{t('tt_famous_places_to_visit', 'FAMOUS PLACES TO VISIT')}</span>
                       </div>
                       <div className="space-y-2">
                         {day.places.map((place, pIdx) => (
@@ -1962,15 +2026,15 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
                           >
                             <div className="min-w-0">
                               <p className="text-xs font-bold text-white leading-snug">
-                                {place.name}
+                                {localizePlaceName(place.name, language)}
                               </p>
                               <p className="text-[10px] text-[#A3A3A3] flex items-center gap-1 mt-0.5">
                                 <Clock className="w-2.5 h-2.5" />
-                                <span>{place.timing}</span>
+                                <span>{localizeTiming(place.timing, language)}</span>
                               </p>
                             </div>
                             <span className="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#a66bff]/15 text-[#a66bff] border border-[#a66bff]/30 tabular-nums">
-                              {place.cost > 0 ? formatINR(place.cost) : 'Free'}
+                              {place.cost > 0 ? formatINR(place.cost) : t('tt_free', 'Free')}
                             </span>
                           </div>
                         ))}
@@ -1981,7 +2045,7 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
                     <div className="rounded-xl bg-[#242424] border border-white/10 p-3.5 space-y-2.5">
                       <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#a66bff]">
                         <Utensils className="w-3.5 h-3.5" />
-                        <span>Famous Local Food &amp; Spots</span>
+                        <span>{t('tt_famous_local_food_spots', 'FAMOUS LOCAL FOOD & SPOTS')}</span>
                       </div>
                       <div className="space-y-2">
                         {day.food.map((item, fIdx) => (
@@ -1992,18 +2056,18 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
                             <div className="min-w-0">
                               <div className="flex items-center gap-1.5">
                                 <span className="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-[#FEF08A]/15 text-[#FEF08A] border border-[#FDE047]/40">
-                                  {item.meal}
+                                  {localizeMeal(item.meal, language)}
                                 </span>
                                 <p className="text-xs font-bold text-white truncate">
-                                  {item.spot}
+                                  {localizeFoodSpot(item.spot, language)}
                                 </p>
                               </div>
                               <p className="text-[11px] text-[#A3A3A3] mt-0.5 leading-snug">
-                                {item.dish}
+                                {localizeFoodDish(item.dish, language)}
                               </p>
                             </div>
                             <span className="shrink-0 text-[10px] font-bold text-white tabular-nums">
-                              ~{formatINR(item.cost)}/pp
+                              ~{formatINR(item.cost)}{t('tt_pp_short', '/pp')}
                             </span>
                           </div>
                         ))}
@@ -2015,7 +2079,7 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
                   {(isEditingThisDay || (day.customDayNote && day.customDayNote.trim())) && (
                     <div className="rounded-xl bg-[#242424] border border-white/10 p-3">
                       <label className="block text-[10px] font-bold uppercase tracking-wider text-[#a66bff] mb-1">
-                        Day {day.dayNumber} Custom Note (Included in Live Preview &amp; PDF)
+                        {t('tt_day', 'Day')} {day.dayNumber} {t('tt_custom_note_label', 'Custom Note (Included in Live Preview & PDF)')}
                       </label>
                       {isEditingThisDay ? (
                         <textarea
@@ -2024,7 +2088,7 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
                           onChange={(e) =>
                             handleUpdateDayField(day.dayNumber, 'customDayNote', e.target.value)
                           }
-                          placeholder={`Add custom timings, hotel booking name, or reminders for Day ${day.dayNumber}...`}
+                          placeholder={`${t('tt_custom_note_placeholder', 'Add custom timings, hotel booking name, or reminders for Day')} ${day.dayNumber}...`}
                           className="w-full rounded-lg bg-[#171717] border border-[#a66bff]/50 px-3 py-2 text-xs text-white placeholder-[#737373] focus:outline-none focus:ring-2 focus:ring-[#a66bff] resize-none"
                         />
                       ) : (
@@ -2038,10 +2102,10 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
                   {/* Day-Wise Budget Breakdown Bar */}
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
                     {[
-                      { label: 'Stay', groupVal: day.scaledGroup.stay, ppVal: day.scaledPerPerson.stay },
-                      { label: 'Food', groupVal: day.scaledGroup.food, ppVal: day.scaledPerPerson.food },
-                      { label: 'Local Travel', groupVal: day.scaledGroup.travel, ppVal: day.scaledPerPerson.travel },
-                      { label: 'Entry / Activities', groupVal: day.scaledGroup.sightseeing, ppVal: day.scaledPerPerson.sightseeing },
+                      { label: t('tt_stay', 'STAY'), groupVal: day.scaledGroup.stay, ppVal: day.scaledPerPerson.stay },
+                      { label: t('tt_food', 'FOOD'), groupVal: day.scaledGroup.food, ppVal: day.scaledPerPerson.food },
+                      { label: t('tt_local_travel', 'LOCAL TRAVEL'), groupVal: day.scaledGroup.travel, ppVal: day.scaledPerPerson.travel },
+                      { label: t('tt_entry_activities', 'ENTRY / ACTIVITIES'), groupVal: day.scaledGroup.sightseeing, ppVal: day.scaledPerPerson.sightseeing },
                     ].map((cat) => (
                       <div
                         key={cat.label}
@@ -2054,7 +2118,7 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
                           {formatINR(cat.groupVal)}
                         </p>
                         <p className="text-[10px] text-[#a66bff] tabular-nums">
-                          {formatINR(cat.ppVal)} / person
+                          {formatINR(cat.ppVal)} {t('tt_per_person', '/ person')}
                         </p>
                       </div>
                     ))}
@@ -2073,10 +2137,10 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
                 </div>
                 <div>
                   <h2 className="text-base font-bold text-white">
-                    Custom Itinerary &amp; Notes Text Editor
+                    {t('tt_editor_title', 'Custom Itinerary & Notes Text Editor')}
                   </h2>
                   <p className="text-xs text-[#A3A3A3]">
-                    Freely edit your trip notes, packing checklist, or Day-by-Day changes before downloading PDF
+                    {t('tt_editor_subtitle', 'Freely edit your trip notes, packing checklist, or Day-by-Day changes before downloading PDF')}
                   </p>
                 </div>
               </div>
@@ -2088,7 +2152,7 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] text-[#1E293B] text-xs font-bold cursor-pointer transition"
                 >
                   <Pencil className="w-3.5 h-3.5" />
-                  <span>{isEditingCustomNotes ? 'Done Editing' : 'Edit Notes'}</span>
+                  <span>{isEditingCustomNotes ? t('tt_done_editing', 'Done Editing') : t('tt_edit_notes', 'Edit Notes')}</span>
                 </button>
                 <button
                   type="button"
@@ -2096,7 +2160,7 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
                   className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#242424] hover:bg-white/10 border border-white/10 text-xs font-semibold text-white cursor-pointer transition"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
-                  <span>Sync Current Plan</span>
+                  <span>{t('tt_sync_current_plan', 'Sync Current Plan')}</span>
                 </button>
               </div>
             </div>
@@ -2109,46 +2173,46 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
                     type="button"
                     onClick={() => applyEditorFormatting('bold')}
                     className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#1f1f1f] hover:bg-white/10 border border-white/10 text-xs font-bold text-white cursor-pointer transition"
-                    title="Bold"
+                    title={t('tt_bold', 'Bold')}
                   >
                     <Bold className="w-3.5 h-3.5" />
-                    <span>Bold</span>
+                    <span>{t('tt_bold', 'Bold')}</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => applyEditorFormatting('italic')}
                     className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#1f1f1f] hover:bg-white/10 border border-white/10 text-xs font-semibold text-white cursor-pointer transition"
-                    title="Italic"
+                    title={t('tt_italic', 'Italic')}
                   >
                     <Italic className="w-3.5 h-3.5" />
-                    <span>Italic</span>
+                    <span>{t('tt_italic', 'Italic')}</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => applyEditorFormatting('bullet')}
                     className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#1f1f1f] hover:bg-white/10 border border-white/10 text-xs font-semibold text-white cursor-pointer transition"
-                    title="Bullet List"
+                    title={t('tt_bullet_list', 'Bullet List')}
                   >
                     <List className="w-3.5 h-3.5" />
-                    <span>Bullet List</span>
+                    <span>{t('tt_bullet_list', 'Bullet List')}</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => applyEditorFormatting('heading')}
                     className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#1f1f1f] hover:bg-white/10 border border-white/10 text-xs font-semibold text-white cursor-pointer transition"
-                    title="Add Day Heading"
+                    title={t('tt_add_day_heading', 'Add Day Heading')}
                   >
                     <Heading className="w-3.5 h-3.5" />
-                    <span>Add Day Heading</span>
+                    <span>{t('tt_add_day_heading', 'Add Day Heading')}</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => applyEditorFormatting('budget')}
                     className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] text-[#1E293B] text-xs font-bold cursor-pointer transition ml-auto"
-                    title="Insert live budget summary"
+                    title={t('tt_insert_budget_summary', 'Insert Budget Summary')}
                   >
                     <IndianRupee className="w-3.5 h-3.5" />
-                    <span>Insert Budget Summary</span>
+                    <span>{t('tt_insert_budget_summary', 'Insert Budget Summary')}</span>
                   </button>
                 </div>
 
@@ -2160,7 +2224,7 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
                     manualEditorSessionsRef.current.add(activeSession.id);
                     setCustomEditorText(e.target.value);
                   }}
-                  placeholder="Write custom trip timings, hotel confirmations, packing checklist, or Day 1/Day 2 edits here..."
+                  placeholder={t('tt_editor_placeholder', 'Write custom trip timings, hotel confirmations, packing checklist, or Day 1/Day 2 edits here...')}
                   className="w-full rounded-xl bg-[#171717] border border-white/10 p-4 text-xs sm:text-sm font-mono text-white placeholder-[#737373] leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#a66bff]"
                 />
               </>
@@ -2172,7 +2236,7 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
                     .map((line, idx) => renderFormattedLine(line, idx))
                 ) : (
                   <p className="text-xs text-slate-500">
-                    No custom notes yet. Click &ldquo;Edit Notes&rdquo; to add trip reminders or checklists.
+                    {t('tt_no_custom_notes', 'No custom notes yet. Click "Edit Notes" to add trip reminders or checklists.')}
                   </p>
                 )}
               </div>
@@ -2186,7 +2250,7 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
             <div className="flex items-center gap-2">
               <FileText className="w-4 h-4 text-[#FEF08A]" />
               <h2 className="text-sm font-black uppercase tracking-wider text-white">
-                Live PDF Document Preview
+                {t('tt_live_pdf_preview', 'LIVE PDF DOCUMENT PREVIEW')}
               </h2>
             </div>
             <button
@@ -2195,7 +2259,7 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] text-[#1E293B] text-xs font-bold shadow-xs cursor-pointer transition"
             >
               <Download className="w-3.5 h-3.5" />
-              <span>Download PDF</span>
+              <span>{t('tt_download_pdf', 'Download PDF')}</span>
             </button>
           </div>
 
@@ -2209,28 +2273,34 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
                     STS FINTECH PRIVATE LIMITED
                   </p>
                   <h3 className="text-base font-black tracking-tight mt-0.5">
-                    Tourist &amp; Travel Budget Plan
+                    {t('tt_pdf_plan_title', 'Tourist & Travel Budget Plan')}
                   </h3>
                 </div>
                 <span className="px-2.5 py-1 rounded-lg bg-white/15 text-[10px] font-bold uppercase tracking-wider">
-                  {tierObj.label} Tier
+                  {displayTierLabel} {t('tt_tier', 'Tier')}
                 </span>
               </div>
 
               <div className="mt-3 pt-2.5 border-t border-white/15 grid grid-cols-12 gap-2 text-[11px]">
                 <div className="col-span-6">
-                  <span className="text-emerald-200 block text-[9px] uppercase">Location (District, State, Country)</span>
+                  <span className="text-emerald-200 block text-[9px] uppercase">
+                    {t('tt_location_header', 'LOCATION (DISTRICT, STATE, COUNTRY)')}
+                  </span>
                   <span className="font-bold leading-snug block">
-                    {activeDistrict}, {activeState}, {activeCountry}
+                    {displayActiveDistrict}, {displayActiveState}, {displayActiveCountry}
                   </span>
                 </div>
                 <div className="col-span-3">
-                  <span className="text-emerald-200 block text-[9px] uppercase">Group Size</span>
-                  <span className="font-bold">{getTravellerLabel(memberCount)}</span>
+                  <span className="text-emerald-200 block text-[9px] uppercase">
+                    {t('tt_group_size', 'GROUP SIZE')}
+                  </span>
+                  <span className="font-bold">{getTravellerLabel(memberCount, t)}</span>
                 </div>
                 <div className="col-span-3">
-                  <span className="text-emerald-200 block text-[9px] uppercase">Duration</span>
-                  <span className="font-bold">{daysWithBudget.length} Days</span>
+                  <span className="text-emerald-200 block text-[9px] uppercase">
+                    {t('tt_duration', 'DURATION')}
+                  </span>
+                  <span className="font-bold">{daysWithBudget.length} {daysWithBudget.length === 1 ? t('tt_day', 'Day') : t('tt_days', 'Days')}</span>
                 </div>
               </div>
             </div>
@@ -2242,7 +2312,7 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
                 <div className="flex items-center justify-between gap-2 pb-2 border-b border-emerald-200/80">
                   <div>
                     <span className="text-[10px] font-bold uppercase text-emerald-800 block">
-                      Total Trip Budget ({getTravellerLabel(memberCount)})
+                      {t('tt_total_trip_budget', 'Total Trip Budget')} ({getTravellerLabel(memberCount, t)})
                     </span>
                     <span className="text-lg font-black text-slate-900 tabular-nums">
                       {formatINR(budgetTotals.totalBudget)}
@@ -2250,7 +2320,7 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
                   </div>
                   <div className="text-right">
                     <span className="text-[10px] font-bold uppercase text-emerald-800 block">
-                      Per-Person Share
+                      {t('tt_per_person_share', 'Per-Person Share')}
                     </span>
                     <span className="text-base font-black text-emerald-800 tabular-nums">
                       {formatINR(budgetTotals.perPersonBudget)}
@@ -2261,29 +2331,29 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
                 <table className="w-full text-[11px]">
                   <thead>
                     <tr className="text-left text-slate-500 border-b border-emerald-200/60">
-                      <th className="py-1 font-semibold">Category</th>
-                      <th className="py-1 font-semibold text-right">Per Person</th>
-                      <th className="py-1 font-semibold text-right">Group Total</th>
+                      <th className="py-1 font-semibold">{t('tt_category', 'Category')}</th>
+                      <th className="py-1 font-semibold text-right">{t('tt_per_person_col', 'Per Person')}</th>
+                      <th className="py-1 font-semibold text-right">{t('tt_group_total_col', 'Group Total')}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-emerald-100">
                     <tr>
-                      <td className="py-1 font-medium text-slate-700">Stay / Accommodation</td>
+                      <td className="py-1 font-medium text-slate-700">{t('tt_stay_acc', 'Stay / Accommodation')}</td>
                       <td className="py-1 text-right tabular-nums">{formatINR(budgetTotals.stayPP)}</td>
                       <td className="py-1 text-right font-bold tabular-nums">{formatINR(budgetTotals.stayGroup)}</td>
                     </tr>
                     <tr>
-                      <td className="py-1 font-medium text-slate-700">Food &amp; Local Dining</td>
+                      <td className="py-1 font-medium text-slate-700">{t('tt_food_dining', 'Food & Local Dining')}</td>
                       <td className="py-1 text-right tabular-nums">{formatINR(budgetTotals.foodPP)}</td>
                       <td className="py-1 text-right font-bold tabular-nums">{formatINR(budgetTotals.foodGroup)}</td>
                     </tr>
                     <tr>
-                      <td className="py-1 font-medium text-slate-700">Local Transport</td>
+                      <td className="py-1 font-medium text-slate-700">{t('tt_local_transport', 'Local Transport')}</td>
                       <td className="py-1 text-right tabular-nums">{formatINR(budgetTotals.travelPP)}</td>
                       <td className="py-1 text-right font-bold tabular-nums">{formatINR(budgetTotals.travelGroup)}</td>
                     </tr>
                     <tr>
-                      <td className="py-1 font-medium text-slate-700">Sightseeing &amp; Entry</td>
+                      <td className="py-1 font-medium text-slate-700">{t('tt_sightseeing_entry', 'Sightseeing & Entry')}</td>
                       <td className="py-1 text-right tabular-nums">{formatINR(budgetTotals.sightseeingPP)}</td>
                       <td className="py-1 text-right font-bold tabular-nums">{formatINR(budgetTotals.sightseeingGroup)}</td>
                     </tr>
@@ -2300,7 +2370,7 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
                   >
                     <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-100">
                       <h4 className="text-xs font-black text-emerald-900">
-                        Day {day.dayNumber} — {day.area}
+                        {t('tt_day', 'Day')} {day.dayNumber} — {localizeAreaText(day.area, language)}
                       </h4>
                       <span className="text-[11px] font-bold text-emerald-700 tabular-nums shrink-0">
                         {formatINR(day.scaledGroup.total)}
@@ -2309,14 +2379,14 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
 
                     <div>
                       <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                        Famous Places
+                        {t('tt_famous_places', 'FAMOUS PLACES')}
                       </p>
                       <ul className="mt-0.5 space-y-0.5 text-[11px] text-slate-700">
                         {day.places.map((p, idx) => (
                           <li key={idx} className="flex items-center justify-between gap-2">
-                            <span className="truncate">• {p.name}</span>
+                            <span className="truncate">• {localizePlaceName(p.name, language)}</span>
                             <span className="text-[10px] text-slate-500 shrink-0 tabular-nums">
-                              {p.cost > 0 ? formatINR(p.cost) : 'Free'}
+                              {p.cost > 0 ? formatINR(p.cost) : t('tt_free', 'Free')}
                             </span>
                           </li>
                         ))}
@@ -2325,12 +2395,12 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
 
                     <div>
                       <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                        Famous Local Food
+                        {t('tt_famous_local_food', 'FAMOUS LOCAL FOOD')}
                       </p>
                       <ul className="mt-0.5 space-y-0.5 text-[11px] text-slate-700">
                         {day.food.map((f, idx) => (
                           <li key={idx} className="truncate">
-                            • <strong className="font-semibold">{f.meal}:</strong> {f.spot} ({f.dish})
+                            • <strong className="font-semibold">{localizeMeal(f.meal, language)}:</strong> {localizeFoodSpot(f.spot, language)} ({localizeFoodDish(f.dish, language)})
                           </li>
                         ))}
                       </ul>
@@ -2338,7 +2408,7 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
 
                     {day.customDayNote && day.customDayNote.trim() && (
                       <p className="text-[11px] italic text-emerald-800 bg-[#F2FBF7] rounded-lg px-2.5 py-1.5">
-                        Note: {day.customDayNote.trim()}
+                        {t('tt_note_prefix', 'Note:')} {day.customDayNote.trim()}
                       </p>
                     )}
                   </div>
@@ -2349,15 +2419,15 @@ export default function TouristTravelBudget({ onBackToSplitCollect }) {
               {customEditorText && customEditorText.trim() && (
                 <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-1">
                   <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">
-                    Custom Edited Notes &amp; Checklist
+                    {t('tt_custom_edited_notes', 'Custom Edited Notes & Checklist')}
                   </p>
                   {customEditorText.split('\n').map((line, i) => renderFormattedLine(line, i))}
                 </div>
               )}
 
               <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[10px] text-slate-400">
-                <span>STS FINTECH • Travel Budget Studio</span>
-                <span>{new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).format(new Date())}</span>
+                <span>{t('tt_pdf_footer_brand', 'STS FINTECH • Travel Budget Studio')}</span>
+                <span>{formatLocalizedDate(new Date(), language)}</span>
               </div>
             </div>
           </div>
