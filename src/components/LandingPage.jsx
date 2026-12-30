@@ -236,7 +236,7 @@ export default function LandingPage({ onNavigateToAuth, onNavigateToAbout }) {
   const ChapterIcon = currentChapter.icon;
 
   return (
-    <div className="min-h-screen bg-[#171717] text-white font-sans selection:bg-[#FEF08A] selection:text-[#1E293B] flex flex-col relative overflow-x-hidden">
+    <div className="min-h-screen bg-gradient-to-r from-[#3B82F6] via-[#6352ED] to-[#8B5CF6] text-white font-sans selection:bg-[#FEF3C7] selection:text-[#1E103E] flex flex-col relative overflow-x-hidden">
       {/* ========================================================= */}
       {/* 1. CONTEXTUAL MONEY TRACKING THEME WATERMARK BACKGROUND   */}
       {/* ========================================================= */}
@@ -331,7 +331,7 @@ export default function LandingPage({ onNavigateToAuth, onNavigateToAbout }) {
       {/* ========================================================= */}
       {/* 2. TOP NAVBAR (Responsive Wrapping, High Contrast)        */}
       {/* ========================================================= */}
-      <header className="sticky top-0 left-0 right-0 z-50 w-full bg-[#171717]/95 backdrop-blur-md border-b border-white/10 shadow-xs">
+      <header className="sticky top-0 left-0 right-0 z-50 w-full bg-transparent">
         <div className="w-full px-3 sm:px-6 lg:px-8 py-3 min-h-[72px] flex flex-wrap items-center justify-between gap-2">
           {/* Left: Brand Logo & Title */}
           <div
@@ -345,7 +345,7 @@ export default function LandingPage({ onNavigateToAuth, onNavigateToAbout }) {
                 className="h-full w-full object-cover rounded-lg"
               />
             </div>
-            <span className="text-sm sm:text-lg font-black tracking-tight text-white group-hover:text-[#FEF08A] transition-colors">
+            <span className="text-sm sm:text-lg font-black tracking-tight text-white group-hover:text-[#FEF3C7] transition-colors">
               STS FINTECH
             </span>
           </div>
@@ -357,14 +357,14 @@ export default function LandingPage({ onNavigateToAuth, onNavigateToAbout }) {
             <button
               type="button"
               onClick={() => onNavigateToAuth('signin')}
-              className="text-xs sm:text-sm font-semibold text-neutral-200 hover:text-[#FEF08A] px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg hover:bg-[#242424] transition cursor-pointer"
+              className="text-xs sm:text-sm font-semibold text-white hover:text-[#FEF3C7] px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg hover:bg-white/10 transition cursor-pointer"
             >
               {t('landing_sign_in', 'Sign In')}
             </button>
             <button
               type="button"
               onClick={() => onNavigateToAuth('signup')}
-              className="relative inline-flex items-center justify-center px-3 py-1.5 sm:px-5 sm:py-2.5 text-xs sm:text-sm font-bold text-[#1E293B] bg-[#FEF08A] hover:bg-[#FDE047] border border-[#FDE047] rounded-xl shadow-md shadow-[#FEF08A]/15 transition-all transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer whitespace-nowrap"
+              className="relative inline-flex items-center justify-center px-3 py-1.5 sm:px-5 sm:py-2.5 text-xs sm:text-sm font-bold text-[#1E103E] bg-[#FEF3C7] hover:bg-[#FDE68A] border border-[#FDE68A] rounded-xl shadow-md shadow-[#4F46E5]/20 transition-all transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer whitespace-nowrap"
             >
               <span>{t('landing_get_started', 'Get Started')}</span>
               <ArrowRight className="w-4 h-4 ml-1.5 hidden sm:inline" />
@@ -376,7 +376,7 @@ export default function LandingPage({ onNavigateToAuth, onNavigateToAbout }) {
       {/* ========================================================= */}
       {/* 3. MAIN BODY CONTENT                                      */}
       {/* ========================================================= */}
-      <main className="relative z-10 flex-1 w-full flex flex-col items-center justify-start px-3 sm:px-6 lg:px-8 pt-6 sm:pt-10 pb-16">
+      <main className="relative z-10 flex-1 w-full flex flex-col items-center justify-start px-3 sm:px-6 lg:px-8 pt-6 sm:pt-10 pb-16 !bg-transparent">
         {/* CURVED ARCH TITLE: "STS FINTECH" */}
         <div className="text-center select-none pt-2 pb-2 w-full max-w-full overflow-hidden">
           <h1
@@ -444,7 +444,7 @@ export default function LandingPage({ onNavigateToAuth, onNavigateToAbout }) {
           </h1>
 
           {/* Tagline */}
-          <p className="text-sm sm:text-base md:text-lg font-medium text-black tracking-wide mt-4 sm:mt-6 text-center max-w-xl mx-auto px-2">
+          <p className="text-sm sm:text-base md:text-lg font-medium !text-white tracking-wide mt-4 sm:mt-6 text-center max-w-xl mx-auto px-2">
             Spend and track and save
           </p>
         </div>
