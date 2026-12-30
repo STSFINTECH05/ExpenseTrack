@@ -465,145 +465,16 @@ export default function LandingPage({ onNavigateToAuth, onNavigateToAbout }) {
           className="w-full max-w-3xl mx-auto mt-6 sm:mt-8"
         >
           <div className="relative rounded-2xl sm:rounded-3xl border border-white/15 shadow-xl overflow-hidden bg-[#1f1f1f] aspect-video flex flex-col justify-between">
-            {!hasStarted ? (
-              /* Clean Poster State (No duplicate floating corner title badge) */
-              <button
-                type="button"
-                onClick={handleTogglePlay}
-                className="relative w-full h-full group cursor-pointer focus:outline-none text-left"
-                aria-label="Play walkthrough preview"
-              >
-                <img
-                  src={posterSvg}
-                  alt={t('landing_video_title', 'How Everyday Expense Tracking Empowers the Common Man')}
-                  className="w-full h-full object-cover"
-                />
-                <div className="absolute inset-0 bg-black/15 group-hover:bg-black/5 transition-colors flex items-end justify-center pb-8 sm:pb-12">
-                  <div className="flex items-center space-x-2.5 px-5 py-2.5 rounded-full bg-[#FEF08A] hover:bg-[#FDE047] text-[#1E293B] font-bold text-xs sm:text-sm shadow-xl transform group-hover:scale-105 transition-transform">
-                    <Play className="w-4 h-4 fill-current" />
-                    <span>Watch Interactive Guide (0:32)</span>
-                  </div>
-                </div>
-              </button>
-            ) : (
-              /* Active Interactive Chapter Player */
-              <div className="relative w-full h-full flex flex-col justify-between bg-gradient-to-br from-[#171717] via-[#1f1f1f] to-[#242424] p-4 sm:p-7">
-                {/* Chapter Header */}
-                <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#a66bff]/20 border border-[#a66bff]/40 text-purple-200 text-[10px] sm:text-xs font-bold tracking-wider">
-                    <ChapterIcon className="w-3.5 h-3.5 text-[#FEF08A]" />
-                    <span>{currentChapter.badge}</span>
-                  </span>
-                  <span className="text-[11px] font-mono text-neutral-300">
-                    {chapterIndex + 1} / {WALKTHROUGH_CHAPTERS.length}
-                  </span>
-                </div>
-
-                {/* Chapter Visual Stage */}
-                <div className="my-auto grid grid-cols-1 sm:grid-cols-12 gap-4 items-center py-2">
-                  <div className="sm:col-span-7 space-y-2">
-                    <h3 className="text-lg sm:text-2xl font-black text-white leading-snug">
-                      {currentChapter.title}
-                    </h3>
-                    <p className="text-xs sm:text-sm text-neutral-300 leading-relaxed">
-                      {currentChapter.summary}
-                    </p>
-                  </div>
-
-                  <div className="sm:col-span-5 rounded-2xl bg-[#242424] border border-white/15 p-4 space-y-1.5 shadow-inner">
-                    <p className="text-[10px] uppercase tracking-wider font-bold text-neutral-400">
-                      {currentChapter.metricLabel}
-                    </p>
-                    <p className={`text-xl sm:text-2xl font-black font-mono ${currentChapter.accent}`}>
-                      {currentChapter.metricValue}
-                    </p>
-                    <p className="text-[11px] font-semibold text-neutral-200">
-                      ✓ {currentChapter.chip}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Controls & Chapter Stepper */}
-                <div className="space-y-2.5 pt-2 border-t border-white/10">
-                  {/* Chapter Pills */}
-                  <div className="grid grid-cols-4 gap-1.5">
-                    {WALKTHROUGH_CHAPTERS.map((ch, idx) => (
-                      <button
-                        key={ch.id}
-                        type="button"
-                        onClick={() => handleSelectChapter(idx)}
-                        className={`h-1.5 rounded-full transition-all cursor-pointer ${
-                          idx < chapterIndex
-                            ? 'bg-[#FEF08A]'
-                            : idx === chapterIndex
-                            ? 'bg-[#a66bff]'
-                            : 'bg-white/15 hover:bg-white/30'
-                        }`}
-                        title={ch.title}
-                        aria-label={`Jump to ${ch.title}`}
-                      />
-                    ))}
-                  </div>
-
-                  {/* Playback Bar */}
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="flex items-center space-x-2">
-                      <button
-                        type="button"
-                        onClick={handleTogglePlay}
-                        className="p-2 rounded-xl bg-[#FEF08A] hover:bg-[#FDE047] text-[#1E293B] transition cursor-pointer"
-                        aria-label={isPlaying ? 'Pause' : 'Play'}
-                      >
-                        {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 fill-current" />}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleSelectChapter(Math.max(0, chapterIndex - 1))}
-                        disabled={chapterIndex === 0}
-                        className="p-1.5 rounded-lg bg-[#242424] text-neutral-200 hover:text-white disabled:opacity-40 cursor-pointer"
-                        aria-label="Previous step"
-                      >
-                        <SkipBack className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          handleSelectChapter(Math.min(WALKTHROUGH_CHAPTERS.length - 1, chapterIndex + 1))
-                        }
-                        disabled={chapterIndex === WALKTHROUGH_CHAPTERS.length - 1}
-                        className="p-1.5 rounded-lg bg-[#242424] text-neutral-200 hover:text-white disabled:opacity-40 cursor-pointer"
-                        aria-label="Next step"
-                      >
-                        <SkipForward className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={handleReplay}
-                        className="p-1.5 rounded-lg bg-[#242424] text-neutral-200 hover:text-white cursor-pointer"
-                        title="Replay from start"
-                        aria-label="Replay"
-                      >
-                        <RotateCcw className="w-3.5 h-3.5" />
-                      </button>
-                      <span className="text-[11px] font-mono text-neutral-300 tabular-nums ml-1">
-                        {formatTimer(totalElapsedSec)} / {formatTimer(totalDurationSec)}
-                      </span>
-                    </div>
-
-                    <div className="hidden sm:flex items-center space-x-2 text-[11px] text-neutral-300">
-                      <span className="tabular-nums">{Math.round(progressPct)}%</span>
-                      <button
-                        type="button"
-                        onClick={() => onNavigateToAuth('signup')}
-                        className="px-3 py-1 rounded-lg bg-[#a66bff]/20 hover:bg-[#a66bff]/30 border border-[#a66bff]/40 text-purple-200 font-bold cursor-pointer"
-                      >
-                        Try Live →
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
+            <video
+              src="/gemini_generated_video_ad2c594f.mp4"
+              className="w-full h-full object-cover rounded-2xl"
+              autoPlay
+              loop
+              muted
+              playsInline
+            >
+              {t('landing_video_unsupported', 'Your browser does not support the video tag.')}
+            </video>
           </div>
         </section>
       </main>
