@@ -352,14 +352,6 @@ export default function LandingPage({ onNavigateToAuth, onNavigateToAbout }) {
 
           {/* Right Action Buttons */}
           <div className="flex flex-wrap items-center gap-1.5 sm:gap-3 flex-shrink-0">
-            <button
-              type="button"
-              onClick={onNavigateToAbout}
-              className="text-xs sm:text-sm font-semibold text-neutral-200 hover:text-white px-2 sm:px-2.5 py-1.5 rounded-lg hover:bg-[#242424] transition cursor-pointer"
-            >
-              {t('landing_about', 'About')}
-            </button>
-
             <LanguageDropdown variant="dark" />
 
             <button
@@ -392,7 +384,7 @@ export default function LandingPage({ onNavigateToAuth, onNavigateToAbout }) {
               fontFamily: "'Syne', 'Plus Jakarta Sans', sans-serif",
               fontSize: 'clamp(2.25rem, 8.2vw, 8.25rem)',
             }}
-            className="font-black tracking-tight uppercase flex items-center justify-center flex-wrap gap-x-3 sm:gap-x-6 md:gap-x-10 leading-none py-2 max-w-full px-2"
+            className="font-black tracking-tight uppercase flex flex-col items-center justify-center gap-y-2 sm:gap-y-4 leading-none py-2 max-w-full px-2"
           >
             {/* Word 1: STS */}
             <span className="inline-flex items-baseline">
@@ -452,8 +444,8 @@ export default function LandingPage({ onNavigateToAuth, onNavigateToAbout }) {
           </h1>
 
           {/* Tagline */}
-          <p className="text-sm sm:text-base md:text-lg font-medium text-neutral-300 tracking-wide mt-4 sm:mt-6 text-center max-w-xl mx-auto px-2">
-            {t('landing_tagline', 'Smart tracking. Collaborative splits. Effortless wealth.')}
+          <p className="text-sm sm:text-base md:text-lg font-medium text-black tracking-wide mt-4 sm:mt-6 text-center max-w-xl mx-auto px-2">
+            Spend and track and save
           </p>
         </div>
 
